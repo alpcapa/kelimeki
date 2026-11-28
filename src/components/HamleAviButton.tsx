@@ -1,3 +1,5 @@
+import { TurnTriangle } from "./LiveGamesTab";
+
 // Kelimeki — Setup'taki "Hamle Avı" girişi (3 Kasım 2026, ROADMAP #48).
 //
 // Yerleşim kararı (kullanıcı, 3 Kasım): Hamle Avı Setup'ta HER görünümde
@@ -33,9 +35,9 @@ export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
             </span>
           </span>
         </span>
-        <span className="text-muted" aria-hidden>
-          ›
-        </span>
+        {/* "SIRA SENDE"nin yanındaki oynat üçgeninin AYNISI (28 Kas 2026, kullanıcı:
+            `›` yerine) — `TurnTriangle`, marjinsiz. Port ikizi `TurnTriangleBox`. */}
+        <TurnTriangle inline={false} />
       </button>
       {/* `-mb-3`: Setup'ın ana akışı bloklar arası 20 px bırakıyor; ayıraç altındaki
           "Kime karşı" başlığının ÖNSÖZÜ gibi okunduğundan ona yapışık durur (5 Kasım
