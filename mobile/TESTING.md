@@ -1693,4 +1693,5 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] Girişli kullanıcı kaybedince bu çağrı ASLA çıkmaz.
 - [ ] Setup → misafir → "Neden Ücretsiz Üye Olmalıyım?": 2. madde "Puanların k-lig sıralamasına girsin, skorların saklansın", 4. madde "Bir cihazda başla, öbüründen kaldığın yerden devam et". Web ile aynı metin.
 - [ ] Büyük yazı ölçeğinde (1.3) çağrı satırı kesilmiyor/taşmıyor (kutlama kutusu saran bir cümle).
+- [ ] **Hamle Avı kartı (28 Kas 2026):** sağdaki `›` yerine yeşil oynat üçgeni; "SIRA SENDE" yanındaki üçgenle aynı renk/şekil, kartın sağ iç kenarında ve dikeyde ortada. Web (390 px) ile aynı yerde.
 

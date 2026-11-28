@@ -1243,6 +1243,22 @@ WidgetSpan turnTriangleSpan(Color color) => WidgetSpan(
       ),
     );
 
+/// Web `<TurnTriangle inline={false} />` — yazıya çapalı olmayan, kendi
+/// başına duran oynat üçgeni (Hamle Avı kartının sağı, 28 Kasım 2026).
+/// Geometri `_TurnTrianglePainter`la TEK kaynak.
+class TurnTriangleBox extends StatelessWidget {
+  const TurnTriangleBox({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 9,
+        height: 10,
+        child: CustomPaint(painter: _TurnTrianglePainter(color)),
+      );
+}
+
 class _TurnTrianglePainter extends CustomPainter {
   const _TurnTrianglePainter(this.color);
 
