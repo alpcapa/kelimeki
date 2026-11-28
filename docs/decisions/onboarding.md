@@ -783,9 +783,12 @@ sıralaması"* → *"Puanların k-lig sıralamasına girsin, skorların saklans�
 *"Cihazlar arası kesintisiz devam etme"* → *"Bir cihazda başla, öbüründen
 kaldığın yerden devam et"* (web `Setup.tsx` ↔ `membership_perks_box.dart`).
 **ÖLÇÜM YOK** (kullanıcı kararı): etkisi okunacaksa kayıt/oyun-bitiren oranı
-`funnel_events`'ten; yüzey alanı eklenmedi. **Yayın:** web+port TEK taslak PR —
-`verify-tutorial-script` ve `tutorial_parity_test` aynı kimlik kümesini okuduğu
-için web yarısı tek başına `main`'e girerse `parite` işi düşer.
+`funnel_events`'ten; yüzey alanı eklenmedi. **Yayın (28 Kas 2026, kullanıcı kararı):**
+web ve port AYRI PR. Web yarısı önce `main`'e girdi; eski Dart testleri yeni TS'i
+okuyup geçti (`tutorial_parity_test` Dart kimliklerini dolaşır, fazladan web kimliği
+onu düşürmez). Port yarısı taslak PR (1.1.8) ve **web `main`'de olduktan SONRA** merge
+edilir: yeni parite testi `FIRST_WIN_GUEST_IDS` kümesini web kaynağından okuyor.
+Araya giren fark: web misafiri çağrıyı görür, uygulama 1.1.8'e kadar görmez.
 
 **Metin TEK kaynak.** İlk sürümde misafir cümlesi JSX'te butonun iki yanına
 İKİNCİ KEZ yazılmıştı — bu depodaki en sık bayatlama biçimi. Düzeltildi:
