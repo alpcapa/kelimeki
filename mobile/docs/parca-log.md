@@ -25,6 +25,14 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 264 — Hamle Avı ÇÖKMESİ: banka tükenince `clamp(0, -1)` (2 Aralık 2026, admin "Hatalar" sekmesi, taslak PR — 1.1.8 treni)
+
+- **Belirti:** admin → Hatalar, Android 1.1.7, 1 cihaz, 30 Kas 17:16: `ÇÖKME · Invalid argument(s): 0`; yığın `int.clamp ← _HamleAviScreenState._me ← build` (`hamle_avi_screen.dart`).
+- **Kök neden:** `_load` sözlük gelince YENİ bir `GameController` kuruyordu; onun state'i `createInitialState()` → `players: []`. `restore` yalnızca `_loadNext` bulmaca seçerse çağrılıyordu; banka tükenmişse (`hamleAviPickNext` → null → `exhausted`) erken `return` ediliyor, kontrolcü oyuncusuz kalıyor, ilk `build`te `_me` = `players[_ownerIdx.clamp(0, 0 - 1)]` → `ArgumentError(0)`. `initState`te aynı kurulum boş pozisyonla `restore` ediliyordu; `_load`daki ikinci kurulum bunu atlamıştı.
+- **Düzeltme:** `_load`daki yeni kontrolcü de `hamleAviPositionToState(_emptyPosition, …)` ile doldurulur (dinleyici ondan SONRA bağlanır). Web'de karşılığı yok (React ekranı `players[i]?.` ile `undefined` döndürüyordu; bkz. "JS'in bağışladığını Dart AFFETMEZ").
+- **Test:** `hamle_avi_screen_test.dart` → *"banka TÜKENMİŞSE çökmez"* (tek bulmacalık banka + o bulmaca `seen`de). Duyarlılık ölçüldü: düzeltme geri alınınca test aynı `ArgumentError: Invalid argument(s): 0` ile DÜŞÜYOR.
+- **Sınır:** "banka tükendi" yolunun sahada gerçekten bu cihazda mı tetiklendiği yığından kanıtlanamıyor (yığın yalnızca `_me`'ye kadar). Aynı çökmeyi üretebilecek BAŞKA bir yol: `_load` ile ilk kare arasında `_loadNext`'in hiç restore etmemesi — hepsi bu düzeltmeyle kapanıyor, çünkü kontrolcü artık hiçbir zaman oyuncusuz kalmıyor.
+
 ## Parça 261 — Son-raf joker balonu: port ikizi (25 Kasım 2026, kullanıcı isteği, taslak PR — 1.1.7 treni, #983'ün ÜSTÜNE istifli)
 
 **Ne:** Web'in yeni bağlamsal eğitim balonunun (`joker`: torba boş + sırası gelenin rafında joker → rafa çapalı "Tek veya çift jokerle bit, +25/50 puan bonus kazan. Ama dikkat, elinde kalırsa -10 puan yazar.") port ikizi. `util/onboarding.dart`: `OnboardingHintId.joker` (SIRAYA girmez — `onboardingHintOrder` aynı), `hasJokerEndgame`, `onboardingHintMs`/`onboardingHintJokerDuration` (7 sn), `OnboardingHintInput.jokerEndgame` (zorunlu alan), `pickOnboardingHint` en başta tur eşiklerine bakmadan karar verir. `OnboardingHintScheduler.onMoves(jokerEndgame:)`; `game_screen.dart` (sıra İNSANDA) + `online_game_screen.dart` (`s.current == _mySlot`) hesaplayıp geçiriyor; raf `HintAnchor` ile sarıldı, `_rackKey` DIŞINDA (rafa-bırak alanı değişmedi).

@@ -69,12 +69,14 @@ HamleAviPosition _jokersiz() {
 
 Future<({bool Function() exited, _FakeGateway gw, HamleAviStore store})>
     pumpScreen(WidgetTester tester, HamleAviPosition pos,
-        {int best = 0, bool introHidden = false}) async {
+        {int best = 0,
+        bool introHidden = false,
+        List<int> seen = const []}) async {
   await setPhoneViewSize(tester, const Size(390, 844));
   SharedPreferences.setMockInitialValues({
-    if (best > 0 || introHidden)
-      kHamleAviStoreKey: jsonEncode(
-          {'best': best, 'seen': <int>[], 'introHidden': introHidden}),
+    if (best > 0 || introHidden || seen.isNotEmpty)
+      kHamleAviStoreKey:
+          jsonEncode({'best': best, 'seen': seen, 'introHidden': introHidden}),
   });
   final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   final store = HamleAviStore(prefs);
@@ -114,6 +116,15 @@ void main() {
     words = SetWordSource(lines);
     bank = parseHamleAviBank(
         File('assets/hamle_avi/bank.json').readAsStringSync());
+  });
+
+  testWidgets('banka TÜKENMİŞSE çökmez (Android 1.1.7: clamp(0, -1))',
+      (tester) async {
+    final pos = bank.first;
+    // Tek bulmacalık banka + o bulmaca zaten görülmüş → `_loadNext` restore
+    // etmeden döner; yeni kontrolcü oyuncusuz kalıp `_me`de çökerdi.
+    await pumpScreen(tester, pos, seen: [pos.id]);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tanıtım: 3 madde + Vazgeç bulmacayı YAKMAZ', (tester) async {

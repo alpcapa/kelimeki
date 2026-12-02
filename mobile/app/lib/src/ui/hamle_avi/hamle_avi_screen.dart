@@ -247,7 +247,13 @@ class _HamleAviScreenState extends State<HamleAviScreen>
       // Gerçek sözlükle yeni bir kabuk: oyun içi doğrulama (PLAY) buna bakar.
       final old = _controller;
       old.removeListener(_onState);
-      _controller = GameController(words: _words!, autoPlayAi: false);
+      // ⚠ Yeni kontrolcünün state'inde OYUNCU YOK (`createInitialState` →
+      // `players: []`): `_loadNext` bulmaca seçemeden dönerse (banka tükendi)
+      // ilk `build`te `_me` → `clamp(0, -1)` → "Invalid argument(s): 0" ÇÖKMESİ
+      // (Android 1.1.7, 30 Kas 2026). `initState`teki gibi boş pozisyonla
+      // doldur; dinleyici SONRA bağlanır (restore bildirim yollamasın).
+      _controller = GameController(words: _words!, autoPlayAi: false)
+        ..restore(hamleAviPositionToState(_emptyPosition, widget.playerName));
       _controller.addListener(_onState);
       old.dispose();
       setState(() => _streak = HamleAviStreak(_streak.streak, merged.best));
