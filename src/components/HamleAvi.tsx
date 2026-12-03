@@ -158,16 +158,23 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  /** Sıradaki görülmemiş bulmacayı yükler; banka bittiyse 'exhausted'. */
+  /** Sıradaki bulmacayı yükler (önce görülmemişler, sonra çözülmemişler); hepsi ÇÖZÜLDÜYSE 'exhausted'. */
   const loadNext = (skipIntro: boolean) => {
     const bank = bankRef.current;
     if (!bank) return;
-    const pos = pickNext(bank, seenRef.current);
+    const pos = pickNext(
+      bank,
+      seenRef.current,
+      new Set(loadHamleAvi().solved),
+      Math.random,
+      posRef.current?.id,
+    );
     if (!pos) {
       setPhase('exhausted');
       return;
     }
-    // Görüldü sayılır: ekrana geldiği an (bulamasa da tekrar çıkmaz).
+    // Görüldü sayılır: ekrana geldiği an. Bulamazsa taze bulmacalar bitince
+    // `pickNext` onu ÇÖZÜLMEMİŞ olarak geri getirir.
     seenRef.current.add(pos.id);
     saveHamleAvi({ seen: [...seenRef.current] });
     posRef.current = pos;
@@ -933,7 +940,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
               <>
                 <p className="text-[26px] leading-[30px] font-bold text-text font-sans m-0">Hepsini çözdün!</p>
                 <p className="text-sm text-text font-sans m-0">
-                  Şimdilik tüm bulmacaları gördün — yeni bulmacalar yakında. Rekorun: <strong>{streak.best}</strong>
+                  Şimdilik tüm bulmacaları çözdün — yeni bulmacalar yakında. Rekorun: <strong>{streak.best}</strong>
                 </p>
               </>
             )}

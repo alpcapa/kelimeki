@@ -72,12 +72,17 @@ Future<({bool Function() exited, _FakeGateway gw, HamleAviStore store})>
     pumpScreen(WidgetTester tester, HamleAviPosition pos,
         {int best = 0,
         bool introHidden = false,
-        List<int> seen = const []}) async {
+        List<int> seen = const [],
+        List<int> solved = const []}) async {
   await setPhoneViewSize(tester, const Size(390, 844));
   SharedPreferences.setMockInitialValues({
-    if (best > 0 || introHidden || seen.isNotEmpty)
-      kHamleAviStoreKey:
-          jsonEncode({'best': best, 'seen': seen, 'introHidden': introHidden}),
+    if (best > 0 || introHidden || seen.isNotEmpty || solved.isNotEmpty)
+      kHamleAviStoreKey: jsonEncode({
+        'best': best,
+        'seen': seen,
+        'solved': solved,
+        'introHidden': introHidden
+      }),
   });
   final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   final store = HamleAviStore(prefs);
@@ -122,10 +127,21 @@ void main() {
   testWidgets('banka TÜKENMİŞSE çökmez (Android 1.1.7: clamp(0, -1))',
       (tester) async {
     final pos = bank.first;
-    // Tek bulmacalık banka + o bulmaca zaten görülmüş → `_loadNext` restore
-    // etmeden döner; yeni kontrolcü oyuncusuz kalıp `_me`de çökerdi.
-    await pumpScreen(tester, pos, seen: [pos.id]);
+    // Tek bulmacalık banka + o bulmaca GÖRÜLMÜŞ VE ÇÖZÜLMÜŞ → `_loadNext`
+    // restore etmeden döner; yeni kontrolcü oyuncusuz kalıp `_me`de çökerdi.
+    await pumpScreen(tester, pos, seen: [pos.id], solved: [pos.id]);
     expect(tester.takeException(), isNull);
+    expect(find.text('Hepsini çözdün!'), findsOneWidget);
+  });
+
+  testWidgets('GÖRÜLÜP ÇÖZÜLMEYEN bulmaca geri gelir, "Hepsini çözdün" çıkmaz',
+      (tester) async {
+    final pos = bank.first;
+    // Görüldü ama çözülmedi (2 Ara 2026: 1000 görülüp rekor 12 olan oyuncu).
+    await pumpScreen(tester, pos, seen: [pos.id], introHidden: true);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hepsini çözdün!'), findsNothing);
+    expect(sureMetni(), findsOneWidget);
   });
 
   testWidgets('tanıtım: 3 madde + Vazgeç bulmacayı YAKMAZ', (tester) async {

@@ -160,18 +160,34 @@ int hamleAviNetGain(GameState before, GameState after) =>
 /// Net puan anahtara ULAŞIYORSA (eşit ya da yüksek) doğru.
 bool hamleAviIsCorrect(int net, HamleAviPosition pos) => net >= pos.k;
 
-/// Görülmemiş pozisyonlardan rastgele biri; hepsi görüldüyse null.
+/// Sıradaki bulmaca — web `pickNext` (`src/utils/hamleAvi.ts`) ikizi.
+/// ⚠ "Görüldü" ≠ "çözüldü" (2 Ara 2026): 1000 bulmaca GÖRÜLÜP az çözülünce
+/// "Hepsini çözdün!" çıkıyordu. (1) hiç görülmemişlerden rastgele; (2) hepsi
+/// görüldüyse ÇÖZÜLMEMİŞlerden rastgele — [avoidId] başka aday varken seçilmez;
+/// (3) hepsi ÇÖZÜLDÜYSE null.
 HamleAviPosition? hamleAviPickNext(
   List<HamleAviPosition> bank,
   Set<int> seen,
-  Random rng,
-) {
-  final rest = [
+  Set<int> solved,
+  Random rng, {
+  int? avoidId,
+}) {
+  final fresh = [
     for (final p in bank)
       if (!seen.contains(p.id)) p
   ];
-  if (rest.isEmpty) return null;
-  return rest[rng.nextInt(rest.length)];
+  if (fresh.isNotEmpty) return fresh[rng.nextInt(fresh.length)];
+  final unsolved = [
+    for (final p in bank)
+      if (!solved.contains(p.id)) p
+  ];
+  if (unsolved.isEmpty) return null;
+  final others = [
+    for (final p in unsolved)
+      if (p.id != avoidId) p
+  ];
+  final pool = others.isNotEmpty ? others : unsolved;
+  return pool[rng.nextInt(pool.length)];
 }
 
 /// İki görülenler listesinin birleşimi (cihaz ↔ sunucu), artan sıralı.

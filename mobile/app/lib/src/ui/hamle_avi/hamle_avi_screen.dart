@@ -268,16 +268,24 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     }
   }
 
-  /// Sıradaki görülmemiş bulmacayı yükler; banka bittiyse 'exhausted'.
+  /// Sıradaki bulmacayı yükler (önce görülmemişler, sonra çözülmemişler);
+  /// hepsi ÇÖZÜLDÜYSE 'exhausted'.
   void _loadNext(bool skipIntro) {
     final bank = _bank;
     if (bank == null) return;
-    final pos = hamleAviPickNext(bank, _seen, _rng);
+    final pos = hamleAviPickNext(
+      bank,
+      _seen,
+      {...widget.store.load().solved},
+      _rng,
+      avoidId: _pos?.id,
+    );
     if (pos == null) {
       _setPhase(HamleAviPhase.exhausted);
       return;
     }
-    // Görüldü sayılır: ekrana geldiği an (bulamasa da tekrar çıkmaz).
+    // Görüldü sayılır: ekrana geldiği an. Bulamazsa taze bulmacalar bitince
+    // `hamleAviPickNext` onu ÇÖZÜLMEMİŞ olarak geri getirir.
     _seen.add(pos.id);
     unawaited(widget.store.save(seen: _seen.toList()..sort()));
     _pos = pos;
@@ -1039,7 +1047,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
         title = 'Hepsini çözdün!';
         body = [
           const TextSpan(
-              text: 'Şimdilik tüm bulmacaları gördün — yeni bulmacalar '
+              text: 'Şimdilik tüm bulmacaları çözdün — yeni bulmacalar '
                   'yakında. Rekorun: '),
           TextSpan(
               text: '${_streak.best}',
