@@ -45,13 +45,27 @@ ok(s.streak === 0 && s.best === 5, 'kaçırınca seri 0, rekor korunur');
 ok(!shouldWarnOnLeave(s), 'seri 0 iken uyarı gereksiz');
 
 const seen = new Set<number>();
+const solved = new Set<number>();
 const rnd = (() => { let a = 7; return () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+// Taze evre: her bulmaca BİR kez gelir, görülen tekrar çıkmaz.
 for (let i = 0; i < bank.length; i++) {
-  const p = pickNext(bank, seen, rnd);
-  ok(!!p && !seen.has(p.id), 'görülen bulmaca tekrar çıktı');
+  const p = pickNext(bank, seen, solved, rnd);
+  ok(!!p && !seen.has(p.id), 'görülen bulmaca taze evrede tekrar çıktı');
   if (p) seen.add(p.id);
 }
-ok(pickNext(bank, seen, rnd) === null, 'banka bitince null dönmeli');
+// Hepsi GÖRÜLDÜ ama hiçbiri ÇÖZÜLMEDİ → banka bitmiş SAYILMAZ (2 Ara 2026 hatası).
+ok(pickNext(bank, seen, solved, rnd) !== null, 'görüldü ≠ çözüldü: çözülmemişler geri gelmeli');
+// Çözülmemişler döner; çözülenler bir daha çıkmaz; az önceki bulmaca başka aday varken çıkmaz.
+solved.add(bank[0].id); solved.add(bank[1].id);
+for (let i = 0; i < 200; i++) {
+  const p = pickNext(bank, seen, solved, rnd, bank[2].id);
+  ok(!!p && !solved.has(p.id) && p.id !== bank[2].id, 'çözülen ya da az önceki bulmaca çıktı');
+}
+// Tek aday kalınca (az önceki de o) yine o gelir — kilitlenme yok.
+const hepsi = new Set(bank.map((p) => p.id)); hepsi.delete(bank[5].id);
+ok(pickNext(bank, seen, hepsi, rnd, bank[5].id)?.id === bank[5].id, 'tek çözülmemiş bulmaca avoidId olsa da gelmeli');
+// Yalnızca hepsi ÇÖZÜLÜNCE null.
+ok(pickNext(bank, seen, new Set(bank.map((p) => p.id)), rnd) === null, 'hepsi çözülünce null dönmeli');
 ok(JSON.stringify(mergeSeen([3, 1], [2, 3])) === '[1,2,3]', 'birleşim sıralı ve tekil olmalı');
 
 // 2) tazelik

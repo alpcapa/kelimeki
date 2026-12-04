@@ -130,6 +130,10 @@ function mySlotIndex(game: OnlineGame): number {
  * aşağı kaydırılmıştı. Çizilmiş üçgen o iki ayarı birden gereksiz kılıyor:
  * ölçüsünü doğrudan veriyoruz.
  *
+ * `inline={false}` (28 Kas 2026): yazıya çapalı DEĞİL, kendi başına duran üçgen —
+ * Hamle Avı kartının sağındaki `›` yerine (kullanıcı isteği); marjin ve taban
+ * çizgisi hizası yok, aynı geometri/renk.
+ *
  * ⚠ **Glif DEĞİL, çizilmiş vektör** — `TurnDot`'takiyle aynı gerekçe:
  * `▶`/`►` Space Mono'da yok, kullanılsaydı tarayıcı ve Flutter ayrı yedek
  * fontlara düşüp FARKLI üçgenler çizerdi. Geometri portla ELLE senkron ve
@@ -138,7 +142,7 @@ function mySlotIndex(game: OnlineGame): number {
  * Ölçü büyük harflerin mürekkep yüksekliğinden: 13 px puntoda 9,0 mantıksal
  * px. Üçgen 8×9, taban çizgisine oturuyor.
  */
-export function TurnTriangle() {
+export function TurnTriangle({ inline = true }: { inline?: boolean } = {}) {
   return (
     <svg
       width="9"
@@ -146,7 +150,7 @@ export function TurnTriangle() {
       viewBox="0 0 9 10"
       fill="currentColor"
       aria-hidden
-      className="ml-[25px] inline-block align-baseline text-green"
+      className={inline ? "ml-[25px] inline-block align-baseline text-green" : "block shrink-0 text-green"}
     >
       <path d="M0 0L9 5L0 10Z" />
     </svg>

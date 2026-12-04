@@ -73,7 +73,8 @@ void main() {
         pick(api, RegExp(r'HAMLE_AVI_SERVER_ENABLED = (true|false)'),
             'HAMLE_AVI_SERVER_ENABLED'),
         '$kHamleAviServerEnabled');
-    final block = pick(api,
+    final block = pick(
+        api,
         RegExp(r"from\('hamle_avi_events'\)\.insert\(\{([\s\S]*?)\}\)"),
         'hamle_avi_events insert');
     final webKeys = {
@@ -156,14 +157,34 @@ void main() {
     expect(hamleAviShouldWarnOnLeave(s), isFalse);
 
     final seen = <int>{};
+    final solved = <int>{};
     final rng = Random(7);
+    // Taze evre: her bulmaca BİR kez gelir.
     for (var i = 0; i < bank.length; i++) {
-      final p = hamleAviPickNext(bank, seen, rng);
+      final p = hamleAviPickNext(bank, seen, solved, rng);
       expect(p, isNotNull);
       expect(seen.contains(p!.id), isFalse);
       seen.add(p.id);
     }
-    expect(hamleAviPickNext(bank, seen, rng), isNull);
+    // Hepsi GÖRÜLDÜ ama çözülmedi → banka bitmiş SAYILMAZ (2 Ara 2026 hatası).
+    expect(hamleAviPickNext(bank, seen, solved, rng), isNotNull);
+    // Çözülenler çıkmaz; az önceki bulmaca başka aday varken çıkmaz.
+    solved
+      ..add(bank[0].id)
+      ..add(bank[1].id);
+    for (var i = 0; i < 200; i++) {
+      final p = hamleAviPickNext(bank, seen, solved, rng, avoidId: bank[2].id);
+      expect(p, isNotNull);
+      expect(solved.contains(p!.id), isFalse);
+      expect(p.id, isNot(bank[2].id));
+    }
+    // Tek aday kalınca (az önceki de o) yine o gelir — kilitlenme yok.
+    final hepsi = {for (final p in bank) p.id}..remove(bank[5].id);
+    expect(hamleAviPickNext(bank, seen, hepsi, rng, avoidId: bank[5].id)?.id,
+        bank[5].id);
+    // Yalnızca hepsi ÇÖZÜLÜNCE null.
+    expect(hamleAviPickNext(bank, seen, {for (final p in bank) p.id}, rng),
+        isNull);
     expect(hamleAviMergeSeen([3, 1], [2, 3]), [1, 2, 3]);
   });
 }

@@ -25,6 +25,21 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 265 — Hamle Avı: "Hepsini çözdün" yalnızca hepsi ÇÖZÜLÜNCE; çözülmeyenler geri gelir (3 Aralık 2026, kullanıcı, #1003'ün ÜSTÜNE istifli — 1.1.8 treni)
+
+- **Belirti (kullanıcı ekran görüntüsü, Android, rekor 12):** *"Hepsini çözdün! Şimdilik tüm bulmacaları gördün"*. Bulmaca ekrana geldiği an `seen`e giriyor ve bir daha seçilmiyordu; 1000 bulmaca GÖRÜLÜNCE (çoğu çözülmeden) banka "bitiyordu". Parça 264'ün çökmesi de aynı yoldan tetiklenmişti.
+- **Karar (kullanıcı):** *"Bir oyuncunun çözdüğü bulmaca 1000 olunca çıkmalı. Çözemediklerini daha sonra tekrar ona çıkartmalıyız."*
+- **Kural (`pickNext` ↔ `hamleAviPickNext`):** (1) hiç görülmemişlerden rastgele; (2) hepsi görüldüyse ÇÖZÜLMEMİŞlerden rastgele, `avoidId` (az önceki bulmaca) başka aday varken seçilmez; (3) hepsi ÇÖZÜLDÜYSE null → 'exhausted'. `solved` mağazadan okunur (yeni durum alanı yok). Mesaj gövdesi "gördün" → "çözdün".
+- **Test:** `verify-hamle-avi` (görüldü ≠ çözüldü, çözülen çıkmaz, avoidId, tek aday kilitlenmez, hepsi çözülünce null) · `hamle_avi_parity_test` (aynı senaryo) · `hamle_avi_screen_test` (hepsi çözülü → mesaj + çökmez; görülüp çözülmemiş → bulmaca gelir).
+- **Sınır:** `solved` #1003 ile başladı; ÖNCESİNDE görüp çözen oyuncular "çözülmemiş" sayılır ve taze bulmacalar bitince bir tur daha görür (rekor/seri etkilenmez). Bu oyuncunun 1000 görüleni zaten `solved`siz, yani ona da 1.1.8'de bulmacalar yeniden gelir.
+
+## Parça 264 — Hamle Avı ÇÖKMESİ: banka tükenince `clamp(0, -1)` (2 Aralık 2026, admin "Hatalar" sekmesi, taslak PR — 1.1.8 treni)
+
+- **Belirti:** admin → Hatalar, Android 1.1.7, 1 cihaz, 30 Kas 17:16: `ÇÖKME · Invalid argument(s): 0`; yığın `int.clamp ← _HamleAviScreenState._me ← build` (`hamle_avi_screen.dart`).
+- **Kök neden:** `_load` sözlük gelince YENİ bir `GameController` kuruyordu; onun state'i `createInitialState()` → `players: []`. `restore` yalnızca `_loadNext` bulmaca seçerse çağrılıyordu; banka tükenmişse (`hamleAviPickNext` → null → `exhausted`) erken `return` ediliyor, kontrolcü oyuncusuz kalıyor, ilk `build`te `_me` = `players[_ownerIdx.clamp(0, 0 - 1)]` → `ArgumentError(0)`. `initState`te aynı kurulum boş pozisyonla `restore` ediliyordu; `_load`daki ikinci kurulum bunu atlamıştı.
+- **Düzeltme:** `_load`daki yeni kontrolcü de `hamleAviPositionToState(_emptyPosition, …)` ile doldurulur (dinleyici ondan SONRA bağlanır). Web'de karşılığı yok (React ekranı `players[i]?.` ile `undefined` döndürüyordu; bkz. "JS'in bağışladığını Dart AFFETMEZ").
+- **Test:** `hamle_avi_screen_test.dart` → *"banka TÜKENMİŞSE çökmez"* (tek bulmacalık banka + o bulmaca `seen`de). Duyarlılık ölçüldü: düzeltme geri alınınca test aynı `ArgumentError: Invalid argument(s): 0` ile DÜŞÜYOR.
+- **Sınır:** "banka tükendi" yolunun sahada gerçekten bu cihazda mı tetiklendiği yığından kanıtlanamıyor (yığın yalnızca `_me`'ye kadar). Aynı çökmeyi üretebilecek BAŞKA bir yol: `_load` ile ilk kare arasında `_loadNext`'in hiç restore etmemesi — hepsi bu düzeltmeyle kapanıyor, çünkü kontrolcü artık hiçbir zaman oyuncusuz kalmıyor.
 ## Parça 263 — Hamle Avı çözülen bulmaca sayacı: port ikizi (27 Kasım 2026, ROADMAP #51 ön adımı, taslak PR — 1.1.8 treni)
 
 **Ne:** Hesaba bağlı `solved_ids` kümesinin istemci yarısı. `hamle_avi_store.dart`: `HamleAviLocal.solved` (eski kayıtta anahtar yok → boş), `save(solved:)`, `mergeWithServer(best, seen, solved)` küme birleşimi. `hamle_avi_api.dart`: `HamleAviServer.solved` (`solved_ids`), `report(best, seen, solved)` → `p_solved_ids`. `hamle_avi_screen.dart` `_finish`: bulunan bulmaca KİMLİĞİYLE kümeye eklenir (`hamleAviMergeSeen`), rapor üç alanla gider. Web ikizi: `HamleAvi.tsx` `finish` + `hamleAviStore.ts` + `hamleAviApi.ts`. `legal_modals.dart` Gizlilik §2/§5 + "Son güncelleme" 27 Kasım 2026 (web `LegalContent.tsx` ile aynı PR — `legal_text_test` web tarihini okuyor).

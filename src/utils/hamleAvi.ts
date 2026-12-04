@@ -86,15 +86,29 @@ export function isCorrect(net: number, pos: HamleAviPosition): boolean {
 
 // ── Görülenler ──────────────────────────────────────────────────────────────
 
-/** Görülmemiş pozisyonlardan rastgele biri; hepsi görüldüyse null (banka bitti). */
+/**
+ * Sıradaki bulmaca. ⚠ "Görüldü" ≠ "çözüldü" (2 Ara 2026): bir oyuncu 1000
+ * bulmacayı GÖRÜP az sayıda çözdüğünde "Hepsini çözdün!" çıkıyordu.
+ *  1. Hiç görülmemiş pozisyonlardan rastgele biri (görülenler tekrar çıkmaz).
+ *  2. Hepsi görüldüyse ÇÖZÜLMEMİŞlerden rastgele biri — `avoidId` (az önceki
+ *     bulmaca) başka aday varken seçilmez, yoksa aynı bulmaca arka arkaya gelir.
+ *  3. Hepsi ÇÖZÜLDÜYSE null (banka gerçekten bitti).
+ * Port ikizi: `hamleAviPickNext` (`util/hamle_avi.dart`).
+ */
 export function pickNext(
   bank: readonly HamleAviPosition[],
   seen: ReadonlySet<number>,
+  solved: ReadonlySet<number>,
   rand: () => number = Math.random,
+  avoidId?: number,
 ): HamleAviPosition | null {
-  const rest = bank.filter((p) => !seen.has(p.id));
-  if (rest.length === 0) return null;
-  return rest[Math.floor(rand() * rest.length)];
+  const fresh = bank.filter((p) => !seen.has(p.id));
+  if (fresh.length > 0) return fresh[Math.floor(rand() * fresh.length)];
+  const unsolved = bank.filter((p) => !solved.has(p.id));
+  if (unsolved.length === 0) return null;
+  const others = unsolved.filter((p) => p.id !== avoidId);
+  const pool = others.length > 0 ? others : unsolved;
+  return pool[Math.floor(rand() * pool.length)];
 }
 
 /** İki görülenler listesinin birleşimi (cihaz ↔ sunucu eşitlemesi). */
