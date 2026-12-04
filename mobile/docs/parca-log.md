@@ -25,6 +25,14 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 262 — Kaybeden misafire kayıt çağrısı + üyelik kutusu maddeleri (27 Kasım 2026, kullanıcı kararı, taslak PR — 1.1.8 treni)
+
+- **Neden:** 16 Kas ölçümü — oyun bitiren 5 yeni cihazın hepsi misafir, hiçbiri kaydolmadı; çağrı yalnız PUAN alan misafire çıkıyordu. Kullanıcı: *"3. adımı ölçümsüz doğrudan yapalım"* (ROADMAP "Reklam kesik…").
+- **Ne:** `FirstWinCelebrationId.misafirOyun` (`util/onboarding.dart`, web ikizi `onboarding.ts`) — puan almayan misafir cihaza ömür boyu BİR kez çağrı görür (AYNI `guestFirstPointsCelebrated` bayrağı, yeni depolama yok). `firstWinGuestIds` kümesi iki kimlik için CTA butonunu açar (`game_over_modal.dart`). `membership_perks_box.dart` iki madde web ile birlikte yeniden yazıldı.
+- **Kanıt:** `tutorial_parity_test` (metin/CTA/kimlik kümesi web'den okunur + karar tablosu), `setup_screen_test`, `flutter analyze` (yeni uyarı yok); web `verify-tutorial-script` + `tsc` yeşil. Cihaz: `TESTING.md` §38.
+- **Dikkat (28 Kas 2026 güncellendi):** web yarısı AYRI PR'la `main`'e girdi (#1006, `3ae31f6`; kullanıcı kararı: *"web'i ve portu ayırıp webi merge edelim"*) — web canlıda, uygulama 1.1.8'e kadar görmez. Bu PR artık YALNIZCA port; parite testi web kaynağını okuduğundan web `main`'de olmadan merge edilemezdi, şimdi olduğundan sorun yok. Karar notu: `docs/decisions/onboarding.md`.
+- **Aynı PR'a eklendi (28 Kas 2026, kullanıcı isteği): Hamle Avı kartının sağındaki `›` → "SIRA SENDE"nin yeşil oynat üçgeni.** Web: `TurnTriangle`a `inline={false}` (marjinsiz, `block`), `HamleAviButton.tsx` kullanıyor. Port: `TurnTriangleBox` (`live_games_tab.dart`, geometri `_TurnTrianglePainter`la TEK kaynak), `_HamleAviButonu` kullanıyor, anahtar `hamle-avi-ok`. Kapı: `relation_icon_parity_test` (geometri). Gerçek render 390 px (Playwright): üçgen kartın sağ iç kenarına oturuyor (sağ boşluk 17 px = `px-4` + 1 px kenarlık), dikeyde kartın tam ortasında. Cihazda DENENMEDİ → `TESTING.md` §38.
+
 ## Parça 261 — Son-raf joker balonu: port ikizi (25 Kasım 2026, kullanıcı isteği, taslak PR — 1.1.7 treni, #983'ün ÜSTÜNE istifli)
 
 **Ne:** Web'in yeni bağlamsal eğitim balonunun (`joker`: torba boş + sırası gelenin rafında joker → rafa çapalı "Tek veya çift jokerle bit, +25/50 puan bonus kazan. Ama dikkat, elinde kalırsa -10 puan yazar.") port ikizi. `util/onboarding.dart`: `OnboardingHintId.joker` (SIRAYA girmez — `onboardingHintOrder` aynı), `hasJokerEndgame`, `onboardingHintMs`/`onboardingHintJokerDuration` (7 sn), `OnboardingHintInput.jokerEndgame` (zorunlu alan), `pickOnboardingHint` en başta tur eşiklerine bakmadan karar verir. `OnboardingHintScheduler.onMoves(jokerEndgame:)`; `game_screen.dart` (sıra İNSANDA) + `online_game_screen.dart` (`s.current == _mySlot`) hesaplayıp geçiriyor; raf `HintAnchor` ile sarıldı, `_rackKey` DIŞINDA (rafa-bırak alanı değişmedi).
