@@ -96,6 +96,9 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
   const [remaining, setRemaining] = useState(HAMLE_AVI_SECONDS * 1000);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [dontShow, setDontShow] = useState(false);
+  // "Bir daha gösterme" işaretliyse tanıtım METNİ çıkmaz ama oyun da kendiliğinden BAŞLAMAZ:
+  // kısa Başla/Vazgeç kutusu çıkar (kullanıcı, 7 Aralık 2026 — girişe yanlış dokunuş süreyi yakıyordu).
+  const [introCompact, setIntroCompact] = useState(false);
   const [lastNet, setLastNet] = useState(0);
   const [note, setNote] = useState<{ text: string; type: 'ok' | 'err' | 'warn' | '' } | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -110,6 +113,9 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
   const posRef = useRef<HamleAviPosition | null>(null);
   const initialRef = useRef<GameState | null>(null);
   const solutionRef = useRef<BestMove | null>(null);
+  // Bulunamayan bulmacada doğru hamle tahtada SİLİK taşlarla gösterilir (kullanıcı, 7 Aralık 2026) —
+  // normal oyunda son hamlenin vurgulanması gibi; taslak taş DEĞİL, dokunulamaz ve rafı etkilemez.
+  const [hint, setHint] = useState<Record<string, { tile: TileModel; colorIndex: number }> | null>(null);
   // Ölçüm: her bulmaca için TEK sonuç olayı (bulundu/süre bitti/çıktı). Bkz. `logHamleAviEvent`.
   const loggedRef = useRef<Set<number>>(new Set());
   const remainingRef = useRef(HAMLE_AVI_SECONDS * 1000);
@@ -181,14 +187,16 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     const st = positionToState(pos, playerName);
     initialRef.current = st;
     solutionRef.current = null;
+    setHint(null);
     boardZoom.reset();
     dispatch({ type: 'RESUME_SAVED', state: st });
     setNote(null);
     setRemaining(HAMLE_AVI_SECONDS * 1000);
-    if (skipIntro || loadHamleAvi().introHidden) {
+    if (skipIntro) {
       endsAt.current = Date.now() + HAMLE_AVI_SECONDS * 1000;
       setPhase('play');
     } else {
+      setIntroCompact(!!loadHamleAvi().introHidden);
       setPhase('intro');
     }
   };
@@ -239,6 +247,12 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
         const init = initialRef.current;
         window.setTimeout(() => {
           solutionRef.current ??= findBestNetMove(init);
+          const sol = solutionRef.current;
+          if (!sol) return;
+          const colorIndex = init.players[init.current].colorIndex;
+          const h: Record<string, { tile: TileModel; colorIndex: number }> = {};
+          for (const p of sol.move.placements) h[key(p.r, p.c)] = { tile: p.tile, colorIndex };
+          setHint(h);
         }, 50);
       }
       // Çözülen kümesine bu bulmaca KİMLİĞİYLE eklenir (ROADMAP #51 ön adımı): aynı bulmaca iki kez
@@ -566,7 +580,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     setPhase('play');
   };
 
-  /** Süre bitti → "Kapat": doğru hamle tahtaya taslak taşlar olarak yerleştirilir (kullanıcı, 3 Kasım 2026). */
+  /** Süre bitti → "Kapat": oyuncunun taslakları temizlenir, doğru hamle silik taşlarla zaten tahtada (`hint`). */
   const showSolution = () => {
     const init = initialRef.current;
     if (!init) return;
@@ -574,18 +588,10 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     const sol = solutionRef.current;
     dispatch({ type: 'RESUME_SAVED', state: init });
     if (sol) {
-      // `PLACE_TILE` rafın O ANKİ sırasına bakar: yerleştirilen taş rafından çıkınca indeksler kayar.
-      const rack = [...init.players[init.current].rack];
-      for (const p of sol.move.placements) {
-        const idx = rack.findIndex((t) => (p.tile.wild ? t.letter === '?' : t.letter === p.tile.letter));
-        if (idx < 0) continue;
-        rack.splice(idx, 1);
-        dispatch(
-          p.tile.wild
-            ? { type: 'PLACE_TILE', r: p.r, c: p.c, rackIndex: idx, wildLetter: p.tile.wildLetter }
-            : { type: 'PLACE_TILE', r: p.r, c: p.c, rackIndex: idx },
-        );
-      }
+      const colorIndex = init.players[init.current].colorIndex;
+      const h: Record<string, { tile: TileModel; colorIndex: number }> = {};
+      for (const p of sol.move.placements) h[key(p.r, p.c)] = { tile: p.tile, colorIndex };
+      setHint(h);
       // Tahtadaki "+N" etiketi HAM puanı gösterir; mesaj NET (vergi dahil) toplamı yazar —
       // anahtar net puandır (kullanıcı, 3 Kasım 2026: "vergi dahil toplam N puan").
       setNote({ text: `Doğru hamle: ${sol.move.word} — vergi dahil toplam ${sol.net} puan`, type: 'ok' });
@@ -705,6 +711,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
             moveStatus={moveStatus}
             onOpenHistory={() => {}}
             hideFooter
+            hintTiles={phase === 'missed' || phase === 'review' ? hint : null}
             tileLifted={ghost !== null}
             dragOverKey={dragOverKey}
             dragOverValid={ghost ? hedefUygun(dragOverKey, ghost.source) : false}
@@ -819,19 +826,23 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
         // ✕ / Escape / dışarı tıklama = Vazgeç; o bulmaca görülmüş SAYILMAZ (yakılmasın).
         <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🎯</span>Hamle Avı</span>} onClose={leaveIntro}>
           <div data-hamle-avi-intro="">
-            <p className="text-sm text-text font-sans leading-relaxed m-0 mb-2">
+            <p className={`text-sm text-text font-sans leading-relaxed m-0 ${introCompact ? 'mb-3' : 'mb-2'}`}>
               <b>{HAMLE_AVI_SECONDS / 60} dakika</b> içinde elindeki harflerle oynanabilecek{' '}
               <b>en yüksek puanlı hamleyi</b> bul.
             </p>
-            <ul className="text-xs text-muted font-sans mb-3" style={{ listStyle: 'disc', paddingLeft: 18 }}>
-              {HAMLE_AVI_INTRO_POINTS.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-            <label className="flex items-center gap-2 text-xs font-sans mb-3">
-              <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} style={{ width: 16, height: 16 }} />
-              Bir daha gösterme
-            </label>
+            {!introCompact && (
+              <>
+                <ul className="text-xs text-muted font-sans mb-3" style={{ listStyle: 'disc', paddingLeft: 18 }}>
+                  {HAMLE_AVI_INTRO_POINTS.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                <label className="flex items-center gap-2 text-xs font-sans mb-3">
+                  <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} style={{ width: 16, height: 16 }} />
+                  Bir daha gösterme
+                </label>
+              </>
+            )}
             <div className="flex gap-2">
               <button
                 onClick={leaveIntro}
