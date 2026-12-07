@@ -482,7 +482,9 @@ notu). Daha eskisi burada görünmez.
 • Küçük görünüm düzeltmeleri.
 ```
 - ✅ **Play YAYINDA — 7 Ara 2026 12:31 TSİ (Console → Submission 30 ekran görüntüsünden OKUNDU, 12:43):** Status **Published**; gönderimden 29 dk.
-- **BEKLEYEN:** iOS inceleme sonucu (Waiting for Review); Apple onaylayınca kullanıcı elle yayınlar. ⚠ Play iOS'tan ÖNCE yayında: SÜRÜM SENKRONU (aynı gün) için iOS'u aynı gün yayınlamak gerekir. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
+- ✅ **iOS YAYINDA — 7 Ara 2026 23:41 (ASC saati = TSİ; ASC → History ekran görüntüsünden OKUNDU, 23:42):** Waiting for Review 11:55 → **In Review 21:48** → **Pending Developer Release 22:59** (Apple) → Processing for Distribution 23:41 → **Ready for Distribution 23:41** (`destek@`, kullanıcı elle yayınladı). Gönderimden onaya ~11 sa. **1.1.8 İKİ MAĞAZADA YAYINDA, AYNI GÜN** (Play 12:31 · iOS 23:41; SÜRÜM SENKRONU sağlandı). Apple'ın "review completed" e-postası 22:10'da gelmişti; ASC'nin sol listesi ve sürüm sayfası saatlerce "In Review" gösterdi (durum etiketi gecikmesi — kullanıcı tarayıcı yenilemeyle çözemedi, sonunda "Release This Version" düştü). ⚠ **Tuzak:** App Store sayfasındaki "TestFlight version 1.1.8 is installed" kutusu YAYIN kanıtı DEĞİL; yayın göstergesi "What's New"in sürüm numarası.
+- ⚠ **Apple 1.1.8'i ONAYLADI → o numaraya yeni build alınmaz (`90186`):** `main`'e giren İLK mobil iş sürümü **1.1.9**'a yükseltmeli (`appVersion` + `pubspec` birlikte).
+- **BEKLEYEN:** yok (sürüm kapandı). Sıradaki tren kesimi: kullanıcı belirler. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
 - **Bulgu bildirilmedi:** TestFlight turu temiz mi, yoksa bulgu 1.1.9'a mı — kullanıcıdan netleşecek.
 
 ## 1.1.7 — KESİM (26 Kasım 2026)
