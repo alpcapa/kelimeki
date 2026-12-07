@@ -1806,7 +1806,7 @@ Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği + **gör�
 
 ## 11. Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a))
 
-> Mobil port ikizi: `mobile/TESTING.md` §38. Otomatik kapsam YOK (iki hesap + gerçek oyun gerekir).
+> Mobil port ikizi: `mobile/TESTING.md` §40. Otomatik kapsam YOK (iki hesap + gerçek oyun gerekir).
 
 ✅ **Web CANLIDA DOĞRULANDI (27 Kas 2026, kullanıcı: *"Test ettim, doğru çıktı"*; `kelimeki.com` sha `a884f57`).** Madde madde hangilerinin koşulduğu bildirilmedi; bildirilirse buraya işlenir. Port yarısı (§38) henüz yayında değil.
 

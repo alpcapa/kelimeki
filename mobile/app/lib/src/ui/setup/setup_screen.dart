@@ -2177,7 +2177,8 @@ class _HamleAviButonu extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text('›', style: TextStyle(color: kMuted, fontSize: 18)),
+                    TurnTriangleBox(
+                        key: ValueKey('hamle-avi-ok'), color: kGreen),
                   ],
                 ),
               ),

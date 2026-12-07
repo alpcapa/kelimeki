@@ -25,6 +25,16 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
+
+**Ne:** Web'in `GameHistoryModal` düzeltmesinin (aynı gün, `main`'de) port ikizi. `game_history_modal.dart`: yeni `_isOwnerRow(e)` — kendi kartımda `currentUserId` (bilinmiyorsa eski gevşek davranış), başkasının kartında `widget.userId`. Satır vurgusu, "Hamleler" kutuları ve güncel ad ikamesi artık bundan beslenir; önceden `widget.isMe &&` yüzünden başkasının kartında hep −1'di (hamle penceresi yalnızca TOPLAM kutusu). `_fallbackPlayers` web'le aynı: "Sen" yalnızca kendi geçmişimde, başkasının kartında satır hedefin oyunuysa onun adı, değilse nötr "Oyuncu" (eskiden hedefin adı başkasının skoruna yapışıyordu). `_EntryCard`a `selfView` alanı.
+
+**Bilinçli sınır (kullanıcı kararı, 27 Kas):** Favoriler'de sahibi başkası olan oyunda koltuk bulunamaz (`GamePlayerSnapshot`ta kullanıcı kimliği yok) → −1 KALIR. İsimle eşleme ve `players`a `user_id` yazan sunucu değişikliği YAPILMAYACAK.
+
+**Kanıt:** `game_history_test.dart` → "başkasının kartı (ROADMAP #49 a)": hedefin oyununda güncel ad, Favoriler'deki başkasının oyununda dondurulmuş ad; tam `flutter test` 1332/1332.
+
+**Doğrulama sınırı:** gerçek iki hesapla cihazda → `mobile/TESTING.md` §40.
+
 ## Parça 265 — Hamle Avı: "Hepsini çözdün" yalnızca hepsi ÇÖZÜLÜNCE; çözülmeyenler geri gelir (3 Aralık 2026, kullanıcı, #1003'ün ÜSTÜNE istifli — 1.1.8 treni)
 
 - **Belirti (kullanıcı ekran görüntüsü, Android, rekor 12):** *"Hepsini çözdün! Şimdilik tüm bulmacaları gördün"*. Bulmaca ekrana geldiği an `seen`e giriyor ve bir daha seçilmiyordu; 1000 bulmaca GÖRÜLÜNCE (çoğu çözülmeden) banka "bitiyordu". Parça 264'ün çökmesi de aynı yoldan tetiklenmişti.
@@ -40,6 +50,7 @@
 - **Düzeltme:** `_load`daki yeni kontrolcü de `hamleAviPositionToState(_emptyPosition, …)` ile doldurulur (dinleyici ondan SONRA bağlanır). Web'de karşılığı yok (React ekranı `players[i]?.` ile `undefined` döndürüyordu; bkz. "JS'in bağışladığını Dart AFFETMEZ").
 - **Test:** `hamle_avi_screen_test.dart` → *"banka TÜKENMİŞSE çökmez"* (tek bulmacalık banka + o bulmaca `seen`de). Duyarlılık ölçüldü: düzeltme geri alınınca test aynı `ArgumentError: Invalid argument(s): 0` ile DÜŞÜYOR.
 - **Sınır:** "banka tükendi" yolunun sahada gerçekten bu cihazda mı tetiklendiği yığından kanıtlanamıyor (yığın yalnızca `_me`'ye kadar). Aynı çökmeyi üretebilecek BAŞKA bir yol: `_load` ile ilk kare arasında `_loadNext`'in hiç restore etmemesi — hepsi bu düzeltmeyle kapanıyor, çünkü kontrolcü artık hiçbir zaman oyuncusuz kalmıyor.
+
 ## Parça 263 — Hamle Avı çözülen bulmaca sayacı: port ikizi (27 Kasım 2026, ROADMAP #51 ön adımı, taslak PR — 1.1.8 treni)
 
 **Ne:** Hesaba bağlı `solved_ids` kümesinin istemci yarısı. `hamle_avi_store.dart`: `HamleAviLocal.solved` (eski kayıtta anahtar yok → boş), `save(solved:)`, `mergeWithServer(best, seen, solved)` küme birleşimi. `hamle_avi_api.dart`: `HamleAviServer.solved` (`solved_ids`), `report(best, seen, solved)` → `p_solved_ids`. `hamle_avi_screen.dart` `_finish`: bulunan bulmaca KİMLİĞİYLE kümeye eklenir (`hamleAviMergeSeen`), rapor üç alanla gider. Web ikizi: `HamleAvi.tsx` `finish` + `hamleAviStore.ts` + `hamleAviApi.ts`. `legal_modals.dart` Gizlilik §2/§5 + "Son güncelleme" 27 Kasım 2026 (web `LegalContent.tsx` ile aynı PR — `legal_text_test` web tarihini okuyor).
@@ -52,15 +63,13 @@
 
 **Doğrulama sınırı:** gerçek hesapla sunucuya yazılıp yazılmadığı yalnızca cihazda → `mobile/TESTING.md` §39. **Bilinçli eksik:** liste/sıralama/sekme YOK (tetik 40-50 rekor sahibi, ROADMAP #51).
 
-## Parça 262 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
+## Parça 262 — Kaybeden misafire kayıt çağrısı + üyelik kutusu maddeleri (27 Kasım 2026, kullanıcı kararı, taslak PR — 1.1.8 treni)
 
-**Ne:** Web'in `GameHistoryModal` düzeltmesinin (aynı gün, `main`'de) port ikizi. `game_history_modal.dart`: yeni `_isOwnerRow(e)` — kendi kartımda `currentUserId` (bilinmiyorsa eski gevşek davranış), başkasının kartında `widget.userId`. Satır vurgusu, "Hamleler" kutuları ve güncel ad ikamesi artık bundan beslenir; önceden `widget.isMe &&` yüzünden başkasının kartında hep −1'di (hamle penceresi yalnızca TOPLAM kutusu). `_fallbackPlayers` web'le aynı: "Sen" yalnızca kendi geçmişimde, başkasının kartında satır hedefin oyunuysa onun adı, değilse nötr "Oyuncu" (eskiden hedefin adı başkasının skoruna yapışıyordu). `_EntryCard`a `selfView` alanı.
-
-**Bilinçli sınır (kullanıcı kararı, 27 Kas):** Favoriler'de sahibi başkası olan oyunda koltuk bulunamaz (`GamePlayerSnapshot`ta kullanıcı kimliği yok) → −1 KALIR. İsimle eşleme ve `players`a `user_id` yazan sunucu değişikliği YAPILMAYACAK.
-
-**Kanıt:** `game_history_test.dart` → "başkasının kartı (ROADMAP #49 a)": hedefin oyununda güncel ad, Favoriler'deki başkasının oyununda dondurulmuş ad; tam `flutter test` 1332/1332.
-
-**Doğrulama sınırı:** gerçek iki hesapla cihazda → `mobile/TESTING.md` §38.
+- **Neden:** 16 Kas ölçümü — oyun bitiren 5 yeni cihazın hepsi misafir, hiçbiri kaydolmadı; çağrı yalnız PUAN alan misafire çıkıyordu. Kullanıcı: *"3. adımı ölçümsüz doğrudan yapalım"* (ROADMAP "Reklam kesik…").
+- **Ne:** `FirstWinCelebrationId.misafirOyun` (`util/onboarding.dart`, web ikizi `onboarding.ts`) — puan almayan misafir cihaza ömür boyu BİR kez çağrı görür (AYNI `guestFirstPointsCelebrated` bayrağı, yeni depolama yok). `firstWinGuestIds` kümesi iki kimlik için CTA butonunu açar (`game_over_modal.dart`). `membership_perks_box.dart` iki madde web ile birlikte yeniden yazıldı.
+- **Kanıt:** `tutorial_parity_test` (metin/CTA/kimlik kümesi web'den okunur + karar tablosu), `setup_screen_test`, `flutter analyze` (yeni uyarı yok); web `verify-tutorial-script` + `tsc` yeşil. Cihaz: `TESTING.md` §38.
+- **Dikkat (28 Kas 2026 güncellendi):** web yarısı AYRI PR'la `main`'e girdi (#1006, `3ae31f6`; kullanıcı kararı: *"web'i ve portu ayırıp webi merge edelim"*) — web canlıda, uygulama 1.1.8'e kadar görmez. Bu PR artık YALNIZCA port; parite testi web kaynağını okuduğundan web `main`'de olmadan merge edilemezdi, şimdi olduğundan sorun yok. Karar notu: `docs/decisions/onboarding.md`.
+- **Aynı PR'a eklendi (28 Kas 2026, kullanıcı isteği): Hamle Avı kartının sağındaki `›` → "SIRA SENDE"nin yeşil oynat üçgeni.** Web: `TurnTriangle`a `inline={false}` (marjinsiz, `block`), `HamleAviButton.tsx` kullanıyor. Port: `TurnTriangleBox` (`live_games_tab.dart`, geometri `_TurnTrianglePainter`la TEK kaynak), `_HamleAviButonu` kullanıyor, anahtar `hamle-avi-ok`. Kapı: `relation_icon_parity_test` (geometri). Gerçek render 390 px (Playwright): üçgen kartın sağ iç kenarına oturuyor (sağ boşluk 17 px = `px-4` + 1 px kenarlık), dikeyde kartın tam ortasında. Cihazda DENENMEDİ → `TESTING.md` §38.
 
 ## Parça 261 — Son-raf joker balonu: port ikizi (25 Kasım 2026, kullanıcı isteği, taslak PR — 1.1.7 treni, #983'ün ÜSTÜNE istifli)
 
