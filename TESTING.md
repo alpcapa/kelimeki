@@ -1782,6 +1782,8 @@ Kayıt: `docs/decisions/live-game.md` → "Sahte 'Sıra sende değil.'" ve
 Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği + **görüldü ≠ çözüldü: çözülmemişler geri gelir, "Hepsini çözdün" yalnızca hepsi ÇÖZÜLÜNCE**). Aşağısı elle:
 
 - [ ] Setup (her görünümde: misafir formu, girişli liste, misafirin devam eden oyunu, Arkadaşınla sekmesi): en üstte geniş "Hamle Avı" satırı (🎯, "3 dk · en iyi hamleyi bul", "YENİ" balonu) + "Ya da bir oyun kur" ayırıcısı; Zorluk seçicisinin yanında DEĞİL.
+- [ ] "Bir daha gösterme" işaretliyken Hamle Avı'na girince oyun KENDİLİĞİNDEN başlamaz: tek cümle + Vazgeç/Başla kutusu çıkar, süre 3:00'da durur (7 Ara 2026).
+- [ ] Süre bitince doğru hamle tahtada SİLİK taşlarla görünür (sonuç penceresinin arkasında ve Kapat'tan sonra), dokunuşlar hücreye geçer, raf bozulmaz.
 - [ ] "YENİ" balonu HEP görünür (Hamle Avı'na girip çıkınca da kalkmaz).
 - [ ] İlk giriş: pozisyon tahtanın ÜSTÜNDE tanıtım balonu, süre 3:00'da DURUR; "Başla" ile sayım başlar. "Bir daha gösterme" işaretliyse sonraki girişte balon çıkmaz.
 - [ ] Doğru (en yüksek net puanlı) hamle → "Tebrikler", Seri +1; daha düşük geçerli hamle → "N puan aldın — daha iyisi var", pozisyon sıfırlanır, süre SÜRER.
