@@ -471,7 +471,8 @@ notu). Daha eskisi burada görünmez.
 - **Web (kelimeki.com):** `src/` değişti, Vercel derlemesi beklenir; canlı sha **doğrulanmadı** (`curl` 403 verdi).
 - 📧 **ASC'de build 1029 GÖRÜLDÜ (7 Ara 11:48, Apple e-postası, ekran görüntüsünden OKUNDU):** *"delivery was successful"* + yalnızca ITMS-90725 (iOS 26.5 SDK uyarısı = ROADMAP #50, Nisan 2027). TestFlight'a güncelleme geldi, kullanıcı cihazda sürümü DOĞRULADI (teşhis satırı 1.1.8). Cihaz turu bulgusu bildirilmedi.
 - 🍎 **iOS GÖNDERİLDİ — 7 Ara 2026 11:55 (ASC saati = TSİ):** `iOS App 1.1.8 (1029)` → **Waiting for Review**, Submission ID `f75cf24c-00a1-4830-a244-8dfd426a2c42`, Submitted By Alp Reşat Çapa (ASC → Distribution → App Review ekran görüntüsünden OKUNDU). Aynı gün kesim → gönderim. ⚠ Girilen What's New metni bildirilmedi; bildirilince AS-BUILT yazılır.
-- **BEKLEYEN:** Play Console'a `.aab` yükleme + gönderim HENÜZ yapılmadı (iki mağaza aynı gün yayına — SÜRÜM SENKRONU). Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
+- 🤖 **Play GÖNDERİLDİ — 7 Ara 2026 12:02 (Console, TSİ):** Production · **1.1.8 (1029) · Start full rollout** · **Submission ID 30** · **In review** (Console → Submission 30 ekran görüntüsünden OKUNDU; **Console paketi "1.1.8 (1029)" diye gösteriyor → versionCode Console'dan doğrulandı**). `.aab` = `mobile-latest` 08:17 UTC (65.513.554 bayt). Manifest ayrıca indirilip okunmadı. ⚠ Girilen Play sürüm notu bildirilmedi.
+- **BEKLEYEN:** iki mağazada inceleme sonucu (iOS Waiting for Review · Play In review); yayın kararı kullanıcıda. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
 - **Bulgu bildirilmedi:** TestFlight turu temiz mi, yoksa bulgu 1.1.9'a mı — kullanıcıdan netleşecek.
 
 ## 1.1.7 — KESİM (26 Kasım 2026)
