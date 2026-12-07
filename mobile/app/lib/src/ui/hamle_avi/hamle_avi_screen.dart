@@ -164,6 +164,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
   HamleAviPosition? _pos;
   GameState? _initial;
   HamleAviBestMove? _solution;
+
+  /// Bulunamayan bulmacada doğru hamle tahtada SİLİK taşlarla gösterilir
+  /// (web `hint`, 7 Aralık 2026); taslak taş DEĞİL, dokunulamaz.
+  Map<String, Tile>? _hint;
+  int _hintColor = 0;
   final Set<int> _logged = {};
   Set<int> _seen = {};
   late final Random _rng = widget.rng ?? Random();
@@ -292,6 +297,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     final st = hamleAviPositionToState(pos, widget.playerName);
     _initial = st;
     _solution = null;
+    _hint = null;
     // Yeni bulmaca ESKİ bulmacadan kalan bir sürüklemeyi (hayalet/gizli raf
     // taşı) ASLA taşımaz — cihazda görülen "asılı harf" (4 Kas 2026).
     _clearGesture();
@@ -299,7 +305,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     _controller.restore(st);
     _note = null;
     _remainingMs = kHamleAviSeconds * 1000;
-    if (skipIntro || widget.store.load().introHidden) {
+    if (skipIntro) {
       _startClock();
       _setPhase(HamleAviPhase.play);
     } else {
@@ -418,6 +424,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
       Timer(const Duration(milliseconds: 50), () {
         if (_alive && _words != null) {
           _solution ??= hamleAviFindBestNetMove(init, _words!);
+          _setHintFrom(init, _solution);
         }
       });
     }
@@ -909,6 +916,9 @@ class _HamleAviScreenState extends State<HamleAviScreen>
   // ── Tanıtım penceresi ──────────────────────────────────────────────────
   Future<void> _showIntro() async {
     var dontShow = false;
+    // "Bir daha gösterme" işaretliyse metin çıkmaz ama oyun da kendiliğinden
+    // BAŞLAMAZ: kısa Başla/Vazgeç kutusu (web `introCompact`, 7 Aralık 2026).
+    final compact = widget.store.load().introHidden;
     final start = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -937,35 +947,37 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                         style: TextStyle(fontWeight: FontWeight.bold)),
                     const TextSpan(text: ' bul.'),
                   ])),
-              const SizedBox(height: 8),
-              for (final t in kHamleAviIntroPoints)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: 2),
-                  child: Text('•  $t',
-                      style: const TextStyle(
-                          fontSize: 12,
-                          color: kMuted,
-                          fontFamily: 'SpaceGrotesk')),
-                ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => setLocal(() => dontShow = !dontShow),
-                child: Row(children: [
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Checkbox(
-                        value: dontShow,
-                        onChanged: (v) =>
-                            setLocal(() => dontShow = v ?? false)),
+              if (!compact) ...[
+                const SizedBox(height: 8),
+                for (final t in kHamleAviIntroPoints)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 2),
+                    child: Text('•  $t',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            color: kMuted,
+                            fontFamily: 'SpaceGrotesk')),
                   ),
-                  const SizedBox(width: 8),
-                  const Text('Bir daha gösterme',
-                      style:
-                          TextStyle(fontSize: 12, fontFamily: 'SpaceGrotesk')),
-                ]),
-              ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setLocal(() => dontShow = !dontShow),
+                  child: Row(children: [
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Checkbox(
+                          value: dontShow,
+                          onChanged: (v) =>
+                              setLocal(() => dontShow = v ?? false)),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text('Bir daha gösterme',
+                        style: TextStyle(
+                            fontSize: 12, fontFamily: 'SpaceGrotesk')),
+                  ]),
+                ),
+              ],
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(
@@ -1104,7 +1116,18 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     }
   }
 
-  /// Süre bitti → "Kapat": doğru hamle tahtaya taslak taşlar olarak yerleştirilir.
+  void _setHintFrom(GameState init, HamleAviBestMove? sol) {
+    if (sol == null || !mounted) return;
+    setState(() {
+      _hintColor = init.players[init.current].colorIndex;
+      _hint = {
+        for (final p in sol.move.placements) cellKey(p.r, p.c): p.tile,
+      };
+    });
+  }
+
+  /// Süre bitti → "Kapat": oyuncunun taslakları temizlenir, doğru hamle
+  /// silik taşlarla zaten tahtada (`_hint`) — web `showSolution`.
   void _showSolution() {
     final init = _initial;
     if (init == null || _words == null) return;
@@ -1112,18 +1135,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     final sol = _solution;
     _controller.restore(init);
     if (sol != null) {
-      // `PlaceTileAction` rafın O ANKİ sırasına bakar: taş çıkınca indeksler kayar.
-      final rack = [...init.players[init.current].rack];
-      for (final p in sol.move.placements) {
-        final idx = rack.indexWhere(
-            (t) => p.tile.wild ? t.letter == '?' : t.letter == p.tile.letter);
-        if (idx < 0) continue;
-        rack.removeAt(idx);
-        _controller.dispatch(p.tile.wild
-            ? PlaceTileAction(
-                r: p.r, c: p.c, rackIndex: idx, wildLetter: p.tile.wildLetter)
-            : PlaceTileAction(r: p.r, c: p.c, rackIndex: idx));
-      }
+      _setHintFrom(init, sol);
       // Tahtadaki "+N" HAM puanı gösterir; mesaj NET (vergi dahil) toplamı yazar.
       _note = (
         text:
@@ -1467,6 +1479,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                                   child: BoardWidget(
                                     state: state,
                                     hideFooter: true,
+                                    hintTiles: _phase == HamleAviPhase.missed ||
+                                            _phase == HamleAviPhase.review
+                                        ? _hint
+                                        : null,
+                                    hintColorIndex: _hintColor,
                                     dragListenable: _dragNotifier,
                                     moveOverlay: moveStatus == null
                                         ? null

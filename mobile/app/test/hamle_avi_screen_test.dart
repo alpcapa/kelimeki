@@ -73,7 +73,8 @@ Future<({bool Function() exited, _FakeGateway gw, HamleAviStore store})>
         {int best = 0,
         bool introHidden = false,
         List<int> seen = const [],
-        List<int> solved = const []}) async {
+        List<int> solved = const [],
+        bool startIntro = true}) async {
   await setPhoneViewSize(tester, const Size(390, 844));
   SharedPreferences.setMockInitialValues({
     if (best > 0 || introHidden || seen.isNotEmpty || solved.isNotEmpty)
@@ -106,6 +107,13 @@ Future<({bool Function() exited, _FakeGateway gw, HamleAviStore store})>
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
+  }
+  // "Bir daha gösterme" işaretliyken de oyun KENDİLİĞİNDEN başlamaz: kısa
+  // Başla/Vazgeç kutusu çıkar (7 Aralık 2026). Çoğu test oyunu başlatır.
+  if (introHidden && startIntro && find.text('BAŞLA').evaluate().isNotEmpty) {
+    await tester.tap(find.text('BAŞLA'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
   }
   return (exited: () => exited, gw: gw, store: store);
 }
@@ -159,6 +167,28 @@ void main() {
     expect(h.exited(), isTrue);
     expect(h.store.load().seen, isEmpty,
         reason: 'vazgeçilen bulmaca görülenlerden çıkarılmalı');
+  });
+
+  testWidgets(
+      '"Bir daha gösterme" işaretliyse oyun KENDİLİĞİNDEN başlamaz: Başla/Vazgeç',
+      (tester) async {
+    final pos = bank.first;
+    final h =
+        await pumpScreen(tester, pos, introHidden: true, startIntro: false);
+    // Kısa kutu: maddeler ve onay kutusu YOK, iki düğme VAR; süre durur.
+    expect(find.text('BAŞLA'), findsOneWidget);
+    expect(find.text('VAZGEÇ'), findsOneWidget);
+    expect(find.text('Bir daha gösterme'), findsNothing);
+    expect(find.textContaining(kHamleAviIntroPoints.first), findsNothing);
+    expect(find.text('3:00'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('3:00'), findsOneWidget,
+        reason: 'süre Başla\'ya kadar durur');
+    await tester.tap(find.text('VAZGEÇ'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(h.exited(), isTrue);
+    expect(h.store.load().seen, isEmpty, reason: 'vazgeçilen bulmaca yanmaz');
   });
 
   testWidgets('doğru hamle → Tebrikler, seri 1, rekor yazılır', (tester) async {
@@ -218,6 +248,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('hamle-avi-sonraki')), findsOneWidget);
     expect(find.textContaining('Doğru hamle: '), findsOneWidget);
+    // Doğru hamle SİLİK taşlarla tahtada (taslak değil): her yerleşim hücresinde TileWidget var.
+    final sol =
+        hamleAviFindBestNetMove(hamleAviPositionToState(pos, 'Sen'), words)!;
+    for (final p in sol.move.placements) {
+      expect(
+          find.descendant(
+              of: find.byKey(ValueKey('cell-${p.r}-${p.c}')),
+              matching: find.byType(Opacity)),
+          findsWidgets);
+    }
     expect(find.textContaining('vergi dahil toplam ${pos.k} puan'),
         findsOneWidget);
     await tester

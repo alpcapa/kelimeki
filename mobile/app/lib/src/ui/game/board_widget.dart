@@ -189,6 +189,13 @@ class BoardWidget extends StatelessWidget {
   /// Parça 23, `DashedBorderPainter`'ı ekran katmanı da kullanıyor).
   final String? dragHiddenKey;
 
+  /// Hamle Avı: bulunamayan doğru hamlenin taşları (hücre anahtarı → taş),
+  /// boş hücrelerde SİLİK çizilir; dokunuşlar hücreye geçer (web `hintTiles`).
+  final Map<String, Tile>? hintTiles;
+
+  /// `hintTiles` taşlarının oyuncu rengi (web: `colorIndex`).
+  final int hintColorIndex;
+
   /// Verildiğinde, YERLEŞTİRİLMİŞ taş taşıyan hücreler GestureDetector
   /// yerine Listener olur — dokunuş/sürükleme ayrımını ekran katmanının
   /// pointer akışı yapar (web Tile onPointerDown zinciri). Boş/tahta
@@ -428,6 +435,8 @@ class BoardWidget extends StatelessWidget {
     this.moveOverlay,
     this.compact = false,
     this.dragHiddenKey,
+    this.hintTiles,
+    this.hintColorIndex = 0,
     this.onTilePointerDown,
     this.onTilePointerMove,
     this.onTilePointerUp,
@@ -1244,7 +1253,25 @@ class BoardWidget extends StatelessWidget {
     Widget? content;
     Widget Function(Widget? child)? cellBox;
 
-    if (boardTile != null) {
+    final hintMap = hintTiles;
+    final Tile? hint =
+        (boardTile == null && placedTile == null && hintMap != null)
+            ? hintMap[k]
+            : null;
+    if (hint != null) {
+      content = IgnorePointer(
+        child: Opacity(
+          opacity: 0.45,
+          child: TileWidget(
+            tile: hint,
+            variant: TileVariant.board,
+            compact: compact,
+            boardGridWidth: gridWidth,
+            color: _colorOfIndex(hintColorIndex),
+          ),
+        ),
+      );
+    } else if (boardTile != null) {
       final tileColor = boardTile.owner != null
           ? _colorOfIndex(boardTile.owner!)
           : currentColor;
