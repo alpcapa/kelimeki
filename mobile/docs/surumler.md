@@ -481,7 +481,7 @@ notu). Daha eskisi burada görünmez.
 • Misafir oyunculara kayıt daveti ve üyelik kutusu eklendi.
 • Küçük görünüm düzeltmeleri.
 ```
-- ✅ **Play YAYINDA — 7 Ara 2026 (kullanıcı bildirdi: "Play onaylandı, yayında"; Console ekranı görülmedi, saat bildirilmedi):** Submission 30 → Published.
+- ✅ **Play YAYINDA — 7 Ara 2026 12:31 TSİ (Console → Submission 30 ekran görüntüsünden OKUNDU, 12:43):** Status **Published**; gönderimden 29 dk.
 - **BEKLEYEN:** iOS inceleme sonucu (Waiting for Review); Apple onaylayınca kullanıcı elle yayınlar. ⚠ Play iOS'tan ÖNCE yayında: SÜRÜM SENKRONU (aynı gün) için iOS'u aynı gün yayınlamak gerekir. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
 - **Bulgu bildirilmedi:** TestFlight turu temiz mi, yoksa bulgu 1.1.9'a mı — kullanıcıdan netleşecek.
 
