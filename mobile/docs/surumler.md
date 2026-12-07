@@ -470,8 +470,17 @@ notu). Daha eskisi burada görünmez.
 - **`mobile-latest` ezildi** (paket = `43d5817`, versionCode **1029**; `.aab` indirilip DOĞRULANMADI).
 - **Web (kelimeki.com):** `src/` değişti, Vercel derlemesi beklenir; canlı sha **doğrulanmadı** (`curl` 403 verdi).
 - 📧 **ASC'de build 1029 GÖRÜLDÜ (7 Ara 11:48, Apple e-postası, ekran görüntüsünden OKUNDU):** *"delivery was successful"* + yalnızca ITMS-90725 (iOS 26.5 SDK uyarısı = ROADMAP #50, Nisan 2027). TestFlight'a güncelleme geldi, kullanıcı cihazda sürümü DOĞRULADI (teşhis satırı 1.1.8). Cihaz turu bulgusu bildirilmedi.
-- 🍎 **iOS GÖNDERİLDİ — 7 Ara 2026 11:55 (ASC saati = TSİ):** `iOS App 1.1.8 (1029)` → **Waiting for Review**, Submission ID `f75cf24c-00a1-4830-a244-8dfd426a2c42`, Submitted By Alp Reşat Çapa (ASC → Distribution → App Review ekran görüntüsünden OKUNDU). Aynı gün kesim → gönderim. What's New girildi (kullanıcı, 7 Ara: "1.1.8 notları girildi"); ⚠ metnin kendisi bildirilmedi.
-- 🤖 **Play GÖNDERİLDİ — 7 Ara 2026 12:02 (Console, TSİ):** Production · **1.1.8 (1029) · Start full rollout** · **Submission ID 30** · **In review** (Console → Submission 30 ekran görüntüsünden OKUNDU; **Console paketi "1.1.8 (1029)" diye gösteriyor → versionCode Console'dan doğrulandı**). `.aab` = `mobile-latest` 08:17 UTC (65.513.554 bayt). Manifest ayrıca indirilip okunmadı. Play sürüm notu girildi (kullanıcı beyanı); ⚠ metin bildirilmedi.
+- 🍎 **iOS GÖNDERİLDİ — 7 Ara 2026 11:55 (ASC saati = TSİ):** `iOS App 1.1.8 (1029)` → **Waiting for Review**, Submission ID `f75cf24c-00a1-4830-a244-8dfd426a2c42`, Submitted By Alp Reşat Çapa (ASC → Distribution → App Review ekran görüntüsünden OKUNDU). Aynı gün kesim → gönderim. What's New girildi (metin aşağıda, AS-BUILT).
+- 🤖 **Play GÖNDERİLDİ — 7 Ara 2026 12:02 (Console, TSİ):** Production · **1.1.8 (1029) · Start full rollout** · **Submission ID 30** · **In review** (Console → Submission 30 ekran görüntüsünden OKUNDU; **Console paketi "1.1.8 (1029)" diye gösteriyor → versionCode Console'dan doğrulandı**). `.aab` = `mobile-latest` 08:17 UTC (65.513.554 bayt). Manifest ayrıca indirilip okunmadı. Play sürüm notu girildi (metin aşağıda, AS-BUILT).
+- **What's New / Play sürüm notu (`tr-TR`, iki mağazada AYNI metin, AS-BUILT — kullanıcı 7 Ara 2026'da girildiğini bildirdi, metin ajanın taslağıyla AYNI):**
+```
+• Hamle Avı'nda çözdüğün bulmacalar artık sayılıyor; çözemediklerin sonra tekrar karşına çıkıyor.
+• "Hepsini çözdün!" yalnızca bütün bulmacaları gerçekten çözünce görünüyor.
+• Hamle Avı'nda bazı Android cihazlarda görülen çökme giderildi.
+• Bir oyuncunun skor kartından oyun geçmişine bakabilirsin.
+• Misafir oyunculara kayıt daveti ve üyelik kutusu eklendi.
+• Küçük görünüm düzeltmeleri.
+```
 - **BEKLEYEN:** iki mağazada inceleme sonucu (iOS Waiting for Review · Play In review); yayın kararı kullanıcıda. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
 - **Bulgu bildirilmedi:** TestFlight turu temiz mi, yoksa bulgu 1.1.9'a mı — kullanıcıdan netleşecek.
 
