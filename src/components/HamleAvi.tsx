@@ -29,6 +29,7 @@ import {
   HAMLE_AVI_SECONDS,
   HAMLE_AVI_WARN_SECONDS,
   isCorrect,
+  mergeSeen,
   netGain,
   onFound,
   onMissed,
@@ -148,7 +149,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
       setStreak((s) => ({ ...s, best: merged.best }));
       setWordsReady(true);
       // Cihaz sunucudan ilerideyse (çevrimdışı oynanmışsa) arka planda gönder.
-      if (userId) void reportHamleAvi(merged.best, merged.seen);
+      if (userId) void reportHamleAvi(merged.best, merged.seen, merged.solved);
       loadNext(false);
     })();
     return () => {
@@ -157,16 +158,23 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  /** Sıradaki görülmemiş bulmacayı yükler; banka bittiyse 'exhausted'. */
+  /** Sıradaki bulmacayı yükler (önce görülmemişler, sonra çözülmemişler); hepsi ÇÖZÜLDÜYSE 'exhausted'. */
   const loadNext = (skipIntro: boolean) => {
     const bank = bankRef.current;
     if (!bank) return;
-    const pos = pickNext(bank, seenRef.current);
+    const pos = pickNext(
+      bank,
+      seenRef.current,
+      new Set(loadHamleAvi().solved),
+      Math.random,
+      posRef.current?.id,
+    );
     if (!pos) {
       setPhase('exhausted');
       return;
     }
-    // Görüldü sayılır: ekrana geldiği an (bulamasa da tekrar çıkmaz).
+    // Görüldü sayılır: ekrana geldiği an. Bulamazsa taze bulmacalar bitince
+    // `pickNext` onu ÇÖZÜLMEMİŞ olarak geri getirir.
     seenRef.current.add(pos.id);
     saveHamleAvi({ seen: [...seenRef.current] });
     posRef.current = pos;
@@ -233,8 +241,15 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
           solutionRef.current ??= findBestNetMove(init);
         }, 50);
       }
-      const local = saveHamleAvi({ best: Math.max(loadHamleAvi().best, next.best) });
-      if (userId) void reportHamleAvi(local.best, local.seen);
+      // Çözülen kümesine bu bulmaca KİMLİĞİYLE eklenir (ROADMAP #51 ön adımı): aynı bulmaca iki kez
+      // "bulundu" sayılsa bile küme tek tutar → sunucu kuyruğunda tekrar sayacı şişirmez.
+      const prev = loadHamleAvi();
+      const solvedId = found ? posRef.current?.id : undefined;
+      const local = saveHamleAvi({
+        best: Math.max(prev.best, next.best),
+        ...(solvedId !== undefined ? { solved: mergeSeen(prev.solved, [solvedId]) } : {}),
+      });
+      if (userId) void reportHamleAvi(local.best, local.seen, local.solved);
     },
     [userId, logResult],
   );
@@ -925,7 +940,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
               <>
                 <p className="text-[26px] leading-[30px] font-bold text-text font-sans m-0">Hepsini çözdün!</p>
                 <p className="text-sm text-text font-sans m-0">
-                  Şimdilik tüm bulmacaları gördün — yeni bulmacalar yakında. Rekorun: <strong>{streak.best}</strong>
+                  Şimdilik tüm bulmacaları çözdün — yeni bulmacalar yakında. Rekorun: <strong>{streak.best}</strong>
                 </p>
               </>
             )}

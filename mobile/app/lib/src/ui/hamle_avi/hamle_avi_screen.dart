@@ -240,19 +240,27 @@ class _HamleAviScreenState extends State<HamleAviScreen>
       _bank = results[1]! as List<HamleAviPosition>;
       final server = results[2] as HamleAviServer?;
       final merged = server != null
-          ? await widget.store.mergeWithServer(server.best, server.seen)
+          ? await widget.store
+              .mergeWithServer(server.best, server.seen, server.solved)
           : widget.store.load();
       if (!_alive) return;
       _seen = {...merged.seen};
       // Gerçek sözlükle yeni bir kabuk: oyun içi doğrulama (PLAY) buna bakar.
       final old = _controller;
       old.removeListener(_onState);
-      _controller = GameController(words: _words!, autoPlayAi: false);
+      // ⚠ Yeni kontrolcünün state'inde OYUNCU YOK (`createInitialState` →
+      // `players: []`): `_loadNext` bulmaca seçemeden dönerse (banka tükendi)
+      // ilk `build`te `_me` → `clamp(0, -1)` → "Invalid argument(s): 0" ÇÖKMESİ
+      // (Android 1.1.7, 30 Kas 2026). `initState`teki gibi boş pozisyonla
+      // doldur; dinleyici SONRA bağlanır (restore bildirim yollamasın).
+      _controller = GameController(words: _words!, autoPlayAi: false)
+        ..restore(hamleAviPositionToState(_emptyPosition, widget.playerName));
       _controller.addListener(_onState);
       old.dispose();
       setState(() => _streak = HamleAviStreak(_streak.streak, merged.best));
       if (_userId != null) {
-        unawaited(widget.gateway?.report(merged.best, merged.seen));
+        unawaited(
+            widget.gateway?.report(merged.best, merged.seen, merged.solved));
       }
       _loadNext(false);
     } catch (_) {
@@ -260,16 +268,24 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     }
   }
 
-  /// Sıradaki görülmemiş bulmacayı yükler; banka bittiyse 'exhausted'.
+  /// Sıradaki bulmacayı yükler (önce görülmemişler, sonra çözülmemişler);
+  /// hepsi ÇÖZÜLDÜYSE 'exhausted'.
   void _loadNext(bool skipIntro) {
     final bank = _bank;
     if (bank == null) return;
-    final pos = hamleAviPickNext(bank, _seen, _rng);
+    final pos = hamleAviPickNext(
+      bank,
+      _seen,
+      {...widget.store.load().solved},
+      _rng,
+      avoidId: _pos?.id,
+    );
     if (pos == null) {
       _setPhase(HamleAviPhase.exhausted);
       return;
     }
-    // Görüldü sayılır: ekrana geldiği an (bulamasa da tekrar çıkmaz).
+    // Görüldü sayılır: ekrana geldiği an. Bulamazsa taze bulmacalar bitince
+    // `hamleAviPickNext` onu ÇÖZÜLMEMİŞ olarak geri getirir.
     _seen.add(pos.id);
     unawaited(widget.store.save(seen: _seen.toList()..sort()));
     _pos = pos;
@@ -408,10 +424,20 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     final best = next.best > widget.store.load().best
         ? next.best
         : widget.store.load().best;
+    // Çözülen kümesine bu bulmaca KİMLİĞİYLE eklenir (ROADMAP #51 ön adımı):
+    // aynı bulmaca iki kez "bulundu" sayılsa da küme tek tutar → sunucu
+    // kuyruğunda tekrar sayacı şişirmez. Web `finish` ile aynı.
+    final solvedId = found ? _pos?.id : null;
     unawaited(() async {
-      final local = await widget.store.save(best: best);
+      final prev = widget.store.load();
+      final local = await widget.store.save(
+        best: best,
+        solved: solvedId != null
+            ? hamleAviMergeSeen(prev.solved, [solvedId])
+            : null,
+      );
       if (_userId != null) {
-        await widget.gateway?.report(local.best, local.seen);
+        await widget.gateway?.report(local.best, local.seen, local.solved);
       }
     }());
     _setPhase(found ? HamleAviPhase.found : HamleAviPhase.missed);
@@ -1021,7 +1047,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
         title = 'Hepsini çözdün!';
         body = [
           const TextSpan(
-              text: 'Şimdilik tüm bulmacaları gördün — yeni bulmacalar '
+              text: 'Şimdilik tüm bulmacaları çözdün — yeni bulmacalar '
                   'yakında. Rekorun: '),
           TextSpan(
               text: '${_streak.best}',

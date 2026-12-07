@@ -1779,7 +1779,7 @@ Kayıt: `docs/decisions/live-game.md` → "Sahte 'Sıra sende değil.'" ve
 
 > Mobil port ikizi (Parça 256) cihaz kontrolleri: `mobile/TESTING.md` §35.
 
-Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği). Aşağısı elle:
+Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği + **görüldü ≠ çözüldü: çözülmemişler geri gelir, "Hepsini çözdün" yalnızca hepsi ÇÖZÜLÜNCE**). Aşağısı elle:
 
 - [ ] Setup (her görünümde: misafir formu, girişli liste, misafirin devam eden oyunu, Arkadaşınla sekmesi): en üstte geniş "Hamle Avı" satırı (🎯, "3 dk · en iyi hamleyi bul", "YENİ" balonu) + "Ya da bir oyun kur" ayırıcısı; Zorluk seçicisinin yanında DEĞİL.
 - [ ] "YENİ" balonu HEP görünür (Hamle Avı'na girip çıkınca da kalkmaz).
@@ -1806,7 +1806,7 @@ Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği). Aşağ�
 
 ## 11. Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a))
 
-> Mobil port ikizi: `mobile/TESTING.md` §38. Otomatik kapsam YOK (iki hesap + gerçek oyun gerekir).
+> Mobil port ikizi: `mobile/TESTING.md` §40. Otomatik kapsam YOK (iki hesap + gerçek oyun gerekir).
 
 ✅ **Web CANLIDA DOĞRULANDI (27 Kas 2026, kullanıcı: *"Test ettim, doğru çıktı"*; `kelimeki.com` sha `a884f57`).** Madde madde hangilerinin koşulduğu bildirilmedi; bildirilirse buraya işlenir. Port yarısı (§38) henüz yayında değil.
 
@@ -1817,3 +1817,13 @@ Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği). Aşağ�
 - [ ] Favoriler sekmesi: A'nın beğendiği, A'nın OYNAMADIĞI bir oyunda hiçbir satır vurgulanmaz ve hamle penceresi yalnızca toplamı gösterir (BİLİNÇLİ — seçenek (a)); A'nın kendi oyunu olan favoride vurgu çıkar.
 - [ ] Sohbet ve "Tekrar Oynat" B'nin A'nın kartında göremeyeceği yerde KALIR (gizli).
 - [ ] Kendi kartımda (Hesap A kendi geçmişine bakar) hiçbir şey değişmedi: "Sen"/güncel takma ad, 4 kutu.
+
+## 12. Hamle Avı çözülen bulmaca sayacı (27 Kasım 2026, ROADMAP #51 ön adımı — 1.1.8 taslak PR)
+
+> Mobil port ikizi: `mobile/TESTING.md` §39. Sunucu migration'ı CANLI (`20261127094405`).
+
+- [ ] Girişli hesapla Hamle Avı: 2 bulmacayı çöz, 1'ini kaçır → `select cardinality(solved_ids), cardinality(seen_ids) from hamle_avi_stats where user_id = …` = `2` / `3`.
+- [ ] Aynı bulmaca ikinci kez "bulundu" sayılmaz (sayfayı yenile, devtools → Network `hamle_avi_report` gövdesinde `p_solved_ids` tekrarsız).
+- [ ] Misafir çöz → giriş yap: cihazdaki çözülenler sunucuya birleşir.
+- [ ] `/gizlilik/` sayfası ve uygulama içi Gizlilik penceresi §2: "çözdüğünüz bulmaca sayısı" cümlesi, tarih 27 Kasım 2026.
+- [ ] Eski önbellekli sayfa (1.1.7-öncesi JS) Hamle Avı'nı hâlâ açabilir, rekor kaydı çalışır (eski 2 argümanlı RPC imzası).

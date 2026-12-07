@@ -24,12 +24,13 @@ late List<HamleAviPosition> bank;
 
 class _FakeGateway implements HamleAviGateway {
   final events = <Map<String, Object?>>[];
-  final reports = <(int, List<int>)>[];
+  final reports = <(int, List<int>, List<int>)>[];
   @override
   Future<HamleAviServer?> fetch() async => null;
   @override
-  Future<HamleAviServer?> report(int best, List<int> seen) async {
-    reports.add((best, seen));
+  Future<HamleAviServer?> report(
+      int best, List<int> seen, List<int> solved) async {
+    reports.add((best, seen, solved));
     return null;
   }
 
@@ -69,12 +70,19 @@ HamleAviPosition _jokersiz() {
 
 Future<({bool Function() exited, _FakeGateway gw, HamleAviStore store})>
     pumpScreen(WidgetTester tester, HamleAviPosition pos,
-        {int best = 0, bool introHidden = false}) async {
+        {int best = 0,
+        bool introHidden = false,
+        List<int> seen = const [],
+        List<int> solved = const []}) async {
   await setPhoneViewSize(tester, const Size(390, 844));
   SharedPreferences.setMockInitialValues({
-    if (best > 0 || introHidden)
-      kHamleAviStoreKey: jsonEncode(
-          {'best': best, 'seen': <int>[], 'introHidden': introHidden}),
+    if (best > 0 || introHidden || seen.isNotEmpty || solved.isNotEmpty)
+      kHamleAviStoreKey: jsonEncode({
+        'best': best,
+        'seen': seen,
+        'solved': solved,
+        'introHidden': introHidden
+      }),
   });
   final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
   final store = HamleAviStore(prefs);
@@ -114,6 +122,26 @@ void main() {
     words = SetWordSource(lines);
     bank = parseHamleAviBank(
         File('assets/hamle_avi/bank.json').readAsStringSync());
+  });
+
+  testWidgets('banka TÜKENMİŞSE çökmez (Android 1.1.7: clamp(0, -1))',
+      (tester) async {
+    final pos = bank.first;
+    // Tek bulmacalık banka + o bulmaca GÖRÜLMÜŞ VE ÇÖZÜLMÜŞ → `_loadNext`
+    // restore etmeden döner; yeni kontrolcü oyuncusuz kalıp `_me`de çökerdi.
+    await pumpScreen(tester, pos, seen: [pos.id], solved: [pos.id]);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hepsini çözdün!'), findsOneWidget);
+  });
+
+  testWidgets('GÖRÜLÜP ÇÖZÜLMEYEN bulmaca geri gelir, "Hepsini çözdün" çıkmaz',
+      (tester) async {
+    final pos = bank.first;
+    // Görüldü ama çözülmedi (2 Ara 2026: 1000 görülüp rekor 12 olan oyuncu).
+    await pumpScreen(tester, pos, seen: [pos.id], introHidden: true);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Hepsini çözdün!'), findsNothing);
+    expect(sureMetni(), findsOneWidget);
   });
 
   testWidgets('tanıtım: 3 madde + Vazgeç bulmacayı YAKMAZ', (tester) async {
@@ -161,8 +189,10 @@ void main() {
     expect(find.text('Tebrikler! 🎯'), findsOneWidget);
     expect(find.textContaining('En iyi hamleyi buldun'), findsOneWidget);
     expect(h.store.load().best, 1);
+    // ROADMAP #51 ön adımı: bulunan bulmaca ÇÖZÜLEN kümesine girer (kimlikle).
     await tester
         .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    expect(h.store.load().solved, [pos.id]);
     expect(h.gw.events.single['result'], 'found');
     expect(h.gw.events.single['before'], 0);
   });
@@ -179,6 +209,8 @@ void main() {
     expect(find.textContaining('${pos.k}'), findsWidgets);
     expect(find.textContaining(pos.w), findsWidgets);
     expect(h.store.load().best, 3, reason: 'rekor korunur');
+    expect(h.store.load().solved, isEmpty,
+        reason: 'bulunamayan bulmaca çözülen sayılmaz');
 
     // Çözücü senkron koşar (~0,1-0,5 sn gerçek zaman).
     await tester.tap(find.text('KAPAT'));
