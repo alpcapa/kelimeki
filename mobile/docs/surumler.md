@@ -460,6 +460,18 @@ buradaki satır sayısı bilerek tutmuyor.
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
 
+## 1.1.8 — KESİM (7 Aralık 2026)
+
+**Kesim:** `43d5817` (PR **#1008**, squash) — dört `[Sonraki sürüm]` taslağın TEK dalda birleşimi (1.1.7'deki #990 deseni): #1000 (başkasının skor kartında oyun geçmişi, port) · #1003 (Hamle Avı çözülen sayacı + Gizlilik) · #1005 (misafire kayıt çağrısı, üyelik kutusu, oynat üçgeni) · #1008 (Hamle Avı çökme düzeltmesi + "Hepsini çözdün" kuralı) + `appVersion`/`pubspec` **1.1.8**. #1000/#1003/#1005 içerik burada olduğu için KAPATILDI. Kullanıcı kararı: kesim 7 Aralık Pazartesi; cihaz turu "yapıldı" sayıldı, "yeşilse merge et".
+- **Doğrulama (birleşik dalda):** `flutter test` 1339/1339, `npm run lint` + `verify-hamle-avi` + `verify-tutorial-script` yeşil; PR'ın dört CI işi (Analiz + testler, Android APK, iOS imzasız, Bütçe) yeşil.
+- **Numara çakışması çözüldü:** #1000 ve #1005 ikisi de "Parça 262 / TESTING §38" almıştı → #1000'inki **Parça 266 / `mobile/TESTING.md` §40** oldu (§38 = misafire çağrı, §39 = çözülen sayacı).
+- **`main` koşusu #1029 (ölçüldü):** 1. deneme: Android APK ✅, Analiz ✅, **iOS ❌** (`xcodebuild -showBuildSettings timed out after 4 retries`; TestFlight yüklemesi HİÇ başlamadı, numara yanmadı), **Web (Pages) ❌** (`0 artefakt`). Yalnızca başarısız işler yeniden çalıştırıldı: **iOS ✅ — TestFlight'a yüklendi (08:45:43 → 08:47:40 UTC, `Successfully uploaded the new binary to App Store Connect`)**; Pages yine ❌ (`Multiple artifacts named "github-pages"` — 1.1.7'deki AYNI bilinen tuzak, aynı koşuda yeniden deneme işe yaramaz).
+- ⚠ **Pages test ortamı 1.1.8'i göstermiyor:** etki yalnızca `alpcapa.github.io/kelimeki`; mağazalar/üretim etkilenmiyor. Düzelir: `main`'e bir sonraki mobil push'ta.
+- **`mobile-latest` ezildi** (paket = `43d5817`, versionCode **1029**; `.aab` indirilip DOĞRULANMADI).
+- **Web (kelimeki.com):** `src/` değişti, Vercel derlemesi beklenir; canlı sha **doğrulanmadı** (`curl` 403 verdi).
+- **BEKLEYEN:** ASC'de build 1029'un görünmesi + 1.1.8 kaydına iliştirme + App Store gönderimi; Play Console'a `.aab` yükleme + gönderim. İkisi de HENÜZ yapılmadı. Kural (SÜRÜM SENKRONU): iki mağaza aynı gün yayına.
+- **Bulgu bildirilmedi:** TestFlight turu temiz mi, yoksa bulgu 1.1.9'a mı — kullanıcıdan netleşecek.
+
 ## 1.1.7 — KESİM (26 Kasım 2026)
 
 **Kesim:** `8a76826` (PR **#990**, squash) — on bir `[Sonraki sürüm]` taslağın TEK dalda birleşimi: #979 (CI'da Flutter 3.50.0'a sabit) · #977 (Gradle 9.3.1) · #980 (Gradle 9.5.0 + AGP 9.3.1) · #968 ("Kime karşı" sekmesi ARKADAŞ) · #970 (`HandshakeException` ağ hatası) · #973 (Beyin Ligi rütbe mührü) · #976 (Rastgele oyun boş şeridi) · #978 (uygulama içi puan isteği) · #955 (çevrimdışı kırmızı + 1.1.6 TestFlight turu bulguları) · #983 (oyun sonunda rafta kalan joker −10; web + port + SQL) · #986 (son-raf joker balonu). Eski ön-birleşik #982 yerine geçti; taslakların hepsi "#990'a alındı" notuyla kapatıldı, dalları silindi. `appVersion`/`pubspec` **1.1.7+1**. Çakışmalar yalnızca `ROADMAP.md` / `mobile/docs/parca-log.md` / `mobile/TESTING.md`'deydi (iki taraf da korundu); kod çakışması YOK. Parça numaraları: 257 · 258 · 259 (Beyin Ligi, #973'ün kendi "257"si çakıştığı için çevrildi) · 260 · 261.
