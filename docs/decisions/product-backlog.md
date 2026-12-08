@@ -665,4 +665,16 @@ taslak PR olarak sürüm trenini bekler (`mobile/docs/surumler.md` → "SÜRÜM 
 2. **Önce Hamle Avı'nı İngilizce yap, tam oyunu DEĞİL** — tek kural, küçük bulmaca bankası; reklam kancası olarak zaten test ediliyor (ROADMAP #53). İngilizce ilgi varsa tam oyuna geç.
 3. Tam oyun için motor **"dil paketi"** olarak parametreleştirilir (alfabe, taş dağılımı, sözlük, karşılaştırma) — ÖNCE Kelimeki içinde, golden vector'lar regresyonu yakalar. Dört kopya + port ikizi AYNI işte.
 
-**AÇIK RİSK — İngilizce sözlük LİSANSI (doğrulanmadı):** bazı yaygın Scrabble kelime listeleri telifli/lisanslı, bazıları serbest; anlamlar için de ayrı bir kaynak ve lisans gerekir. Geliştirmeye girmeden ÖNCE doğrulanmalı — bu kod değil hukuk/lisans sorusu. Kullanıcı verisi/gizlilik metni etkisi (ayrı uygulama = ayrı Gizlilik/Koşullar) ayrıca düşünülmeli.
+**İngilizce SÖZLÜK LİSANSI — web aramasıyla DOĞRULANDI (8 Ara 2026, ajan; birincil lisans dosyaları ÜRETİMDEN ÖNCE yeniden okunacak, hukuki görüş DEĞİL):**
+
+| Amaç | Kaynak | Lisans (bulunan) | Üretimden önce |
+|---|---|---|---|
+| Geçerli kelime | **ENABLE** (WORD.LST) | **Kamu malı** — SCOWL'un `Copyright` dosyası: *"The ENABLE master word list, WORD.LST, is herewith formally released into the Public Domain"* ([kaynak](https://sources.debian.org/src/scowl/7.1-1/Copyright/)) | ⚠ Derleyici adı kaynaklarda ÇELİŞİYOR (Grady Ward ↔ Mendel Cooper); kelime sayısı sürüme göre 172.8xx–173.5xx — kullanılacak dosyanın TAM sürümünü ve sayısını kaydet. TWL ile AYNI değil |
+| Sıklık/katman | **SCOWL** | Serbest, BSD/MIT benzeri; telif bildirimi korunmak şartıyla kullan/değiştir/sat ([Debian copyright](https://metadata.ftp-master.debian.org/changelogs/main/s/scowl/stable_copyright)) | ⚠ Parçalı: bazı bölümler kendi lisansında (Ispell ek dosyası, WordNet'ten gelen çekim verisi); kaynaklar 2002-2004 tarihli — SON sürümün `Copyright` dosyasını oku |
+| Anlamlar | **Open English WordNet** | **CC BY 4.0** (2019-2022 sürümlerinin hepsinde; Oxford Text Archive kayıtları) ([kaynak](https://llds.ling-phil.ox.ac.uk/llds/xmlui/handle/20.500.14106/2571-2022?show=full)) | Atıf uygulamada GÖRÜNÜR olmalı (Hakkında/Koşullar); sürüm seç (2022 doğrulandı, 2024 var ama tarihi doğrulanmadı) |
+| Anlamlar (yedek) | **Wiktionary / kaikki.org** | **DOĞRULANAMADI.** Wiktionary'nin CC BY-SA 3.0 + GFDL ikili lisansı bir İKİNCİL kaynakta geçti (4.0 mı, güncel mi belli değil); kaikki.org'un kendi lisans metni bulunamadı | kaikki.org + Wikimedia kullanım şartlarını OKU; CC BY-SA "share-alike" TÜRETİLMİŞ VERİYE (anlam veritabanına) geçer — uygulama koduna geçip geçmediği ayrıca düşünülmeli |
+| — | **Princeton WordNet** | **DOĞRULANMADI** (arandı, bulunmadı) | Open English WordNet zaten onun türevi; doğrudan kullanılacaksa lisansı oku |
+
+**KAÇIN:** **Collins Scrabble Words** — HarperCollins'in lisans koşulları bulunamadı, ticari kullanım için doğrudan izin gerekir; **TWL/NASPA** — NASPA kendi listeleri için kademeli lisans yayınlıyor (ticari kademe vaka bazlı) ([kaynak](https://scrabbleplayers.org/w/Licensing)). ⚠ **"SCRABBLE" kelimesi Mattel markası** (Collins kitaplarındaki marka bildirimi) — uygulama adında/mağaza metninde KULLANMA. Wordle'ın kendi listesinin kaynağı belirsiz, dayanak yapılmaz.
+
+**Kalan açık iş:** ENABLE + SCOWL + Open English WordNet üçlüsünün lisans dosyaları indirilip sürüm/sayı ile bu tabloya işlenecek; Wiktionary yedeği kullanılacaksa share-alike kararı verilecek. Kullanıcı verisi/gizlilik: ayrı uygulama = ayrı Gizlilik/Koşullar.
