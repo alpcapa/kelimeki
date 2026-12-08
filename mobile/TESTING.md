@@ -37,7 +37,11 @@ parça" demek. Ayrıntı ve bu kuralın atlanmasının bedeli: `mobile/CLAUDE.md
 - ⚠ **T2 = Google Play'e verilen test hesabı (4 Eylül 2026).** Play
   incelemesi bu hesapla giriş yapıyor, yani **şifresi DEĞİŞTİRİLEMEZ** ve
   şifre sıfırlama gibi maddelerde kullanılamaz. Bu tür testler için T3 seç.
-  (Hesap silme maddesinde T5 kullanılmış ve silinmiştir; elde T2, T3 kaldı.)
+  **Canlıdan okundu (8 Aralık 2026, `profiles`):** test hesapları `kelimekitest2`
+  (T2) · `kelimekitest3` (T3) · `kelimekitest4` (T4) · `kelimekitest5` (T5) —
+  hepsi VAR (eski not "T5 silindi" diyordu, yanlıştı). T1 ve AlpTEST YOK
+  (silinmiş ya da başka adla). Hesap silme/şifre testi için T3/T4/T5; T2 ve
+  `Ironman` (admin) HARİÇ.
   ⚠ **`erkantest26` test hesabı DEĞİL, GERÇEK bir kullanıcı** (8 Aralık 2026,
   kullanıcı düzeltmesi: *"Erkantest26 gerçek kullanıcı, ben değilim"*) — şifre,
   silme ya da başka hiçbir testte KULLANMA; 4 Eylül'deki "elde kaldı" listesi
