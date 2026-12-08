@@ -115,7 +115,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
   const solutionRef = useRef<BestMove | null>(null);
   // Bulunamayan bulmacada doğru hamle tahtada SİLİK taşlarla gösterilir (kullanıcı, 7 Aralık 2026) —
   // normal oyunda son hamlenin vurgulanması gibi; taslak taş DEĞİL, dokunulamaz ve rafı etkilemez.
-  const [hint, setHint] = useState<Record<string, { tile: TileModel; colorIndex: number }> | null>(null);
+  const [hint, setHint] = useState<Record<string, TileModel> | null>(null);
   // Ölçüm: her bulmaca için TEK sonuç olayı (bulundu/süre bitti/çıktı). Bkz. `logHamleAviEvent`.
   const loggedRef = useRef<Set<number>>(new Set());
   const remainingRef = useRef(HAMLE_AVI_SECONDS * 1000);
@@ -249,9 +249,8 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
           solutionRef.current ??= findBestNetMove(init);
           const sol = solutionRef.current;
           if (!sol) return;
-          const colorIndex = init.players[init.current].colorIndex;
-          const h: Record<string, { tile: TileModel; colorIndex: number }> = {};
-          for (const p of sol.move.placements) h[key(p.r, p.c)] = { tile: p.tile, colorIndex };
+          const h: Record<string, TileModel> = {};
+          for (const p of sol.move.placements) h[key(p.r, p.c)] = { ...p.tile, owner: init.current };
           setHint(h);
         }, 50);
       }
@@ -588,9 +587,8 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
     const sol = solutionRef.current;
     dispatch({ type: 'RESUME_SAVED', state: init });
     if (sol) {
-      const colorIndex = init.players[init.current].colorIndex;
-      const h: Record<string, { tile: TileModel; colorIndex: number }> = {};
-      for (const p of sol.move.placements) h[key(p.r, p.c)] = { tile: p.tile, colorIndex };
+      const h: Record<string, TileModel> = {};
+      for (const p of sol.move.placements) h[key(p.r, p.c)] = { ...p.tile, owner: init.current };
       setHint(h);
       // Tahtadaki "+N" etiketi HAM puanı gösterir; mesaj NET (vergi dahil) toplamı yazar —
       // anahtar net puandır (kullanıcı, 3 Kasım 2026: "vergi dahil toplam N puan").
