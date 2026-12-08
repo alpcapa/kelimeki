@@ -77,8 +77,9 @@ interface BoardProps {
   onOpenHelp?: () => void;
   /** Şu an sürüklenmekte olan, bu tur yerleştirilmiş taşın hücre anahtarı — o hücre boşmuş gibi çizilir. */
   dragHiddenKey?: string | null;
-  /** Hamle Avı: bulunamayan doğru hamlenin taşları (hücre anahtarı → taş + oyuncu rengi), boş hücrelerde SİLİK çizilir. Tıklanamaz. */
-  hintTiles?: Record<string, { tile: import('../game/types').Tile; colorIndex: number }> | null;
+  /** Hamle Avı: bulunamayan doğru hamlenin taşları (hücre anahtarı → taş, `owner` = oyuncu indeksi). Boş hücrelerde,
+      normal oyundaki SON HAMLE ile BİREBİR aynı çizilir (gerçek tahta taşı, koyulaştırılmış renk). */
+  hintTiles?: Record<string, import('../game/types').Tile> | null;
   /** Sürükleme sırasında işaretçinin üzerinde olduğu hücre (bırakma hedefi vurgusu). */
   dragOverKey?: string | null;
   /** `dragOverKey` hücresine bırakmak geçerli mi? */
@@ -449,8 +450,10 @@ export function Board({
   for (let r = 0; r < SIZE; r++) {
     for (let c = 0; c < SIZE; c++) {
       const k = key(r, c);
-      const boardTile = board[r][c];
       const rawPlacedTile = placed[k];
+      // Hamle Avı ipucu: boş hücredeki doğru-hamle taşı, son hamle gibi gerçek bir tahta taşı olarak çizilir.
+      const hintTile = !board[r][c] && !rawPlacedTile ? hintTiles?.[k] : undefined;
+      const boardTile = board[r][c] ?? hintTile ?? null;
       // Sürüklenmekte olan taş, alındığı hücrede boşmuş gibi çizilir (görsel olarak).
       const placedTile = k === dragHiddenKey ? undefined : rawPlacedTile;
       const bonus = bonuses[k];
@@ -478,7 +481,7 @@ export function Board({
         classes.push('relative z-[5] bg-transparent');
         if (Object.keys(placed).length === 0) classes.push('cursor-pointer');
         const tileColor = colorOf(boardTile.owner);
-        const isLastMove = lastMoveSet.has(k);
+        const isLastMove = lastMoveSet.has(k) || !!hintTile;
         content = (
           <Tile
             tile={boardTile}
@@ -525,16 +528,7 @@ export function Board({
         style = { boxShadow: 'inset 3px 3px 6px rgba(163,177,198,0.6), inset -2px -2px 5px rgba(255,255,255,0.8)' };
       }
 
-      const hint = !boardTile && !placedTile ? hintTiles?.[k] : undefined;
-      if (hint) {
-        // Silik doğru hamle (Hamle Avı): taş gerçek taş gibi ama %45 opaklıkta; dokunuşlar hücreye geçer.
-        classes.push('relative z-[5] bg-transparent');
-        content = (
-          <div style={{ opacity: 0.45, pointerEvents: 'none' }} data-hamle-avi-ipucu="">
-            <Tile tile={hint.tile} variant="board" compact={compact} color={PLAYER_COLORS[hint.colorIndex]} />
-          </div>
-        );
-      } else if (homeColor && !boardTile && !placedTile) {
+      if (homeColor && !boardTile && !placedTile) {
         // Oyuncunun mutlaka değmesi gereken başlangıç köşesi: ev işareti.
         content = <HomeMark color={homeColor} />;
       }
@@ -574,6 +568,7 @@ export function Board({
             ...(hasPending ? { touchAction: 'none' } : null),
           }}
           data-cell={`${r},${c}`}
+          data-hamle-avi-ipucu={hintTile ? '' : undefined}
           onClick={hasPending ? undefined : (e) => onCellClick(r, c, e)}
           onPointerDown={hasPending ? (e) => onTilePointerDown?.(r, c, e) : undefined}
           onPointerMove={hasPending ? onTilePointerMove : undefined}
