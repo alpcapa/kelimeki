@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { TurnTriangle } from "./LiveGamesTab";
 
 // Kelimeki — Setup'taki "Hamle Avı" girişi (3 Kasım 2026, ROADMAP #48).
@@ -11,6 +12,19 @@ import { TurnTriangle } from "./LiveGamesTab";
 // "Şimdi hep kalsın") — önce bir kez açılınca kalkıyordu, kaldırıldı; ileride süreli/
 // kullanıma bağlı bir kural istenirse karar kaydı product-backlog.md'de.
 export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
+  // Bulmaca bankası (~700 KB) lazy parça: giriş anında inmeye başlarsa tahta, ekran açıldıktan sonra
+  // bir süre BOŞ görünüyordu (kullanıcı, 7 Aralık 2026). Düğme ekrana gelince boşta ısıtılır; aynı
+  // `import()` belirteci olduğundan `HamleAvi` içindeki çağrı hazır parçayı alır. Hata sessiz geçer.
+  useEffect(() => {
+    const warm = () => void import("../data/hamleAviBank.json").catch(() => undefined);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(warm);
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(warm, 1500);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <>
       <button

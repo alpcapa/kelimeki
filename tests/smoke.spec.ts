@@ -2629,6 +2629,8 @@ test('Hamle Avı: süre biterken sürüklenen taş ASILI KALMAZ', async ({ page 
   await page.clock.install();
   await page.goto('/');
   await page.locator('[data-hamle-avi-buton]').click();
+  // "Bir daha gösterme" işaretli olsa da oyun KENDİLİĞİNDEN başlamaz: Başla/Vazgeç kutusu çıkar (7 Aralık 2026).
+  await page.locator('[data-hamle-avi-intro] button', { hasText: 'Başla' }).click({ timeout: 30_000 });
   await expect(page.locator('[data-hamle-avi-sure]')).toHaveText('3:00', { timeout: 30_000 });
 
   const tas = page.locator('[data-rack-tile="0"]');
@@ -2647,4 +2649,7 @@ test('Hamle Avı: süre biterken sürüklenen taş ASILI KALMAZ', async ({ page 
   await expect(page.locator('[data-hamle-avi-hayalet]')).toHaveCount(0);
   await page.mouse.up();
   await expect(page.locator('[data-hamle-avi-hayalet]')).toHaveCount(0);
+  // Bulunamayınca doğru hamle tahtada SİLİK taşlarla görünür (çözücü 50 ms sonra çalışır).
+  await page.clock.fastForward(1_000);
+  await expect(page.locator('[data-hamle-avi-ipucu]').first()).toBeVisible({ timeout: 30_000 });
 });

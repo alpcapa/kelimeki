@@ -77,6 +77,8 @@ interface BoardProps {
   onOpenHelp?: () => void;
   /** Şu an sürüklenmekte olan, bu tur yerleştirilmiş taşın hücre anahtarı — o hücre boşmuş gibi çizilir. */
   dragHiddenKey?: string | null;
+  /** Hamle Avı: bulunamayan doğru hamlenin taşları (hücre anahtarı → taş + oyuncu rengi), boş hücrelerde SİLİK çizilir. Tıklanamaz. */
+  hintTiles?: Record<string, { tile: import('../game/types').Tile; colorIndex: number }> | null;
   /** Sürükleme sırasında işaretçinin üzerinde olduğu hücre (bırakma hedefi vurgusu). */
   dragOverKey?: string | null;
   /** `dragOverKey` hücresine bırakmak geçerli mi? */
@@ -232,6 +234,7 @@ export function Board({
   onOpenMessaging,
   unreadMessageCount = 0,
   dragHiddenKey = null,
+  hintTiles = null,
   dragOverKey = null,
   dragOverValid = false,
   tileLifted = false,
@@ -522,7 +525,16 @@ export function Board({
         style = { boxShadow: 'inset 3px 3px 6px rgba(163,177,198,0.6), inset -2px -2px 5px rgba(255,255,255,0.8)' };
       }
 
-      if (homeColor && !boardTile && !placedTile) {
+      const hint = !boardTile && !placedTile ? hintTiles?.[k] : undefined;
+      if (hint) {
+        // Silik doğru hamle (Hamle Avı): taş gerçek taş gibi ama %45 opaklıkta; dokunuşlar hücreye geçer.
+        classes.push('relative z-[5] bg-transparent');
+        content = (
+          <div style={{ opacity: 0.45, pointerEvents: 'none' }} data-hamle-avi-ipucu="">
+            <Tile tile={hint.tile} variant="board" compact={compact} color={PLAYER_COLORS[hint.colorIndex]} />
+          </div>
+        );
+      } else if (homeColor && !boardTile && !placedTile) {
         // Oyuncunun mutlaka değmesi gereken başlangıç köşesi: ev işareti.
         content = <HomeMark color={homeColor} />;
       }
