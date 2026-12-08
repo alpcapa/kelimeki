@@ -646,3 +646,23 @@ olmalı; emin olunamayan kutu tıklanabilir yapılmaz.
 
 **Kapsam kuralları (yapılırsa):** web + port ikizi AYNI PR'larda; mobil yarısı
 taslak PR olarak sürüm trenini bekler (`mobile/docs/surumler.md` → "SÜRÜM TRENİ").
+
+## Wordiki — Kelimeki'nin İngilizce sürümü: AYRI UYGULAMA, ŞİMDİ DEĞİL (8 Aralık 2026)
+
+**Karar (kullanıcı + ajan önerisi, 8 Ara 2026):** İngilizce sürüm **ayrı bir uygulama olarak, "Wordiki" adıyla** yapılır; Kelimeki'ye dil seçeneği EKLENMEZ. **Wordiki.com kullanıcıda (alan adı alınmış).** Hiçbir yerde kayıt yoktu (ROADMAP/backlog/yol haritası taranıp doğrulandı); kod ve takvim YOK.
+
+**Neden ayrı uygulama:** İngilizce kitle Kelimeki'yi mağazada bulamaz (arama, marka, ekran görüntüsü ve açıklama Türkçe) — dil seçeneği o kitleye ulaşmak için hiçbir şey yapmaz. Ayrı uygulama kendi mağaza sayfasını, ölçümünü ve markasını alır; Türkçe uygulamanın ölçümleri kirlenmez.
+
+**Neden ŞİMDİ DEĞİL:**
+1. **Kelimeki'nin kendi sinyali henüz yok** — haftalık yeni cihaz 168 → 30, Hamle Avı dönüşü ve misafir→kayıt oranı zayıf (8 Ara okumaları: `marketing/buyume-yol-haritasi-kasim-2026.md` §3c, ROADMAP "Reklam kesik" satırı). Ürün tutmadan ikinci ürünü bakmak erken.
+2. **İngilizce pazar çok daha rekabetçi** (Wordle, Words with Friends, Scrabble GO); ayda ≈₺6.000 bütçeyle yarışılmaz. Avantaj Türkçe'de.
+3. **Motor Türkçe'ye bağlı:** motorun dört kopyası (web `src/`, Dart `kelimeki_core`, Edge `_game/`, SQL `_km_*`), `trUpper`/`trLower`/`trCompare`, harf dağılımı ve puanları (`src/data/tiles.ts`), ~63 bin kelimelik sözlük, anlamlar (GTS kaynaklı), joker harf seti. Köşe bölgesi mekaniği dilden BAĞIMSIZ (taşınabilir olan oyunun özgün yanı).
+
+**Bugün ucuz yapılabilecekler (maliyet ≈ 0, kullanıcıda):** mağaza adı / Play paket kimliği / sosyal hesap adlarını rezerve et, "Wordiki" markasını kontrol et; Wordiki.com'u şimdilik tek sayfa / bekleme listesi aç (İngilizce ilgiyi ölçmenin en ucuz yolu).
+
+**İleride sıra (karar tetikleri):**
+1. Kelimeki'de eşikler tutarsa (Hamle Avı dönüşü ≥%30, 1.1.8 kayıt çağrısı ≥4/15; ROADMAP satırları) → ürün çalışıyor demektir.
+2. **Önce Hamle Avı'nı İngilizce yap, tam oyunu DEĞİL** — tek kural, küçük bulmaca bankası; reklam kancası olarak zaten test ediliyor (ROADMAP #53). İngilizce ilgi varsa tam oyuna geç.
+3. Tam oyun için motor **"dil paketi"** olarak parametreleştirilir (alfabe, taş dağılımı, sözlük, karşılaştırma) — ÖNCE Kelimeki içinde, golden vector'lar regresyonu yakalar. Dört kopya + port ikizi AYNI işte.
+
+**AÇIK RİSK — İngilizce sözlük LİSANSI (doğrulanmadı):** bazı yaygın Scrabble kelime listeleri telifli/lisanslı, bazıları serbest; anlamlar için de ayrı bir kaynak ve lisans gerekir. Geliştirmeye girmeden ÖNCE doğrulanmalı — bu kod değil hukuk/lisans sorusu. Kullanıcı verisi/gizlilik metni etkisi (ayrı uygulama = ayrı Gizlilik/Koşullar) ayrıca düşünülmeli.
