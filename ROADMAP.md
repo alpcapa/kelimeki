@@ -133,9 +133,10 @@ kadar mobil işler taslak PR. 2 Ekim'de kapanıp arşive taşınanlar: #25, #34,
 | | #17 | Google ile giriş/kayıt | Sunucu → web → mobil; migration BLOKER |
 | **İsteğe bağlı** | #5 | k-lig puan grafiği | — |
 | | #9 | Admin Üyeler'e "onaylanmamış" filtresi | Gövdesi dondurulmuş arşivde (`roadmap-arsiv-cilt-1.md` → "9.") |
+| | #52 | **Mobil `move_5` (5. hamle) ölçümü — `funnel_events`'e olay** | **KARAR VERİLDİ, KOD YOK (8 Ara 2026, kullanıcı onayı; hedef 1.1.9 treni).** **Neden:** uygulamada `game_start` ile `game_finish` arası KÖR — oyuncunun oyuna girip bırakıp bırakmadığı ayırt edilemiyor (8 Kas+ oyun başlatan cihaz: Android 46 · iOS 36 · web 10, yani %89'u uygulama; `move_5` bugün YALNIZCA web yolculuğunda: `webJourney.ts` → `web_sessions`). Bitirme kötü ölçüt (oyun uzun: yeni cihazların %17-40'ı başlatıyor, %2-15'i bitiriyor). **Kapsam:** `funnel_events` olay listesi + migration (`verify-funnel-events` SQL ↔ istemci kilidi) + web ve port ikizi (`mobile/app/lib/src/` içinde olay çağrısı) + `docs/decisions/funnel-v2.md` + `mobile/docs/testing-olcum.md`. Olay adı web ile AYNI (`move_5`), cihaz başına BİR kez (idempotent). ⚠ `funnel_events` olay listesine yeni ad eklemek eski istemciyi etkilemez ama sunucu kapısı (CHECK/RPC) önce güncellenmeli — sunucu önce, istemci sonra. **Bağ:** Ocak Meta testinin ölçütü web `move_5` (`marketing/buyume-yol-haritasi-kasim-2026.md` §5/1) ve bu madde ONA BAĞLI DEĞİL; Hamle Avı + 1.1.8 kayıt kohortlarını okurken uygulamadaki körlüğü kapatır. **Sürüm treni uyarısı:** `mobile/app` dosyası içerir → `main`'e girince `mobile-latest` ezilir ve TestFlight'a build gider; #1019 ile AYNI trende, taslak PR (`[Sonraki sürüm]`), kesim günü birlikte merge. Sıradaki adım: etki analizi (iki okuyucu: web + port; `funnel_events` yazan RPC) → sunucu → istemci → kapı |
 
 **Madde numarası kuralı (26 Eylül 2026):** yeni madde **bir sonraki boş
-numarayı** alır — şu an **#52**. Numara hiçbir zaman yeniden kullanılmaz,
+numarayı** alır — şu an **#53**. Numara hiçbir zaman yeniden kullanılmaz,
 kapanmış (arşivdeki) maddelerinki de. 26 Eylül'de iki AKTİF çakışma
 bulundu ve sonradan gelen maddeye yeni numara verildi: tahta yükseklik
 bütçesi **#26 → #38** (mağaza yönlendirmesi #26 olarak kaldı; kodda ve

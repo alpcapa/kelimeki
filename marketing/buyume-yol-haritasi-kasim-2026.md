@@ -168,6 +168,7 @@ Bütçe çerçevesi: mevcut ≈ ₺6.000/ay (Apple Ads 16 Kasım'da bitiyor). **
 
 1. Tek ölçüt: "2+ oyun oynayan yeni cihaz" yerine **"5. hamleyi yapan yeni cihaz"** (oyun uzun olduğu için bitirme
    kötü ölçüt; `web_sessions` `move_5` adımı var, port için ayrı kontrol gerekir) — evet/hayır?
+   **KARAR (8 Ara 2026, kullanıcı onayı): Ocak testinin ölçütü = "5. hamleyi yapan yeni cihaz", WEB (`web_sessions` `move_5`).** Gerekçe: bitirme kötü ölçüt (yeni cihazların %17-40'ı başlatıyor, %2-15'i bitiriyor → 15 cihazlık örnekte hep ~0). Test reklamı web'e (Hamle Avı doğrudan girişi) yönlenir, bu yüzden mobil olay gerekmez. ⚠ Sınır: web ≠ uygulamanın kitlesi (8 Kas+ oyun başlatanların %89'u uygulama) — sonuç "reklam web'de oyun başlatıyor mu" sorusunu yanıtlar, "kuran kalıyor mu"yu YANITLAMAZ. Mobil `move_5` ayrı iş: ROADMAP #52 (1.1.9 treni). Eşik testten ÖNCE yazılacak.
 2. ~~Paylaşım/günlük bulmaca keşfi~~ → **yerine:** Hamle Avı'nı reklam kancası olarak denemek (karşılamadan/bağlantıdan
    doğrudan açılan giriş + kreatif). Evet/hayır?
 3. Üretici denemesi: bütçe ve ücretli/ücretsiz tercihi?
