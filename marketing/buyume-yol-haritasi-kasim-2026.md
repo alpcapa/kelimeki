@@ -106,6 +106,26 @@ CPI/retention için aranacak: Appodeal "Mobile Casual Benchmarks Report 2025", L
   ⚠ Tek cihaz 828 oyun (toplam 1.446'nın %57'si, 17 Kas'ta 397'ydi; hâlâ aktif, test cihazı olabilir) — çıkarılırsa dönüş en fazla
   10/27. Örnek küçük: yön gösterir, kesin oran değil. **Okuma:** ertesi güne dönüş düşük, 2+ gün sonrasına yığılma sürüyor; hem
   dönüş hem giriş reklam kancası için zayıf. **Karar (reklam kancası mı, önce elde tutma mı) hâlâ kullanıcıda, VERİLMEDİ** (eşik yine uydurulmadı).
+- **ÜÇÜNCÜ OKUMA (8 Ara 2026, ajan, aynı sorgu, `source='prod'`, 3 Kas–8 Ara, gün = İstanbul):** 34 cihaz (27 Kas'ta 28). **Başka güne dönen
+  12/34 (%35)** (27 Kas: %39) · **3+ gün oynayan 9** (27 Kas: 7) · tek oyunla kalan **13** (%38). **27 Kas'tan beri yalnızca 6 YENİ cihaz
+  ve 6'sı da tek güne bakıyor (0 dönen)** — yeni giriş ~0,5 cihaz/gün. Günlük aktif cihaz 1-4 (20 Kas–8 Ara). Tek cihaz **945 oyun
+  (toplamın %48'i, 1.975)**, test olabilir. Okuma: dönüş oranı oynamış kümede sabit, ama küme büyümüyor ve yeni gelen kimse dönmedi.
+  **Karar henüz verilmedi.**
+- **EŞİK YAZILDI (8 Ara 2026, kullanıcı isteğiyle; eşiğin önerisi ajanın, kullanıcı yazılmasını istedi — değiştirmek serbest).**
+  Amaç: sonuçtan SONRA eşik uydurmamak. Bu yüzden kohort, eşik yazıldıktan sonra gelenlerle kurulur; 3 Kas–8 Ara verisi eşiği ayarlamak için KULLANILMADI.
+  - **Kohort:** `hamle_avi_events`, `source='prod'`, **ilk oyunu 9 Ara 2026 ya da sonrası** olan cihazlar. Cihaz başına gün = İstanbul günü.
+  - **Test cihazı ayrı sayılır:** toplam oyunun %20'sinden fazlasını oynayan cihaz kohortun DIŞINDA raporlanır (945 oyunluk cihaz gibi).
+  - **Ölçü:** *döndü* = ilk günden SONRA, ilk günden itibaren 7 gün içinde en az bir FARKLI günde oyun. Gözlem penceresi 7 günü dolmamış cihaz sayılmaz.
+  - **Okuma zamanı:** kohort **15 cihaza** ulaşıp hepsinin 7 günü dolunca; **en geç 15 Oca 2027**. 15'in altı karar için çok küçük (1 cihaz = %7).
+  - **Karar tablosu:**
+    | Döndü oranı | Karar |
+    |---|---|
+    | **≥ %30** | Hamle Avı reklam kancası denenir (§4 Faz 3, vergi sorunu §3b: ana sayfa üzerinden, doğrudan değil) |
+    | **%15 – %30** | Karar yok; elde tutma düzeltmesi (ilk oturum sonrası neden dönmediği) sonrası YENİ kohortla tekrar oku |
+    | **< %15** | Kancaya harcama YOK; önce elde tutma sorunu çözülür |
+  - **Dayanak (eşiği nereden çıkardık):** eski kümede başka güne dönüş %35–41 (üç okuma), yani %30 "eski küme kadar tutuyor" demek; yeni gelenler ise 6/6 dönmedi (%0) — bugünkü hâlin %15'in altında kalması bekleniyor.
+  - **Bilinen sınır:** organik giriş ~0,5 cihaz/gün → 15 cihaz ~30 gün alır, 15 Oca'ya zor yetişir. **Kohort 15 Oca'ya kadar dolmazsa eşik değerlendirilemez**
+    ve karar kullanıcıya geri gelir (seçenek: küçük bütçeli bir deneme kohortu getirir; bütçeyi kullanıcı belirler, burada uydurulmadı).
 
 ## 4. Önerilen yol haritası
 
@@ -148,6 +168,7 @@ Bütçe çerçevesi: mevcut ≈ ₺6.000/ay (Apple Ads 16 Kasım'da bitiyor). **
 
 1. Tek ölçüt: "2+ oyun oynayan yeni cihaz" yerine **"5. hamleyi yapan yeni cihaz"** (oyun uzun olduğu için bitirme
    kötü ölçüt; `web_sessions` `move_5` adımı var, port için ayrı kontrol gerekir) — evet/hayır?
+   **KARAR (8 Ara 2026, kullanıcı onayı): Ocak testinin ölçütü = "5. hamleyi yapan yeni cihaz", WEB (`web_sessions` `move_5`).** Gerekçe: bitirme kötü ölçüt (yeni cihazların %17-40'ı başlatıyor, %2-15'i bitiriyor → 15 cihazlık örnekte hep ~0). Test reklamı web'e (Hamle Avı doğrudan girişi) yönlenir, bu yüzden mobil olay gerekmez. ⚠ Sınır: web ≠ uygulamanın kitlesi (8 Kas+ oyun başlatanların %89'u uygulama) — sonuç "reklam web'de oyun başlatıyor mu" sorusunu yanıtlar, "kuran kalıyor mu"yu YANITLAMAZ. Mobil `move_5` ayrı iş: ROADMAP #52 (1.1.9 treni). Eşik testten ÖNCE yazılacak.
 2. ~~Paylaşım/günlük bulmaca keşfi~~ → **yerine:** Hamle Avı'nı reklam kancası olarak denemek (karşılamadan/bağlantıdan
    doğrudan açılan giriş + kreatif). Evet/hayır?
 3. Üretici denemesi: bütçe ve ücretli/ücretsiz tercihi?
