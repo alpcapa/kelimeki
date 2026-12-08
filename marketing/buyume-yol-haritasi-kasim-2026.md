@@ -106,6 +106,11 @@ CPI/retention için aranacak: Appodeal "Mobile Casual Benchmarks Report 2025", L
   ⚠ Tek cihaz 828 oyun (toplam 1.446'nın %57'si, 17 Kas'ta 397'ydi; hâlâ aktif, test cihazı olabilir) — çıkarılırsa dönüş en fazla
   10/27. Örnek küçük: yön gösterir, kesin oran değil. **Okuma:** ertesi güne dönüş düşük, 2+ gün sonrasına yığılma sürüyor; hem
   dönüş hem giriş reklam kancası için zayıf. **Karar (reklam kancası mı, önce elde tutma mı) hâlâ kullanıcıda, VERİLMEDİ** (eşik yine uydurulmadı).
+- **ÜÇÜNCÜ OKUMA (8 Ara 2026, ajan, aynı sorgu, `source='prod'`, 3 Kas–8 Ara, gün = İstanbul):** 34 cihaz (27 Kas'ta 28). **Başka güne dönen
+  12/34 (%35)** (27 Kas: %39) · **3+ gün oynayan 9** (27 Kas: 7) · tek oyunla kalan **13** (%38). **27 Kas'tan beri yalnızca 6 YENİ cihaz
+  ve 6'sı da tek güne bakıyor (0 dönen)** — yeni giriş ~0,5 cihaz/gün. Günlük aktif cihaz 1-4 (20 Kas–8 Ara). Tek cihaz **945 oyun
+  (toplamın %48'i, 1.975)**, test olabilir. Okuma: dönüş oranı oynamış kümede sabit, ama küme büyümüyor ve yeni gelen kimse dönmedi.
+  **Karar hâlâ kullanıcıda, VERİLMEDİ** (eşik yine uydurulmadı).
 
 ## 4. Önerilen yol haritası
 
