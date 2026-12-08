@@ -1992,6 +1992,7 @@ Sebep ürün değil TESTTİ. #966 (17 Kasım) `LandscapeBlock.telefon()`a en-boy
 |---|---|
 | ROADMAP "✅ ÇÖZÜLDÜ (11 Ekim)" (Değiştir → BERABERE, #830) · "1.1.3 treni" kapanış kaydı · "1.1.4 treni" + "Rastgele Oyuncu (#804/#805) — üç açık karar" · "web-ci `parite` KIRMIZI" (yeşile döndü) · "Bekleyen işler" tablosunun 1.1.5 satırı | 16 Kasım 2026 (1.1.4 iki mağazada: 23-24 Ekim) |
 | ROADMAP "1.1.3 treni" — 15 PR'lık içerik tablosu + kesim kaydı + Rastgele Oyuncu TestFlight notu (#804/#805) | 11 Ekim 2026 (1.1.3 iki mağazada) |
+| ROADMAP #45 (Rastgele Oyuncu, 1.1.4) · #48 (Hamle Avı, 1.1.6) — gövdeler dosyanın SONUNDA | 8 Aralık 2026 (1.1.4 / 1.1.6 iki mağazada) |
 | ROADMAP #25 (iOS simge rozeti sayısı) · #34 (canlı sohbet okundu — port) · #35 (Kayıt Hunisi — port) + 1.1.2 (831) içerik tablosu ve kesim kaydı | 2 Ekim 2026 (1.1.2 iki mağazada) |
 | ROADMAP #37 (küfür süzgeci — koşul metni + port #640) · #38 (tahta yükseklik bütçesi, port #657) · #41 (ilk oyun akışı v2 — port #739-#746, 1.1.2 cihaz turu ✅) | 1 Ekim 2026 |
 | ROADMAP'in 2 Eylül tarihli "tek bakışta" özet tablosu (kovaların hepsi kapanmıştı) + "Sonra / bloke"daki kapalı satırlar (#8 · #11 · #12 · #15 · #33 · #36 · iOS/App Store) | 26 Eylül 2026 |
@@ -2073,3 +2074,23 @@ ve kural gereği aynı gün taşındı.
 **1.1.7'ye binecek (20 Kasım 2026, taslak PR) — Uygulama içi puan isteği (#42):** `in_app_review` eklendi (pubspec + `pubspec.lock`), oyun sonu kazanç anında OS puan penceresi. Cihaz kontrolü: `mobile/TESTING.md` §36. Pencere ancak Play/TestFlight kurulumunda görülür.
 
 **1.1.7'ye binecek (9 Kasım 2026, 1.1.6 TestFlight turu bulguları, taslak PR, kesim 16 Kasım):** çevrimdışı metin kırmızı + çevrimdışıyken Skor Kartı ağa çıkmıyor (7-8 sn bekleme) + Arkadaşlar → Tüm oyuncular çevrimdışı dalı + iPad Giriş penceresinde e-posta yazarken klavye titremesi (`_KararliKlavye`; Parça 257; cihazda doğrulanmadı). Web ikizi #954 (kırmızı + Tüm oyuncular). Kullanıcı: *"hiçbiri versiyonu değiştirmek için acil değil"*. ⚠ 1.1.6 App Store'dan ONAYLANDIYSA bu PR `appVersion`/`pubspec`i 1.1.7'ye yükseltmeli (aksi hâlde TestFlight adımı kırmızı).
+
+## ROADMAP #45 (Rastgele Oyuncu) + #48 (Hamle Avı) — 8 Aralık 2026'da taşındı
+
+> `ROADMAP.md`'den, ikisi de canlıda olduğu için taşındı (kullanıcı isteği, 8 Aralık 2026: *"#45 ve #48'i kontrol edip arşive taşı"*). Metinler OLDUĞU GİBİ. **Kapanış kanıtı:** #45 → web #804 + port #805, **1.1.4 (933)** iki mağazada yayında (Play 23 Eki 23:42 TSİ, iOS 24 Eki 08:03 TSİ; TestFlight turu 933'te şerit/balon/Tekrar Oyna geçti, `mobile/docs/surumler.md`). #48 → **1.1.6 (1002)** iki mağazada yayında (Play 9 Kas, iOS 10 Kas), web gizlilik metni (`src/legal/LegalContent.tsx`, "Son güncelleme: 9 Kasım 2026") aynı merge'de yayınlandı; sonrasında 1.1.7/1.1.8 ile çözülen sayacı, çökme düzeltmesi, silik doğru hamle (#1018/#1021) geldi. **Açık kalan tek parça** (hesap silme testi) ROADMAP'in "Bekleyen, tarihli işler" kutusuna satır olarak alındı. Tasarım/karar kayıtları yerinde: `docs/decisions/random-opponent.md`, `docs/decisions/product-backlog.md` → "En iyi hamleyi bul".
+
+### #45 — Rastgele Oyuncu
+
+## 45. Rastgele Oyuncu — açık ilanla yabancıyla 2/4 kişilik oyun — **SUNUCU CANLIDA · WEB (#804) + PORT (#805) YAZILDI, taslak PR'da · 12 Ekim treni, İKİSİ BİRLİKTE MERGE** (3-4 Ekim 2026)
+## 45. Rastgele Oyuncu — açık ilanla yabancıyla 2/4 kişilik oyun — **SUNUCU CANLIDA · WEB YAZILDI (PR'da, test bekliyor) · PORT YAZILDI (taslak PR, cihaz testi bekliyor) · hedef 12 Ekim treni** (3 Ekim 2026)
+
+Kullanıcı (3 Ekim): arkadaş listesinin tepesine "?" avatarlı **Rastgele Oyuncu**;
+ilan Devam Edenler'in üstünde **3 kutu yan yana, yatay kayan şeritte** kabul
+edilir, kabul edilen oyun "Bekliyor" ile Devam Edenler'e girer. Motora dokunmaz.
+Kayıt, kararlar (A-F kapandı) ve öneriler: `docs/decisions/random-opponent.md`. Kullanıcı: 12 Ekim trenine alınabilirse alınsın (port yetişmezse 19 Ekim);
+Takım Ligi (#44) ile aynı `online_games.listing` altyapısı.
+⚠ **4 Ekim (kullanıcı): web (#804) ve port (#805) AYNI GÜN merge edilir** (iki taraflı pazar yeri; web tek başına işe yaramaz) — `random-opponent.md` §19.
+
+### #48 — Hamle Avı (tablo satırı)
+
+| | #48 | **Hamle Avı** — süreli "en iyi hamleyi bul" bulmaca modu | **YAZILIYOR (3 Kas 2026, kullanıcı: *"Tamam, başla"*; hedef 1.1.6 / 9 Kasım treni).** Dal `claude/hamle-avi-web` (web yarısı, taslak PR; mobil port ikizi AYRI PR, taslak). Kararlar + ölçüm: `docs/decisions/product-backlog.md` → "En iyi hamleyi bul" → "UYGULAMA KARARLARI (3 Kas 2026)". Yazılanlar: `utils/hamleAvi.ts`, `scripts/generate-hamle-avi-bank.ts` + `lib/hamle-avi-solver.ts`, `verify-hamle-avi`, migration `hamle_avi_stats` (canlıya UYGULANMADI — SQL kullanıcıya gösterilecek); UI + gizlilik metni YAZILDI (PR #923, taslak; web yarısı kullanıcı onayını bekliyor, mobil port onaydan SONRA). Açık: yayın sonrası hesap silme testi (kullanıcı yapacak) · MOBİL PR'ına (web+port ikizi): "Nasıl Oynanır → Detaylı Kurallar" Hamle Avı bölümü (`HelpModal.tsx` + `help_modal.dart`, parite testi) · **3 Kas: web yayına hazır, sunucu verisi AÇIK, Gizlilik metni GECİKMELİ** (kullanıcı kararı; metin web+port 1.1.6 YAYINA ÇIKINCA (sabit tarih yok); 1.1.6 yayınlanınca bu satır kapanmadan metin yayında mı KONTROL ET — bkz. product-backlog.md → "gizlilik GECİKMELİ"; mobil PR'ında: gizlilik ikizi + help bölümü + hesap silme testi) · **MOBİL PORT YAZILDI (3 Kas 2026, dal `claude/hamle-avi-mobil`, taslak PR, 9 Kasım treni — MERGE EDİLMEZ, kesim gününe kadar):** Parça 256 — ekran + Dart çözücü + depo/RPC + Setup girişi + **Gizlilik ikizi (§2/§5/§6 dokuz durum, web+port TEK PR) + Detaylı Kurallar bölümü (web+port)**; testler yeşil, cihazda ÖLÇÜLMEDİ (çözücü donma süresi, sürükleme, ölçüm satırları → `mobile/TESTING.md` §35). ⚠ Merge hem web gizlilik metnini yayınlar hem mobil derlemeyi tetikler (`mobile-latest` ezilir, TestFlight'a build gider). Açık: hesap silme testi (kullanıcı) · 375 pt×1,3'te OYUNU BAŞLAT ilk kareden düştü (bilinçli takas, Parça 256) · 1.1.6 yayınlanınca gizlilik metni mağazada canlı mı KONTROL ET, sonra bu madde kapanır |
