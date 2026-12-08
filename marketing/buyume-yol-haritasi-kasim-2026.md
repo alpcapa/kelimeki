@@ -110,7 +110,22 @@ CPI/retention için aranacak: Appodeal "Mobile Casual Benchmarks Report 2025", L
   12/34 (%35)** (27 Kas: %39) · **3+ gün oynayan 9** (27 Kas: 7) · tek oyunla kalan **13** (%38). **27 Kas'tan beri yalnızca 6 YENİ cihaz
   ve 6'sı da tek güne bakıyor (0 dönen)** — yeni giriş ~0,5 cihaz/gün. Günlük aktif cihaz 1-4 (20 Kas–8 Ara). Tek cihaz **945 oyun
   (toplamın %48'i, 1.975)**, test olabilir. Okuma: dönüş oranı oynamış kümede sabit, ama küme büyümüyor ve yeni gelen kimse dönmedi.
-  **Karar hâlâ kullanıcıda, VERİLMEDİ** (eşik yine uydurulmadı).
+  **Karar henüz verilmedi.**
+- **EŞİK YAZILDI (8 Ara 2026, kullanıcı isteğiyle; eşiğin önerisi ajanın, kullanıcı yazılmasını istedi — değiştirmek serbest).**
+  Amaç: sonuçtan SONRA eşik uydurmamak. Bu yüzden kohort, eşik yazıldıktan sonra gelenlerle kurulur; 3 Kas–8 Ara verisi eşiği ayarlamak için KULLANILMADI.
+  - **Kohort:** `hamle_avi_events`, `source='prod'`, **ilk oyunu 9 Ara 2026 ya da sonrası** olan cihazlar. Cihaz başına gün = İstanbul günü.
+  - **Test cihazı ayrı sayılır:** toplam oyunun %20'sinden fazlasını oynayan cihaz kohortun DIŞINDA raporlanır (945 oyunluk cihaz gibi).
+  - **Ölçü:** *döndü* = ilk günden SONRA, ilk günden itibaren 7 gün içinde en az bir FARKLI günde oyun. Gözlem penceresi 7 günü dolmamış cihaz sayılmaz.
+  - **Okuma zamanı:** kohort **15 cihaza** ulaşıp hepsinin 7 günü dolunca; **en geç 15 Oca 2027**. 15'in altı karar için çok küçük (1 cihaz = %7).
+  - **Karar tablosu:**
+    | Döndü oranı | Karar |
+    |---|---|
+    | **≥ %30** | Hamle Avı reklam kancası denenir (§4 Faz 3, vergi sorunu §3b: ana sayfa üzerinden, doğrudan değil) |
+    | **%15 – %30** | Karar yok; elde tutma düzeltmesi (ilk oturum sonrası neden dönmediği) sonrası YENİ kohortla tekrar oku |
+    | **< %15** | Kancaya harcama YOK; önce elde tutma sorunu çözülür |
+  - **Dayanak (eşiği nereden çıkardık):** eski kümede başka güne dönüş %35–41 (üç okuma), yani %30 "eski küme kadar tutuyor" demek; yeni gelenler ise 6/6 dönmedi (%0) — bugünkü hâlin %15'in altında kalması bekleniyor.
+  - **Bilinen sınır:** organik giriş ~0,5 cihaz/gün → 15 cihaz ~30 gün alır, 15 Oca'ya zor yetişir. **Kohort 15 Oca'ya kadar dolmazsa eşik değerlendirilemez**
+    ve karar kullanıcıya geri gelir (seçenek: küçük bütçeli bir deneme kohortu getirir; bütçeyi kullanıcı belirler, burada uydurulmadı).
 
 ## 4. Önerilen yol haritası
 
