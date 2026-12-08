@@ -168,7 +168,6 @@ class _HamleAviScreenState extends State<HamleAviScreen>
   /// Bulunamayan bulmacada doğru hamle tahtada SİLİK taşlarla gösterilir
   /// (web `hint`, 7 Aralık 2026); taslak taş DEĞİL, dokunulamaz.
   Map<String, Tile>? _hint;
-  int _hintColor = 0;
   final Set<int> _logged = {};
   Set<int> _seen = {};
   late final Random _rng = widget.rng ?? Random();
@@ -1119,9 +1118,9 @@ class _HamleAviScreenState extends State<HamleAviScreen>
   void _setHintFrom(GameState init, HamleAviBestMove? sol) {
     if (sol == null || !mounted) return;
     setState(() {
-      _hintColor = init.players[init.current].colorIndex;
       _hint = {
-        for (final p in sol.move.placements) cellKey(p.r, p.c): p.tile,
+        for (final p in sol.move.placements)
+          cellKey(p.r, p.c): p.tile.copyWith(owner: init.current),
       };
     });
   }
@@ -1483,7 +1482,6 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                                             _phase == HamleAviPhase.review
                                         ? _hint
                                         : null,
-                                    hintColorIndex: _hintColor,
                                     dragListenable: _dragNotifier,
                                     moveOverlay: moveStatus == null
                                         ? null

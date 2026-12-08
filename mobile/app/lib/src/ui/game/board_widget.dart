@@ -190,11 +190,9 @@ class BoardWidget extends StatelessWidget {
   final String? dragHiddenKey;
 
   /// Hamle Avı: bulunamayan doğru hamlenin taşları (hücre anahtarı → taş),
-  /// boş hücrelerde SİLİK çizilir; dokunuşlar hücreye geçer (web `hintTiles`).
+  /// boş hücrelerde normal oyundaki SON HAMLE ile birebir aynı çizilir
+  /// (`Tile.owner` = oyuncu indeksi; web `hintTiles`).
   final Map<String, Tile>? hintTiles;
-
-  /// `hintTiles` taşlarının oyuncu rengi (web: `colorIndex`).
-  final int hintColorIndex;
 
   /// Verildiğinde, YERLEŞTİRİLMİŞ taş taşıyan hücreler GestureDetector
   /// yerine Listener olur — dokunuş/sürükleme ayrımını ekran katmanının
@@ -436,7 +434,6 @@ class BoardWidget extends StatelessWidget {
     this.compact = false,
     this.dragHiddenKey,
     this.hintTiles,
-    this.hintColorIndex = 0,
     this.onTilePointerDown,
     this.onTilePointerMove,
     this.onTilePointerUp,
@@ -1242,9 +1239,16 @@ class BoardWidget extends StatelessWidget {
     double? gridWidth,
   ) {
     final k = cellKey(r, c);
-    final boardTile = state.board[r][c];
     // Sürüklenen taşın kaynağı boş çizilir (web: k === dragHiddenKey).
     final placedTile = k == dragHiddenKey ? null : state.placed[k];
+    // Hamle Avı ipucu: boş hücredeki doğru-hamle taşı, son hamle gibi gerçek
+    // bir tahta taşı olarak çizilir (web `hintTile`).
+    final hintMap = hintTiles;
+    final Tile? hintTile =
+        (state.board[r][c] == null && placedTile == null && hintMap != null)
+            ? hintMap[k]
+            : null;
+    final boardTile = state.board[r][c] ?? hintTile;
     final isCenter = state.bonuses[k] == BonusType.tw;
     final inZone = inBonusZone(r, c);
     final zoneOwner = territoryOwner[k];
@@ -1253,29 +1257,11 @@ class BoardWidget extends StatelessWidget {
     Widget? content;
     Widget Function(Widget? child)? cellBox;
 
-    final hintMap = hintTiles;
-    final Tile? hint =
-        (boardTile == null && placedTile == null && hintMap != null)
-            ? hintMap[k]
-            : null;
-    if (hint != null) {
-      content = IgnorePointer(
-        child: Opacity(
-          opacity: 0.45,
-          child: TileWidget(
-            tile: hint,
-            variant: TileVariant.board,
-            compact: compact,
-            boardGridWidth: gridWidth,
-            color: _colorOfIndex(hintColorIndex),
-          ),
-        ),
-      );
-    } else if (boardTile != null) {
+    if (boardTile != null) {
       final tileColor = boardTile.owner != null
           ? _colorOfIndex(boardTile.owner!)
           : currentColor;
-      final isLastMove = lastMoveSet.contains(k);
+      final isLastMove = lastMoveSet.contains(k) || hintTile != null;
       content = TileWidget(
         tile: boardTile,
         variant: TileVariant.board,

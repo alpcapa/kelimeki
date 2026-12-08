@@ -255,7 +255,7 @@ void main() {
       expect(
           find.descendant(
               of: find.byKey(ValueKey('cell-${p.r}-${p.c}')),
-              matching: find.byType(Opacity)),
+              matching: find.byType(TileWidget)),
           findsWidgets);
     }
     expect(find.textContaining('vergi dahil toplam ${pos.k} puan'),
