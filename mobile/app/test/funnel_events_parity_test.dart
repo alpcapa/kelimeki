@@ -85,8 +85,10 @@ void main() {
           .where((n) => readRepoFile('supabase/migrations/$n').contains(
               'create or replace function public.log_funnel_event'))
           .toList();
-      expect(tanimlayan, isNotEmpty,
-          reason: 'log_funnel_event tanımlayan migration bulunamadı');
+      // `group` gövdesi test DIŞI: `expect` burada OutsideTestException atar.
+      if (tanimlayan.isEmpty) {
+        throw StateError('log_funnel_event tanımlayan migration bulunamadı');
+      }
       return readRepoFile('supabase/migrations/${tanimlayan.last}');
     }();
 
