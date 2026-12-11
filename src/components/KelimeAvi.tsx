@@ -511,7 +511,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🔎</span>Kelime Avı</span>} onClose={leaveIntro}>
           <div data-kelime-avi-intro="">
             <p className={`text-sm text-text font-sans leading-relaxed m-0 ${introCompact ? 'mb-3' : 'mb-2'}`}>
-              {KELIME_AVI_SECONDS / 60} dakikada ve {KELIME_AVI_MAX_GUESSES} hamlede kelimeyi bul.
+              <b>{KELIME_AVI_SECONDS / 60} dakikada ve {KELIME_AVI_MAX_GUESSES} hamlede kelimeyi bul!</b>
             </p>
             {!introCompact && (
               <>
