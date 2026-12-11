@@ -453,7 +453,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         )}
 
         {/* 29 harfli Türkçe Q klavye + Sil / Gönder. Sistem klavyesi AÇILMAZ (bkz. dosya başı). */}
-        <div className={`mt-auto w-full pt-4 pb-3 flex flex-col gap-[7px] select-none transition-opacity ${phase === 'play' ? '' : 'opacity-40 pointer-events-none'}`} data-kelime-avi-klavye="">
+        <div className={`mt-auto w-full pt-4 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))] flex flex-col gap-[7px] select-none transition-opacity ${phase === 'play' ? '' : 'opacity-40 pointer-events-none'}`} data-kelime-avi-klavye="">
           {KELIME_AVI_KEY_ROWS.map((row, i) => (
             <div key={i} className="flex justify-center gap-1">
               {i === 2 && (
