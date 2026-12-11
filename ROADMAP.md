@@ -58,8 +58,8 @@ başladı; ayrıntı aşağıdaki "Yalnızca sohbette kalmış üç karar" böl�
 
 **21 Ağustos'ta kapanan ÜÇ madde** (kalan maddelerin numaraları DEĞİŞMEDİ):
 - eski **#3** (istemci hata telemetrisi) — `client_errors` tablosu + web/port
-  raporlayıcıları + admin panelinde "Hatalar" sekmesi. Kaydı kök
-  `CLAUDE.md` → "İstemci Hata Telemetrisi" bölümünde.
+  raporlayıcıları + admin panelinde "Hatalar" sekmesi. Kaydı
+  `docs/decisions/telemetry.md`te.
   **Ders (bu turda çıktı):** dördüncü admin sekmesi tek sıraya SIĞMIYORDU —
   320px'te kabı 77px aşıp `overflow-hidden` tarafından sessizce kırpılıyordu.
   Bir sekme/buton eklemek "tek satır" değil bir DÜZEN değişikliğidir; ölç.
