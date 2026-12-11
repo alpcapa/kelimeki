@@ -859,6 +859,13 @@ uydurma bir Türkçe cümleyle gizlemek hata ayıklamayı imkânsız kılardı.
 - [ ] **Form doğrulamaları bozulmamış.** Alınmış takma isim, işaretlenmemiş
       Kullanım Koşulları → kendi Türkçe mesajları çıkmalı (bunlar aynı
       `catch`'ten geçiyor, çeviri katmanı onları ezmemeli).
+- [ ] **Eski sekme, yeni dağıtım (web, 11 Aralık 2026).** kelimeki.com'u aç,
+      sekmeyi AÇIK bırak; `main`'e web değişikliği merge olup Vercel deploy
+      ettikten sonra aynı sekmede `/auth` ya da `/game` gibi YENİ bir rotaya
+      git. Beklenen: "Bir şeyler ters gitti" ekranı GÖRÜNMEZ, sayfa bir kez
+      kendiliğinden yenilenir ve açılır. (Tetiklemek zor — asıl kapı
+      `npm run verify-chunk-reload`; bu yalnızca bir dağıtımın ardından
+      fırsat olursa bakılacak saha kontrolü.)
 - [ ] **Passkey (web, 2 Ekim 2026 — ROADMAP #43). YALNIZCA kelimeki.com'da**
       (RP ID; Vercel önizlemesinde tören başarısız olur). Girişliyken Hesap
       Ayarları → "Passkey'ler" → PASSKEY EKLE → Face ID / parmak izi → liste

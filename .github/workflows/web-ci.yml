@@ -268,6 +268,9 @@ jobs:
       # gerekiyor, CI'da ikisi de yok.
       - run: npm run verify-auth-user-identity
       - run: npm run verify-sw-update-loop
+      # Eski derlemeden kalan sayfa: silinmiş JS parçası → TEK yeniden yükleme
+      # (11 Aralık 2026, `utils/chunkReload.ts`). Duman testiyle sınanamaz.
+      - run: npm run verify-chunk-reload
       - run: npm run verify-invite-queue
 
       - run: npm run build
