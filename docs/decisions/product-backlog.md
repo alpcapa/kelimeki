@@ -753,3 +753,17 @@ eski rekorlar karşılaştırılamaz: ölçüm turunda rekor tablosu tutulmaz YA
 **Önerilen sıra:** kararlar → cevap listesi → YALNIZCA web (sürüm treni dışı; ölçüt Hamle Avı ile aynı:
 oynayan cihaz + başka güne dönüş) → tutarsa port ikizi. ⚠ Yeni olay kaydı = gizlilik metni (web + port
 birlikte, `legal_text_test` kilidi).
+
+**KARAR DEĞİŞTİ — SEVİYE SİSTEMİ İPTAL (11 Ara 2026, kullanıcı: *"Tüm kelimeler ve random getirelim"*; ardından "rastgele + 2 pas").**
+Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıcı seviye 1'i inceler / sıra dondurulur" maddeleri GEÇERSİZ.
+- **Havuz = 5 harflilerin TAMAMI (5.745), düz rastgele, seviye YOK.** Görülenler tekrar gelmez (`pickNext`).
+- **Pas hakkı: her seride 2.** Çözemediğin kelime pas ile geçilir, SERİYİ BİTİRMEZ ama seriye de SAYILMAZ. Gerekçe:
+  düz rastgele örnekte ~%25-30 bilinmeyen kelime çıkar (10'luk seriye bilinmeyensiz ulaşma ~%3-6, rekor şansa döner); pas bunu
+  seviye listesi yazmadan dengeler. Pas kalmayınca çözülemeyen kelime seriyi bitirir. Pas sayısı (2) ilk sürüm değeri, ölçümle gözden geçirilebilir.
+- ⚠ Rekor sıralaması (en uzun seri → tahmin ortalaması → süre) pas kullanımını AYRIŞTIRMAZ; pasın rekora etkisi ilk ölçümde bakılacak.
+- **Neden seviye verilmedi (kayıt):** ajan taslağı çıkarıldı (5.745 kelime; taban 1: 1.645 · 2: 1.046 · 3: 507 · 4: 2.547; harf
+  düzeltmesiyle seviye 1 851'e düşüyordu) ve ~2.500 kelime "bilinmeyen" kovasına girdi — sistemin bakım yükü kazancından fazla bulundu;
+  taslak dosyalar repodan silindi (geçmişte `git log -- docs/decisions/kelime-avi-seviye-taslak.tsv`).
+- **Kaynak sözlük etiketleri:** `ogun/guncel-turkce-sozluk` depo bu oturumdan ve kullanıcının tarayıcısından 404 → etiket (eskimiş/argo/yöresel)
+  kontrolü yapılamadı; seviye iptal olduğu için artık gerekmiyor. İleride sözlük yeniden üretilecekse GTS kaynağının yeni adresi bulunmalı
+  (`scripts/build-dictionary.mjs` ve `README.md` eski adrese bağlı).
