@@ -703,8 +703,14 @@ biçim ("evler") geçersiz; kural metninde yazılmalı. Fark: çözünce TDK anl
 sayaç + son 30 sn uyarısı, `hamle_avi_stats`/`hamle_avi_events` deseni, admin kartı, Setup düğmesi.
 Motor YOK; yeni iş ekran + 29 harfli Türkçe klavye (I/İ ayrı, `trUpper`).
 
-**Kararlar (11 Ara 2026, kullanıcı):** yalnız **5 harf** · rekor = **en uzun seri, eşitlikte toplam
-süre** · süre tahminle DEĞİL, **gerçek çözüm sürelerinden** belirlenecek (kullanıcı: *"Süreyi tahmin
+**Kararlar (11 Ara 2026, kullanıcı):** yalnız **5 harf** · rekor = **en uzun seri → eşitlikte seri
+içi tahmin ortalaması (az olan önde) → o da eşitse toplam süre** (ilk karar "eşitlikte süre" idi;
+aynı gün değişti, kullanıcı: *"Eşitlikte süre yerine hamle tahmin ortalaması mı daha mantıklı
+sanki."* Gerekçe: süre zaten sayaçla sınırlı, tahmin sayısı beceriyi ölçer, yazma hızına/cihaza
+bağlı değil ve Wordle'ın bilinen ölçüsü. Ortalama SERİ İÇİ hesaplanır — seriyi bitiren
+çözülemeyen kelime dahil değil; aynı seri uzunluğunda ortalama = toplam tahmin / seri, yani ikisi
+aynı sıralamayı verir. Tahmin sayısı tam sayı olduğundan eşitlik sık → süre İKİNCİ eşitlik
+bozucu) · süre tahminle DEĞİL, **gerçek çözüm sürelerinden** belirlenecek (kullanıcı: *"Süreyi tahmin
 etmek yerine gerçek ortalama süreleri öğrenmek mümkün mü? Ona göre belirleyelim."*).
 **Neden kendi ölçümümüz:** Wordle'da tahmin sayısı iyi biliniyor (ortalama ≈3,8-4), süre bilinmiyor —
 elde yalnızca anketler var ("çoğu 10 dk'nın altında", "günde 12 dk") ve onlar da ekranda kalma
