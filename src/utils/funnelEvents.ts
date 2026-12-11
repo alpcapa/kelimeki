@@ -31,7 +31,7 @@ import { whenPageVisible } from './pageVisible';
  * olmalı (sıra dahil) — `npm run verify-funnel-events` karşılaştırır.
  * Port (PR 2) aynı adları bu dosyadan okuyarak test edecek.
  */
-export const FUNNEL_EVENTS = ['land', 'visit', 'signup', 'game_start', 'game_finish'] as const;
+export const FUNNEL_EVENTS = ['land', 'visit', 'signup', 'game_start', 'game_finish', 'move_5'] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Platformlar — `v_platforms` ile birebir. Web her zaman `'web'` yazar. */
@@ -118,6 +118,52 @@ export function planLand(
   return { state, send: true };
 }
 
+/**
+ * `move_5` (ROADMAP #52, gizlilik 6. bölüm (10)): bu oyunda kaçıncı insan
+ * hamlesindeyiz → gönderilmeli mi. CİHAZ BAŞINA BİR KEZ: başarıyla
+ * gönderildiyse (`alreadySent`) bir daha asla. Sunucu da kilitli
+ * (`funnel_events_move5_uq`); yerel bayrak yalnızca gereksiz isteği keser.
+ * Eşik web yolculuğunun `move_5` adımıyla AYNI (`webJourney.ts`).
+ */
+export const FUNNEL_MOVE5_THRESHOLD = 5;
+
+/** Hamle geçmişinin `move_5` için gereken kesiti (web `MoveHistoryEntry` ile uyumlu). */
+export interface Move5HistoryEntry {
+  player: number;
+  action?: string;
+  invasionFrom?: unknown;
+}
+
+/**
+ * İnsan hamlesi sayımı — web yolculuğuyla AYNI kural: sınır ihlali pay
+ * satırı (`invasionFrom`), teslim ve YZ hamleleri sayılmaz.
+ */
+export function countHumanMoves(
+  history: readonly Move5HistoryEntry[],
+  isAI: (player: number) => boolean,
+): number {
+  return history.filter((h) => h.invasionFrom === undefined && h.action !== 'surrender' && !isAI(h.player)).length;
+}
+
+/**
+ * Bu gözlemde YENİ bir insan hamlesi yapıldıysa oyunun toplam insan hamlesini,
+ * yapılmadıysa `null` döner. `baselineLen` = aynı oyunun bu açılıştaki bir
+ * önceki gözlemde geçmiş uzunluğu; `null` = ilk gözlem (oyun başladı ya da
+ * kayıttan DEVAM ettirildi) → yalnızca taban, gönderim YOK.
+ */
+export function move5HumanMovesIfNew(
+  history: readonly Move5HistoryEntry[],
+  isAI: (player: number) => boolean,
+  baselineLen: number | null,
+): number | null {
+  if (baselineLen === null || history.length <= baselineLen) return null;
+  if (countHumanMoves(history.slice(baselineLen), isAI) === 0) return null;
+  return countHumanMoves(history, isAI);
+}
+export function shouldSendMove5(humanMoves: number, alreadySent: boolean): boolean {
+  return !alreadySent && humanMoves >= FUNNEL_MOVE5_THRESHOLD;
+}
+
 /** Bu Istanbul gününün `visit`i gönderilmeli mi (sunucu da günde bire kilitliyor). */
 export function shouldSendVisit(lastSentDay: string | null, today: string): boolean {
   return lastSentDay !== today;
@@ -141,6 +187,7 @@ export function funnelEventAllowed(
 
 const LAND_KEY = 'funnel-v2:land';
 const VISIT_KEY = 'funnel-v2:visit-day';
+const MOVE5_KEY = 'funnel-v2:move5';
 
 function endpoint(): { url: string; key: string } | null {
   const env = import.meta.env as Record<string, string | undefined> | undefined;
@@ -272,6 +319,36 @@ function sendOpenEvents(anonId: string, plan: { state: LandState; send: boolean 
       }
     });
   }
+}
+
+/**
+ * `move_5`: oyunun toplam insan hamlesi — yalnızca bu açılışta yeni bir insan
+ * hamlesi yapıldığında çağrılır (`move5HumanMovesIfNew`). Misafir de üye de
+ * sayılır (metin (10)). Bayrak yalnızca gönderim BAŞARILI olunca yazılır;
+ * düşerse bir sonraki hamle yeniden dener (sunucu idempotent).
+ */
+let move5InFlight = false;
+export function funnelMove5(humanMoves: number): void {
+  if (move5InFlight) return;
+  let sent = false;
+  try {
+    sent = localStorage.getItem(MOVE5_KEY) === '1';
+  } catch {
+    return; // depolama yoksa kimlik de yok
+  }
+  if (!shouldSendMove5(humanMoves, sent) || isExcluded()) return;
+  const anonId = getOrCreateAnonId();
+  if (!anonId) return;
+  move5InFlight = true;
+  void send(anonId, 'move_5').then((ok) => {
+    move5InFlight = false;
+    if (!ok) return;
+    try {
+      localStorage.setItem(MOVE5_KEY, '1');
+    } catch {
+      // yoksay — sunucu ikinci satırı zaten yazmaz
+    }
+  });
 }
 
 /**

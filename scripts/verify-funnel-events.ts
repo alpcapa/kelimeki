@@ -19,7 +19,9 @@ import {
   funnelEventAllowed,
   hasPriorTrace,
   istanbulDay,
+  move5HumanMovesIfNew,
   normalizeFunnelChannel,
+  shouldSendMove5,
   planLand,
   shouldSendVisit,
 } from '../src/utils/funnelEvents';
@@ -99,6 +101,36 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
     !FUNNEL_MEMBER_EVENTS_ENABLED || tarih !== '8 Eylül 2026',
     `bayrak açık ama metin hâlâ ${tarih} tarihli`,
   );
+}
+
+// 5b — `move_5` (ROADMAP #52): insan hamlesi sayımı + "yalnızca yeni hamle".
+{
+  const yz = (p: number) => p === 1;
+  const h = (player: number, extra: Record<string, unknown> = {}) => ({ player, ...extra });
+  const bes = [h(0), h(1), h(0), h(1), h(0), h(1), h(0), h(1), h(0)]; // 5 insan, 4 YZ
+  check('ilk gözlem (başlangıç/devam) göndermez', move5HumanMovesIfNew(bes, yz, null) === null);
+  check('yeni hamle yoksa göndermez', move5HumanMovesIfNew(bes, yz, bes.length) === null);
+  check('yalnızca YZ hamlesi eklendiyse göndermez', move5HumanMovesIfNew([...bes, h(1)], yz, bes.length) === null);
+  check('yeni insan hamlesi → toplam insan hamlesi', move5HumanMovesIfNew(bes, yz, bes.length - 1) === 5);
+  check(
+    'sınır ihlali pay satırı ve teslim sayılmaz',
+    move5HumanMovesIfNew([h(0), h(0, { invasionFrom: 0 }), h(0, { action: 'surrender' }), h(0)], yz, 3) === 2,
+  );
+  check(
+    'kayıttan devam edilen oyunda yeni hamle eşiği geçerse sayılır',
+    move5HumanMovesIfNew(bes, yz, bes.length - 2) === 5 && shouldSendMove5(5, false),
+  );
+  check('4. hamlede gönderilmez', !shouldSendMove5(4, false));
+  check('cihaz başına bir kez: gönderildiyse bir daha YOK', !shouldSendMove5(9, true));
+}
+
+// 5c — gizlilik metni kapsamı: istemci bir olayı listeye aldıysa metin onu
+// sayıyor olmalı. `move_5` → 6. bölümde (10) ve "on durum".
+if ((FUNNEL_EVENTS as readonly string[]).includes('move_5')) {
+  const legal = readFileSync('src/legal/LegalContent.tsx', 'utf8');
+  const gizlilik = legal.slice(0, legal.indexOf('export function TermsBody')).replace(/\s+/g, ' ');
+  check('gizlilik metni "on durumda" diyor', gizlilik.includes('Bu kod on durumda sunucuya iletilir'));
+  check('gizlilik metninde (10) maddesi 5. hamleyi sayıyor', /\(10\)[^()]*5\. hamle/.test(gizlilik));
 }
 
 // 6 — admin gruplaması: mevcut kohort DIŞINDA, toplam alt satırların toplamı.

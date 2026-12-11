@@ -8,10 +8,13 @@
 //
 // ⚠ Bu testler SAHTE uçla çalışır — "sunucuya gerçekten doğru satır düştü
 // mü" sorusunu CEVAPLAMAZ. Cihaz kontrolü `mobile/TESTING.md`'de.
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kelimeki/src/data/device_stamp.dart';
 import 'package:kelimeki/src/data/funnel_api.dart';
 import 'package:kelimeki/src/storage/flags_store.dart';
+import 'package:kelimeki_core/kelimeki_core.dart' show HistoryEntry;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/web_source.dart';
@@ -20,7 +23,7 @@ List<String> _tsArray(String src, String name) {
   final m = RegExp('export const $name = \\[([^\\]]*)\\]').firstMatch(src);
   expect(m, isNotNull, reason: '$name web kaynağında bulunamadı');
   return [
-    for (final x in RegExp("'([a-z_]+)'").allMatches(m!.group(1)!)) x.group(1)!
+    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!)) x.group(1)!
   ];
 }
 
@@ -29,7 +32,7 @@ List<String> _sqlArray(String sql, String name) {
       .firstMatch(sql);
   expect(m, isNotNull, reason: '$name SQL\'de bulunamadı');
   return [
-    for (final x in RegExp("'([a-z_]+)'").allMatches(m!.group(1)!)) x.group(1)!
+    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!)) x.group(1)!
   ];
 }
 
@@ -66,8 +69,28 @@ void main() {
 
   group('web + SQL paritesi', () {
     final web = readRepoFile('src/utils/funnelEvents.ts');
-    final sql =
-        readRepoFile('supabase/migrations/20260924141953_funnel_events.sql');
+    // `log_funnel_event`i TANIMLAYAN EN YENİ migration (11 Aralık 2026'ya
+    // kadar ilk dosyaya sabitti; `move_5` migration'ıyla bayatlayacaktı).
+    // Web kapısı (`verify-funnel-events`) aynı seçimi yapıyor.
+    final sql = () {
+      final dir = Directory('${repoRoot.path}/supabase/migrations');
+      final adlar = dir
+          .listSync()
+          .whereType<File>()
+          .map((f) => f.uri.pathSegments.last)
+          .where((n) => n.endsWith('.sql'))
+          .toList()
+        ..sort();
+      final tanimlayan = adlar
+          .where((n) => readRepoFile('supabase/migrations/$n').contains(
+              'create or replace function public.log_funnel_event'))
+          .toList();
+      // `group` gövdesi test DIŞI: `expect` burada OutsideTestException atar.
+      if (tanimlayan.isEmpty) {
+        throw StateError('log_funnel_event tanımlayan migration bulunamadı');
+      }
+      return readRepoFile('supabase/migrations/${tanimlayan.last}');
+    }();
 
     test('olay adları web ve SQL ile BİREBİR (sıra dahil)', () {
       expect(kFunnelEvents, _tsArray(web, 'FUNNEL_EVENTS'));
@@ -88,9 +111,75 @@ void main() {
               'FUNNEL_MEMBER_EVENTS_ENABLED: boolean = $kFunnelMemberEventsEnabled'));
     });
 
+    test('move_5 eşiği web ile aynı', () {
+      expect(web, contains('FUNNEL_MOVE5_THRESHOLD = $kFunnelMove5Threshold'));
+    });
+
     test('İstanbul günü: 00:30 İstanbul (21:30 UTC) YENİ güne sayılır', () {
       expect(istanbulDay(DateTime.utc(2026, 9, 26, 21, 30)), '2026-09-27');
       expect(istanbulDay(DateTime.utc(2026, 9, 26, 20, 59)), '2026-09-26');
+    });
+  });
+
+  group('move_5 (ROADMAP #52) — web `move5HumanMovesIfNew` ikizi', () {
+    HistoryEntry h(int player, {int? invasionFrom, String? action}) =>
+        HistoryEntry(
+            turn: 0,
+            player: player,
+            words: const [],
+            points: 0,
+            invasionFrom: invasionFrom,
+            action: action);
+    bool yz(int p) => p == 1;
+    // 5 insan + 4 YZ hamlesi (web kapısıyla AYNI fikstür).
+    final bes = [h(0), h(1), h(0), h(1), h(0), h(1), h(0), h(1), h(0)];
+
+    test('ilk gözlem (başlangıç/devam) göndermez', () {
+      expect(move5HumanMovesIfNew(bes, yz, null), isNull);
+    });
+    test('yeni hamle yoksa ya da yalnızca YZ oynadıysa göndermez', () {
+      expect(move5HumanMovesIfNew(bes, yz, bes.length), isNull);
+      expect(move5HumanMovesIfNew([...bes, h(1)], yz, bes.length), isNull);
+    });
+    test('yeni insan hamlesi → oyunun toplam insan hamlesi', () {
+      expect(move5HumanMovesIfNew(bes, yz, bes.length - 1), 5);
+    });
+    test('vergi pay satırı ve teslim sayılmaz', () {
+      expect(
+          move5HumanMovesIfNew([
+            h(0),
+            h(0, invasionFrom: 0),
+            h(0, action: 'surrender'),
+            h(0),
+          ], yz, 3),
+          2);
+    });
+    test('eşik ve cihaz başına bir kez', () {
+      expect(shouldSendMove5(4, alreadySent: false), isFalse);
+      expect(shouldSendMove5(5, alreadySent: false), isTrue);
+      expect(shouldSendMove5(9, alreadySent: true), isFalse);
+    });
+
+    test('FunnelRepo.move5: bir kez gönderir, düşerse bayrak yazmaz', () async {
+      final flags = await _flags();
+      final g = _FakeGateway()..failWith = Exception('ağ');
+      final repo = FunnelRepo.create(
+          gateway: g,
+          stamp: DeviceStamp(flags),
+          signedIn: true,
+          platform: 'ios',
+          appVersion: '1.1.9')!;
+      expect(await repo.move5(5), isFalse);
+      expect(flags.funnelMove5Sent, isFalse);
+      g.failWith = null;
+      expect(await repo.move5(4), isFalse, reason: 'eşik altı');
+      expect(await repo.move5(6), isTrue);
+      expect(flags.funnelMove5Sent, isTrue);
+      expect(await repo.move5(7), isFalse, reason: 'cihaz başına bir kez');
+      expect(g.calls.map((c) => c['event']), ['move_5']);
+      expect(g.calls.single['platform'], 'ios');
+      expect(g.calls.single['channel'], isNull);
+      expect(g.calls.single['app_version'], '1.1.9');
     });
   });
 

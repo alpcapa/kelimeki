@@ -108,11 +108,15 @@ void main() {
           'açıktır',
       'oyuncuların birbiriyle arkadaş olması gerekmez',
       'Dilediğiniz kişiyi sessize alabilir ya da şikayet edebilirsiniz',
-      // Gizlilik: anonim kod DOKUZ durumda gider (3 Kasım 2026, ROADMAP #48 —
-      // Hamle Avı sonuç olayı `hamle_avi_events`; öncesinde sekiz: 18 Ekim,
-      // ROADMAP #47). Sayı ve (8)/(9) cümleleri iki tarafta da bulunmalı;
-      // sekiz → dokuz tek tarafta kalırsa metin yalan olur.
-      'Bu kod dokuz durumda sunucuya iletilir',
+      // Gizlilik: anonim kod ON durumda gider (11 Aralık 2026, ROADMAP #52 —
+      // `funnel_events` `move_5`; öncesinde dokuz: 3 Kasım, ROADMAP #48 Hamle
+      // Avı; sekiz: 18 Ekim, ROADMAP #47). Sayı ve (8)/(9)/(10) cümleleri iki
+      // tarafta da bulunmalı; sayı tek tarafta kalırsa metin yalan olur.
+      'Bu kod on durumda sunucuya iletilir',
+      '(10) Başlattığınız bir oyunda 5. hamlenizi yaptığınızda (cihaz başına '
+          'yalnızca bir kez, girişli olsanız da)',
+      'oyuna başlayanların kaçının oyunu gerçekten sürdürdüğünü kişileri '
+          'tanımadan ölçebiliyoruz',
       "(9) Hamle Avı'nda bir bulmacayı bulduğunuzda, süre dolduğunda ya da "
           'bulmaca sürerken çıktığınızda',
       // Gizlilik §2 + §5: Hamle Avı rekoru / görülen bulmacalar
@@ -125,7 +129,7 @@ void main() {
       '(8) Siteyi (web) girişsiz (misafir) ziyaret ederken',
       'reklamdan gelenlerin kaçının mağazaya gittiğini kişileri tanımadan '
           'sayabiliyoruz',
-      'Bu dokuz kaydın hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA '
+      'Bu on kaydın hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA '
           'YER ALMAZ',
       // Gizlilik §2 etiket maddesi (#46-1, 13 Ekim 2026)
       'Android\'de bu etiket, siteden Google Play\'e geçtiğinizde Play\'in '
