@@ -607,7 +607,10 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         açan. <b>Üye</b> = bu cihazdan hesap açılan. <b>Başlatan</b> = en az bir yerel (YZ) oyun
         başlatan (misafir ya da üye fark etmez). Bu üç sütunun yüzdesi <b>Land</b>'e göredir.{' '}
         <b>Bitiren</b> = en az bir oyun bitiren; yüzdesi <b>Başlatan</b>'a göredir
-        ("başlayanların yüzde kaçı bitirdi"). <b>Oyun</b> görünümü aynı cihazların oyun
+        ("başlayanların yüzde kaçı bitirdi"). <b>5. Hamle</b> = en az bir oyunda 5. hamlesini
+        yapan (cihaz başına bir kez); yüzdesi de <b>Başlatan</b>'a göredir ("başlayanların yüzde
+        kaçı oyuna gerçekten girdi"). <b>Bu sütun 1.1.9 sürümüyle (web dahil) dolmaya başlar</b>;
+        öncesi 0'dır. <b>Oyun</b> görünümü aynı cihazların oyun
         ADETLERİNİ gösterir.
         <br />
         <br />
@@ -2145,6 +2148,7 @@ function FunnelV2Table({
       r.returned,
       r.signed_up,
       r.started,
+      r.moved5,
       r.finished,
       r.games_started,
       r.games_finished,
@@ -2153,13 +2157,13 @@ function FunnelV2Table({
     ];
     downloadCsv(
       csvFilename('kelimeki-huni-v2'),
-      ['Platform', 'Kanal', 'Kaynak', 'Land', 'Geri Gelen (2+ gün)', 'Üye', 'Oyun Başlatan', 'Oyun Bitiren', 'Başlayan Oyun', 'Biten Oyun', 'Mağaza (oturum)', 'Mağaza (cihaz)'],
+      ['Platform', 'Kanal', 'Kaynak', 'Land', 'Geri Gelen (2+ gün)', 'Üye', 'Oyun Başlatan', '5. Hamle', 'Oyun Bitiren', 'Başlayan Oyun', 'Biten Oyun', 'Mağaza (oturum)', 'Mağaza (cihaz)'],
       [
         ...g.platforms.flatMap((p) =>
           p.channels.flatMap((c) => c.sources.map((src) => satir(p.label, c.label, src.source, src))),
         ),
         satir('TOPLAM', '', '', g.total),
-        ['Eski cihaz (kohort dışı)', FUNNEL_EXISTING_CHANNEL, '', g.existing, '', '', '', '', '', '', '', ''],
+        ['Eski cihaz (kohort dışı)', FUNNEL_EXISTING_CHANNEL, '', g.existing, '', '', '', '', '', '', '', '', ''],
       ],
     );
   }
@@ -2179,7 +2183,7 @@ function FunnelV2Table({
 
   const basliklar =
     gorunum === 'kisi'
-      ? ['Land', 'Mağaza (cihaz)', 'Mağaza (oturum)', '2+ Gün', 'Üye', 'Başlatan', 'Bitiren']
+      ? ['Land', 'Mağaza (cihaz)', 'Mağaza (oturum)', '2+ Gün', 'Üye', 'Başlatan', '5. Hamle', 'Bitiren']
       : ['Başlayan Oyun', 'Biten Oyun', 'Oyun / Kişi'];
 
   function hucreler(r: FunnelV2Totals): ReactNode[] {
@@ -2196,6 +2200,10 @@ function FunnelV2Table({
         hucre(r.returned, r.land),
         hucre(uyeVar ? r.signed_up : null, r.land),
         hucre(r.started, r.land),
+        // 5. Hamle (ROADMAP #52, 11 Aralık 2026): tabanı BAŞLATAN — "oyuna
+        // başlayanların yüzde kaçı oyuna gerçekten girdi". İstemciler 1.1.9
+        // treniyle yazmaya başlar; öncesi 0 (açıklamada yazıyor).
+        hucre(r.moved5, r.started),
         // Tabanı BAŞLATAN: "oyuna başlayanların yüzde kaçı bitirdi".
         hucre(r.finished, r.started),
       ];
