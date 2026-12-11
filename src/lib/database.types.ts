@@ -933,6 +933,13 @@ export interface AdminFunnelRow {
    * uygulanmamışsa RPC bu alanı hiç döndürmez → `fetchAdminFunnel` 0 yazar.
    */
   store_devices: number;
+  /**
+   * En az bir oyunda 5. hamleye ulaşan kohort CİHAZI (`move_5`, ROADMAP #52;
+   * migration 11 Aralık 2026). ≤ `started`. İstemciler gizlilik metninin
+   * (10) maddesiyle birlikte 1.1.9 treninde yazmaya başlar; öncesi 0. RPC
+   * eskiyse alan hiç gelmez → `fetchAdminFunnel` 0 yazar.
+   */
+  moved5: number;
 }
 
 /**

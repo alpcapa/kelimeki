@@ -9,7 +9,7 @@
 // üçüncü kopya olacak ve adları bu dosyadan okuyacak.
 //
 // Koşum: npm run verify-funnel-events
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   decideLandChannel,
   FUNNEL_EVENTS,
@@ -103,7 +103,7 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
 
 // 6 — admin gruplaması: mevcut kohort DIŞINDA, toplam alt satırların toplamı.
 {
-  const z = { returned: 0, signed_up: 0, started: 0, finished: 0, games_started: 0, games_finished: 0, store: 0 };
+  const z = { returned: 0, signed_up: 0, started: 0, finished: 0, games_started: 0, games_finished: 0, store: 0, store_devices: 0, moved5: 0 };
   const g = groupFunnelV2(
     [
       { platform: 'web', channel: 'ig', land: 5, ...z, started: 2, games_started: 3 },
@@ -122,27 +122,64 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
   check('web platform toplamı 18', g.platforms[0].land === 18);
 }
 
-// 7 — olay/platform listeleri SQL ile birebir (sıra dahil) + tablo kısıtları.
+// 7 — olay/platform listeleri SQL ile (sıra dahil) + tablo kısıtları.
+//
+// Kaynak: `log_funnel_event`i TANIMLAYAN EN YENİ migration (adı elle
+// yazılmaz — 11 Aralık 2026'ya kadar ilk dosyaya sabitlenmişti, `move_5`
+// migration'ı gelince kapı bayat listeyi doğrulamaya devam edecekti).
+//
+// ⚠ YAYIN SIRASI "sunucu önce": yeni olay önce sunucuya girer, istemci
+// gizlilik metniyle birlikte SONRA gelir (ROADMAP #52). Bu yüzden kural
+// eşitlik değil: istemci listesi sunucunun ÖNEKİ olmalı — sunucu ÖNDE
+// olabilir, asla GERİDE olamaz (geride olursa sunucu istemcinin olayını
+// SESSİZCE yok sayar, tam bu kapının yakalaması gereken arıza).
 {
-  const dosya = 'supabase/migrations/20260924141953_funnel_events.sql';
+  const klasor = 'supabase/migrations';
+  const dosyalar = readdirSync(klasor)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .filter((f) => /create or replace function public\.log_funnel_event\b/.test(readFileSync(`${klasor}/${f}`, 'utf8')));
+  const dosya = `${klasor}/${dosyalar[dosyalar.length - 1]}`;
+  check('log_funnel_event tanımlayan migration bulundu', dosyalar.length > 0);
   const sql = readFileSync(dosya, 'utf8');
+  const ilk = readFileSync(`${klasor}/20260924141953_funnel_events.sql`, 'utf8');
+  const adlar = (s: string) => [...s.matchAll(/'([a-z_0-9]+)'/g)].map((m) => m[1]);
   const dizi = (ad: string) =>
-    [...(sql.match(new RegExp(`${ad} constant text\\[\\] := array\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map(
-      (m) => m[1],
-    );
-  check('v_events ↔ FUNNEL_EVENTS', JSON.stringify(dizi('v_events')) === JSON.stringify(FUNNEL_EVENTS), JSON.stringify(dizi('v_events')));
+    adlar(sql.match(new RegExp(`${ad} constant text\\[\\] := array\\[([^\\]]*)\\]`))?.[1] ?? '');
+  const onek = (istemci: readonly string[], sunucu: string[]) =>
+    istemci.length <= sunucu.length && istemci.every((x, i) => sunucu[i] === x);
   check(
-    'v_platforms ↔ FUNNEL_PLATFORMS',
+    `FUNNEL_EVENTS, v_events'in öneki (${dosya})`,
+    onek(FUNNEL_EVENTS, dizi('v_events')),
+    `istemci ${JSON.stringify(FUNNEL_EVENTS)} · sunucu ${JSON.stringify(dizi('v_events'))}`,
+  );
+  check(
+    'v_platforms ↔ FUNNEL_PLATFORMS (birebir)',
     JSON.stringify(dizi('v_platforms')) === JSON.stringify(FUNNEL_PLATFORMS),
     JSON.stringify(dizi('v_platforms')),
   );
-  const kisit = (kolon: string) =>
-    [...(sql.match(new RegExp(`${kolon}\\s+text not null check \\(${kolon} in \\(([^)]*)\\)\\)`))?.[1] ?? '').matchAll(/'([a-z_]+)'/g)].map(
-      (m) => m[1],
+  // Tablo kısıtı: en yeni `funnel_events_event_check` tanımı ya da (hiç
+  // değişmediyse) ilk migration'daki kolon kısıtı. v_events ile BİREBİR —
+  // biri eksik kalırsa RPC kabul eder ama insert CHECK'ten düşer.
+  const yeniKisit = sql.match(/add constraint funnel_events_event_check\s+check \(event in \(([^)]*)\)\)/)?.[1];
+  const eskiKisit = ilk.match(/event\s+text not null check \(event in \(([^)]*)\)\)/)?.[1] ?? '';
+  const kisitEvent = adlar(yeniKisit ?? eskiKisit);
+  check(
+    'event CHECK kısıtı ↔ v_events (birebir)',
+    JSON.stringify(kisitEvent) === JSON.stringify(dizi('v_events')),
+    `kısıt ${JSON.stringify(kisitEvent)} · v_events ${JSON.stringify(dizi('v_events'))}`,
+  );
+  const kisitPlatform = adlar(ilk.match(/platform\s+text not null check \(platform in \(([^)]*)\)\)/)?.[1] ?? '');
+  check('platform CHECK kısıtı ↔ FUNNEL_PLATFORMS', JSON.stringify(kisitPlatform) === JSON.stringify(FUNNEL_PLATFORMS));
+  // `land`/`visit` dışında idempotent olması gereken olay: `move_5` (cihaz
+  // başına BİR). Unique index yoksa her 5. hamle yeni satır yazar.
+  if (dizi('v_events').includes('move_5')) {
+    check(
+      'move_5 cihaz başına tek: kısmi unique index var',
+      /create unique index[^;]*\(anon_id\)\s+where event = 'move_5'/.test(sql),
     );
-  check('event CHECK kısıtı ↔ FUNNEL_EVENTS', JSON.stringify(kisit('event')) === JSON.stringify(FUNNEL_EVENTS));
-  check('platform CHECK kısıtı ↔ FUNNEL_PLATFORMS', JSON.stringify(kisit('platform')) === JSON.stringify(FUNNEL_PLATFORMS));
-  check('tabloda user_id kolonu YOK', !/\buser_id\b\s+uuid/.test(sql));
+  }
+  check('tabloda user_id kolonu YOK', !/\buser_id\b\s+uuid/.test(ilk));
 }
 
 // 8 — çağrı yeri: land/visit kapı kararından ÖNCE (karşılama + SPA birlikte).

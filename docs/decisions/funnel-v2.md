@@ -402,3 +402,15 @@ Canlı veri okundu (yalnızca toplamlar). **Rakamlar tutarlı, iki sütun FARKLI
 - **`entry='app'` oturumları:** `instagram` etiketli 180 oturumun 83'ü `entry=app` (23'ü mağaza), 92'si `landing` (14'ü mağaza); ikisi de ağırlıkla Android. `entry=app`ın tam anlamı bu okumada doğrulanmadı.
 - **Sonuç:** "mağaza / land" bir DÖNÜŞÜM ORANI DEĞİL (>%100 çıkabilir). Kart metni zaten birim farkını söylüyor; oran gibi okunmamalı. Cihaz bazlı gerçek oran için `web_sessions`e `anon_id` gerekir (gizlilik metni etkisi: aynı kimliksiz kod, yeni bir durum değil — ama karar kullanıcıda; YAPILMADI).
 
+
+## `move_5` (5. hamle) — ROADMAP #52 (11 Aralık 2026)
+
+**Neden:** uygulamada `game_start` ile `game_finish` arası kördü; bitirme kötü ölçüt (oyun uzun). `move_5` web'de yalnızca Ziyaretçi Yolculuğu'nda (`web_sessions`, misafir) vardı.
+
+**Sözleşme:** o ziyarette BAŞLATILAN bir yerel (YZ) oyunda insan oyuncunun 5. hamlesi; **cihaz başına BİR kez** (`funnel_events_move5_uq`, `(anon_id) where event = 'move_5'`). Sayım kuralı web yolculuğunun hamle sayacıyla aynı (`App.tsx`: sınır ihlali payı, teslim ve YZ hamleleri sayılmaz; kayıttan devam ettirilen oyunun eski hamleleri sayılmaz). Admin → Huni v2'de **5. Hamle** sütunu (`moved5`, kohort cihazı, yüzde tabanı **Başlatan**).
+
+**Yayın sırası — iki PR:**
+1. **Sunucu (canlıda, 11 Ara 2026, `20261211091100_funnel_move_5.sql`):** event CHECK + kısmi unique index + `log_funnel_event`in `v_events`i + `admin_funnel`a `moved5` (drop+create; `proacl` öncesiyle aynı: authenticated + service_role, anon YOK). Canlıda doğrulandı: aynı koda iki `move_5` → tek satır, bilinmeyen olay → satır yok (rollback'li DO bloğu). Eski istemci bu adı göndermediği için davranış değişmedi.
+2. **İstemci + gizlilik metni (1.1.9 treni, taslak PR):** web `funnelEvents.ts` + port `funnel_api.dart` + gizlilik 6. bölüme **(10)** maddesi ("dokuz durum" → "on durum") hem `LegalContent.tsx`te hem `legal_modals.dart`ta. ⚠ **Web istemcisi de trene biner:** `legal_text_test.dart` web↔port gizlilik metnini ve "Son güncelleme" tarihini birebir kilitliyor, yani metin iki tarafta AYNI PR'da değişmek zorunda; metin olmadan web `move_5` gönderemez. Sütun bu yüzden 1.1.9'a kadar 0.
+
+**Kapı değişikliği (`verify-funnel-events`):** olay listesi artık `log_funnel_event`i tanımlayan **en yeni** migration'dan okunuyor (önceden ilk dosyaya sabitti → bayat listeyi doğrulamaya devam edecekti). Kural eşitlikten **"istemci listesi sunucunun ÖNEKİ"**ne gevşedi: sunucu önce yayına girdiği için öndeyken geçer, GERİDE kalırsa düşer (geride kalmak = sunucu istemcinin olayını sessizce yok sayar). Tablo CHECK'i ile `v_events` ise BİREBİR. `funnel_events_parity_test.dart` hâlâ ilk migration'ı okuyor — mobil dosya olduğu için 2. PR'da yeni migration'a çevrilecek.
