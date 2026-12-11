@@ -699,14 +699,34 @@ tahmin doğrulama listesi HAZIR. Cevap listesi DEĞİL: sözlükte bilinmeyen ke
 Sözlükte sıklık verisi yok: ajan aday çıkarır, kullanıcı ayıklar. Sözlük yalnızca madde başı → çekimli
 biçim ("evler") geçersiz; kural metninde yazılmalı. Fark: çözünce TDK anlamı gösterilir.
 
-**Liste büyüklüğü — KARAR (11 Ara 2026, kullanıcı: "Hepsi ok"):** hedef **≥2.500** cevap; iki kademe —
-"çok yaygın" (~1.500) ile yayına çık, "orta" kademe sonra eklenir. **Tekrar kuralı (ilk sürümde):** liste
-bitince yalnız ÇÖZÜLEMEYENLER döner; hepsi çözüldüyse tekrar gelen kelime seri rekoruna SAYILMAZ (kelime,
-Hamle Avı pozisyonundan çok daha kolay hatırlanır). **Dayanak — Hamle Avı canlı verisi (3 Kas – 11 Ara
-2026, `hamle_avi_events`, `source='prod'`):** 34 cihaz, 2.273 bulmaca; cihaz başına medyan 2,5, p90 ≈78;
-iki cihaz 1.000'lik bankayı neredeyse bitirdi (945 farklı pozisyon / 21 gün, 886 / ~4 hafta → günde
-35-45; biri test cihazı olabilir). Kelime 1-2 dk'da çözülür (Hamle Avı 3 dk) → yoğun oyuncu 1.500'ü
-3-5 haftada tüketir.
+**Cevap havuzu — KARAR (11 Ara 2026, aynı gün üç adımda değişti):** önce "≥2.500 seçilmiş kelime, iki kademe
+(~1.500 ile çık, sonra ekle)" denildi. Kullanıcı sorunu gördü: *"1500 kolay kelime ile başlayıp sonra daha
+zorları eklediğimizde rekor avantajı sonradan gelenler için aynı olmayacak."* Tüm 5.745'i düz rastgele
+çekmek de elendi: rastgele örnekte ~%25-30 bilinmeyen kelime ("süluk", "ardak", "çekçe", "efsus") → 10'luk
+seriye bilinmeyene denk gelmeden ulaşma şansı ~%3-6, rekor şansa döner. **Son karar (kullanıcı):** *"Tüm
+kelimeler olsun ama kolaydan zora doğru çıkartalım."* →
+- **Havuz = 5 harflilerin TAMAMI (5.745), hiçbir kelime çıkarılmaz.** Kaba/argo/özel ad ayrımı da YOK
+  (kullanıcı: *"Kelimeki'de varsa orada da olabilir."*). Not: Kelimeki'de kelimeyi oyuncu seçiyor, burada
+  oyun seçip anlamını gösteriyor — kaynak yine TDK, risk düşük kabul edildi.
+- **Zorluk seriye bağlı:** her kelimeye 1-5 seviye; seri uzadıkça seviye artar (örn. 1-5. kelime seviye 1,
+  6-10. seviye 2…; eşikler ilk sürümde sabit). Herkes aynı eğriyle oynar → rekor = ne kadar ileri gittin.
+  Absürt kelimeler yalnız çok uzun serilerde çıkar, oyunun tavanı olur. Liste hiç büyümez → sezon gerekmez.
+- **Seviye nasıl verilir:** sözlükte sıklık verisi YOK (`meanings.json` yalnız `pos` + anlam; eskimiş/argo/
+  yöresel etiketi de yok, metin araması çok gürültülü — "argo" araması "kabak/soğuk"u yakalıyor). Ajan 5.745
+  kelimeyi anlamıyla okuyup "ortalama yetişkin tanır mı" ölçüsüyle seviye verir; + harf düzeltmesi (aynı
+  harf tekrarı ve ğ/j/f gibi seyrek harf → bir seviye yukarı; Wordle'ın en zor kelimelerinin çoğu tekrar
+  harfli). Kaynak sözlükte (GitHub `ogun/guncel-turkce-sozluk`) etiket varsa ilk ayrımda kullanılabilir —
+  denenmedi. Kullanıcı YALNIZ seviye 1'i inceler. **Sıra yayından önce DONDURULUR**; seviye/eşik değişirse
+  eski rekorlar karşılaştırılamaz.
+- ⚠ **Kolay seviye en hızlı tükenir** (her yeni seri oradan başlar; yoğun oyuncu birkaç haftada bitirir →
+  kolay kelimeler tekrar gelir). Kabul: rekoru üst seviyeler belirler. Seviye 1 geniş tutulmalı; liste
+  bitince yalnız çözülemeyenler döner, tekrar gelen kelime rekora sayılmaz (ilk sürümde).
+
+**Kullanım dayanağı — Hamle Avı canlı verisi (3 Kas – 11 Ara 2026, `hamle_avi_events`, `source='prod'`):**
+34 cihaz, 2.273 bulmaca. En çok oynayan 945'lik cihaz = `asnmzr` (üye, en iyi seri 12 = hesabındaki rekor;
+kullanıcı: istisna, HARİÇ). Onsuz: 33 cihaz, 1.328 bulmaca, cihaz başına medyan 2, p90 39; yoğun oyuncu
+yine var — 886'lık MİSAFİR cihaz (25 farklı gün, günde ~35, 4 hafta) + bir üye 5 günde 157 (günde ~31).
+Kelime 1-2 dk'da çözülür (Hamle Avı 3 dk) → yoğun oyuncu günde 50+ kelime harcayabilir.
 
 **Hamle Avı'ndan yeniden kullanılacak:** seri/rekor + "görülenler" (`pickNext`), Başla/Vazgeç kutusu,
 sayaç + son 30 sn uyarısı, `hamle_avi_stats`/`hamle_avi_events` deseni, admin kartı, Setup düğmesi.
