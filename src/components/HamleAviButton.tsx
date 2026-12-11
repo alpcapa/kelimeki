@@ -11,7 +11,7 @@ import { TurnTriangle } from "./LiveGamesTab";
 // 🎯 simgesi kullanıcı onaylı. "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
 // "Şimdi hep kalsın") — önce bir kez açılınca kalkıyordu, kaldırıldı; ileride süreli/
 // kullanıma bağlı bir kural istenirse karar kaydı product-backlog.md'de.
-export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
+export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void; onOpenKelimeAvi: () => void }) {
   // Bulmaca bankası (~700 KB) lazy parça: giriş anında inmeye başlarsa tahta, ekran açıldıktan sonra
   // bir süre BOŞ görünüyordu (kullanıcı, 7 Aralık 2026). Düğme ekrana gelince boşta ısıtılır; aynı
   // `import()` belirteci olduğundan `HamleAvi` içindeki çağrı hazır parçayı alır. Hata sessiz geçer.
@@ -51,6 +51,29 @@ export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
         </span>
         {/* "SIRA SENDE"nin yanındaki oynat üçgeninin AYNISI (28 Kas 2026, kullanıcı:
             `›` yerine) — `TurnTriangle`, marjinsiz. Port ikizi `TurnTriangleBox`. */}
+        <TurnTriangle inline={false} />
+      </button>
+      {/* Kelime Avı (11 Aralık 2026, ROADMAP #54): kardeş mod, Hamle Avı'nın hemen altında; "Ya da bir oyun
+          kur" ayırıcısı İKİSİNİN de altında kalır. */}
+      <button
+        onClick={onOpenKelimeAvi}
+        data-kelime-avi-buton=""
+        className="relative w-full btn-raised-neutral bg-panel text-text border border-border min-h-[56px] rounded-md font-sans font-bold flex items-center justify-between px-4 active:scale-[0.97] transition-transform"
+      >
+        <span className="absolute -top-2 -right-1 bg-red text-white text-[9px] px-1.5 py-0.5 rounded-full tracking-[0.5px]">
+          YENİ
+        </span>
+        <span className="flex items-center gap-3">
+          <span className="text-xl" aria-hidden>
+            🔎
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span className="text-sm uppercase tracking-[0.5px]">Kelime Avı</span>
+            <span className="text-[10px] text-muted font-mono normal-case font-normal">
+              5 dakikada 5 harfli kelimeyi bul!
+            </span>
+          </span>
+        </span>
         <TurnTriangle inline={false} />
       </button>
       {/* `-mb-3`: Setup'ın ana akışı bloklar arası 20 px bırakıyor; ayıraç altındaki

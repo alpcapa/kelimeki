@@ -679,7 +679,7 @@ taslak PR olarak sürüm trenini bekler (`mobile/docs/surumler.md` → "SÜRÜM 
 
 **Kalan açık iş:** ENABLE + SCOWL + Open English WordNet üçlüsünün lisans dosyaları indirilip sürüm/sayı ile bu tabloya işlenecek; Wiktionary yedeği kullanılacaksa share-alike kararı verilecek. Kullanıcı verisi/gizlilik: ayrı uygulama = ayrı Gizlilik/Koşullar.
 
-## Kelime Avı — süreli kelime tahmin modu, Hamle Avı kardeşi — FİKİR, KARAR BEKLİYOR (11 Aralık 2026, ROADMAP #54)
+## Kelime Avı — süreli kelime tahmin modu, Hamle Avı kardeşi — KARARLAR VERİLDİ, WEB İLK SÜRÜM YAZILDI (11 Aralık 2026, ROADMAP #54)
 
 **Kullanıcı fikri (11 Ara 2026):** *"Bunu hamle avı gibi süreli yapmak ve rekor tutmak. Mesela 5 dk içinde
 çözmek, sonrakine geçmek. Herkese aynı bulmaca değil, hamle avı gibi her seferinde random farklı kelimeler
@@ -767,3 +767,15 @@ Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıc�
 - **Kaynak sözlük etiketleri:** `ogun/guncel-turkce-sozluk` depo bu oturumdan ve kullanıcının tarayıcısından 404 → etiket (eskimiş/argo/yöresel)
   kontrolü yapılamadı; seviye iptal olduğu için artık gerekmiyor. İleride sözlük yeniden üretilecekse GTS kaynağının yeni adresi bulunmalı
   (`scripts/build-dictionary.mjs` ve `README.md` eski adrese bağlı).
+
+**UYGULAMA — WEB İLK SÜRÜM (11 Ara 2026, kullanıcı: *"web ekranını yazmaya başla"*).** Maket onaylanarak yazıldı:
+- **Üst kısım Hamle Avı ile AYNI** (logo=çıkış, ortada 🎯 KELİME AVI, hesap menüsü; kartta Seri/Rekor · 34 punto Kalan süre · PAS (n) + ÇIK ✕). Pas ayrı rozet DEĞİL, ÇIK'ın yanında buton (Hamle Avı'ndaki SONRAKİ'nin yeri); basınca onay sorulur, hak 0'da pasifleşir.
+- **Kurallar (kullanıcı):** *"5 dakika, 6 hamlede kelimeyi bul."* — 5 dk KELİME başına (Hamle Avı gibi bulmaca başına), 6 tahmin, seri başına 2 pas (seri bitince yenilenir), cevap = 5 harflilerin tamamı, düz rastgele, son 50 cevap tekrar etmez. Geçersiz tahmin (sözlükte yok) hak YAKMAZ.
+- **Renkler Wordle'ınkiler DEĞİL:** mavi = doğru yer, turuncu = başka yerde, gri = yok (Hamle Avı/oyun paleti). ⚠ Yalnızca renkle ayrılıyor; erişilebilirlik işareti AÇIK (renk körlüğü).
+- **Klavye ekranda sanal, sistem klavyesi hiç açılmaz** (i/İ-ı/I, tahtayı itme, iOS zoom). 29 harf Türkçe Q: 10+11+8, alt satırda Sil/Gönder. Masaüstünde fiziksel klavye `keyToLetter` ile (i→İ, ı→I) aynı yoldan girer.
+- **Açılış penceresi:** ilk seferde kural maddeleri + "Bir daha gösterme"; işaretleyenlere KISA pencere (metin + Vazgeç/Başla) — oyun kendiliğinden BAŞLAMAZ (Hamle Avı'ndaki 7 Ara 2026 kararı).
+- **Yalıtım (Hamle Avı/tanıtımla aynı):** kayıt, `games`, k-lig, istatistik, `funnel_events`, sunucu YOK. Rekor + son cevaplar + "bir daha gösterme" yalnızca `localStorage` (`kelimeki:kelime-avi:v1`). Rekor sırası kodda (`isBetterRecord`): seri → seri içi tahmin ortalaması → toplam süre.
+- **Düzeltmeler (11 Ara 2026, kullanıcı, tasarım görselleriyle):** (1) **Simge 🔎** (🔤 ve 🧩 elendi; 🎯 Hamle Avı'nda KALDI) — ana sayfa kutusu, ekran başlığı, açılış penceresi. (2) **Ana sayfada iki buton ALT ALTA** (yan yana yarım genişlik denendi, *"yan yana iyi olmadı"*). (3) **Sonuç penceresi KALKTI:** tahta ile klavye arasında *"Tebrikler! n. hamlede buldun 🎯"* / *"Bulamadın — serin sıfırlandı"* satırı + sağında **SONRAKİ ›** + altında cevabın **TDK anlam kartı** (3 satır, "Tümünü gör ›" → `MeaningModal`); klavye soluk/pasif, üstte PAS pasif. (4) **Sil tuşu:** ⌫ simgesi koyu, tuşun zemini+çerçevesi KIRMIZI (*"sil pek belli olmuyor"*).
+- **Giriş metni/pas/Yardım (11 Ara 2026):** giriş cümlesi "5 dakikada ve 6 hamlede kelimeyi bul." (kalın değil); madde listesinde "Mavi" mavi+kalın, "Turuncu" turuncu+kalın; pas onayı yalnızca "Kalan pas hakkın: n". **Yardım:** Kelime Avı açıklaması AYRI `<Section>` DEĞİL, "Hamle Avı" bölümünün içinde iki paragraf — çünkü `help_text_parity_test.dart` web'deki her `<Section title>`ı portta arar ve port henüz Kelime Avı'na sahip değil. Port yazılınca ayrı "Kelime Avı" bölümü açılıp `help_modal.dart` aynı PR'da güncellenmeli.
+- **Yapılmadı (bilerek):** sunucu rekoru/sıralama, ölçüm, mobil port, HelpModal bölümü, gizlilik metni (sunucuya veri gitmediği için gerekmedi — sunucu kaydı eklenirse TermsModal/PrivacyModal GEREKİR).
+- **Elle kontrol (otomatik testi yok):** dokunmatikte klavye çift dokunuşla yakınlaşmıyor mu (`touch-manipulation`), küçük ekranda (320 px) 11 tuşlu satır sığıyor mu, süre dolunca "missed", ÇIK onayı (seri>0), servis çalışanı güncellemesi kelime sürerken yeniden yüklemiyor (`setActivelyPlaying`). Tarayıcıda (Playwright, 390×844) doğrulananlar: giriş → açılış → tahmin → sözlükte yok → fiziksel klavye → pas → 6 yanlış → "missed" → Sonraki (pas 2'ye döner) → kısa pencere.

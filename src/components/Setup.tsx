@@ -260,6 +260,8 @@ interface SetupProps {
   onStart: (players: PlayerSetup[], showTutorial: boolean, aiLevel: AiLevel) => void;
   /** "Hamle Avı" (ROADMAP #48) — App kendi ekranını açar; kurulum/oyun state'ine dokunmaz. */
   onOpenHamleAvi: () => void;
+  /** "Kelime Avı" (ROADMAP #54) — App kendi ekranını açar; oyun state'ine dokunmaz. */
+  onOpenKelimeAvi: () => void;
   // "Oyun Tipi" seçimi (Yapay Zeka ile / Arkadaşınla) — App.tsx'te tutulur,
   // çünkü Canlı oyun tamamen ayrı bir veri kaynağından (Supabase) besleniyor;
   // Setup burada yalnızca seçiciyi gösterip görünümü değiştirir.
@@ -307,6 +309,7 @@ export function Setup({
   onResumeCloudSave,
   onReplayTutorial,
   onOpenHamleAvi,
+  onOpenKelimeAvi,
 }: SetupProps) {
   const { user, profile, profileLoading } = useAuth();
   // (27 Eylül 2026: 1. koltuğun rütbe mührü koltuk listesiyle birlikte
@@ -748,7 +751,7 @@ export function Setup({
         </h1>
 
         {/* Hamle Avı HER görünümde en üstte (kullanıcı, 3 Kasım 2026) — bkz. HamleAviButton. */}
-        <HamleAviButton onOpen={onOpenHamleAvi} />
+        <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
 
         <div className="flex flex-col gap-2">
           <div className="text-[10px] uppercase tracking-[1.5px] text-muted font-mono font-bold">
