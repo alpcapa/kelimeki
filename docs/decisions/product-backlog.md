@@ -753,3 +753,16 @@ eski rekorlar karşılaştırılamaz: ölçüm turunda rekor tablosu tutulmaz YA
 **Önerilen sıra:** kararlar → cevap listesi → YALNIZCA web (sürüm treni dışı; ölçüt Hamle Avı ile aynı:
 oynayan cihaz + başka güne dönüş) → tutarsa port ikizi. ⚠ Yeni olay kaydı = gizlilik metni (web + port
 birlikte, `legal_text_test` kilidi).
+
+**Seviye taslağı (11 Ara 2026, ajan):** `kelime-avi-seviye-taslak.tsv` (5.745 kelime: `taban` = ajan kararı, `seviye` = harf
+düzeltmesinden sonra) + `kelime-avi-seviye1-inceleme.md` (kullanıcının inceleyeceği liste). **YAYINA HAZIR DEĞİL, DONDURULMADI.**
+- ⚠ **Kaynak etiket kontrolü YAPILAMADI:** `ogun/guncel-turkce-sozluk` bu oturumdan açılmadı (GitHub 403, raw 404,
+  `add_repo` reddetti; kullanıcı tarayıcıdan da 404 gördü → depo kalkmış/taşınmış). GTS ham verisinde `ozelliklerListe`
+  alanı var (`build-dictionary.mjs` yalnız `tur === '3'`ü okuyor) ama bu oturumda görülemedi; seviyeler YALNIZ anlam
+  metni/kelimenin kendisi + ajanın Türkçe bilgisiyle verildi. Dosya bulunursa etiketler ikinci geçişte kullanılabilir.
+- Yöntem: ajan kelime listesini okuyup taban 1-3'ü açıkça yazdı; **yazılmayan her kelime taban 4** (bilinmeyen/çok seyrek).
+  Seviye 5 YALNIZ harf düzeltmesinden gelir (tekrar harf, ğ/j/f → +1, tavan 5) → "harf kuralı olmayan ama
+  tamamen bilinmeyen" kelime 4'te kalır. Anlamı yalnız `► yönlendirme` olan 930 kelime anlamdan değil kelimeden yargılandı.
+- Dağılım (taban → düzeltmeli): 1: 1.645 → 851 · 2: 1.046 → 1.322 · 3: 507 → 754 · 4: 2.547 → 1.581 · 5: 0 → 1.237.
+  ⚠ Düzeltme seviye 1'i yarıya indiriyor (794 kelime 2'ye düştü) — "seviye 1 geniş tutulmalı" ile çelişebilir; karar kullanıcıda.
+- Elde 8 yazım hatası vardı, eşleşmeyen kelimeler atıldı (elçik, fotoğ, ısıtma, gülmek, harita, mührü, otlu, mohar).
