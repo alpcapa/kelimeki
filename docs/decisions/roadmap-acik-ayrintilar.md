@@ -1,0 +1,823 @@
+# ROADMAP — açık maddelerin ayrıntılı gövdeleri (12 Ara 2026'da `ROADMAP.md`'den bölündü)
+
+> **Sınıfı `reference`:** baştan sona okunmaz, GREP'lenir. `ROADMAP.md` yalnızca kısa yürütme planını tutar;
+> aşağıdaki maddelerin uzun tasarım/analiz gövdeleri buraya taşındı. **Başlıklar ve gövdeler birebir, tek satır
+> değiştirilmeden taşındı; madde numaraları korundu** — "ROADMAP #26" gibi atıflar bu dosyada karşılığını bulur.
+> Bir madde KAPANINCA buradan `roadmap-arsiv.md`'ye taşınır (bkz. kök `CLAUDE.md`).
+
+## 0. FAZ B — Google Play yayını — ✅ **KAPANDI: PLAY PRODUCTION'DA YAYINDA** (24 Eylül 2026)
+
+`1.1.0 (665)` Play production gönderimi #19 ile 24 Eylül 2026'da yayına
+girdi (künye: `mobile/docs/surumler.md` → "1.1.0 (665)"). Bölümün tamamı
+(0.A sayacı başlatan minimum · 0.B 14 gün işlerken paralelde · 0.C Console
+formları · 0.D vitrin varlıkları) başlıkları değişmeden arşivde:
+`docs/decisions/roadmap-arsiv.md`. İşletim kaynağı
+`marketing/play-store/console-formlari.md`.
+
+## 5. k-lig puan grafiği — **İSTEĞE BAĞLI**
+
+**Model: Sonnet 5, efor `medium`.** Spesifikasyon kök `CLAUDE.md`'de eksiksiz
+yazılı (seri nasıl kurulur, hangi oyunlar atlanır, hangi etiketler). Takılırsa
+Opus 5'e yükselt.
+
+**Ertelemenin maliyeti SIFIR** — `games.created_at` durduğu sürece seri her
+zaman geriye dönük kurulabilir. Bugün 15 kullanıcının yalnızca 4'ünde dolu
+bir grafik çıkıyor ve `league_rewards`'ta toplam 6 satır var, yani etiketler
+neredeyse boş. Ironman 100 puanı geçtiğinde anlam kazanmaya başlar.
+
+**Değişmez:** son nokta `player_stats_overall.total_score` ile BİREBİR
+eşleşmeli (14 Ağustos'ta canlıda 15/15 kullanıcıda doğrulandı). Web + port
+AYNI PR'da.
+
+---
+
+## 14. Uzun modal listeleri tembel inşa edilsin — **İZLEME, eşiğe bağlı**
+
+27 Ağustos 2026, kullanıcı sordu: *"Arkadaşlar ara&ekle lazy yükleniyor
+değil mi?"* İki ayrı "lazy" var ve cevap ikisinde farklı:
+
+- **Veri yüklemesi: EVET, lazy.** 20'şerlik sayfalar
+  (`kAllUsersPageSize` → `list_users_for_friend(offset, limit)`), gövdenin
+  sonuna 80 px kala sonraki sayfa isteniyor; liste kaydırılamayacak kadar
+  kısaysa `_autoLoadIfNotScrollable` elle tetikliyor. Bu değişmedi.
+- **Widget inşası: HAYIR, artık değil.** Aynı gün kaydırma hatası
+  düzeltilirken (Parça 146) iç içe `ListView` kaldırıldı ve yerine düz bir
+  `Column` kondu — yani yüklenmiş TÜM satırlar inşa ediliyor. Tembelliğin
+  kaybı o kararın bilinçli ama İKİNCİL bir bedeliydi; amaç iç içe
+  kaydırılabiliri kaldırmaktı (Flutter zincirlemiyor, listenin alt 128 px'i
+  erişilemiyordu).
+
+**Bugün bedeli YOK ve sayı bu:** canlıda 47 profil var, yani en fazla ~46
+satır. Ayrıca aynı modaldeki öteki iki sekme ("Arkadaşlarım", "İstekler")
+BAŞTAN BERİ düz `Column`, ve web de tüm satırları DOM'a basıyor
+(sanallaştırma yok) — yani parite de bozulmadı.
+
+**Karar tetikleyicisi:** üye sayısı ~300'ü geçtiğinde, ya da liste gözle
+görülür yavaşladığında. Muhtemelen ondan ÖNCE bir tasarım sorunu gelir
+("kullanıcı 15 sayfa kaydırıyor") — o zaman doğru cevap sanallaştırma değil
+arama/filtre olabilir; ikisini birlikte değerlendir.
+
+⚠ **Çözüm iç içe `ListView`'a DÖNMEK DEĞİL** — düzeltilen hata aynen geri
+gelir (bkz. `mobile/CLAUDE.md` → "`KModal`'ın gövdesi ZATEN
+kaydırılabilir"). Doğru yol `KModal`'ın gövdesini `SingleChildScrollView`
+yerine `CustomScrollView` + `SliverList` yapmak: kaydırılabilir yine TEK
+kalır (zincirleme sorunu doğmaz) ama satırlar tembel inşa edilir.
+`KModal`'a `bodyController`'ın yanına bir `slivers` yolu eklenir.
+
+**Etki alanı geniş:** `KModal`'ı 15 modal kullanıyor, yani bu değişiklik
+hepsine dokunur — küçük bir iş değil, kendi test turunu ister. Aynı
+gerekçeyle 27 Ağustos'ta Sürüm A'ya alınmadı.
+
+---
+
+> **2 Ekim 2026:** `tutorial_events` `anon_id` yazımı 1.1.2 (831) ile iki mağazada SAHADA. Madde AÇIK kalıyor: cihaz paydasına dönüş kararı sahadaki pay ölçülünce.
+
+## 30. Port anonim cihaz damgası (`anon_id`) — **KISMEN: `game_starts`/`game_finishes`/`guest_visits` ✅ (#601) · `tutorial_events` AÇIK** (15 Eylül 2026)
+
+🚆 **Durum (26 Eylül 2026): son halka TRENDE** — `tutorial_events` da
+`anon_id` yazıyor (`SupabaseGamesGateway._damga()`, taslak PR, #35 ile
+birlikte; Parça 217). Cihaz paydasına dönüş BİLEREK ertelendi, karar
+1.1.2'nin sahadaki payı ölçülünce (`docs/decisions/admin-panel.md` →
+"Tanıtım Turu kartı" → Güncelleme). Sahaya inince madde arşive.
+
+⚠ **Durum (25 Eylül 2026):** #601 `main`'e girdi — port artık cihaz kodunu
+(`FlagsStore.anonId()`, uygulama dizini; Keychain DEĞİL) `game_starts`,
+misafir `game_finishes` ve `guest_visits`e yazıyor (sahaya bir sonraki
+paketle iner). **`tutorial_events` hâlâ `'anon_id': null`**
+(`games_api.dart`) — Tanıtım Turu kartının cihaz paydası için kalan tek
+halka. `_damga()` hazır; gizlilik metninin (5) maddesi tanıtım turunu zaten
+sayıyor, yani yeni bir veri durumu açmıyor.
+
+Kullanıcı admin panelindeki Tanıtım Turu kartına bakıp sordu: *"Sanki
+sadece parantez içindeki rakamlar artıyor"*. Doğruydu ve sebebi tek satır:
+port `anon_id` YAZMIYOR (`mobile/app/lib/src/data/games_api.dart` →
+`tutorial_events` ve `game_starts` insert'lerinde `'anon_id': null`).
+`count(distinct anon_id)` NULL saymaz, yani BENZERSİZ CİHAZ sayan her
+sütun yalnızca web'i görüyor. Canlıdan ölçüldü (son 30 gün):
+
+| Tablo | Uygulamadan gelen satır (`anon_id` NULL) | Web |
+|---|---|---|
+| `tutorial_events` | 24 (hepsi iOS) | 7 |
+| `game_starts` | **618** (`android` 587 · `ios` 16 · `app-web` 15) | 993 |
+
+**Yarısı 15 Eylül'de kapatıldı (web tarafı):** Tanıtım Turu kartının oranı
+CİHAZ paydasından ADET paydasına çevrildi — kart %85 yerine %50 yazıyordu.
+Ayrıntı: `docs/decisions/admin-panel.md` → "Tanıtım Turu kartı". Bu bir
+yama; ölçümün kendisi hâlâ eksik.
+
+**Kalan iş (port):** web'in `src/utils/visitTracking.ts` damgasının ikizi —
+cihazda saklanan rastgele bir uuid üretilip `tutorial_events` ve
+`game_starts` satırlarına yazılsın.
+
+- **Gizlilik kapsamı ZATEN var:** `PrivacyModal` bölüm 6 anonim cihaz kodunu
+  tarif ediyor (*"hesabınızla ASLA eşleştirilmez"*), yani yeni bir veri
+  TÜRÜ değil — web'de var olanın portta da yazılması. ⚠ `user_id` ile aynı
+  satıra KOYMA; tabloların ikisinde de böyle bir kolon yok ve olmayacak.
+- **Nerede saklanacağı bir karar:** uygulama silinip yeniden kurulunca
+  sıfırlanan bir yer (uygulama dizini) mi, yoksa kalıcı (Keychain) mi?
+  Web'de `localStorage`, yani "tarayıcı verisi silinene kadar" — porta en
+  yakın karşılığı uygulama dizinidir. Keychain iOS'ta kurulumlar arası
+  YAŞAR ve bu, gizlilik metninin vaat ettiğinden daha kalıcı bir kimlik
+  üretir; bilerek seçilmediyse ALMA.
+- ⚠ **`mobile/app/**` değiştirir → merge mobil derlemeyi TETİKLER**
+  (`mobile-latest` ezilir, TestFlight'a build gider). Sürüm dondurması
+  bitmeden başlama.
+- **Kapandığında geri alınacak yama:** Tanıtım Turu kartının oranı cihaz
+  paydasına dönebilir (adet paydası, aynı cihazda iki kez açıp bir kez
+  bitireni oranı düşürerek cezalandırıyor). Dönülürse
+  `docs/decisions/admin-panel.md`, `docs/decisions/onboarding.md` ve
+  `docs/testing-admin.md`'deki üç not birlikte güncellenmeli.
+
+**Saha kanıtı (20 Eylül 2026) — eksiklik bir vakada ISPATLANDI.** Bir
+oyuncunun "misafir oynadı → üye olmayı denedi" hunisi elle, zaman damgası
+eşleştirerek kurulmak zorunda kaldı: iOS'ta 01:02 `tutorial start`
+(`src=auto`, yani sıfırdan kurulum) · 01:05 `game_starts`
+(`is_guest=true`) · 01:24 ve 01:27 iki kayıt denemesi. Dört satırı bağlayan
+tek şey ZAMANDI — `anon_id` dördünde de NULL olduğu için sorgu kurulamadı,
+çıkarım elle yapıldı ve KANIT değil KARİNE. Vakanın tamamı #32'de.
+
+---
+
+## 32. E-posta onayı bir kullanıcı kaybı kapısı — **AÇIK, iki saha vakası** (20 Eylül 2026)
+
+Kullanıcı: *"İnsanlar burada bounce ediyor, bu işi bir daha düşünmek
+lazım."*
+
+**İki vaka, ikisi de aynı gün konuşuldu:**
+
+1. Kullanıcının bir arkadaşı kaydolup onay beklemede kalmış; şahsen
+   hatırlatılınca *"Aa onay mı gerekiyordu"* demiş. Yani mail kutuya DÜŞTÜ,
+   kişi ne yapması gerektiğini bilmedi.
+2. 20 Eylül gecesi bir oyuncu (iOS, `1.1.0`) üç dakika arayla **İKİ** hesap
+   açtı, ikisi de onaysız kaldı. İkincisinin adresi `…@icloid.com` —
+   `icloud.com`un yazım hatası, yani o hesaba onay maili de 20. saatteki
+   hatırlatma da **hiç ulaşmayacak**, hesap 48. saatte sessizce silinecek.
+   Zaman çizgisi: 01:02 `tutorial start` (`src=auto`, sıfırdan kurulum) ·
+   01:05 misafir oyun · 01:24 ve 01:27 iki kayıt · 02:19 yine misafir oyun.
+   **Kişi uygulamayı bırakmadı, HESABI bırakamadı.**
+
+**30 Ekim 2026 — repo dışı müdahale (Supabase SQL Editor, elle):** bir üyenin
+iki onaysız kaydı (`smart95`, `smart95.`) silindi; onaylı `Samrt95` hesabı yerinde.
+Elle silme geçici bir çare; yapısal çözüm bu maddenin açık kısmı.
+
+### Ölçüm — ve ölçümün kör noktası
+
+| | |
+|---|---|
+| Toplam hesap (28 Haziran 2026'dan beri) | 64 |
+| Onaylamış | 62 — **60'ı ilk 5 DAKİKA içinde** |
+| 1 saatten sonra onaylamış | 1 |
+| Şu an onaysız | 2 (yukarıdaki vaka) |
+
+İlk satırın dersi: onay ya **hemen** oluyor ya hiç. "Sonra hallederim" diye
+bir davranış YOK; pencere dakikalarla ölçülüyor. Metni büyütmek bu yüzden
+tek başına yetmiyor — kullanıcı o dakikaların içinde kayboluyor.
+
+⚠ **Gerçek kayıp oranı BİLİNMİYOR ve bugünkü şemayla BİLİNEMEZ:**
+`sweep-unconfirmed-accounts` 48. saatte hesabı SİLİYOR, yani "kaydoldu, hiç
+onaylamadı" nüfusu kanıtıyla birlikte yok oluyor. 64 sayısı hayatta
+kalanlar; ölenler hiçbir yerde sayılmıyor. **Hiçbir alternatifin işe
+yarayıp yaramadığı, A yapılmadan ölçülemez.**
+
+### Bugün ne var
+
+Web'de kalın+BÜYÜK uyarı (#561, canlıda) · portta hâlâ eski sessiz satır
+(#562, dondurulmuş PR) · 20. saatte tek seferlik hatırlatma · 48. saatte
+silme. İlk ikisi METİN: vaka 1 metnin yetmediğini gösteriyor (kişi maili
+gördü, yine de bilmedi), vaka 2 ise metnin hiç okunamadığı bir yol.
+
+### Alternatifler
+
+| # | Ne | Kazanç | Bedel / risk |
+|---|---|---|---|
+| **A** | **Ölçümü aç** — `sweep` silmeden ÖNCE anonim bir sayaç satırı yazsın (kayıt anı, platform, hatırlatma gitti mi) | Kayıp oranı nihayet SAYIYLA bilinir; sonraki her kararın öncesi/sonrası olur | Küçük migration + Edge; `mobile/` DIŞI → **dondurmayı beklemeden bugün yapılabilir** |
+| **B** | **Yazım hatası denetimi** — `icloid→icloud`, `gmial→gmail`, `hotmial→hotmail`…; "Bunu mu demek istediniz?" tek dokunuşla düzeltme | Vaka 2'yi tamamen keser; sessiz bounce sınıfını kapatır | Saf istemci, sunucu DEĞİŞMEZ. Web + port ikizi |
+| **C** | **Kayıt sonrası "bekleme odası"** — pencere kapanıp kullanıcıyı yalnız bırakmasın: adresi EKRANDA göster + "Maili aç" + "Yanlış adres mi? Değiştir" + "Tekrar gönder" (60 sn sayaç) + spam uyarısı | Vaka 1'in tam ilacı: ne yapılacağı, kullanıcı kapatana kadar ekranda DURUR. Adres ekranda olduğu için vaka 2'yi de yakalar | Orta: akış değişikliği, web + port |
+| **D** | **Link yerine 6 haneli KOD** (Supabase email OTP) | En büyük kazanç: kullanıcı UYGULAMADAN ÇIKMIYOR. Mobilde link→tarayıcı→uygulama dönüşü zaten kırılgan (#562'nin ikinci hatası tam buydu). Kod gelmezse kişi hâlâ orada ve adresi düzeltebilir | Kayıt akışının yeniden yazımı (web + port) + Supabase şablonuna `{{ .Token }}`. **Doğrulama KORUNUR** |
+| **E** | **Onaysız direkt üyelik** (`Confirm email` KAPALI) — kullanıcının önerisi | Kapı tamamen kalkar, bu kayıp sıfırlanır | ⚠ Aşağıda ayrı |
+| **F** | **Yumuşak onay** — hesap hemen açılır, ama onaylanana kadar **hiçbir bildirim maili gönderilmez** ve uygulamada küçük kalıcı bir "E-postanı doğrula" şeridi durur | E'nin kazancını verir, E'nin en pahalı riskini (bounce) ALMAZ | Mail gönderen HER yola bir kapı; `sweep` yeniden yazılır (artık silme yok) |
+| **G** | **#17 Google ile giriş** (zaten ertelenmiş) | Onay adımını tamamen atlar — Google adresi doğrulanmış verir | Ayrı ve büyük iş; bu vaka onun ÖNCELİĞİNİ yükseltiyor |
+
+### E'nin (onaysız direkt üyelik) bedeli — seçilecekse BİLEREK seçilsin
+
+- **Yanlış adres = kurtarılamayan hesap.** Parola sıfırlama tek kanal;
+  `icloid.com` yazan kişi cihaz değiştirdiğinde hesabını SONSUZA DEK
+  kaybeder. Bugün o hesap 48 saatte siliniyor ve kişi yeniden kaydolabiliyor
+  — yani bugünkü "sertlik" aynı zamanda bir emniyet kemeri.
+- **Bounce itibarı.** Proje çok mail atıyor (sıra bildirimi, arkadaşlık,
+  süre uyarısı, k-lig). Doğrulanmamış adreslere gönderim Brevo'da sert
+  bounce üretir ve bu **GERÇEK adreslere teslimatı da bozar** — teslimat bu
+  projede bir kez zaten kırıldı (`docs/decisions/supabase-ops.md`).
+  **F bu riski kapatıyor, saf E kapatmıyor.**
+- **Başkasının adresiyle kayıt** mümkün hale gelir: lider tablosunda görünen
+  bir takma ad + o adrese giden bildirimler.
+- **`sweep-unconfirmed-accounts` anlamını yitirir** — takma ad ve e-posta
+  serbest bırakma mekanizması baştan tasarlanmalı.
+
+### Öneri (sıra)
+
+1. **A + B önce.** İkisi de ucuz ve geri alınabilir; A olmadan sonraki
+   adımların işe yarayıp yaramadığı ölçülemez. A tamamen `mobile/` dışında,
+   yani **dondurma sürerken bile yapılabilir**; B'nin port ikizi dondurma
+   sonrasına kalır.
+2. **Sonra C** — akışın omurgasını değiştirmeden en çok kazandıran adım.
+3. **D ya da F bir SEÇİM, ikisi birden gerekmiyor:** doğrulamayı KORUMAK
+   istiyorsan D, kapıyı KALDIRMAK istiyorsan F. Saf E (F'siz) önerilmiyor —
+   yukarıdaki bounce zinciri yüzünden.
+4. **G** kendi sırasında; bu madde onun gerekçesine bir satır ekliyor.
+
+### Dondurma uyumluluğu — `mobile/` dosyası ≠ sahadaki davranış
+
+⚠ **"Mobile dokunuyor mu" sorusunun İKİ ayrı cevabı var** (20 Eylül 2026,
+kullanıcı sordu ve ilk cevap eksikti):
+
+1. `mobile/` altında **dosya** değiştirmek → merge `mobile-build.yml`'i
+   tetikler (`mobile-latest` ezilir, TestFlight'a build gider).
+2. Sahadaki paketin **DAVRANIŞINI** değiştirmek → tek satır mobil kod
+   değişmeden de olur, çünkü **Supabase Auth ayarları anında canlıdır**
+   (bkz. "Deploy Doğrulaması", üçüncü satırın tersine tuzağı).
+
+| | `mobile/` dosyası | Sahadaki paketi etkiler | Dondurma sırasında |
+|---|---|---|---|
+| **A** ölçüm | yok (migration + Edge) | hayır | ✅ serbest |
+| **B** yazım hatası denetimi | **web yarısı yok** | hayır | ✅ web yarısı serbest |
+| **C** bekleme odası | **web yarısı yok** | hayır | ✅ web yarısı serbest |
+| **D** 6 haneli kod | web yarısı yok; şablon ORTAK | 🟡 kuruluşa bağlı | 🟡 koşullu |
+| **E** onaysız üyelik | **yok** | ⛔ **EVET, anında** | ⛔ |
+| **F** yumuşak onay | **yok** | ⛔ **EVET, anında** | ⛔ |
+| **G** Google girişi | var (SDK) | — | ⛔ |
+
+⚠ **Ters sürpriz: E ve F `mobile/` altında HİÇBİR dosyaya dokunmuyor ama en
+riskli olanlar.** `Confirm email` anahtarı global; kapatıldığı anda App
+Store'daki `1.1.0` paketi de etkilenir ve o paket buna hazır DEĞİL:
+`signUp` artık oturum döndürür (kullanıcı anında girmiş olur), ama sahadaki
+uygulama ekrana hâlâ *"Hesap oluşturuldu. E-postanı doğrulayıp giriş yap."*
+yazar **ve pencere kendini kapatmaz — çünkü onu kapatan düzeltme #562'de,
+yani hâlâ dondurulmuş.** Sonuç: giriş yapmış kullanıcı, "e-postanı doğrula"
+diyen açık bir pencereye bakar. **E/F, #562 SAHAYA İNMEDEN açılmaz.**
+
+⚠ **D'nin koşulu daha yumuşak:** Supabase şablonu `{{ .ConfirmationURL }}`
+ile `{{ .Token }}`'ı BİRLİKTE taşıyabilir. Şablona kod eklenirse link
+çalışmaya devam eder → sahadaki paket eski yolundan (link) gider, web yeni
+kod kutusunu kullanır; kademeli ve geriye uyumlu. **Şablondan link
+KALDIRILIRSA sahadaki paketin onay yolu kopar.**
+
+### Karar: ERTELENDİ (20 Eylül 2026)
+
+Kullanıcı: *"Şu anda mobilde 7 update var. Bu zaten oldukça fazla. Roadmap'e
+yaz, daha sonra bakalım."* — yani A/B/C dondurma sırasında teknik olarak
+mümkün olsa da **açılmıyor**: bekleyen yedi port PR'ı (#547, #554, #557,
+#562, #565, #576, #579) zaten bir merge turu ve bir sürüm borcu demek,
+üstüne yeni bir akış işi eklemek kuyruğu uzatır. **Tetikleyici:** yedi PR'ın
+merge turu kapanıp sürüm sahaya indikten sonra bu madde yeniden açılır ve
+sıra A → B → C olarak yürür. O turun ölçülmüş merge SIRASI yukarıda:
+"Dondurulmuş port PR'ları — merge turu SIRASI".
+
+⚠ **Hepsi kayıt akışına dokunuyor** → `TESTING.md` ve `mobile/TESTING.md`'nin
+kayıt onayı maddeleri aynı PR'da güncellenir. ⚠ **C/D/F portu değiştirir →
+merge mobil derlemeyi TETİKLER** (`mobile-latest` ezilir, TestFlight'a build
+gider); sürüm dondurması bitmeden başlama.
+
+---
+
+## 46. MAU hedefi — 11 Ekim 2027'ye kadar 1.200 — **AÇIK, ölçüm ve plan** (11 Ekim 2026, kullanıcı)
+
+**Hedef (kullanıcı, 11 Eki 2026):** *"seneye bu gün 1200 MAU"* ve buna göre en etkili
+kampanyayı bulmak.
+
+**Tanım (kullanıcı onayı, 11 Eki):** MAU = son 28 günde `game_starts`ta en az bir
+yerel oyun başlatan benzersiz `anon_id`. ⚠ Projede bilerek "MAU" yok
+(`docs/decisions/admin-panel.md` → "Bu bilerek MAU DEĞİL"); bu tanım yalnızca bu
+hedef içindir. Eksiği: yalnızca-Canlı oynayan girişli oyuncu sayılmaz. Alternatifler
+ölçüldü: `device_visits` 28 gün **2.283** (karşılamada çıkıp gidenleri de sayar, şişkin);
+Play Console "aylık aktif" **20** (30 Eyl).
+
+**Başlangıç (11 Eki 2026, canlı SQL):** 28 gün **317** (önceki 28 gün 194, +%63 —
+28 Eyl'deki Meta kampanyasının etkisi) · 7 gün 126 · üye 101 (28 günde +49).
+Hedef 317 → 1.200 = ×3,8 → yaklaşık **ayda %12** büyüme, 12 ay boyunca.
+
+**Kaynağa göre kalite (28 gün, `game_starts.utm_source`):** `app` 220 oyuncu, %15 geri
+dönen, kişi başı 4,0 oyun · `direkt` 23, %39, 16 · `arkadas` 5, %60, 3,4 ·
+`meta-karusel` 23, **%0**, 1,1 · `instagram` 21, %10, 2,6 · `li-profil` 17, %0, 1,1 ·
+`meta-h1/h2/h3` toplam 5 oyuncu. ⚠ Küçük örneklem (`arkadas` 5, `direkt` 23) — yön
+gösterir, kanıt değil. ⚠ **Atıf kopuk:** reklamdan mağazaya gidip kuranlar kurulumdan
+sonra `app` olarak görünür; reklamın gerçek getirisi bu tablodan OKUNAMAZ.
+
+**Sonuç / sıra:** cold trafik oyuncuya dönse bile geri dönüş %0-15; geri dönenler
+direkt girenler ve arkadaşla gelenler. En etkili kampanya = önce geri dönüş + arkadaş
+daveti, ücretli trafik ikinci.
+1. **Atıf:** ilk kurulum kaynağını uygulamaya taşı (Play Install Referrer zaten var,
+   #40; iOS tarafı `pt`/`ct` + ASC 5-kurulum eşiği yüzünden zayıf) — `game_starts`
+   `utm_source`u kurulum kaynağıyla dolsun.
+2. **Geri dönüş:** arkadaş daveti ve bildirimle ikinci oyuna dönüş.
+3. **Ücretli trafik** ancak 1-2'nin ölçümü çalışınca ölçeklenir; karar ölçütü
+   "mağaza oturumu başı maliyet" yerine **geri dönen oyuncu başı maliyet**.
+
+**Tasarım notları (11 Eki):** #46-1 (atıf) → `docs/decisions/funnel-v2.md` → "#46-1 tasarım notu"; #45-A (Tekrar Oyna) → `docs/decisions/random-opponent.md` §20. İkisi 19 Ekim (1.1.4) treni, kod henüz YOK, kullanıcı kararı bekleyen sorular notlarda. ⚠ **13 Ekim 2026 (kullanıcı kararı):** Takım Ligi (#44) kaydırılırken bu ikisi sorulup **19 Ekim'de KALDI** (#45-A: Rastgele'nin düzeltmesi, oyuncuya yeni kavram öğretmiyor; #46-1: oyuncuya görünmez). **Güncel durum (13 Ekim akşamı):** **#45-A: S1 ve S2 KAPANDI** (S1: engellediğin rakiple oyun kurulmaz, önce engeli kaldırırsın; S2: arkadaş olmayan rakibin koltuğu rastgele/açık koltuğa döner, arkadaşlar davetli kalır, YZ yalnızca eski oyunda varsa son koltukta — kararlar `random-opponent.md` §20) → **web YAZILDI (#858, merge bekliyor), port taslak PR'da (#859, Parça 243) → 19 Ekim kesimine GİRİYOR.** **#46-1: KOD YAZILDI, taslak PR (Parça 244, 19 Ekim treni) — `stampInstallSource`;** iki açık soru KAPANDI (13 Ekim 2026: yarış → açılışta başlat, beklemeden damgala; eski cihazlar → damga için bir kez oku, `land` kanalına dokunmadan; `funnel-v2.md` → "#46-1 tasarım notu"), kod hâlâ YOK** → ~1 günlük iş, kesime YETİŞMEYEBİLİR; yetişmezse bir sonraki trene kayar, kullanıcıya sorulmadan başka karar alınmaz. **Açık:** 1-3 için ayrı maddeler/PR'lar henüz AÇILMADI; Meta teaser Aşama 1 kararı
+(`marketing/meta-reklam/kampanya-teaser-ekim-2026.md`) bu ölçütle yeniden bakılacak.
+
+## 44. Takım Ligi — 2'şer kişilik takım oyunu — **TASARIM ONAYLANDI · PARKTA · İLERİKİ SÜRÜMLERE KAYDIRILDI (13 Ekim 2026; eski hedef: 19 Ekim treni)**
+
+⚠ **13 Ekim 2026 (kullanıcı kararı):** *"Bence takım ligi olayını ileriki sürümlere kaydıralım. Daha yeni rastgele başladı. İnsanlar önce onu özümsesin, sonra yeni bir şey gelsin. Arka arkaya kafalar karışabilir."* **Gerekçe ürün sırası, teknik değil:** Rastgele Oyuncu (#45) yeni yayında, oyuncular onu özümsemeden ikinci bir yeni oyun türü getirilmesin. **Yeni hedef sürüm YOK** — Rastgele'nin kullanımı (günlük ilan/farklı kurucu, bkz. #45 ölçümü) oturunca kullanıcı yeniden karar verir. 19 Ekim (1.1.4) kesimine Takım Ligi kodu GİRMEZ; aşağıdaki "19 Ekim" ve "12 Ekim kesiminden sonra" ifadeleri TARİHÇEDİR. Tasarım (`docs/decisions/team-league.md`) olduğu gibi geçerli. `listing` altyapısı Rastgele ile paylaşıldığından ön koşul zaten canlıda.
+
+
+Kullanıcı (3 Ekim): *"Bence bu ok. Bunu 19 Ekim trenine düşünüyorum. Şimdilik
+roadmap'e park edelim, kodlama vb. işleri 12 treninden sonra yaparız."*
+**Kodlama 12 Ekim kesiminden SONRA başlar**; o güne kadar yalnızca tasarım. Daha önemli bir iş çıkarsa bu madde kayar (kullanıcı, 3 Ekim).
+
+- **Ne:** 4'lü Canlı oyunda 2'şer kişilik takımlar (üçüncü oyun türü: Yeni
+  Canlı Oyun → 2 · 4 · Takım), herkese açık ilanla rakip bulma, k-lig'de
+  üçüncü alt lig (takım puanı, eşitlikte takım OHP'si). Galibiyet takıma +2,
+  kazanan iki oyuncuya da +2.
+- **Kayıt:** `docs/decisions/team-league.md` (16 revizyon, kurallar, akışlar,
+  sunucu/istemci etkisi, Faz 0-5). **Görsel taslak** (akışlar + ekranlar):
+  https://claude.ai/artifact/GQcCRXeb8xmAfrEWQLXXed (özel bağlantı).
+  **Tıklanabilir prototip** (sahte veri, kod değil; takım kur, oyun aç, kabul
+  et, takımsız yol): https://claude.ai/artifact/2NGiuSvkcduFJkdQLVtXGd
+- **Revizyon 17 (4 Ekim 2026, kullanıcı):** bir üyenin teslimi (48 saat dahil) TÜM TAKIMI teslim yapar, oyun hemen biter (4 kişide de); teslim olan takımın iki oyuncusu −2, takım −2; kazanan iki oyuncu +2, takım +2. Ayrıntı: `team-league.md` §3, §8, "Revizyon 17".
+- **Kullanıcı kararları (3 Ekim 2026, kapandı):** S12 eski sürüm: sunucu
+  takım oyununda eski hamle çağrısını reddeder, mesaj *"Telefonunuz takım
+  oyununu desteklemiyor"* · S13 takımın vergi payı iki ortağa yarı yarıya yazılır
+  (tek puan düşük koltuğa; oyun içinde yalnızca takım toplamı görünür) · S14 beraberlik = 2 kişilik oyundaki gibi (iki taraf 1., herkes +2) · S15 ortak
+  bölge motor değişikliği KABUL, *"mevcut çalışan sistemin bozulmaması çok
+  önemli"* (regresyon güvencesi `team-league.md` §3) · S16 istatistik: takım
+  oyunu `player_count=2`, 2 kişilik istatistiğe yazılır, Skor Kartı altında
+  *"Takım oyun istatistikleri dahildir."* · S19 takım başına en çok 3 devam
+  eden oyun.
+S17 takım kutusuna dokununca şimdilik hiçbir şey açılmaz.
+- **S4/S5 KAPANDI (kullanıcı onayı, 3 Ekim 2026):** ilan 7 gün, takım başına
+  1 BEKLEYEN ilan, kullanıcı başına 5 takım. Tasarımda açık karar kalmadı.
+- **Sıra:** Faz 0 motor (ortak bölge, golden/SQL kapıları) → 1 takım kur →
+  2 açık ilan + kabul → 3 oyun içi/geçmiş/bitiş → 4 Takım Ligi sıralaması →
+  5 port ikizi + Koşullar/Gizlilik + TESTING. Web+sunucu bayrak arkasında
+  önce, açılış port ile birlikte.
+- **Pilot ölçümü (3 Ekim 2026, canlı veritabanından, yalnızca toplamlar):**
+  son 30 günde **Canlı oyun oynayan 26 oyuncu** (toplam 222 satır; son 7
+  günde 20 oyuncu / 77 satır). Platform kanıtı = `games.platform` ∪
+  `game_finishes.platform` ∪ `push_tokens` (60 gün). **11 yalnız uygulama ·
+  11 hem uygulama hem web · 3 yalnız web · 1 kanıtsız.** En çok Canlı
+  oynayan ilk 10: 4 · 3 · 3 · 0. Yani **web'e bağlı Canlı oyuncu ≈ 3**
+  (yalnız web), 14 kişi web'i de kullanıyor ama çoğu uygulama kullanıcısı.
+  **Sonuç: web'de kamuya açık pilot olmaz** (takım oyunu için en az 4 kişi
+  gerekir, yalnız-web 3 kişi). Gerçekçi pilot: kullanıcının test hesapları
+  (T1, T2, Ironman, AlpTEST…) ve elle seçilen birkaç kişi, sunucu bayrağı
+  arkasında; ya da 19 Ekim trenine kadar bayraklı kapalı deneme.
+  ⚠ Sınır: Canlı oyun satırlarını SUNUCU yazar, `games.platform` orada hep
+  boş; bu yüzden "hem uygulama hem web" olan 11 kişinin Canlı'yı HANGİ
+  yüzeyde oynadığı bu veriyle görünmez. Eski mağaza sürümleri (1.1.0) platform
+  damgası yazmıyor, o kişiler yalnızca push tokenı ile tanındı.
+
+---
+
+## 43. Passkey ile giriş (WebAuthn) — **WEB KODU PR'da · PORT sonraya** (2 Ekim 2026)
+
+Kullanıcı Supabase Dashboard → Authentication → **Passkeys (BETA)** ekranını
+gösterip sordu: *"Bunu açarsak direkt açılıyor mu? … Şifre girmesine vb gerek
+kalmaz."* Cevap: **anahtar yalnızca sunucuyu açar**, istemcide passkey kodu
+yoktu. Kullanıcı: *"Web için planı çıkar, anahtarı açıyorum. Port tarafını
+roadmap'e ekle sonrası için."*
+
+**Beklenti:** passkey kaydın YERİNE geçmez — ilk hesap yine e-postayla açılır
+(e-posta onayı dahil), passkey sonradan eklenir ve sonraki girişleri şifresiz
+yapar. Şifre yedek olarak kalır (yeni cihaz / passkey kaybı).
+
+### Web planı (tek PR, `main`'e hemen)
+
+**SDK hazır, yükseltme gerekmez:** `@supabase/auth-js` 2.108.2'de
+`auth.registerPasskey()`, `auth.signInWithPasskey()` ve `auth.passkey.list/
+update/delete` var; ama `createClient(..., { auth: { experimental: { passkey:
+true } } })` bayrağı olmadan hepsi hata fırlatıyor (`src/lib/supabase.ts`).
+
+1. **Ön koşul (kullanıcı, Dashboard):** Passkeys anahtarı açık + Relying
+   Party ID `kelimeki.com`, izinli origin `https://kelimeki.com` (ekran açılınca
+   bu alanlar çıkıyorsa; ekran görüntüsüyle teyit). ⚠ RP ID `kelimeki.com`
+   olursa Vercel önizleme adresleri (`*.vercel.app`) passkey'i KULLANAMAZ —
+   test yalnızca canlıda (kelimeki.com) yapılabilir.
+2. **İstemci bayrağı** (`src/lib/supabase.ts`): `experimental.passkey: true`.
+3. **`src/lib/api.ts` sarmalayıcıları:** `registerPasskey`, `signInWithPasskey`,
+   `listPasskeys`, `deletePasskey` — hata metinleri `friendlyAuthMessage`/
+   `friendlyErrorMessage`ten geçer; kullanıcının iptal ettiği tören
+   (`NotAllowedError`) hata DEĞİL, sessiz dönüş.
+4. **Hesap Ayarları → "Passkey'ler" bölümü** (formun altında, hesap silmenin
+   üstünde): kayıtlı passkey listesi (ad · eklenme tarihi · Sil), "Passkey
+   ekle" düğmesi. Tarayıcı WebAuthn desteklemiyorsa
+   (`window.PublicKeyCredential` yok) bölüm hiç çizilmez.
+5. **Giriş penceresi:** "Passkey ile giriş" düğmesi (e-posta/şifrenin
+   altında, ikincil). Kayıt modunda YOK. Başarıda giriş yolu aynı:
+   `journeyStep('login')` + `refreshProfile()` + kapanış.
+6. **Ölçüm:** huni/telemetriye yeni olay EKLENMEZ ilk turda; Supabase Auth
+   loglarından sayılır. Gerekirse sonra.
+7. **Hukuki metin:** Gizlilik "Toplanan Veriler"e *"Passkey kullanırsanız
+   cihazınızın açık anahtarı (biyometrik veriniz cihazınızdan çıkmaz)"*
+   satırı. ⚠ Tarih değişirse `legal_text_test.dart` web↔port tarih eşliği
+   ister → metin değişikliği **port PR'ıyla birlikte** gider (kayıt formu
+   #779'daki desen) ya da port metni de aynı PR'da güncellenir ve PR trene
+   biner. Karar web PR'ı açılırken.
+8. **Belgeler:** `docs/decisions/components-account.md` (AuthModal +
+   AccountSettingsModal notu), `TESTING.md` (elle: Safari/iCloud Keychain,
+   Chrome/Google Password Manager, Android Chrome; ekle → çıkış → passkey ile
+   giriş → sil), `supabase-ops.md` → "Auth ayarları" tablosuna Passkeys satırı.
+
+**Doğrulanamayan:** WebAuthn töreni bu ortamda koşulamaz (gerçek doğrulayıcı
+gerekir) — `npm run lint` + bileşen render + elle `TESTING.md` maddesi.
+
+### Port yarısı — SONRAYA (kullanıcı kararı)
+
+Web sahada denendikten sonra ayrı bir trene. Gereken: Flutter passkey paketi
+(Android Credential Manager · iOS AuthenticationServices), iOS Associated
+Domains `webcredentials:kelimeki.com` + `apple-app-site-association`'a
+`webcredentials` bloğu, Android `assetlinks.json`'a
+`delegate_permission/common.get_login_creds`. `supabase_flutter`'ın passkey
+API'si o gün kontrol edilmeli (bugün `passkeys_platform_interface` yalnızca
+geçişli bağımlılık olarak `pubspec.lock`ta).
+
+## 17. Google ile giriş/kayıt — **ERTELENDİ** (2 Eylül 2026) · Play Store'a girdikten SONRA
+
+Kullanıcı sordu: *"Google ve Apple signup/signin özelliği eklemek zor mu?
+Belki şimdilik sadece Google ile başlanabilir"* ve *"test sürecinde yapmak
+mantıklı mı?"*. Cevap: Google tek başına makul, **ama sıraya girdi.**
+
+### Neden ertelendi — kullanıcı kararı, 2 Eylül 2026
+
+> *"Google signin olayını erteledik çünkü bu dönemde bu işi yapmanın
+> acelesi yok. Çalışan düzene çomak sokmak olur boşuna. O nedenle önce
+> Play Store'a girelim, sonra yaparız dedik. O kadar."*
+
+Gerekçe bu: **öncelik sıralaması.** Yeni bir giriş yolu bugün hiçbir şeyi
+açmıyor — kimse "Google ile giremiyorum" diye şikayet etmedi — ve çalışan
+bir kimlik akışına dokunmanın karşılığı yok. Play Store'a girildikten
+sonra yapılır.
+
+⚠ **BU MADDE SAYAÇLA İLİŞKİLİ DEĞİL — 2 Eylül 2026'da AYRILDI.** Burada
+*"kapalı test sayacı bitmeden BAŞLAMA"* diye dört maddelik bir risk
+analizi vardı: özü, bozuk bir girişin tester'ı kaybettirip 12/14 sayacını
+sıfırlayabileceğiydi. Kullanıcı sordu (*"17 Google sign-in işi değil mi?
+Test süreciyle ne alakası var?"*) ve zincir açılınca ÜÇ yerden koptu:
+
+- **Uygulamayı silmek testerlıktan çıkmak değil** — deponun kendi tester
+  mesajı bunu söylüyor (*"uygulamayı silsen bile testerlıktan çıkma"*) ve
+  kaldırmanın opt-in'i düşürüp düşürmediği zaten ÖLÇÜLMEMİŞ.
+- **Mevcut tester'lar çoktan kayıtlı.** Google girişi EK bir yol; e-posta/
+  şifreyle girenler yeni bir butondan etkilenmez. "Giriş yapamıyorum"
+  asıl olarak YENİ kayıt olanı vurur.
+- **Sayacın "tam 12" olduğu da artık kesin değil** (yukarıdaki açık soru).
+
+**Ders:** bir erteleme kararının gerekçesi, kararın KENDİSİNDEN daha
+karmaşık yazılmışsa muhtemelen sonradan uydurulmuştur. Gerçek sebep bir
+öncelik tercihiydi; yerine bir risk zinciri yazılınca hem yanlış hem de
+sahte bir takvim bağı ("~10 Eylül") doğdu.
+
+### İşin KENDİ riski — takvimden bağımsız, ne zaman yapılırsa yapılsın
+
+Yukarıdaki zincir düştü ama şu ikisi düşmedi; ikisi de "ne zaman"la değil
+"nasıl"la ilgili:
+
+1. **`handle_new_user` web ile portun ORTAK trigger'ı.** "Yalnızca web'de
+   yaparım" diye bir kaçış YOK — hatalı bir migration mobil tarafta da yeni
+   kayıt açılmasını bozar. Migration adımı (aşağıda "0.") bu yüzden BLOKER.
+2. **Hesap birleştirme ölçülmedi** — aynı e-postayla önce şifreyle kayıt
+   olup sonra Google ile girmek. Bu, MEVCUT bir kullanıcıyı da vurabilir
+   (bkz. aşağıda "Ölçülmesi gereken, varsayılmayacak iki şey").
+
+### Sıra: sunucu → web → mobil
+
+Web'de oturmuş bir profil-tamamlama akışını porta taşımak, tersinden yapmaktan
+belirgin biçimde ucuz.
+
+**0. Migration — BLOKER, ilk iş.** Bugün Google girişi açılsa ilk denemede
+patlar (ölçülmedi ama kaynak kesin): OAuth'ta `sharedxp_pending_profile`
+metadata'sı HİÇ gelmez → `handle_new_user` ad/soyadı `coalesce(..., '')` ile
+boşa düşürür → `profiles_first_name_not_blank` (`20260717164244`) ihlal edilir
+→ trigger patlar, `auth.users` insert'i geri alınır, kullanıcı *"Database error
+saving new user"* görür. Yapılacaklar:
+- Ad/soyadı Google'ın `raw_user_meta_data`'sından türet (`full_name` /
+  `given_name` / `family_name`), yoksa kısıtı sağlayan geçici bir değer.
+- `display_name` **not null + `profiles_display_name_tr_lower_key` (Türkçe
+  duyarsız UNIQUE)** — `split_part(email,'@',1)` fallback'i iki Gmail
+  kullanıcısında çakışır; benzersiz geçici bir ad üret.
+- **"Profili tamamla" bayrağı** (yeni kolon); `agreed_to_terms` OAuth'ta false
+  doğar, modalda yazılır. `signup_channel`/`signup_utm_source` damgalanmaya
+  devam etmeli.
+- ⚠ **Aynı migration'da `sharedxp_pending_profile` borcunu da kapat** — trigger
+  İKİ anahtarı birden okusun (`docs/decisions/product-backlog.md` → "Miras
+  isimler"). Bu iş zaten trigger'a dokunuyor; ayrı PR bedeli ikiye katlar.
+- Proje kuralı: uygula → `execute_sql` ile DOĞRULA → `list_migrations` ile
+  dosya adını eşleştir.
+
+**1. Konsol (kod değil, panelden).**
+- Google Cloud: OAuth consent screen — yalnızca `email` + `profile` kapsamı
+  (Google doğrulaması gerekmez); gizlilik + kullanım koşulları URL'leri zaten
+  yayında (`/gizlilik/`, `/kullanim-kosullari/`).
+- Web client ID + secret → Supabase → Authentication → Providers → Google.
+- Supabase → URL Configuration → Redirect URLs (`kelimeki.com`, preview
+  adresleri, `harfik.vercel.app` durduğu sürece o da — bkz. backlog'daki
+  Vercel rename planı, ikisi çakışıyor).
+- Android: **upload anahtarının VE Play App Signing anahtarının SHA-1'i**
+  Firebase'e girilecek (Firebase Android OAuth istemcisini kendisi üretir).
+  SHA-256 zaten `assetlinks.json` için çıkarılmıştı — `console-formlari.md` §6.6,
+  aynı sayfa.
+
+**2. Web (`src/`).** `signInWithGoogle()` (`api.ts`) · `AuthModal`'a buton ·
+işin AĞIRLIĞI olan **profil tamamlama modalı** (takma isim — mevcut
+`useNicknameAvailability`/`check_nickname_available` yeniden kullanılır —,
+ad/soyad, şartlar, isteğe bağlı pazarlama izni) · OAuth-only hesapta şifre
+yollarının gizlenmesi (`ResetPasswordModal`, `AccountSettingsModal`) ·
+`useAuth`'un "profil eksik" durumunu yayması.
+
+**3. Mobil (`mobile/app`).** `google_sign_in` + `signInWithIdToken` (web'in
+redirect akışı DEĞİL, native akış; `supabase_flutter ^2.10.2` destekliyor) ·
+aynı modalın portu · sürüm artışı (`pubspec.yaml` + `env.dart`, ikisi birlikte) ·
+yeni `.aab` + Play incelemesi.
+
+**4. Beyan ve doküman.** `TermsModal`/`PrivacyModal` + statik `/gizlilik/`
+(Google'a giden veri) · Play **Data safety** formunun yeniden okunması ·
+`TESTING.md` + `mobile/TESTING.md` — **gerçek bir Google hesabı gerektirdiği
+için otomatik test EDİLEMEZ**, elle koşulan listeye girer · `CLAUDE.md`/`README`.
+
+### Ölçülmesi gereken, varsayılmayacak iki şey
+
+- **Hesap birleştirme:** aynı e-postayla önce şifreyle kayıt olup sonra Google
+  ile girmek. Supabase'in kimlik birleştirme davranışı ayara bağlı; iki hesap
+  mı bir hesap mı olduğu kullanıcının puanını ve k-lig geçmişini etkiler.
+- **Hoş geldiniz e-postası:** `on_auth_user_welcome` `after insert or update of
+  email_confirmed_at` — OAuth kullanıcısı DOĞRULANMIŞ doğduğundan bugüne kadar
+  "ulaşılamaz" sayılan INSERT dalı devreye girer. Beklenen davranış doğru (mail
+  gider), ama migration'ın yorumundaki "bugün ulaşılamaz" cümlesi o PR'da
+  güncellenmeli.
+
+### Apple neden bu maddede YOK
+
+Apple Developer üyeliği alınmadı ve iOS yayında değil. Ayrıca **App Store 4.8:**
+iOS uygulaması üçüncü taraf girişi (Google) sunuyorsa eşdeğer bir gizlilik
+odaklı seçenek de sunmak zorunda — yani **iOS'a Google girişi koyulan gün Apple
+girişi de zorunlu olur**; ikisi orada birlikte gider. Web ve Android'de böyle bir
+kural YOK. Günü gelince iki tuzak: kullanıcı e-postasını gizleyebilir
+(`@privaterelay.appleid.com`) ve **ad/soyad yalnızca ilk yetkilendirmede bir kez**
+döner — o an kaydedilmezse bir daha alınamaz.
+
+
+---
+
+## 23. Seviyeli YZ (Kolay / Normal / Zor) + seviyeye göre k-lig puanı — **Faz 0-5 kod ✅ · Faz 5 SAHA ÖLÇÜMÜ sırada** (7 Eylül 2026)
+
+Kaynak: `docs/decisions/product-backlog.md` → "YZ zorluk seviyesi" (5 Eylül
+2026; kadran ölçümü, kapsam ve KESİN puan tablosu orada — burada
+TEKRARLANMIYOR, yalnızca plana giren kısımları özetleniyor). Kullanıcı isteği
+(6 Eylül): *"Analizini yapıp fazlı planı çıkart."* Bu bölüm o analiz. **Kod
+yazılmadı.** Aşağıdaki her satır kaynak okunarak çıkarıldı (dosya:satır
+verilen yerler ölçüm, "tahmin" yazanlar tahmin).
+
+### 23.0 Neyin sabit olduğu (backlog'dan, değişmez)
+
+| Oyun | 1. sıra | 2. sıra | Teslim |
+|---|---|---|---|
+| Canlı 4 kişilik (YZ'li) — seviye YOK, Normal sayılır | +2 | +1 | -2 |
+| Yerel 2 kişilik — Kolay / Normal / Zor | 1 / **2** / 4 | yok | -2 |
+| Yerel 4 kişilik — Kolay / Normal / Zor | 1 / **2** / 4 | 0 / **1** / 2 | -2 |
+
+- **Normal = bugünkü değer, her hücrede.** Seviyesiz kayıt (bugüne kadarki
+  her şey + tüm Canlı oyunlar) `null` → Normal dalı; **veri taşıma YOK.**
+- Teslim her seviyede -2 (backlog: "varsayılan böyle kalsın; ölçeklenmesi
+  istenirse ayrıca sorulur").
+- Seviye seçimi yalnızca yerel YZ oyununda (2 ve 4 kişilik), 4 kişilikte
+  ÜÇ YZ'ye birden uygulanır. Canlı'ya dokunulmaz.
+- **HEDEF ORANLAR (6 Eylül 2026, kullanıcı kararı — 23.2'yi kapattı):**
+  *"Normal bugünkü gibi kalacak. Kolay daha kolay olacak (%30 gibi), zor
+  daha zor olacak (%70 gibi)."* Sayılar **YZ'nin insana karşı kazanma
+  oranı** olarak okundu — Normal bugün ~%51 (insan %48,7), yani ölçek
+  tutarlı:
+
+  | Seviye | Motor | YZ kazanma hedefi (insana karşı) | Nasıl ölçülür |
+  |---|---|---|---|
+  | Kolay | bugünkü motor, en iyi N'den rastgele — **N=4** (Faz 0 ölçtü, kullanıcı onayladı, 6 Eylül) | **~%30** | `admin_ai_balance` seviye kırılımı (Faz 1'de geliyor) |
+  | Normal | bugünkü motor, N=1 — DEĞİŞMEZ | ~%51 (bugünkü, 429 oyun) | aynı — sıfır çizgisi |
+  | Zor | YENİ, daha güçlü motor (Faz 5) | **~%70** | aynı |
+
+  Hedef bir SAHA ölçümü; YZ↔YZ koşumu yalnızca ön eleme (aşağı, Faz 0).
+- **Bu planın eklediği kural:** seviye oyun BAŞINDA kilitlenir, oyun içinde
+  değiştirilemez (aksi hâlde Kolay'da başlayıp son hamlede Zor'a geçmek +4
+  eder — puan oyunu). `GameState`'e bir kez yazılır, değiştiren action YOK.
+
+### 23.1-23.4 ve 23.6 → **ARŞİVDE** (8 Eylül 2026)
+
+Etki haritası, karar noktası (B), Faz 0-5 özetleri, tuzaklar ve Faz 5
+başlangıç kiti `docs/decisions/roadmap-arsiv-cilt-1.md` → *"23 · Plan gövdesi"*ne
+taşındı. Hepsi kapandı: karar verildi, kod yazıldı, canlıya çıktı.
+Tasarım kaydı: `docs/decisions/ai-levels.md`.
+
+**ROADMAP'te kalan TEK açık iş aşağıda.**
+
+### AÇIK İŞ — Faz 5 SAHA ölçümü
+
+**Kod bitti, ölçüm bitmedi.** Zor motoru 7 Eylül 2026'da canlıya çıktı
+(web) ve 1.0.8 ile porta girdi; YZ↔YZ ön elemesi Zor'un Normal'i %70/%72
+yendiğini gösterdi. Ama ön eleme SAHA değil.
+
+**Ölçülecek:** `admin_ai_balance` seviye kırılımı, **iki hafta**.
+
+| Seviye | Beklenen YZ kazanma oranı |
+|---|---|
+| Kolay | ~%30 |
+| Normal | ~%51 |
+| Zor | ~%70 |
+
+**Sapma çıkarsa kadran ayarlanır, motor yeniden yazılmaz** — `AI_LEVEL_TOP_N`
+(Kolay'ın N'i) ve `AI_LEVEL_SEARCH` bu iş için var. Üç kopya birlikte
+değişir (web · Dart · Edge) ve `verify-edge-engine-parity` ayrışmayı yakalar.
+
+### 23.5 Kapanış ölçütü
+
+| Faz | "Bitti" kanıtı |
+|---|---|
+| 0 | ✅ `simulate-ai-levels` repoda, 200 oyunluk koşum tablosu backlog notunda, Kolay **N=4** seçildi (6 Eylül 2026) |
+| 1 | ✅ migration canlıda (`20260906114252`), altı view/tablo karması öncesi/sonrası bayt-eş (953 oyun), `verify-league-points` CI'da yeşil (6 Eylül 2026) |
+| 2 | ✅ golden'lar yeni motorla yeniden üretildi → **git diff boş** (N=1 bayt-eş); `reducer_ai2_kolay` + `ai_level.json` Dart'ta yeşil (6871 kontrol); `verify-edge-engine-parity` `AI_LEVEL_TOP_N` kilidi + tohumlu Kolay adımıyla yeşil (32 pozisyon, 24'ünde Normal'den sapıyor); `play-ai-turn` deploy edildi, `verify_jwt=true` korundu (6 Eylül 2026) |
+| 3 | ✅ kod (6 Eylül 2026): Zorluk seçici + 4 kartta seviyeli puan/rozet, `list_liked_games` canlıda, `verify-league-points` 3 seviye yeşil, golden sıfır fark, smoke Kolay/Normal testleri. **Yayın kanıtı merge sonrası:** `curl kelimeki.com \| grep kelimeki-build` = `main` başı; Kolay'da biten oyunun kartı +1 gösteriyor ve `k_lig_siralama` aynı sayıyı veriyor |
+| 4 | ✅ kod (6 Eylül 2026): ZORLUK seçici + üç kartta seviyeli puan/rozet + devam eden kartı rozeti, `ai_level` kayıt/liste/Favoriler, `ai_level_parity_test` (web etiket/liste/açıklama/yardım paragrafı ↔ port), `flutter analyze` temiz. **Cihaz kanıtı sürüm turunda:** portta Kolay seçilip bitirilen oyun web'de aynı puanla görünüyor ve tersi (aynı hesap, iki cihaz) — `mobile/TESTING.md` §13 |
+| 5 | ✅ kod (7 Eylül 2026, PR #475): Zor = geniş arama, YZ↔YZ Normal'e karşı **%70** (tohum 1, GA %63-75) ve **%72** (tohum 1000, GA %66-78); Normal golden'ları git diff boş; `reducer_ai2_zor` + `ai_level.json` Dart'ta yeşil (6883 kontrol); `verify-edge-engine-parity` `AI_LEVEL_SEARCH` kilidi + Zor adımıyla yeşil; `play-ai-turn` yeniden deploy edildi (`verify_jwt=true` korundu); seçici web+portta açık, `ai_level_parity_test` + smoke Zor testi yeşil; web canlıda `dd55ae0`. **KALAN:** sahada iki hafta — Kolay ~%30 / Zor ~%70 YZ kazanma bandında |
+
+---
+
+## 26. Web'den mağazalara yönlendirme — **APPLE YARISI ✅ (15 Eyl) · ANDROID YARISI ✅ · PWA kutusu KALDIRILDI (24 Eyl 2026) · manifest satırı AÇIK**
+
+Kullanıcı isteği: *"web'de çıkan 'Add to homescreen' sadece web'de kalmalı.
+Android ve iOS'dan gelenleri Store'lara yönlendirmek gerekecek. Bir de
+Setup'ın alt kısmına App Store ve Google Play butonları koymamız lazım."*
+
+**Tamamı WEB işi** (`src/`) — mobil pakete binmez, `main`'e merge olur olmaz
+Vercel'den canlıya çıkar. Yani bir sürüm turu BEKLEMEZ.
+
+### Neden bugün yapılmadı — bilinçli erteleme
+
+İki mağaza linkinin **ikisi de bugün 404**: Play'in production başvurusu
+10 Eylül 15:26'da gönderildi (inceleme ≤7 gün) ve production sürümü olmadan
+vitrin adresi 404 veriyor (`marketing/play-store/console-formlari.md` §7'nin
+ölçümü); App Store ise henüz gönderilmedi (24.6 açık). Rozetleri şimdi
+koymak kullanıcıyı 404'e göndermek olurdu.
+
+⚠ **13 Eylül 2026, 00:14 — Play production ERİŞİMİ onaylandı, ama bu
+maddeyi AÇMADI.** Onay, production kanalını kullanma hakkı; vitrin adresi
+o kanala bir sürüm yayınlanıp incelemesi bitene kadar 404 kalmaya devam
+ediyor. Android yarısının tetikleyicisi bu yüzden aşağıda düzeltildi.
+
+**Ama madde artık YAKIN:** aynı gün kullanıcı 665'i **doğrudan
+production'a** yüklemeye karar verdi (`console-formlari.md` §7.5). Yani
+Android yarısının kapısı bir sürüm incelemesi kadar uzakta — Apple yarısı
+da 1.1.0'ın ASC incelemesini bekliyor. **İki yarı aynı hafta içinde
+açılabilir**, o yüzden §26'yı tek turda yapmaya hazır ol.
+
+⚠ **İKİ TUR OLACAK, tek seferde bitmez** — **ama sıra tersine dönebilir**
+(12 Eylül 2026): App Store'a 1.1.0 (665) o gün gönderildi (inceleme ≤48
+saat) ve kullanıcı kararı *"Apple önce gelirse direkt yayına alırız"*;
+Play'in production ERİŞİM başvurusu ise hâlâ Google'da (10 Eyl, ≤7 gün) ve
+onay gelse bile production sürümünün kendi incelemesi var. Yani ilk turun
+Apple yarısı olması artık daha olası — hangisi önce açılırsa o yarısı
+yapılır.
+
+### Tetikleyici
+
+**Yayınlanmış** bir Play production sürümü (vitrin adresi 404 vermeyi
+bıraktığında — ÖLÇ, varsayma) → Android yarısı. App Store yayını → Apple
+yarısı.
+
+✅ **15 Eylül 2026 — APPLE YARISI YAPILDI.** 1.1.0 (665) onaylandı, yayın
+başlatıldı ve rozet siteye kondu. **Vitrinin açıldığının kanıtı:** Apple'ın
+Marketing Tools akışı bu uygulama için ilerledi ve rozeti/linki üretti —
+10 Eylül'de aynı akış yayında olmayan uygulamada DURUYORDU, yani ilerlemesi
+ölçümün kendisi. (⚠ Ajan doğrudan ölçemez: `apps.apple.com`,
+`itunes.apple.com` ve `tools.applemediaservices.com` agent proxy'den **403**
+dönüyor; yalnız `developer.apple.com` erişilebilir.)
+
+Girilenler: `public/app-store-badge.svg` (Türkçe SİYAH, künye
+`..._Badge_TR_blk_...`) + `storeLinks.ts`'te ülkesiz adres. ⚠ Bu tur
+**dokümante edilmiş bir kuralın çiğnendiğini ortaya çıkardı** — eşit
+yükseklik hizalaması Google'ın "same size or larger"ını bozuyordu, çünkü
+Apple'ın oranı `~3.0` diye VARSAYILMIŞTI ama Türkçe rozet **3.78:1**.
+Hizalama genişliğe çevrildi, kapı iki dosyayı da okuyacak şekilde yeniden
+yazıldı. Ayrıntı: `src/utils/storeLinks.ts`.
+
+**✅ ANDROID YARISI YAPILDI (24 Eylül 2026)** — Play production #19
+(1.1.0/665) 17:44'te yayında; vitrin gizli sekmede açıldı, *Erken Erişim*
+etiketi yok (kullanıcı ölçtü, bu ortamın vekili Play'i engelliyor).
+`googlePlay.url` dolduruldu: rozet App Store'un yanına geldi, Android'de
+üstteki mağaza şeridi çıkıyor ve aşağıdaki `AddToHomeScreen` satırının
+Android yarısı AYNI PR'da yapıldı (`decideAppPromo`). Pixel 7
+emülasyonunda ölçüldü: şerit 1, PWA kutusu 0, iki rozet 166 px genişlikte
+(Apple 44 · Play 49 px yükseklik). Kayıt:
+`mobile/docs/surumler/gonderimler-ios.csv` satır 12-13.
+
+⚠ **Ve ölçümü KENDİ Play hesabınla yapma** (13 Eyl 2026, yaşandı): geliştirici
+`Kelimeki Testers` listesinde olduğundan Play ona her hâlükârda bir liste
+gösteriyor — *(Erken Erişim)* etiketiyle, arama sonucunda, yüklü rozetiyle.
+#19 incelemedeyken tam bu görüldü ve "yayınlandı" sanıldı. Doğru ölçüm
+OTURUM AÇMADAN: gizli sekme, ya da testçi olmayan biri. Vaka:
+`marketing/play-store/console-formlari.md` §7.5.
+
+⚠ **Ajan İKİ vitrini de ölçemez** (13 Eyl 2026): oturumun ağ politikası
+`play.google.com`'a **ve** `apps.apple.com`'a `CONNECT` 403 veriyor,
+`kelimeki.com` ise 200 — yani engel siteye özel, ağ genel olarak açık.
+Yani maddenin HER İKİ yarısını da açan bilgi KULLANICIDAN gelir; "curl
+ile bakarım" diye söz verme. (Apple yarısı ayrıca `id6809809788` ile
+denendi, aynı 403.)
+
+⚠ Bu satır 13 Eylül 2026'da düzeltildi; önce *"Play production onayı
+(e-posta `destek@kelimeki.com`'a düşecek) → Android yarısı"* diyordu.
+E-posta 13 Eyl 00:14'te geldi ve tetikleyici sanılıp madde açılabilirdi —
+ama onay ERİŞİM verir, vitrin açmaz. Doğru kapı yayınlanmış sürümdür.
+
+### ✅ İSKELET KURULDU (14 Eylül 2026)
+
+İlk iki parça YAPILDI ve `main`'de; bugün ekranda hiçbir değişiklik YOK
+(iki URL de `null`, `StoreBadges` `null` dönüyor). Rozeti GÖSTERMEK için
+yapılacak tek şey `src/utils/storeLinks.ts`teki `null`u gerçek adresle
+değiştirmek.
+
+⚠ **Ama "tek satır" maddeyi KAPATMAZ.** Aynı gün yapılan ölçüm (aşağıda,
+`AddToHomeScreen` satırı) rozetin tek başına yayınlanmasının çelişkili bir
+ekran ürettiğini gösterdi: "ana ekrana ekle" şeridi footer'ın üstüne binen
+bir katman ve Android'de rozetle aynı anda görünüyor. Yani URL'yi doldurmak
+ile maddeyi kapatmak AYNI ŞEY DEĞİL — ikisi birlikte gitmeli.
+
+**Yerleşim ÖLÇÜLDÜ** (14 Eylül 2026, 390×844, üretim derlemesi, URL geçici
+doldurulup gerçek Setup ekranında): rozet **44 × 148,4 px** · rozet altı →
+hukuki satırın kutusu **12 px** · rozet altı → **görünür metin 28,5 px** ·
+şart (yükseklik/4) **11 px**. İkisi de şartın üstünde; aradaki fark
+hukuki butonların `min-h-[48px]` dokunma hedefinden geliyor (kutu erken
+başlıyor, yazı aşağıda).
+
+⚠ **Play rozeti ELDE** (`public/google-play-badge.svg`, kullanıcı indirdi):
+Türkçe · siyah · gri kenarlık yerinde · `<text>` yok (path'e çevrilmiş) ·
+5.480 bayt · oran 3.37:1. Render edilip gözle doğrulandı.
+**Apple rozeti HÂLÂ YOK** — Marketing Tools yayında olmayan uygulamada
+ilerlemiyor (10 Eylül ölçümü); o yarı yayını bekliyor.
+
+⚠ **Yerleşim kuralları artık İKİ KAYNAKTAN da doğrulandı** (14 Eylül 2026):
+
+| Kural | Kaynak |
+|---|---|
+| App Store **ilk** (solda) | Apple, yazılı: *"Place the App Store badge first in the lineup of badges."* |
+| Play rozeti **aynı boy ya da daha büyük** | Google, yazılı: *"make sure the Google Play badge is the same size or larger"*. ⚠ 24 Eyl 2026: iki rozet **eşit YÜKSEKLİKTE** (kullanıcı: *"Aynı boy olmaları gerekmiyor mu?"*); "size" yükseklik olarak okunuyor, genişlikte Play ~%11 dar. 15-24 Eyl arası eşit genişlikti. Gerekçe `storeLinks.ts` |
+| Clear space = yüksekliğin **1/4**'ü | İKİSİ DE aynı sayıyı veriyor |
+| Ekranda min **40 px** | Apple |
+
+⚠ **Görünürdeki çelişki GERÇEK DEĞİL:** Google'ın kılavuzundaki örnek
+görselde Play SOLDA duruyor, ama o bir ÖRNEK — Google'ın metni sıra
+hakkında hiçbir şey söylemiyor. Apple'ınki açık bir kural, sıra ona göre.
+Bu tuzağa düşülmesin diye `npm run verify-store-badges` sırayı KİLİTLİYOR
+(duyarlılığı kanıtlandı: sıra ters çevrildiğinde 3 kontrol düşüyor).
+
+⚠ **Rozet SVG'leri DOM'a INLINE EDİLMEZ, `<img>` ile çizilir.** Illustrator
+ihracatları `<style>` içinde `.st0`/`.st1` gibi jenerik sınıflar taşıyor
+(elimizdeki Play dosyasında da var) ve inline SVG'nin CSS'i sayfa geneline
+sızıyor — Apple'ın dosyası da aynı adları taşıyacağından ikisi inline
+edilirse renkleri birbirini ezer.
+
+### Kalan yapılacaklar
+| ✅ ~~**Yayın gelince: `storeLinks.ts`'te `null` → URL**~~ (App Store 15 Eyl · Play 24 Eyl) | ⚠ Ölçüt "onay geldi" ya da Console'un "Active"i DEĞİL, vitrinin 404 vermeyi bırakması — ve ölçüm OTURUM AÇMADAN (gizli sekme). `verify-store-badges`in "bugün hiçbir rozet çizilmiyor" satırı o an bilerek DÜŞER, bakanı uyarır |
+| Apple rozet dosyası (`public/app-store-badge.svg`) | Yayından sonra Marketing Tools'tan; yedek yol 336 MB arşivden yalnızca Türkçe SİYAH dosya |
+| `AddToHomeScreen.tsx` platforma göre dallansın | ✅ **ANDROID YAPILDI (24 Eyl 2026):** karar tek saf fonksiyonda (`decideAppPromo`, `storeLinks.ts`) — Android tarayıcıda Play yayındaysa PWA kutusu ÇEKİLİR, yerine üstteki mağaza şeridi çıkar; kapı `verify-store-badges`. ✅ **iOS DE YAPILDI, üstelik kutu TAMAMEN kaldırıldı (24 Eyl 2026 akşam, kullanıcı: *"Ios'da da çıkmamalı, sadece app store çıkmalı… tamamen kaldırmak gerekir"*):** `AddToHomeScreen.tsx` silindi, masaüstü dahil; telefonda (tarayıcı + standalone) tek çağrı `AppStoreStrip`, `decideAppPromo` da gereksiz kaldığı için silindi. Eski açık soru: App Store yayında olduğu hâlde iOS tarayıcısında PWA kutusu hâlâ çıkıyor (Safari'nin Smart App Banner'ı üstte, yani iki zıt çağrı); bilerek dokunulmadı, çünkü Smart App Banner uygulama-içi tarayıcılarda (WhatsApp/Instagram) çizilmiyor ve orada şerit mi kutu mu sorusu ayrı. Eski metin: **Asıl iş burada.** Bugün `detectPlatform()` zaten `ios`/`android`/`other` ayırıyor ama üçü de aynı PWA talimatına düşüyor. Mağaza yayındaysa o platform mağazaya, değilse bugünkü PWA şeridine düşmeli — hiçbir aşamada boş ekran olmamalı. ⚠ **14 Eylül 2026'da ÖLÇÜLDÜ ve gerekçe somutlaştı:** şerit `fixed bottom-4 … z-[60]`, yani sayfa akışında DEĞİL — footer'ın üstüne biniyor ve hukuki satır ile `© Kelimeki`yi ÖRTÜYOR (390×844'te üretim derlemesinde görüldü). Bu bugün de böyle, rozetten bağımsız; ama rozet çıkınca Android kullanıcısı aynı anda **hem** *"ana ekrana ekle"* şeridini **hem** Play rozetini görecek — biri PWA'ya, öteki mağazaya, üstelik üst üste. Yani bu madde rozetlerle birlikte açılmalı, sonraya bırakılırsa çelişkili bir ekran doğar |
+| iOS Smart App Banner | ✅ **YAPILDI (19 Eyl 2026)** — `index.html`e eklendi. Koşulu (App Store'da yayında olmak) 15 Eylül'de §24 kapanınca sağlanmıştı ama madde dört gün açık kaldı; tetikleyen şey davetle gelen gerçek bir oyuncunun web'de oynayıp ayrılması oldu (`platform='web'`, push token yok). ⚠ Yalnızca iOS **Safari**'de çıkar — WhatsApp/Instagram'ın uygulama-içi tarayıcılarında ÇİZİLMEZ ve davet linkleri tam da oradan açılıyor; bu yüzden `/davet/:token` sayfasına AYRICA mağaza rozeti kondu (aynı PR), üstelik footer'a değil davet kartının hemen ALTINA — footer ölçümü 1153 px vermişti, kart altı 378 px (390×844, geçerli davet ekranı). ⚠ Statik SEO/hukuki sayfalar (`src/legal/render.tsx`) kendi `<head>`ini üretiyor, etiket oraya GİRMEDİ — `/nasil-oynanir/` bir kazanım sayfası, istenirse tek satır. Önceki not: `<meta name="apple-itunes-app" content="app-id=6809809788">`, App ID `marketing/app-store/console-formlari.md` §1'den. ⚠ Bu etiket bugünkü Universal Links bandının yerine geçmez, onu KAPSAR: uygulama yoksa *GET* (mağazaya), varsa *OPEN* — bugünkü bant yalnızca ikinci hâli yapıyor (bkz. 24.4) |
+| ⏳ **Android misafirde "uygulama yüklü mü"** (24 Eyl 2026, kullanıcı: *"app yüklü insanlara çıkartmama şansımız var mı?"*) | Mağaza şeridi bugün iOS Safari'de (Apple'ınki var) ve `push_tokens`ı olan üyede susuyor (`shouldShowStoreStrip`). Kalan boşluk: uygulaması yüklü **misafir**. iOS'ta web'den sormanın yolu YOK. Android'de Chrome'un `navigator.getInstalledRelatedApps()`i var: web manifestine `related_applications` (Play kimliği `com.kelimeki.kelimeki`, `prefer_related_applications` AÇILMADAN — alttaki satır) + Android uygulamasının `AndroidManifest.xml`ine `asset_statements` meta-data'sı. İkincisi `mobile/app/` → mobil derleme → **merge turundan sonra**, sıradaki mobil PR'a binebilir. Etkisi küçük: uygulaması yüklü olan kelimeki.com linkinde zaten App Links ile uygulamaya düşüyor |
+| Manifest `related_applications` + `prefer_related_applications` | ⚠ **ÖLÇMEDEN AÇMA.** Chrome'un PWA kurulumunu Play'e yönlendirmesinin standart yolu, ama masaüstü kurulumunu da bastırıp bastırmadığı bu depoda ÖLÇÜLMEDİ — açılırsa masaüstündeki çalışan davranış sessizce kaybedilebilir |
+| Doküman senkronu | `docs/decisions/components.md` → `AddToHomeScreen` notu |
+
+### Rozet görselleri — ÇİZİLMEZ, resmî dosya indirilir
+
+Apple ve Google rozetleri **tescilli marka**; ikisi de yeniden çizmeyi,
+rengini/oranını değiştirmeyi yasaklıyor. Bu depo logosunu SVG path'e
+çeviriyor diye bunlar da öyle sanılmasın.
+
+- Apple → `https://developer.apple.com/app-store/marketing/guidelines/`
+  (10 Eylül 2026'da doğrulandı, `200`)
+- Google → Play badge generator, `https://play.google.com/intl/en_us/badges/`
+  ⚠ bu adres oturumun ağ politikası yüzünden DOĞRULANAMADI
+
+**Türkçe sürümlerini al** (uygulama Türkçe-only), ikisini **aynı yükseklikte
+yan yana** göster, her rozetin kendi "clear space" kuralına uy; minimum
+ölçüleri ezberden değil kendi güncel kılavuz sayfalarından oku.
+
+⚠ **ÖLÇÜLDÜ (10 Eylül 2026, kullanıcı denedi): Apple rozeti yayına
+girmeden ALINAMIYOR.** Kılavuz sayfasındaki hafif yol olan **App Store
+Marketing Tools**, rozeti vermeden önce uygulamayı **arattırıyor**;
+Kelimeki App Store'da olmadığı için o akış ilerlemiyor. Yani bu madde
+yalnızca "link 404" yüzünden değil, **rozet dosyası da elde edilemediği
+için** bekliyor. Aynı sayfadaki `Download (All Versions)` bağlantısı
+çalışıyor ama **336 MB** (her dil × her stil × her boyut) — yayın
+gecikirse yedek yol budur, arşivden yalnızca Türkçe siyah dosya alınır,
+gerisi repoya GİRMEZ.
+
+⚠ **Apple'ın "Preferred Badges" kuralları — yerleşimi BAĞLAR** (aynı
+sayfadan, 10 Eylül 2026):
+
+| Kural | Bizde karşılığı |
+|---|---|
+| Başka platform rozetleriyle aynı düzendeyse **siyah** rozet kullanılır | Play rozetiyle yan yana duracağımız için siyah şart |
+| Rozeti çevreleyen **gri kenarlık artwork'ün parçasıdır**, değiştirilmez | Kırpma/yeniden çerçeveleme yok |
+| *"Place the App Store badge first in the lineup"* | **App Store SOLDA, Google Play SAĞDA** — bu, ilk önerilen sıralamayı tersine çevirdi |
+
+### Efor
+
+Yarım gün (testler + doküman senkronu dahil). Hiçbir şeye bağımlı değil —
+onay geldiği gün oturulup bitirilir. ⚠ Bu tahmin bir SÖZ değil: bu dosyanın
+kendi dersi, eski #7'nin *"tek satır"* sanılıp ölçünce no-op çıkmasıydı.
+

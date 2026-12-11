@@ -359,3 +359,9 @@ TÜRÜNE göre, hiçbir satır değişmedi, bölüm numaraları korundu:
 
 `mobile/TESTING.md`te her bölümün yerinde bir yönlendirme satırı kaldı.
 
+
+**12 Aralık 2026 — `ROADMAP.md` (120 KB uyarı bandı → 66 KB):** kesme noktası içeriğin TÜRÜ: üstte kısa yürütme planı
+(bekleyen tarihli işler, faz planı, sürüm treni, güvenlik geçişi) kaldı; açık maddelerin UZUN tasarım/analiz gövdeleri
+(#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46) `docs/decisions/roadmap-acik-ayrintilar.md`'ye (~58 KB) gitti.
+Her başlık `ROADMAP.md`'de işaretçi satırıyla durdu, hiçbir satır değiştirilmedi (doğrulandı: orijinalin her satırı iki dosyadan
+birinde var). Kural: madde KAPANINCA gövde `roadmap-arsiv.md`'ye taşınır.
