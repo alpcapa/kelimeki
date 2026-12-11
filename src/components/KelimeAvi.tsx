@@ -63,7 +63,7 @@ const KEY_STYLE: Record<LetterState, string> = {
 
 const INTRO_POINTS: ReactNode[] = [
   <>
-    <b className="text-accent">Mavi</b>: Harf doğru yerde. <b className="text-orange">Turuncu</b>: Harf doğru, yeri yanlış. Gri: Harf
+    <b className="text-accent">Mavi</b> - Harf doğru yerde. <b className="text-orange">Turuncu</b> - Harf başka yerde. Gri - Harf
     kelimede yok.
   </>,
   'Bulursan seri uzar, bilemezsen seri biter.',
