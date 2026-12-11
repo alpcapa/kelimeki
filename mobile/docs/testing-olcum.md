@@ -182,3 +182,14 @@ Cihazda üretilemez; sunucu tarafında izlenir.
 
 - [ ] 1.1.6 yayınından ~1 hafta sonra `client_errors`: `stats_repo.my_rank` / `stats_repo.age_gender` / `stats_repo.my_beyin_rank` satırlarında 522 sayısı 1.1.6 sürümünde belirgin azalmış mı (`app_version` ile ayır; 1.1.4/1.1.5 cihazları azalma göstermez).
 
+
+## 36. Huni v2 `move_5` — 5. hamle satırı (11 Aralık 2026, ROADMAP #52, 1.1.9 treni)
+
+Sunucu 11 Ara'dan beri hazır (`20261211091100_funnel_move_5.sql`); bu paketten önce hiçbir istemci yazmıyor. Kontrol: `select platform, app_version, day from funnel_events where event = 'move_5' order by day desc limit 20;` (yalnızca toplamlar, `anon_id` okuma).
+
+- [ ] **Yeni kurulum (Android ve iOS ayrı):** YZ oyunu başlat, 4 hamle yap → satır YOK; 5. hamleyi yap → `move_5` satırı, doğru `platform`, `app_version` 1.1.9, `channel` boş.
+- [ ] **Cihaz başına bir kez:** yeni oyunda tekrar 5 hamle → ikinci satır YOK.
+- [ ] **Devam ettirilen oyun:** başka bir cihazda/kurulumda 3 hamle yapıp uygulamayı kapat, aç, Devam Eden'den gir → giriş anında satır YOK; 5. hamleyi yapınca satır var.
+- [ ] **Üye:** girişliyken de yazılır (metin (10) "girişli olsanız da").
+- [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on durumda" + (10) maddesi + "Son güncelleme" web ile aynı tarih.
+- [ ] **Admin:** Huni v2 → 5. Hamle sütunu ilgili platform satırında +1, yüzdesi Başlatan'a göre.

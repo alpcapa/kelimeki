@@ -31,6 +31,7 @@
 // ⚠ Olay/platform adları web kaynağından OKUNARAK kilitli:
 // `test/funnel_events_parity_test.dart` (`web-ci.yml` `parite` işi).
 import 'package:flutter/foundation.dart';
+import 'package:kelimeki_core/kelimeki_core.dart' show HistoryEntry;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../storage/flags_store.dart';
@@ -44,6 +45,7 @@ const List<String> kFunnelEvents = [
   'signup',
   'game_start',
   'game_finish',
+  'move_5',
 ];
 
 /// Web `FUNNEL_PLATFORMS` ↔ SQL `v_platforms`. Port yalnızca iki mobili yazar;
@@ -92,6 +94,36 @@ String? channelFromInstallReferrer(String? referrer) {
   }
   if (source == 'google-play' || q['utm_medium'] == 'organic') return null;
   return source;
+}
+
+/// `move_5` eşiği — web `FUNNEL_MOVE5_THRESHOLD` (ROADMAP #52, gizlilik (10)).
+const int kFunnelMove5Threshold = 5;
+
+/// Web `shouldSendMove5`: cihaz başına BİR kez, eşik geçilince.
+bool shouldSendMove5(int humanMoves, {required bool alreadySent}) =>
+    !alreadySent && humanMoves >= kFunnelMove5Threshold;
+
+/// Web `countHumanMoves`: vergi pay satırı (`invasionFrom`), teslim ve YZ
+/// hamleleri sayılmaz.
+int countHumanMoves(Iterable<HistoryEntry> history, bool Function(int) isAI) =>
+    history
+        .where((h) =>
+            h.invasionFrom == null &&
+            h.action != 'surrender' &&
+            !isAI(h.player))
+        .length;
+
+/// Web `move5HumanMovesIfNew`: bu gözlemde YENİ bir insan hamlesi yapıldıysa
+/// oyunun toplam insan hamlesi, yapılmadıysa `null`. [baselineLen] `null` =
+/// ilk gözlem (oyun başladı ya da kayıttan devam) → yalnızca taban.
+int? move5HumanMovesIfNew(
+  List<HistoryEntry> history,
+  bool Function(int) isAI,
+  int? baselineLen,
+) {
+  if (baselineLen == null || history.length <= baselineLen) return null;
+  if (countHumanMoves(history.skip(baselineLen), isAI) == 0) return null;
+  return countHumanMoves(history, isAI);
 }
 
 /// Europe/Istanbul günü (YYYY-AA-GG) — web `istanbulDay` ile aynı: Türkiye
@@ -233,6 +265,30 @@ class FunnelRepo {
     }
   }
 
+  bool _move5InFlight = false;
+
+  /// `move_5`: oyunun toplam insan hamlesi (yalnızca yeni bir insan hamlesi
+  /// yapıldığında çağrılır, `move5HumanMovesIfNew`). Bayrak yalnızca başarıdan
+  /// sonra yazılır; düşerse sonraki hamle yeniden dener (sunucu idempotent).
+  /// Dönüş yalnızca testler için: gönderildi mi.
+  Future<bool> move5(int humanMoves) async {
+    if (_move5InFlight) return false;
+    if (!shouldSendMove5(humanMoves, alreadySent: flags.funnelMove5Sent)) {
+      return false;
+    }
+    _move5InFlight = true;
+    try {
+      await _send(await flags.anonId(), 'move_5');
+      await flags.setFunnelMove5Sent();
+      return true;
+    } catch (e) {
+      debugPrint('[Kelimeki] funnel_events move_5 düştü: $e');
+      return false;
+    } finally {
+      _move5InFlight = false;
+    }
+  }
+
   // Referrer okuması düşerse (Play Hizmetleri yok, zaman aşımı, sideload
   // edilmiş `.apk`) kanal `app`e düşer — ölçüm açılışı ASLA bozmaz. Kanal
   // ilk kararda donduğu için bu tek bir denemedir.
@@ -282,6 +338,14 @@ class Funnel {
   void event(String event, {required bool isGuest}) {
     _repo?.then((repo) async {
       await repo?.event(event, isGuest: isGuest);
+    }).catchError((Object e) {
+      debugPrint('[Kelimeki] funnel açılamadı: $e');
+    });
+  }
+
+  void move5(int humanMoves) {
+    _repo?.then((repo) async {
+      await repo?.move5(humanMoves);
     }).catchError((Object e) {
       debugPrint('[Kelimeki] funnel açılamadı: $e');
     });
