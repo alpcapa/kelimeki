@@ -41,6 +41,7 @@ import { installGlobalErrorReporting, reportClientError } from './utils/errorRep
 import { setErrorMessageReporter } from './utils/errorMessage';
 
 import { setupPwaUpdates } from './lib/pwa';
+import { reloadForStaleChunk } from './utils/chunkReload';
 import { preloadWordSet } from './data/wordSetLoader';
 
 /**
@@ -56,6 +57,13 @@ export function mount(): void {
   // yakalansın. Çevrimdışılık/ağ hataları BİLEREK bildirilmiyor — bkz.
   // `errorReporting.ts`, "NE KAYDEDİLMEZ".
   installGlobalErrorReporting();
+  // Dağıtımdan sonra silinen bir JS parçası (eski sekme/önbellek): Vite bu
+  // olayı fırlatmadan ÖNCE yayar. Yeniden yükleme tetiklendiyse hata yutulur
+  // (`preventDefault`); bastırıldıysa olağan yoldan görünür kalır.
+  // `ErrorBoundary` aynı korumayı `lazy` import'lar için taşıyor.
+  window.addEventListener('vite:preloadError', (e) => {
+    if (reloadForStaleChunk()) e.preventDefault();
+  });
   // Ekrana Türkçe metin koyan kapının ham metni telemetriye yazabilmesi için
   // (bkz. utils/errorMessage.ts — neden import değil enjeksiyon).
   setErrorMessageReporter((err, context) => reportClientError(err, 'manual', context));
