@@ -65,7 +65,7 @@ export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void
         </span>
         <span className="flex items-center gap-3">
           <span className="text-xl" aria-hidden>
-            🎯
+            🔎
           </span>
           <span className="flex flex-col items-start leading-tight">
             <span className="text-sm uppercase tracking-[0.5px]">Kelime Avı</span>

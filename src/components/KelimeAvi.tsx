@@ -12,6 +12,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isWordSetReady, getWordSet, preloadWordSet } from '../data/wordSetLoader';
 import { setActivelyPlaying } from '../lib/pwa';
+import { fetchMeaning } from '../lib/api';
+import type { WordMeaning } from '../lib/database.types';
 import { useModalA11y } from '../hooks/useModalA11y';
 import { trLower, trUpper } from '../utils/turkish';
 import {
@@ -36,6 +38,7 @@ import {
 } from '../utils/kelimeAvi';
 import { loadKelimeAvi, saveKelimeAvi } from '../utils/kelimeAviStore';
 import { LogoMark } from './LogoMark';
+import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
 
@@ -83,6 +86,9 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [passOpen, setPassOpen] = useState(false);
+  // Sonuçta cevabın TDK anlamı tahta ile klavye arasında gösterilir (kullanıcı, 11 Ara 2026).
+  const [meaning, setMeaning] = useState<{ data: WordMeaning | null; loading: boolean }>({ data: null, loading: false });
+  const [meaningOpen, setMeaningOpen] = useState(false);
   const [dontShow, setDontShow] = useState(false);
   const [introCompact, setIntroCompact] = useState(false);
   const endsAt = useRef(0);
@@ -135,6 +141,24 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
     setActivelyPlaying(phase === 'play');
     return () => setActivelyPlaying(false);
   }, [phase]);
+
+  // Kelime bitince (bulundu/bulunamadı) cevabın anlamı yüklenir; yeni kelimede sıfırlanır.
+  const done = phase === 'found' || phase === 'missed';
+  useEffect(() => {
+    if (!done || !answer) {
+      setMeaning({ data: null, loading: false });
+      setMeaningOpen(false);
+      return;
+    }
+    let cancelled = false;
+    setMeaning({ data: null, loading: true });
+    void fetchMeaning(answer).then((data) => {
+      if (!cancelled) setMeaning({ data, loading: false });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [done, answer]);
 
   const flash = (text: string) => {
     setNote(text);
@@ -257,7 +281,6 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
 
   const leaveRef = useModalA11y(leaveOpen, () => setLeaveOpen(false));
   const passRef = useModalA11y(passOpen, () => setPassOpen(false));
-  const resultRef = useModalA11y(phase === 'found' || phase === 'missed', onExit);
 
   const warn = remaining <= KELIME_AVI_WARN_SECONDS * 1000;
   const rows = Array.from({ length: KELIME_AVI_MAX_GUESSES }, (_, i) => {
@@ -295,7 +318,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
           className="font-mono font-bold tracking-[1px] text-text text-center whitespace-nowrap leading-none"
           style={{ fontSize: 'clamp(11px, calc(10vw - 21px), 13px)' }}
         >
-          🎯 KELİME AVI
+          🔎 KELİME AVI
         </span>
         <div className="justify-self-end">
           <UserMenu />
@@ -368,23 +391,69 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
           )}
         </div>
 
-        <div className="h-5 mt-2 text-center text-xs font-sans" role="status" aria-live="polite">
-          {note ? (
-            <span className="text-red">{note}</span>
-          ) : phase === 'play' ? (
-            <span className="text-muted">
-              {guesses.length + 1}. hamle · {KELIME_AVI_LENGTH} harf gir
-            </span>
-          ) : null}
-        </div>
-        <div className="flex justify-center gap-3.5 text-[11px] text-muted font-sans mt-1">
+        {done ? (
+          // Sonuç: pencere YOK — satır (sonuç + SONRAKİ ›) ve anlam kartı tahta ile klavye arasında.
+          <div className="w-full max-w-[300px] mt-2.5" data-kelime-avi-sonuc={phase}>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className={`text-[13px] font-bold font-sans ${phase === 'found' ? 'text-green' : 'text-red'}`} role="status">
+                {phase === 'found' ? `Tebrikler! ${guesses.length}. hamlede buldun 🎯` : 'Bulamadın — serin sıfırlandı'}
+              </span>
+              <button
+                onClick={() => loadNext(true)}
+                data-kelime-avi-sonraki=""
+                className="btn-raised btn-raised-orange shrink-0 bg-orange text-white rounded-md px-3 py-1.5 text-[11px] font-bold tracking-[0.5px] font-sans active:scale-[0.97] transition-transform"
+              >
+                SONRAKİ ›
+              </button>
+            </div>
+            <div className="bg-panel border border-border rounded-lg px-3 py-2.5 shadow-raised" data-kelime-avi-anlam="">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[15px] font-extrabold tracking-[0.5px] text-text font-sans">{answer}</span>
+                {meaning.data?.pos && <em className="text-xs text-muted font-sans">{meaning.data.pos}</em>}
+              </div>
+              {meaning.loading ? (
+                <p className="text-xs text-muted font-sans mt-1 mb-0">Anlam yükleniyor…</p>
+              ) : meaning.data ? (
+                <>
+                  <p
+                    className="text-[12.5px] leading-[1.45] text-text font-sans mt-1 mb-0"
+                    style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                  >
+                    {meaning.data.meanings.join(' · ')}
+                  </p>
+                  <button
+                    onClick={() => setMeaningOpen(true)}
+                    className="mt-1 text-[11px] font-semibold text-accent font-sans bg-transparent border-0 p-0 active:opacity-70"
+                  >
+                    Tümünü gör ›
+                  </button>
+                </>
+              ) : (
+                <p className="text-xs text-muted font-sans mt-1 mb-0">Bu kelimenin anlamı bulunamadı.</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="h-5 mt-2 text-center text-xs font-sans" role="status" aria-live="polite">
+              {note ? (
+                <span className="text-red">{note}</span>
+              ) : phase === 'play' ? (
+                <span className="text-muted">
+                  {guesses.length + 1}. hamle · {KELIME_AVI_LENGTH} harf gir
+                </span>
+              ) : null}
+            </div>
+            <div className="flex justify-center gap-3.5 text-[11px] text-muted font-sans mt-1">
           <span><i className="inline-block w-2.5 h-2.5 rounded-[3px] bg-accent mr-1 align-middle" />Doğru yer</span>
           <span><i className="inline-block w-2.5 h-2.5 rounded-[3px] bg-orange mr-1 align-middle" />Başka yerde</span>
           <span><i className="inline-block w-2.5 h-2.5 rounded-[3px] bg-[#C9D0DA] mr-1 align-middle" />Yok</span>
         </div>
+          </>
+        )}
 
         {/* 29 harfli Türkçe Q klavye + Sil / Gönder. Sistem klavyesi AÇILMAZ (bkz. dosya başı). */}
-        <div className="mt-auto w-full pt-4 pb-3 flex flex-col gap-[7px] select-none" data-kelime-avi-klavye="">
+        <div className={`mt-auto w-full pt-4 pb-3 flex flex-col gap-[7px] select-none transition-opacity ${phase === 'play' ? '' : 'opacity-40 pointer-events-none'}`} data-kelime-avi-klavye="">
           {KELIME_AVI_KEY_ROWS.map((row, i) => (
             <div key={i} className="flex justify-center gap-1">
               {i === 2 && (
@@ -392,9 +461,9 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
                   onClick={backspace}
                   aria-label="Sil"
                   data-kelime-avi-sil=""
-                  className="btn-raised-neutral touch-manipulation flex-[1.5] max-w-[48px] h-11 rounded-md bg-panel border border-border text-text text-[11px] font-bold font-sans active:scale-[0.97] transition-transform"
+                  className="touch-manipulation flex-[1.5] max-w-[52px] h-11 rounded-md bg-[#FDE8E8] border-[1.5px] border-red text-text text-[22px] leading-none font-sans active:scale-[0.97] transition-transform"
                 >
-                  Sil
+                  ⌫
                 </button>
               )}
               {row.map((l) => {
@@ -435,7 +504,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
       {phase === 'intro' && (
         // Hamle Avı ile AYNI kabuk/akış: ✕ / Escape / dışarı tıklama = Vazgeç. "Bir daha gösterme"
         // işaretliyse madde listesi çıkmaz ama oyun da kendiliğinden BAŞLAMAZ (kısa Başla/Vazgeç kutusu).
-        <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🎯</span>Kelime Avı</span>} onClose={leaveIntro}>
+        <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🔎</span>Kelime Avı</span>} onClose={leaveIntro}>
           <div data-kelime-avi-intro="">
             <p className={`text-sm text-text font-sans leading-relaxed m-0 ${introCompact ? 'mb-3' : 'mb-2'}`}>
               <b>{KELIME_AVI_SECONDS / 60} dakika</b>, <b>{KELIME_AVI_MAX_GUESSES} hamlede</b> kelimeyi bul.
@@ -537,50 +606,11 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         </div>
       )}
 
-      {(phase === 'found' || phase === 'missed') && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center px-5 bg-[rgba(15,23,42,0.5)]">
-          <div
-            ref={resultRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Sonuç"
-            data-kelime-avi-sonuc={phase}
-            tabIndex={-1}
-            className="w-full max-w-sm bg-panel rounded-[22px] shadow-[0_24px_60px_rgba(15,23,42,0.55)] p-6 flex flex-col gap-3 outline-none"
-          >
-            {phase === 'found' ? (
-              <>
-                <p className="text-[26px] leading-[30px] font-bold text-text font-sans m-0">Tebrikler! 🎯</p>
-                <p className="text-sm text-text font-sans m-0">
-                  <strong className="text-green">{answer}</strong> kelimesini {guesses.length}. hamlede buldun. Seri:{' '}
-                  <strong>{run.streak}</strong> · Rekor: <strong>{best.streak}</strong>
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-[26px] leading-[30px] font-bold text-text font-sans m-0">Üzgünüz, bulamadınız</p>
-                <p className="text-sm text-text font-sans m-0">
-                  Kelime <strong className="text-red">{answer}</strong> idi. Serin sıfırlandı; rekorun {best.streak}.
-                </p>
-              </>
-            )}
-            <div className="flex gap-2 mt-2">
-              <button
-                onClick={() => loadNext(true)}
-                data-kelime-avi-sonraki=""
-                className="btn-raised btn-raised-orange flex-1 min-h-[48px] rounded-md bg-orange text-white text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Sonraki
-              </button>
-              <button
-                onClick={onExit}
-                className="btn-raised-neutral flex-1 min-h-[48px] rounded-md bg-void border border-border text-text text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Çık
-              </button>
-            </div>
-          </div>
-        </div>
+      {meaningOpen && (
+        <MeaningModal
+          entries={[{ word: answer, data: meaning.data, loading: meaning.loading }]}
+          onClose={() => setMeaningOpen(false)}
+        />
       )}
     </div>
   );
