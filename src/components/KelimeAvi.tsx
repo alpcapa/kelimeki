@@ -9,6 +9,7 @@
 // (`kelimeAviStore`). Sunucu kaydı/sıralama ilk ölçümden sonra (ROADMAP #54).
 // ⚠ Sanal klavye BİLEREK özel: sistem klavyesi hiç açılmaz (i/İ-ı/I, tahtayı itme, iOS zoom);
 // masaüstünde fiziksel klavye de aynı yoldan girer (`keyToLetter`).
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isWordSetReady, getWordSet, preloadWordSet } from '../data/wordSetLoader';
 import { setActivelyPlaying } from '../lib/pwa';
@@ -60,8 +61,11 @@ const KEY_STYLE: Record<LetterState, string> = {
   no: 'bg-[#C9D0DA] border-[#C9D0DA] text-[#8A93A3]',
 };
 
-const INTRO_POINTS = [
-  'Mavi: doğru yerde. Turuncu: kelimede var, yeri yanlış. Gri: kelimede yok.',
+const INTRO_POINTS: ReactNode[] = [
+  <>
+    <b className="text-accent">Mavi</b>: doğru yerde. <b className="text-orange">Turuncu</b>: kelimede var, yeri yanlış. Gri:
+    kelimede yok.
+  </>,
   'Bulursan seri uzar, bilemezsen seri biter.',
   'Her seride 2 pas hakkın var; pas seriyi bozmaz.',
   'k-lig puanını etkilemez.',
@@ -507,13 +511,13 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🔎</span>Kelime Avı</span>} onClose={leaveIntro}>
           <div data-kelime-avi-intro="">
             <p className={`text-sm text-text font-sans leading-relaxed m-0 ${introCompact ? 'mb-3' : 'mb-2'}`}>
-              <b>{KELIME_AVI_SECONDS / 60} dakika</b>, <b>{KELIME_AVI_MAX_GUESSES} hamlede</b> kelimeyi bul.
+              {KELIME_AVI_SECONDS / 60} dakikada ve {KELIME_AVI_MAX_GUESSES} hamlede kelimeyi bul.
             </p>
             {!introCompact && (
               <>
                 <ul className="text-xs text-muted font-sans mb-3" style={{ listStyle: 'disc', paddingLeft: 18 }}>
-                  {INTRO_POINTS.map((t) => (
-                    <li key={t}>{t}</li>
+                  {INTRO_POINTS.map((t, i) => (
+                    <li key={i}>{t}</li>
                   ))}
                 </ul>
                 <label className="flex items-center gap-2 text-xs font-sans mb-3">
@@ -553,7 +557,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
           >
             <p className="text-base font-bold text-text font-sans">Pas geçilsin mi?</p>
             <p className="text-sm text-text font-sans leading-relaxed">
-              Kelime değişir, serin bozulmaz. Kalan pas hakkın: <strong>{run.passesLeft}</strong> → <strong>{run.passesLeft - 1}</strong>
+              Kelime değişir, serin bozulmaz. Kalan pas hakkın: <strong>{run.passesLeft}</strong>
             </p>
             <div className="flex gap-2 mt-1">
               <button
