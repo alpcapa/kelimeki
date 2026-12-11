@@ -703,8 +703,17 @@ biçim ("evler") geçersiz; kural metninde yazılmalı. Fark: çözünce TDK anl
 sayaç + son 30 sn uyarısı, `hamle_avi_stats`/`hamle_avi_events` deseni, admin kartı, Setup düğmesi.
 Motor YOK; yeni iş ekran + 29 harfli Türkçe klavye (I/İ ayrı, `trUpper`).
 
-**Açık kararlar (kullanıcı):** (1) süre — 5 dk mı, 3 dk + 6 tahmin mi (Hamle Avı 5 → 3 dk'ya indi);
-(2) rekor — en uzun seri mi, eşitlikte süre mi; (3) yalnızca 5 harf mi.
+**Kararlar (11 Ara 2026, kullanıcı):** yalnız **5 harf** · rekor = **en uzun seri, eşitlikte toplam
+süre** · süre tahminle DEĞİL, **gerçek çözüm sürelerinden** belirlenecek (kullanıcı: *"Süreyi tahmin
+etmek yerine gerçek ortalama süreleri öğrenmek mümkün mü? Ona göre belirleyelim."*).
+**Neden kendi ölçümümüz:** Wordle'da tahmin sayısı iyi biliniyor (ortalama ≈3,8-4), süre bilinmiyor —
+elde yalnızca anketler var ("çoğu 10 dk'nın altında", "günde 12 dk") ve onlar da ekranda kalma
+süresi. Türkçe + bizim cevap listemiz farklı zorlukta. **Yöntem:** ilk sürüm **5 dk tavanla** çıkar
+(kullanıcının ilk önerisi; tavanın altındaki süreler kesilmeden ölçülür), her bulmacada çözüm süresi +
+tahmin sayısı olaya yazılır (`hamle_avi_events` deseni). Yeterli veri (öneri: ~200 çözüm, ≥30 cihaz)
+gelince süre dağılıma göre daraltılır (öneri: çözenlerin ~%80'inin bittiği süre). ⚠ Süre değişirse
+eski rekorlar karşılaştırılamaz: ölçüm turunda rekor tablosu tutulmaz YA DA süre değişince sıfırlanır
+— karar daraltma anında.
 
 **Önerilen sıra:** kararlar → cevap listesi → YALNIZCA web (sürüm treni dışı; ölçüt Hamle Avı ile aynı:
 oynayan cihaz + başka güne dönüş) → tutarsa port ikizi. ⚠ Yeni olay kaydı = gizlilik metni (web + port
