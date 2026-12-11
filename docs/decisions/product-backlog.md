@@ -662,7 +662,7 @@ taslak PR olarak sürüm trenini bekler (`mobile/docs/surumler.md` → "SÜRÜM 
 
 **İleride sıra (karar tetikleri):**
 1. Kelimeki'de eşikler tutarsa (Hamle Avı dönüşü ≥%30, 1.1.8 kayıt çağrısı ≥4/15; ROADMAP satırları) → ürün çalışıyor demektir.
-2. **Önce Hamle Avı'nı İngilizce yap, tam oyunu DEĞİL** — tek kural, küçük bulmaca bankası; reklam kancası olarak zaten test ediliyor (ROADMAP #53). İngilizce ilgi varsa tam oyuna geç.
+2. **Önce Hamle Avı'nı İngilizce yap, tam oyunu DEĞİL** — tek kural, küçük bulmaca bankası; reklam kancası olarak zaten test ediliyor (ROADMAP #53 — 11 Ara 2026'da kapandı: doğrudan giriş yok, reklam ana sayfaya gider). İngilizce ilgi varsa tam oyuna geç.
 3. Tam oyun için motor **"dil paketi"** olarak parametreleştirilir (alfabe, taş dağılımı, sözlük, karşılaştırma) — ÖNCE Kelimeki içinde, golden vector'lar regresyonu yakalar. Dört kopya + port ikizi AYNI işte.
 
 **İngilizce SÖZLÜK LİSANSI — web aramasıyla DOĞRULANDI (8 Ara 2026, ajan; birincil lisans dosyaları ÜRETİMDEN ÖNCE yeniden okunacak, hukuki görüş DEĞİL):**
