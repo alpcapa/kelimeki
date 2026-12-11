@@ -699,6 +699,15 @@ tahmin doğrulama listesi HAZIR. Cevap listesi DEĞİL: sözlükte bilinmeyen ke
 Sözlükte sıklık verisi yok: ajan aday çıkarır, kullanıcı ayıklar. Sözlük yalnızca madde başı → çekimli
 biçim ("evler") geçersiz; kural metninde yazılmalı. Fark: çözünce TDK anlamı gösterilir.
 
+**Liste büyüklüğü — KARAR (11 Ara 2026, kullanıcı: "Hepsi ok"):** hedef **≥2.500** cevap; iki kademe —
+"çok yaygın" (~1.500) ile yayına çık, "orta" kademe sonra eklenir. **Tekrar kuralı (ilk sürümde):** liste
+bitince yalnız ÇÖZÜLEMEYENLER döner; hepsi çözüldüyse tekrar gelen kelime seri rekoruna SAYILMAZ (kelime,
+Hamle Avı pozisyonundan çok daha kolay hatırlanır). **Dayanak — Hamle Avı canlı verisi (3 Kas – 11 Ara
+2026, `hamle_avi_events`, `source='prod'`):** 34 cihaz, 2.273 bulmaca; cihaz başına medyan 2,5, p90 ≈78;
+iki cihaz 1.000'lik bankayı neredeyse bitirdi (945 farklı pozisyon / 21 gün, 886 / ~4 hafta → günde
+35-45; biri test cihazı olabilir). Kelime 1-2 dk'da çözülür (Hamle Avı 3 dk) → yoğun oyuncu 1.500'ü
+3-5 haftada tüketir.
+
 **Hamle Avı'ndan yeniden kullanılacak:** seri/rekor + "görülenler" (`pickNext`), Başla/Vazgeç kutusu,
 sayaç + son 30 sn uyarısı, `hamle_avi_stats`/`hamle_avi_events` deseni, admin kartı, Setup düğmesi.
 Motor YOK; yeni iş ekran + 29 harfli Türkçe klavye (I/İ ayrı, `trUpper`).
