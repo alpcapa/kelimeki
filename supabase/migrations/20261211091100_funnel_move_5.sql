@@ -5,9 +5,10 @@
 -- uzun). Web'de aynı ad zaten Ziyaretçi Yolculuğu'nda (`web_sessions`) var,
 -- ama o yalnızca web misafirini görüyor.
 --
--- Sözleşme: `move_5` = bu cihazda, o ziyarette BAŞLATILAN bir yerel oyunda
--- insan oyuncunun 5. hamlesi. CİHAZ BAŞINA BİR KEZ (aşağıdaki kısmi unique
--- index; ikinci çağrı `on conflict do nothing` ile no-op).
+-- Sözleşme: `move_5` = bir yerel oyunda insan oyuncunun 5. hamlesi; kayıttan
+-- devam ettirilen oyun da sayılır ama yalnızca o açılışta YENİ bir insan
+-- hamlesi yapılınca. CİHAZ BAŞINA BİR KEZ (aşağıdaki kısmi unique index;
+-- ikinci çağrı `on conflict do nothing` ile no-op). Ayrıntı: funnel-v2.md.
 --
 -- YAYIN SIRASI: sunucu ÖNCE (bu dosya). Eski istemci bu adı hiç
 -- göndermediği için hiçbir şey değişmez. İstemciler (web + port) gizlilik
