@@ -678,3 +678,49 @@ taslak PR olarak sürüm trenini bekler (`mobile/docs/surumler.md` → "SÜRÜM 
 **KAÇIN:** **Collins Scrabble Words** — HarperCollins'in lisans koşulları bulunamadı, ticari kullanım için doğrudan izin gerekir; **TWL/NASPA** — NASPA kendi listeleri için kademeli lisans yayınlıyor (ticari kademe vaka bazlı) ([kaynak](https://scrabbleplayers.org/w/Licensing)). ⚠ **"SCRABBLE" kelimesi Mattel markası** (Collins kitaplarındaki marka bildirimi) — uygulama adında/mağaza metninde KULLANMA. Wordle'ın kendi listesinin kaynağı belirsiz, dayanak yapılmaz.
 
 **Kalan açık iş:** ENABLE + SCOWL + Open English WordNet üçlüsünün lisans dosyaları indirilip sürüm/sayı ile bu tabloya işlenecek; Wiktionary yedeği kullanılacaksa share-alike kararı verilecek. Kullanıcı verisi/gizlilik: ayrı uygulama = ayrı Gizlilik/Koşullar.
+
+## Kelime Avı — süreli kelime tahmin modu, Hamle Avı kardeşi — FİKİR, KARAR BEKLİYOR (11 Aralık 2026, ROADMAP #54)
+
+**Kullanıcı fikri (11 Ara 2026):** *"Bunu hamle avı gibi süreli yapmak ve rekor tutmak. Mesela 5 dk içinde
+çözmek, sonrakine geçmek. Herkese aynı bulmaca değil, hamle avı gibi her seferinde random farklı kelimeler
+olabilir."* **Ad kararı (aynı gün, kullanıcı): "Kelime Avı".**
+
+**Neden günlük Wordle DEĞİL:** Türkçe Wordle 2022'den beri var ve büyük (Bundle bünyesinde, 2,5 milyon
+kişiye ulaştı; Techolay gibi yeni kopyalar da çıkıyor) — "herkese aynı günlük kelime" bir edinme kancası
+olarak zayıf. Süreli + sınırsız + seri piyasada yok, ve Kelimeki'nin Hamle Avı kalıbına oturuyor.
+
+**Fikri mülkiyet:** NYT, Wordle kopyalarına DMCA bildirimleri gönderdi (2024); gerekçe Wordle ADI ve
+görünüşü (düzen + yeşil/gri/sarı kareler). Oyun kuralı korunmuyor. → "Wordle" kelimesi uygulamada/mağaza
+metninde GEÇMEZ, renkler Kelimeki paletinden.
+
+**Veri (11 Ara 2026, `src/data/words.ts` sayımı):** 5 harfli 5.745 kelime, hepsinin anlamı var →
+tahmin doğrulama listesi HAZIR. Cevap listesi DEĞİL: sözlükte bilinmeyen kelimeler çok ("süluk",
+"efsus", "çekçe"); seri modunda oturum başına 20-30 kelime harcanır → **≥1.500 seçilmiş yaygın kelime**.
+Sözlükte sıklık verisi yok: ajan aday çıkarır, kullanıcı ayıklar. Sözlük yalnızca madde başı → çekimli
+biçim ("evler") geçersiz; kural metninde yazılmalı. Fark: çözünce TDK anlamı gösterilir.
+
+**Hamle Avı'ndan yeniden kullanılacak:** seri/rekor + "görülenler" (`pickNext`), Başla/Vazgeç kutusu,
+sayaç + son 30 sn uyarısı, `hamle_avi_stats`/`hamle_avi_events` deseni, admin kartı, Setup düğmesi.
+Motor YOK; yeni iş ekran + 29 harfli Türkçe klavye (I/İ ayrı, `trUpper`).
+
+**Kararlar (11 Ara 2026, kullanıcı):** yalnız **5 harf** · rekor = **en uzun seri → eşitlikte seri
+içi tahmin ortalaması (az olan önde) → o da eşitse toplam süre** (ilk karar "eşitlikte süre" idi;
+aynı gün değişti, kullanıcı: *"Eşitlikte süre yerine hamle tahmin ortalaması mı daha mantıklı
+sanki."* Gerekçe: süre zaten sayaçla sınırlı, tahmin sayısı beceriyi ölçer, yazma hızına/cihaza
+bağlı değil ve Wordle'ın bilinen ölçüsü. Ortalama SERİ İÇİ hesaplanır — seriyi bitiren
+çözülemeyen kelime dahil değil; aynı seri uzunluğunda ortalama = toplam tahmin / seri, yani ikisi
+aynı sıralamayı verir. Tahmin sayısı tam sayı olduğundan eşitlik sık → süre İKİNCİ eşitlik
+bozucu) · süre tahminle DEĞİL, **gerçek çözüm sürelerinden** belirlenecek (kullanıcı: *"Süreyi tahmin
+etmek yerine gerçek ortalama süreleri öğrenmek mümkün mü? Ona göre belirleyelim."*).
+**Neden kendi ölçümümüz:** Wordle'da tahmin sayısı iyi biliniyor (ortalama ≈3,8-4), süre bilinmiyor —
+elde yalnızca anketler var ("çoğu 10 dk'nın altında", "günde 12 dk") ve onlar da ekranda kalma
+süresi. Türkçe + bizim cevap listemiz farklı zorlukta. **Yöntem:** ilk sürüm **5 dk tavanla** çıkar
+(kullanıcının ilk önerisi; tavanın altındaki süreler kesilmeden ölçülür), her bulmacada çözüm süresi +
+tahmin sayısı olaya yazılır (`hamle_avi_events` deseni). Yeterli veri (öneri: ~200 çözüm, ≥30 cihaz)
+gelince süre dağılıma göre daraltılır (öneri: çözenlerin ~%80'inin bittiği süre). ⚠ Süre değişirse
+eski rekorlar karşılaştırılamaz: ölçüm turunda rekor tablosu tutulmaz YA DA süre değişince sıfırlanır
+— karar daraltma anında.
+
+**Önerilen sıra:** kararlar → cevap listesi → YALNIZCA web (sürüm treni dışı; ölçüt Hamle Avı ile aynı:
+oynayan cihaz + başka güne dönüş) → tutarsa port ikizi. ⚠ Yeni olay kaydı = gizlilik metni (web + port
+birlikte, `legal_text_test` kilidi).
