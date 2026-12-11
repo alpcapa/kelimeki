@@ -754,15 +754,16 @@ eski rekorlar karşılaştırılamaz: ölçüm turunda rekor tablosu tutulmaz YA
 oynayan cihaz + başka güne dönüş) → tutarsa port ikizi. ⚠ Yeni olay kaydı = gizlilik metni (web + port
 birlikte, `legal_text_test` kilidi).
 
-**Seviye taslağı (11 Ara 2026, ajan):** `kelime-avi-seviye-taslak.tsv` (5.745 kelime: `taban` = ajan kararı, `seviye` = harf
-düzeltmesinden sonra) + `kelime-avi-seviye1-inceleme.md` (kullanıcının inceleyeceği liste). **YAYINA HAZIR DEĞİL, DONDURULMADI.**
-- ⚠ **Kaynak etiket kontrolü YAPILAMADI:** `ogun/guncel-turkce-sozluk` bu oturumdan açılmadı (GitHub 403, raw 404,
-  `add_repo` reddetti; kullanıcı tarayıcıdan da 404 gördü → depo kalkmış/taşınmış). GTS ham verisinde `ozelliklerListe`
-  alanı var (`build-dictionary.mjs` yalnız `tur === '3'`ü okuyor) ama bu oturumda görülemedi; seviyeler YALNIZ anlam
-  metni/kelimenin kendisi + ajanın Türkçe bilgisiyle verildi. Dosya bulunursa etiketler ikinci geçişte kullanılabilir.
-- Yöntem: ajan kelime listesini okuyup taban 1-3'ü açıkça yazdı; **yazılmayan her kelime taban 4** (bilinmeyen/çok seyrek).
-  Seviye 5 YALNIZ harf düzeltmesinden gelir (tekrar harf, ğ/j/f → +1, tavan 5) → "harf kuralı olmayan ama
-  tamamen bilinmeyen" kelime 4'te kalır. Anlamı yalnız `► yönlendirme` olan 930 kelime anlamdan değil kelimeden yargılandı.
-- Dağılım (taban → düzeltmeli): 1: 1.645 → 851 · 2: 1.046 → 1.322 · 3: 507 → 754 · 4: 2.547 → 1.581 · 5: 0 → 1.237.
-  ⚠ Düzeltme seviye 1'i yarıya indiriyor (794 kelime 2'ye düştü) — "seviye 1 geniş tutulmalı" ile çelişebilir; karar kullanıcıda.
-- Elde 8 yazım hatası vardı, eşleşmeyen kelimeler atıldı (elçik, fotoğ, ısıtma, gülmek, harita, mührü, otlu, mohar).
+**KARAR DEĞİŞTİ — SEVİYE SİSTEMİ İPTAL (11 Ara 2026, kullanıcı: *"Tüm kelimeler ve random getirelim"*; ardından "rastgele + 2 pas").**
+Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıcı seviye 1'i inceler / sıra dondurulur" maddeleri GEÇERSİZ.
+- **Havuz = 5 harflilerin TAMAMI (5.745), düz rastgele, seviye YOK.** Görülenler tekrar gelmez (`pickNext`).
+- **Pas hakkı: her seride 2.** Çözemediğin kelime pas ile geçilir, SERİYİ BİTİRMEZ ama seriye de SAYILMAZ. Gerekçe:
+  düz rastgele örnekte ~%25-30 bilinmeyen kelime çıkar (10'luk seriye bilinmeyensiz ulaşma ~%3-6, rekor şansa döner); pas bunu
+  seviye listesi yazmadan dengeler. Pas kalmayınca çözülemeyen kelime seriyi bitirir. Pas sayısı (2) ilk sürüm değeri, ölçümle gözden geçirilebilir.
+- ⚠ Rekor sıralaması (en uzun seri → tahmin ortalaması → süre) pas kullanımını AYRIŞTIRMAZ; pasın rekora etkisi ilk ölçümde bakılacak.
+- **Neden seviye verilmedi (kayıt):** ajan taslağı çıkarıldı (5.745 kelime; taban 1: 1.645 · 2: 1.046 · 3: 507 · 4: 2.547; harf
+  düzeltmesiyle seviye 1 851'e düşüyordu) ve ~2.500 kelime "bilinmeyen" kovasına girdi — sistemin bakım yükü kazancından fazla bulundu;
+  taslak dosyalar repodan silindi (geçmişte `git log -- docs/decisions/kelime-avi-seviye-taslak.tsv`).
+- **Kaynak sözlük etiketleri:** `ogun/guncel-turkce-sozluk` depo bu oturumdan ve kullanıcının tarayıcısından 404 → etiket (eskimiş/argo/yöresel)
+  kontrolü yapılamadı; seviye iptal olduğu için artık gerekmiyor. İleride sözlük yeniden üretilecekse GTS kaynağının yeni adresi bulunmalı
+  (`scripts/build-dictionary.mjs` ve `README.md` eski adrese bağlı).
