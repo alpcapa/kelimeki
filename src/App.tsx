@@ -58,6 +58,7 @@ import { HintBubble } from './components/HintBubble';
 import { zoomHintTarget } from './utils/boardZoom';
 import { TutorialGame } from './components/TutorialGame';
 import { HamleAvi } from './components/HamleAvi';
+import { KelimeAvi } from './components/KelimeAvi';
 import { swallowNextClick } from './utils/ghostClick';
 import { useBoardZoom } from './hooks/useBoardZoom';
 import { getFormedWords, getFullWordAt, key } from './utils/board';
@@ -859,6 +860,8 @@ export default function App() {
   const [showPostStartTutorial, setShowPostStartTutorial] = useState(false);
   // Hamle Avı (ROADMAP #48): kendi ekranı + kendi reducer'ı; oyun state'ine dokunmaz.
   const [hamleAviOpen, setHamleAviOpen] = useState(false);
+  // Kelime Avı (ROADMAP #54): aynı yalıtım, ayrı ekran.
+  const [kelimeAviOpen, setKelimeAviOpen] = useState(false);
   /**
    * "Oynayarak öğren" tanıtımı (7 Eylül 2026) — ilk oyunda Hızlı Başlangıç
    * PENCERESİ yerine 60 saniyelik raylı bir mini oyun açılır. Burada
@@ -1484,6 +1487,11 @@ export default function App() {
     );
   }
 
+  // ── Kelime Avı ─────────────────────────────────────────────────────────────
+  if (kelimeAviOpen) {
+    return <KelimeAvi onExit={() => setKelimeAviOpen(false)} />;
+  }
+
   // ── Tanıtım ekranı ("Oynayarak öğren") ────────────────────────────────────
   // Kurulum/oyun ağacının önüne geçer: tanıtımın kendi `useReducer`'ı var ve
   // App'in oyun state'ine hiç dokunmaz (yalıtım — bkz. `TutorialGame`).
@@ -1558,6 +1566,7 @@ export default function App() {
                bu ekrana geri dönülür. "Görüldü" işareti burada da konur:
                yardımı OKUMAK tanıtımı tüketmez, ama OYNAMAK tüketir. */
             onOpenHamleAvi={() => setHamleAviOpen(true)}
+            onOpenKelimeAvi={() => setKelimeAviOpen(true)}
             onReplayTutorial={() => {
               markTutorialSeen();
               journeyStep('tutorial_start');

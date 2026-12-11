@@ -26,6 +26,7 @@ npm run verify-sql-engine-parity # motorun DÖRDÜNCÜ (SQL) kopyası ↔ src/ s
 npm run simulate-ai-levels       # YZ↔YZ kadran ölçümü (ROADMAP #23): üretimin findAIMoves+pickTopMove çiftiyle "en iyi N'den rastgele" ↔ Normal; `-- --oyun 200 --n 2,3,4`
 npm run generate-hamle-avi-bank # Hamle Avı pozisyon bankası (`src/data/hamleAviBank.json`, ~1000 pozisyon, ~50 dk) — `-- --n 1000 --tohum 1`
 npm run verify-hamle-avi         # Hamle Avı: seri/rekor kuralları + tekrar yok + BANKA TAZELİĞİ (örnekler motorla yeniden çözülür; puan/vergi kuralı değişirse düşer)
+npm run verify-kelime-avi       # Kelime Avı: havuz (5.745 = sözlükteki 5 harflilerin TAMAMI, hepsi klavyeyle yazılabilir), boyama (tekrarlayan harf), klavye rengi, seri/rekor/pas, Türkçe i/İ-ı/I (CI'da)
 npm run measure-hamle-avi       # "Hamle Avı" fizibilite ölçümü: N rastgele pozisyonda vergi DAHİL 1./2./3. puan açıklığı + çözücü süresi + reducer doğrulaması (`-- --n 50 --tohum 1 --json yol`); motora dokunmaz
 npm run generate-initial-main-view-golden # Giriş sekmesi kuralı: web→port davranış golden'ı (CI tazeliği zorluyor)
 npm run verify-live-games-load    # Canlı oyun listesi: düşen istek sessizce tekrarlanır (boş liste sanılmaz) — ağ hatası VE geçici sunucu hatası (504/503/502/408); 500 ve 429 bilerek DIŞARIDA
