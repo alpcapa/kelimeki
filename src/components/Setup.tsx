@@ -710,7 +710,7 @@ export function Setup({
             <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
           </>
         ) : (
-          <h2 className="text-xl font-bold text-text leading-tight" style={{ margin: 0 }}>
+          <h2 className="text-xl font-bold text-text leading-tight text-center" style={{ margin: 0 }}>
             {mainView === "live" ? "Arkadaşına Karşı Oyna" : "Yapay Zekaya Karşı Oyna"}
           </h2>
         )}
