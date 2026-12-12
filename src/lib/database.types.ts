@@ -940,6 +940,8 @@ export interface AdminFunnelRow {
    * eskiyse alan hiç gelmez → `fetchAdminFunnel` 0 yazar.
    */
   moved5: number;
+  /** Kelime Avı'nı en az bir kez başlatan kohort cihazı (≤ land; migration 12 Aralık 2026). */
+  kelime_avi: number;
 }
 
 /**
