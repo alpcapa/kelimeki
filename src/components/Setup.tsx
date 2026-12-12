@@ -1,6 +1,7 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
 import { HamleAviButton } from "./HamleAviButton";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { SetupModeCards } from "./SetupModeCards";
+import { useCallback, useEffect, useState } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
 import type { PlayerSetup } from "../game/gameReducer";
 import type { AiLevel } from "../game/types";
@@ -10,16 +11,12 @@ import { useAuth } from "../hooks/useAuth";
 import { subscribeMyOnlineGames } from "../lib/api";
 import { hasSeenQuickStart, hasSeenTutorial, shouldShowTutorial } from "../utils/onboarding";
 import { ABANDON_TIMEOUT_MS, type SavedGame } from "../utils/gameStorage";
-import {
-  decideInitialMainView,
-  fetchPendingLiveGameCounts,
-  type PendingLiveGameCounts,
-} from "../utils/pendingLiveGames";
+import { fetchPendingLiveGameCounts } from "../utils/pendingLiveGames";
 import { preloadWordSet, isWordSetReady } from "../data/wordSetLoader";
 import { AuthModal } from "./AuthModal";
 import { CountBadge } from "./CountBadge";
 import { HelpModal } from "./HelpModal";
-import { LiveGamesTab, TurnTriangle } from "./LiveGamesTab";
+import { GuestLiveSheet, LiveGamesTab, TurnTriangle } from "./LiveGamesTab";
 import { PRIMARY_ACTION_BTN } from "./actionButton";
 import { orderByExpiry } from "../utils/gameListOrder";
 import { AvatarScoreRow, PlayerAvatarRow, type AvatarRowPlayer } from "./PlayerAvatarRow";
@@ -27,7 +24,6 @@ import { RecentGamesSection } from "./RecentGamesSection";
 import { ShareIcon } from "./RelationIcons";
 import { StoreBadges } from './StoreBadges';
 import { shareKelimekiLink } from "../utils/shareLink";
-import { createAwayTracker } from "../utils/awayReturn";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { OFFLINE_AI_SUGGESTION_RED, OFFLINE_AI_SUGGESTION_REST, OFFLINE_AI_CTA } from "../utils/offlineNotice";
 import { TermsModal } from "./TermsModal";
@@ -265,8 +261,14 @@ interface SetupProps {
   // "Oyun Tipi" seçimi (Yapay Zeka ile / Arkadaşınla) — App.tsx'te tutulur,
   // çünkü Canlı oyun tamamen ayrı bir veri kaynağından (Supabase) besleniyor;
   // Setup burada yalnızca seçiciyi gösterip görünümü değiştirir.
-  mainView: "local" | "live";
-  onMainViewChange: (view: "local" | "live") => void;
+  /**
+   * Hangi ekran (12 Aralık 2026, ana sayfa yeniden tasarımı): `home` = dört
+   * karttan oluşan ana sayfa (HER açılışta, giriş varsayılanı KAPALI),
+   * `local` = "Yapay Zekaya Karşı Oyna" ekranı, `live` = "Arkadaşına Karşı
+   * Oyna" ekranı. Eskiden yalnızca `local | live` (iki üst sekme) idi.
+   */
+  mainView: "home" | "local" | "live";
+  onMainViewChange: (view: "home" | "local" | "live") => void;
   // "Devam Eden" bir Canlı oyuna tıklanınca (LiveGamesTab), gerçek oyun
   // ekranını açmak için App.tsx'e iletilir (Faz 3, 4. adım).
   onOpenLiveGame: (game: OnlineGame) => void;
@@ -311,7 +313,7 @@ export function Setup({
   onOpenHamleAvi,
   onOpenKelimeAvi,
 }: SetupProps) {
-  const { user, profile, profileLoading } = useAuth();
+  const { user, profile, profileLoading, loading: authLoading } = useAuth();
   // (27 Eylül 2026: 1. koltuğun rütbe mührü koltuk listesiyle birlikte
   // kalktı — ROADMAP #41 karar 2; `useRankScores` çağrısı da, yani Setup
   // artık bu isteği hiç atmıyor. Rütbe hesap menüsünde ve Skor Kartı'nda.)
@@ -381,6 +383,21 @@ export function Setup({
   }, [wordsReady]);
 
   const [showAuthModal, setShowAuthModal] = useState(false);
+  // Misafirin "Arkadaşına Karşı Oyna" kartı → ana sayfanın üstünde açılan giriş
+  // penceresi (`GuestLiveSheet`). Üye Ol / Giriş Yap seçilirse giriş
+  // tamamlanınca Arkadaş ekranına geçilir (misafirken Canlı'yı seçip giriş
+  // yapan kişi onu görmek ister — eski `App.tsx` kuralının aynısı); pencere
+  // "Şimdi değil" ile kapanırsa ana sayfada kalınır. Giriş yapılmadan
+  // kapatılan modal bayrağı bırakırsa en kötü sonuç ana sayfadır = varsayılan.
+  const [guestLiveSheet, setGuestLiveSheet] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "signup" | undefined>(undefined);
+  const [liveAfterLogin, setLiveAfterLogin] = useState(false);
+  useEffect(() => {
+    if (!user || !liveAfterLogin) return;
+    setLiveAfterLogin(false);
+    setGuestLiveSheet(false);
+    onMainViewChange("live");
+  }, [user?.id, liveAfterLogin]);
   const [showHelp, setShowHelp] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -404,12 +421,6 @@ export function Setup({
   // Referans KARARLI olmalı (LiveGamesTab'ın effect'i buna bağlı).
   const handleFinishesSeen = useCallback(() => setFinishedUnseen([]), []);
 
-  // Giriş varsayılanı kararının HAM girdisi. Rozetten (`liveActionCount`)
-  // ayrı tutuluyor çünkü karar bir de YZ tarafının BİLİNMESİNİ bekliyor
-  // (aşağı bkz.) — rozet ise ilk sayı gelir gelmez güncellenmeli.
-  const [liveCounts, setLiveCounts] = useState<PendingLiveGameCounts | null>(
-    null,
-  );
 
   // "Yapay Zeka ile" sekmesindeki rozet — misafirde tekil localStorage kaydı
   // (0 ya da 1), girişli kullanıcıda `cloudSaves`'in gerçek uzunluğu (birden
@@ -452,64 +463,14 @@ export function Setup({
   // dinleyicileri sayesinde artık sekme hiç değişmeden de kendiliğinden
   // güncelleniyor.
   //
-  // Kişi login olduğunda Canlı'da dikkat bekleyen bir şey varsa "Arkadaşınla"
-  // sekmesi otomatik açık gelsin — hamle bekleyen (sırası kendisinde olan)
-  // aktif bir oyun YA DA yanıtlanmamış bir davet. İkisi de aynı rozette
-  // (`liveActionCount`) sayıldığından ikisinin de sekmeyi açması gerekiyor;
-  // 3 Ağustos 2026'ya kadar yalnızca `myTurnCount` bakılıyordu, yani sadece
-  // bekleyen bir daveti olan kişi login olduğunda hâlâ "Yapay Zeka ile"
-  // sekmesiyle karşılaşıyor, daveti ancak rozeti fark edip elle sekme
-  // değiştirirse görüyordu (kullanıcı bildirdi).
-  //
-  // "Davetler oyunlardan öncelikli" kısmı burada değil, sekmenin İÇİNDE
-  // çözülüyor: LiveGamesTab'ın kendi varsayılan alt-sekme effect'i, bekleyen
-  // bir davet varsa "Devam Edenler" yerine "Oyun Davetleri"ni açıyor. Yani
-  // ikisi de varsa kullanıcı doğrudan davetlerin üstüne düşüyor.
-  //
-  // Yalnızca BİR KEZ (bu ref sayesinde) uygulanır, yoksa kullanıcı elle
-  // "Yapay Zeka ile"ye dönse bile aşağıdaki effect'in refresh()'i (Realtime/
-  // foreground tetiklemeleriyle tekrar tekrar çağrıldığında) onu tekrar
-  // Live'a geri çekerdi.
-  const appliedLoginDefaultRef = useRef(false);
-  // ...ama "bir kez" HESAP BAŞINA bir kez olmalı. Bu bileşen çıkışta unmount
-  // olmadığından (`!user` dalını render edip mount'ta kalıyor) ref yaşıyordu:
-  // ilk hesap onu tükettikten sonra, aynı sekmede giren İKİNCİ hesap bekleyen
-  // bir daveti/sırası olsa bile Canlı sekmesine hiç geçirilmiyordu
-  // (`LiveGamesTab`'ın 5 Ağustos 2026'da düzeltilen aynı sınıf hatası).
-  // Karar `user` REFERANSINA değil `user.id`'ye bakar — `useAuth` her
-  // `onAuthStateChange` olayında (TOKEN_REFRESHED dahil, kabaca saatte bir)
-  // yeni bir `User` nesnesi verdiğinden, referansa bakmak "bir kez"i saatlik
-  // bir tekrara çevirip kullanıcıyı oturduğu sekmeden habersizce atardı.
-  // Ref `user?.id` ile başlatıldığından mount yolu hiç değişmiyor (blok
-  // mount'ta çalışmıyor). Aşağıdaki effect'ten ÖNCE tanımlı olması şart:
-  // React aynı commit'te setup'ları tanım sırasıyla çalıştırdığından,
-  // sıfırlama `refresh()`'ten önce gerçekleşir.
-  const lastUserIdRef = useRef<string | null>(user?.id ?? null);
-  useEffect(() => {
-    const id = user?.id ?? null;
-    if (lastUserIdRef.current === id) return;
-    lastUserIdRef.current = id;
-    appliedLoginDefaultRef.current = false;
-    // Sayılar da sıfırlanmalı: aksi halde karar effect'i YENİ hesabın
-    // `cloudSaves`i ile ESKİ hesabın Canlı sayılarını eşleştirip yanlış
-    // sekmeyi açardı (aynı bayat-veri sınıfı).
-    setLiveCounts(null);
-  }, [user?.id]);
-  // ...ve "bir kez" GİRİŞ BAŞINA değil, EKRANA GİRİŞ başına bir kez olmalı.
-  // Arka planda açık kalan bir sekme/masaüstü penceresi hiç unmount olmadığı
-  // için ref aylar boyunca dolu kalıyordu: kullanıcı uygulamayı öne
-  // getirdiğinde, sırası kendisinde olsa bile "Yapay Zeka ile" sekmesiyle
-  // karşılaşıyordu (21 Ağustos 2026, kullanıcı bildirdi). Uygulamadan
-  // GERÇEKTEN uzaklaşıp dönmek (bkz. `LONG_AWAY_MS`) yeni bir giriş sayılır
-  // ve varsayılan yeniden silahlanır; kısa bir alt-tab sayılmaz — "kullanıcı
-  // bir sekmede otururken yeni davet/hamle onu oradan koparmaz" kuralı
-  // aynen duruyor. Yeniden silahlanmak tek başına sekmeyi DEĞİŞTİRMEZ:
-  // aşağıdaki karar effect'i hâlâ `decideInitialMainView`e soruyor ve yalnızca
-  // "live" dönerse sekmeyi değiştiriyor — bekleyen iş yokken dönüş kullanıcıyı
-  // hiç oynatmıyor. (Kurtarma sırasında güncellendi: 21 Ağustos'ta bu karar
-  // `applyLoginDefaultOnce` adlı tek bir yardımcıydı, sonradan üç sinyalli
-  // `decideInitialMainView`e ayrıldı.)
-  const awayTrackerRef = useRef(createAwayTracker());
+  // ⚠ Girişte "bekleyen iş varsa Arkadaşınla sekmesini otomatik aç" kuralı
+  // KALDIRILDI (12 Aralık 2026, kullanıcı: "otomatik açılış kapansın, ana sayfa
+  // hep açılsın"). Gerekçe: o kural BOŞ/yanlış bir sekmeyle karşılaşılmasın diye
+  // vardı (3 ve 21 Ağustos 2026 istekleri); ana sayfada artık "sekme" yok ve
+  // bekleyen iş iki kartın rozetinde görünüyor. `decideInitialMainView`
+  // (`utils/pendingLiveGames.ts`) DURUYOR — mobil port ve golden fixture hâlâ
+  // kullanıyor; web yalnızca çağırmayı bıraktı. Uzun aradan dönünce kararı
+  // yeniden silahlayan `awayReturn` bağlantısı da bu yüzden buradan söküldü.
   useEffect(() => {
     if (!user) {
       setLiveActionCount(0);
@@ -529,7 +490,6 @@ export function Setup({
         if (counts.finishedUnseenIds !== null) {
           setFinishedUnseen(counts.finishedUnseenIds);
         }
-        setLiveCounts(counts);
       });
     };
     // 300ms debounce — `LiveGamesTab`'daki aynı desen/gerekçe. Tek bir olay
@@ -549,27 +509,13 @@ export function Setup({
     };
     refresh();
     const unsubscribe = subscribeMyOnlineGames(scheduleRefresh);
-    const markAway = () => awayTrackerRef.current.markAway();
     const onForeground = () => {
       if (document.visibilityState !== "visible") return;
-      // Uzun bir aradan sonra dönüldüyse varsayılan sekme kararı yeniden
-      // silahlanır (yukarı bkz.) — kararı aşağıdaki karar effect'i taze
-      // sayılarla verecek; burada yalnızca izin veriliyor.
-      if (awayTrackerRef.current.takeLongAway())
-        appliedLoginDefaultRef.current = false;
       scheduleRefresh();
     };
     const onVisibility = () => {
       if (document.visibilityState === "visible") onForeground();
-      else markAway();
     };
-    // `blur`/`focus` de dinlenmek ZORUNDA: masaüstünde başka bir pencereye
-    // geçmek çoğu zaman `visibilitychange` üretmiyor (pencere hâlâ "visible"
-    // sayılıyor, yalnızca odağı kaybediyor) — tam da kullanıcının bildirdiği
-    // senaryo. Yalnızca visibilitychange dinlenseydi uzakta geçen süre hiç
-    // ölçülemez, ref bir daha hiç sıfırlanmazdı.
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("blur", markAway);
     window.addEventListener("focus", onForeground);
     window.addEventListener("online", onForeground);
     return () => {
@@ -577,11 +523,10 @@ export function Setup({
       if (debounceId != null) window.clearTimeout(debounceId);
       unsubscribe();
       document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("blur", markAway);
       window.removeEventListener("focus", onForeground);
       window.removeEventListener("online", onForeground);
     };
-  }, [user?.id, onMainViewChange]);
+  }, [user?.id]);
 
   // ⚠ Yardım penceresini kapatmak tanıtımı TÜKETMEZ (7 Eylül 2026'da
   // değişti). Eskiden burada `markQuickStartSeen()` çağrılıyordu: pencere
@@ -593,36 +538,6 @@ export function Setup({
     setShowHelp(false);
   };
 
-  // Giriş varsayılanı — HANGİ sekmeyle karşılaşılacağı.
-  //
-  // İki koşul, ikisi de kullanıcı isteği:
-  //   1) Canlı'da BEKLEYEN İŞ varsa (sırası kendisinde bir oyun ya da
-  //      yanıtlanmamış bir davet) → "Arkadaşınla". 3 Ağustos 2026.
-  //   2) YZ tarafında HİÇ devam eden oyun yokken Canlı'da devam eden bir
-  //      oyun varsa → yine "Arkadaşınla", sırası kendisinde OLMASA BİLE.
-  //      21 Ağustos 2026, kullanıcı bildirdi: hesabında 0 YZ oyunu ve 6
-  //      aktif Canlı oyun varken (hiçbirinde sıra kendisinde değil)
-  //      uygulama her açılışta BOŞ "Yapay Zeka ile" sekmesiyle
-  //      karşılıyordu — kural (1) doğru çalışıyordu, eksik olan kuralın
-  //      KENDİSİYDİ. Boş bir sekmeyle karşılamaktansa oyunların olduğu
-  //      sekmeyi açmak doğru; hangi alt sekmenin açılacağına LiveGamesTab
-  //      kendi karar veriyor (davet varsa "Oyun Davetleri", yoksa
-  //      "Devam Edenler").
-  //
-  // ⚠ Karar YZ tarafı BİLİNMEDEN verilemez: `cloudSaves` çekilene kadar
-  // `null` ve o sırada "YZ'de oyun yok" diye okumak kullanıcıyı devam eden
-  // YZ oyunu VARKEN de Canlı'ya atardı. Bu, bu kod tabanında iki kez
-  // yaşanmış bir hatanın (tek seferlik kararın BAYAT/EKSİK veriyle
-  // tüketilmesi — bkz. `CountBadge` → `hasFreshGames`) üçüncü yüzü.
-  // Misafirde bu effect zaten hiç çalışmıyor (`!user` dalı).
-  useEffect(() => {
-    if (!user || appliedLoginDefaultRef.current) return;
-    // `null` = henüz karar verme (veri eksik) — ref TÜKETİLMEZ.
-    const hedef = decideInitialMainView(liveCounts, cloudSaves);
-    if (hedef === null) return;
-    appliedLoginDefaultRef.current = true;
-    if (hedef === "live") onMainViewChange("live");
-  }, [user?.id, liveCounts, cloudSaves, onMainViewChange]);
 
   // `shareKelimekiLink` (`src/utils/shareLink.ts`) — Setup.tsx VE karşılama
   // katmanının main.tsx'i (React DEĞİL, düz JS) AYNI fonksiyonu paylaşıyor;
@@ -724,7 +639,28 @@ export function Setup({
 
   return (
     <>
-      {showAuthModal && <AuthModal onClose={() => setShowAuthModal(false)} />}
+      {showAuthModal && (
+        <AuthModal
+          initialMode={authMode}
+          onClose={() => {
+            setShowAuthModal(false);
+            setAuthMode(undefined);
+            // Giriş olayı çoğunlukla kapanıştan ÖNCE gelir ve yukarıdaki effect
+            // bayrağı o zaman tüketir; gelmediyse bayrak burada düşer.
+            window.setTimeout(() => setLiveAfterLogin(false), 0);
+          }}
+        />
+      )}
+      {guestLiveSheet && !showAuthModal && !user && (
+        <GuestLiveSheet
+          onAuth={(mode) => {
+            setAuthMode(mode);
+            setLiveAfterLogin(true);
+            setShowAuthModal(true);
+          }}
+          onSwitchToAi={() => setGuestLiveSheet(false)}
+        />
+      )}
       {showHelp && (
         <HelpModal
           onClose={closeHelp}
@@ -750,59 +686,41 @@ export function Setup({
           Kelimeki — Ücretsiz Online Türkçe Stratejik Kelime Bulmaca Oyunu
         </h1>
 
-        {/* Hamle Avı HER görünümde en üstte (kullanıcı, 3 Kasım 2026) — bkz. HamleAviButton. */}
-        <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
+        {mainView === "home" ? (
+          <>
+            {/* ANA SAYFA (12 Aralık 2026): yalnızca dört kart. Asıl oyunlar üstte,
+                mini oyunlar "Ya da bir mini oyun dene" ayırıcısının altında
+                (eskiden Hamle/Kelime Avı en üstteydi ve asıl oyunu aşağı itiyordu).
+                Rozet zinciri aynen: Yapay Zeka = devam eden oyun sayısı; Arkadaş =
+                sırası sende + davet + bitişini görmediğin oyun (3 Eylül 2026). */}
+            <SetupModeCards
+              onOpenLocal={() => onMainViewChange("local")}
+              onOpenLive={() =>
+                // Misafir: ekran değiştirmeden giriş penceresi (ana sayfanın
+                // ÜSTÜNDE). Oturum henüz çözülmediyse (authLoading) ekrana geç —
+                // `LiveGamesTab` yüklenirken `null` çizer, sonra misafiri bilirse
+                // aynı pencereyi gösterir.
+                !authLoading && !user
+                  ? setGuestLiveSheet(true)
+                  : onMainViewChange("live")
+              }
+              localBadge={localSaveCount}
+              liveBadge={liveActionCount + finishedUnseen.length}
+            />
+            <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
+          </>
+        ) : (
+          <h2 className="text-xl font-bold text-text leading-tight" style={{ margin: 0 }}>
+            {mainView === "live" ? "Arkadaşına Karşı Oyna" : "Yapay Zekaya Karşı Oyna"}
+          </h2>
+        )}
 
-        <div className="flex flex-col gap-2">
-          <div className="text-[10px] uppercase tracking-[1.5px] text-muted font-mono font-bold">
-            Kime karşı
-          </div>
-          <div className="flex gap-2">
-            {[
-              {
-                key: "local" as const,
-                label: "Yapay Zeka",
-                badge: localSaveCount,
-              },
-              {
-                key: "live" as const,
-                label: "Arkadaş",
-                // 3 Eylül 2026: bekleyen iş (davet + sırası sende) YANINDA
-                // bitişini görmediğin oyunlar da sayılıyor — "Son
-                // Oynananlar" bir ALT sekme olduğundan, üst sekmede
-                // görünmezse kullanıcı "Yapay Zeka ile" tarafında açılıp
-                // haberi hiç görmeyebilirdi (kullanıcı kararı).
-                badge: liveActionCount + finishedUnseen.length,
-              },
-            ].map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => onMainViewChange(tab.key)}
-                className={[
-                  "relative flex-1 py-3 rounded-md font-sans text-sm font-bold uppercase tracking-[1px] border transition-transform active:scale-[0.97] flex items-center justify-center",
-                  mainView === tab.key
-                    ? "btn-raised bg-accent text-white border-accent"
-                    : "btn-raised-neutral bg-panel text-text border-border",
-                ].join(" ")}
-              >
-                {tab.label}
-                {tab.badge > 0 && (
-                  <CountBadge
-                    count={tab.badge}
-                    className="absolute -top-1 -right-1"
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {mainView === "live" ? (
+        {mainView === "home" ? null : mainView === "live" ? (
           <LiveGamesTab
             onOpenGame={onOpenLiveGame}
             newlyFinishedIds={finishedUnseen}
             onFinishesSeen={handleFinishesSeen}
-            onSwitchToAi={() => onMainViewChange("local")}
+            onSwitchToAi={() => onMainViewChange("home")}
             onActionCount={setLiveActionCount}
           />
         ) : !user && savedGame ? (

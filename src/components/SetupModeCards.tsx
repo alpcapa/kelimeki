@@ -1,0 +1,90 @@
+import { CountBadge } from "./CountBadge";
+import { KIcon } from "./KIcon";
+import { TurnTriangle } from "./LiveGamesTab";
+
+// Kelimeki — Setup ANA SAYFASININ iki asıl oyun kartı (12 Aralık 2026).
+//
+// Neden: Hamle Avı + Kelime Avı eklenince ana sayfa doldu ve asıl Kelimeki
+// oyunlarını (Yapay Zeka / Arkadaş sekmeleri + forma) ekranın ortasına itti
+// (kullanıcı). Karar: iki sekme, mini oyunlarla AYNI kart biçimine geçti; kart
+// kendi ekranını açar (`Setup`: `mainView` "local" | "live"). Ana sayfa yalnızca
+// dört karttan oluşur; asıl oyunlar ÜSTTE, mini oyunlar "Ya da bir mini oyun
+// dene" ayırıcısının altında.
+//
+// Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı Oyna" · "Arkadaşına Karşı
+// Oyna" (ilki "…Kelimeki Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
+// ile AYNI sınıf dizesi — biri değişirse öteki de.
+// Rozet: kartın SAĞ ÜSTÜ (eski sekme rozetiyle aynı yer ve `CountBadge`).
+// Rozet zinciri anlamı değişmedi: Yapay Zeka = devam eden oyun sayısı;
+// Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
+const CARD =
+  "relative w-full btn-raised-neutral bg-panel text-text border border-border min-h-[56px] rounded-md font-sans font-bold flex items-center justify-between px-4 active:scale-[0.97] transition-transform";
+
+function ModeCard({
+  title,
+  hint,
+  badge,
+  onClick,
+  testId,
+}: {
+  title: string;
+  hint: string;
+  badge: number;
+  onClick: () => void;
+  testId: string;
+}) {
+  return (
+    <button onClick={onClick} data-setup-mod-karti={testId} className={CARD}>
+      {badge > 0 && <CountBadge count={badge} className="absolute -top-1 -right-1" />}
+      <span className="flex items-center gap-3">
+        <span className="w-7 flex justify-center" aria-hidden>
+          <KIcon />
+        </span>
+        <span className="flex flex-col items-start leading-tight text-left">
+          <span className="text-sm uppercase tracking-[0.5px]">{title}</span>
+          <span className="text-[10px] text-muted font-mono normal-case font-normal">{hint}</span>
+        </span>
+      </span>
+      <TurnTriangle inline={false} />
+    </button>
+  );
+}
+
+export function SetupModeCards({
+  onOpenLocal,
+  onOpenLive,
+  localBadge,
+  liveBadge,
+}: {
+  onOpenLocal: () => void;
+  onOpenLive: () => void;
+  localBadge: number;
+  liveBadge: number;
+}) {
+  return (
+    <>
+      <div className="text-[10px] uppercase tracking-[1.5px] text-muted font-mono font-bold">
+        Kelimeki oyna
+      </div>
+      <ModeCard
+        title="Yapay Zekaya Karşı Oyna"
+        hint="2 ya da 4 kişilik · Kolay · Normal · Zor"
+        badge={localBadge}
+        onClick={onOpenLocal}
+        testId="yapay-zeka"
+      />
+      <ModeCard
+        title="Arkadaşına Karşı Oyna"
+        hint="Canlı oyun · davet et, sırayla oyna"
+        badge={liveBadge}
+        onClick={onOpenLive}
+        testId="arkadas"
+      />
+      <div className="flex items-center gap-2" aria-hidden>
+        <div className="flex-1 h-px bg-border" />
+        <span className="text-[10px] font-mono text-muted uppercase">Ya da bir mini oyun dene</span>
+        <div className="flex-1 h-px bg-border" />
+      </div>
+    </>
+  );
+}
