@@ -12,7 +12,7 @@ import { TurnTriangle } from "./LiveGamesTab";
 // "Ya da bir mini oyun dene" ayırıcısının ALTINDA, ana sayfada ve iki asıl oyun
 // kartının (`SetupModeCards`) ardından; ayırıcı oraya taşındı. Mini oyunlar
 // yalnızca ana sayfada görünür (alt ekranlarda yok).
-// 🎯 simgesi kullanıcı onaylı. İkon kabı `SetupModeCards`taki `KIcon` kabıyla AYNI (`w-7` + ~26 px): küçükken başlıklar hizasızdı (12 Ara 2026). "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
+// 🎯 simgesi kullanıcı onaylı. İkon kabı `SetupModeCards`taki emoji kabıyla AYNI (`w-7` + ~26 px): küçükken başlıklar hizasızdı (12 Ara 2026). "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
 // "Şimdi hep kalsın") — önce bir kez açılınca kalkıyordu, kaldırıldı; ileride süreli/
 // kullanıma bağlı bir kural istenirse karar kaydı product-backlog.md'de.
 export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void; onOpenKelimeAvi: () => void }) {
