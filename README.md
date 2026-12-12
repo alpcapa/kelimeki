@@ -107,7 +107,7 @@ src/
 │   ├── UserMenu.tsx             # hesap menüsü (giriş / hesap ayarları / skor kartı)
 │   ├── TutorialGame.tsx         # ilk oyunda açılan "oynayarak öğren" tanıtımı — raylı, 4 sahne, gerçek motorla oynanır (kendi useReducer'ı; kayıt/telemetri/k-lig ÇALIŞMAZ). "Nasıl oynanır?" penceresinden TEKRAR de oynanır (o modda kapanışta oyun başlamaz)
 │   ├── KelimeAvi.tsx            # "Kelime Avı" ekranı (5 dk, 6 hamlede 5 harfli kelimeyi bul; sanal 29 harfli klavye; kendi state'i, motora/sunucuya dokunmaz)
-│   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup'ta `HamleAviButton.tsx`
+│   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup ana sayfasında `HamleAviButton.tsx` (mini oyun kartları) + `SetupModeCards.tsx` (iki asıl oyun kartı) + `KIcon.tsx` (favicon'dan altı çizgili "k") + `SetupLogo.tsx` (alt ekranlarda logo + "← Geri")
 │   ├── HelpModal.tsx            # nasıl oynanır sayfası (artık kendiliğinden AÇILMIYOR — tanıtım onun yerini aldı; Yardım linkinden ve /nasil-oynanir/ten erişilir)
 │   ├── AuthModal.tsx            # giriş / kayıt / şifre sıfırlama
 │   ├── ResetPasswordModal.tsx   # şifre sıfırlama e-postasındaki bağlantıdan sonra yeni şifre belirleme

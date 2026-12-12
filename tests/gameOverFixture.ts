@@ -5,6 +5,7 @@
 // dosya demek — yardımcıların kopyalanmaması için burada.
 // `.spec.ts` DEĞİL: `testMatch` bu dosyayı toplamaz.
 import { expect, type Page } from '@playwright/test';
+import { acYapayZeka } from './setupNav';
 
 /**
  * İlk oyunda artık Hızlı Başlangıç PENCERESİ değil, raylı tanıtım EKRANI
@@ -84,6 +85,7 @@ export async function bitirmeModali(page: Page): Promise<void> {
     await bitmekUzereKayit(),
   );
   await page.goto('/');
+  await acYapayZeka(page);
   await page.getByRole('button', { name: /SIRA SENDE/i }).click();
   await tanitimiAtla(page);
   await page.getByRole('button', { name: 'Pas Geç' }).click();
