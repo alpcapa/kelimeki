@@ -191,6 +191,8 @@ export interface FunnelV2Totals {
   store_devices: number;
   /** 5. hamleye ulaşan kohort cihazı (≤ started; bkz. `AdminFunnelRow.moved5`). */
   moved5: number;
+  /** Kelime Avı'nı başlatan kohort cihazı (≤ land; bkz. `AdminFunnelRow.kelime_avi`). */
+  kelime_avi: number;
 }
 
 export interface FunnelV2ChannelGroup extends FunnelV2Totals {
@@ -225,10 +227,11 @@ const FUNNEL_V2_KEYS = [
   'store',
   'store_devices',
   'moved5',
+  'kelime_avi',
 ] as const satisfies readonly (keyof FunnelV2Totals)[];
 
 function emptyFunnelV2(): FunnelV2Totals {
-  return { land: 0, returned: 0, signed_up: 0, started: 0, finished: 0, games_started: 0, games_finished: 0, store: 0, store_devices: 0, moved5: 0 };
+  return { land: 0, returned: 0, signed_up: 0, started: 0, finished: 0, games_started: 0, games_finished: 0, store: 0, store_devices: 0, moved5: 0, kelime_avi: 0 };
 }
 
 function addFunnelV2(into: FunnelV2Totals, r: FunnelV2Totals): void {

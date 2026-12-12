@@ -203,12 +203,23 @@ if ((FUNNEL_EVENTS as readonly string[]).includes('move_5')) {
   );
   const kisitPlatform = adlar(ilk.match(/platform\s+text not null check \(platform in \(([^)]*)\)\)/)?.[1] ?? '');
   check('platform CHECK kısıtı ↔ FUNNEL_PLATFORMS', JSON.stringify(kisitPlatform) === JSON.stringify(FUNNEL_PLATFORMS));
-  // `land`/`visit` dışında idempotent olması gereken olay: `move_5` (cihaz
-  // başına BİR). Unique index yoksa her 5. hamle yeni satır yazar.
+  // `land`/`visit` dışında idempotent olması gereken olaylar (cihaz başına
+  // BİR): unique index yoksa her tekrar yeni satır yazar. Index, olayı ekleyen
+  // migration'da durur (en yeni dosyada olmayabilir) → TÜM migration'lar taranır.
+  const tumSql = readdirSync(klasor)
+    .filter((f) => f.endsWith('.sql'))
+    .map((f) => readFileSync(`${klasor}/${f}`, 'utf8'))
+    .join('\n');
   if (dizi('v_events').includes('move_5')) {
     check(
       'move_5 cihaz başına tek: kısmi unique index var',
-      /create unique index[^;]*\(anon_id\)\s+where event = 'move_5'/.test(sql),
+      /create unique index[^;]*\(anon_id\)\s+where event = 'move_5'/.test(tumSql),
+    );
+  }
+  if (dizi('v_events').includes('kelime_avi')) {
+    check(
+      'kelime_avi cihaz başına tek: kısmi unique index var',
+      /create unique index[^;]*\(anon_id\)\s+where event = 'kelime_avi'/.test(tumSql),
     );
   }
   check('tabloda user_id kolonu YOK', !/\buser_id\b\s+uuid/.test(ilk));

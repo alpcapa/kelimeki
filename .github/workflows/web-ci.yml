@@ -137,6 +137,10 @@ jobs:
       # yanlış puan gösteren bir tanıtım, hiç tanıtım olmamasından kötü.
       - run: npm run verify-tutorial-script
 
+      # Kelime Avı (11 Aralık 2026, ROADMAP #54): havuz = sözlükteki 5 harflilerin TAMAMI (5.745), boyama,
+      # seri/rekor/pas kuralları. Sözlük değişirse havuz sayısı burada düşer ve ROADMAP satırı güncellenir.
+      - run: npm run verify-kelime-avi
+
       # Taş değiştirme değişmezleri (5 Eylül 2026 hata avı geçişi #24/#25):
       # CONFIRM_SWAP taslak taşları yok etmemeli, ve rafı yeniden sıralayan
       # bir senkron indeks tabanlı `swapSelection`ı düşürmeli. Golden

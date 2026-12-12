@@ -610,7 +610,9 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         ("başlayanların yüzde kaçı bitirdi"). <b>5. Hamle</b> = en az bir oyunda 5. hamlesini
         yapan (cihaz başına bir kez); yüzdesi de <b>Başlatan</b>'a göredir ("başlayanların yüzde
         kaçı oyuna gerçekten girdi"). <b>Bu sütun 1.1.9 sürümüyle (web dahil) dolmaya başlar</b>;
-        öncesi 0'dır. <b>Oyun</b> görünümü aynı cihazların oyun
+        öncesi 0'dır. <b>Kelime Avı</b> = Kelime Avı'nı en az bir kez başlatan (cihaz başına bir
+        kez; oyundan bağımsız bir yüzey olduğundan yüzdesi <b>Land</b>'e göredir). Aynı şekilde
+        istemci sürümüyle dolmaya başlar; öncesi 0'dır. <b>Oyun</b> görünümü aynı cihazların oyun
         ADETLERİNİ gösterir.
         <br />
         <br />
@@ -2154,16 +2156,17 @@ function FunnelV2Table({
       r.games_finished,
       r.store,
       r.store_devices,
+      r.kelime_avi,
     ];
     downloadCsv(
       csvFilename('kelimeki-huni-v2'),
-      ['Platform', 'Kanal', 'Kaynak', 'Land', 'Geri Gelen (2+ gün)', 'Üye', 'Oyun Başlatan', '5. Hamle', 'Oyun Bitiren', 'Başlayan Oyun', 'Biten Oyun', 'Mağaza (oturum)', 'Mağaza (cihaz)'],
+      ['Platform', 'Kanal', 'Kaynak', 'Land', 'Geri Gelen (2+ gün)', 'Üye', 'Oyun Başlatan', '5. Hamle', 'Oyun Bitiren', 'Başlayan Oyun', 'Biten Oyun', 'Mağaza (oturum)', 'Mağaza (cihaz)', 'Kelime Avı'],
       [
         ...g.platforms.flatMap((p) =>
           p.channels.flatMap((c) => c.sources.map((src) => satir(p.label, c.label, src.source, src))),
         ),
         satir('TOPLAM', '', '', g.total),
-        ['Eski cihaz (kohort dışı)', FUNNEL_EXISTING_CHANNEL, '', g.existing, '', '', '', '', '', '', '', '', ''],
+        ['Eski cihaz (kohort dışı)', FUNNEL_EXISTING_CHANNEL, '', g.existing, '', '', '', '', '', '', '', '', '', ''],
       ],
     );
   }
@@ -2183,7 +2186,7 @@ function FunnelV2Table({
 
   const basliklar =
     gorunum === 'kisi'
-      ? ['Land', 'Mağaza (cihaz)', 'Mağaza (oturum)', '2+ Gün', 'Üye', 'Başlatan', '5. Hamle', 'Bitiren']
+      ? ['Land', 'Mağaza (cihaz)', 'Mağaza (oturum)', '2+ Gün', 'Üye', 'Başlatan', '5. Hamle', 'Bitiren', 'Kelime Avı']
       : ['Başlayan Oyun', 'Biten Oyun', 'Oyun / Kişi'];
 
   function hucreler(r: FunnelV2Totals): ReactNode[] {
@@ -2206,6 +2209,9 @@ function FunnelV2Table({
         hucre(r.moved5, r.started),
         // Tabanı BAŞLATAN: "oyuna başlayanların yüzde kaçı bitirdi".
         hucre(r.finished, r.started),
+        // Kelime Avı (ROADMAP #54, 12 Aralık 2026): tabanı LAND — oyundan
+        // bağımsız bir yüzey, "gelen cihazların yüzde kaçı denedi".
+        hucre(r.kelime_avi, r.land),
       ];
     }
     return [

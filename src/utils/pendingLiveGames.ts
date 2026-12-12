@@ -131,7 +131,13 @@ export async function fetchPendingLiveGameCounts(): Promise<PendingLiveGameCount
 }
 
 /**
- * Girişte HANGİ sekmeyle karşılanacağı — `Setup.tsx`'in tek seferlik giriş
+ * ⚠ **WEB'DE ARTIK ÇAĞRILMIYOR (12 Aralık 2026):** Setup ana sayfası her açılışta
+ * `home` ile başlıyor, bekleyen iş kart rozetlerinde görünüyor (kullanıcı kararı:
+ * "otomatik açılış kapansın"). Fonksiyon DURUYOR: mobil port hâlâ çağırıyor ve
+ * golden fixture'ı (`initial_main_view_parity_test`) onu kilitliyor; port
+ * ana sayfaya geçince (ROADMAP #55) birlikte emekli edilecek.
+ *
+ * Girişte HANGİ sekmeyle karşılanacağı — `Setup.tsx`'in (eski) tek seferlik giriş
  * varsayılanı. Saf tutuluyor çünkü bu kararın kırılma biçimi bu kod
  * tabanında iki kez yaşandı (tek seferlik kararın BAYAT/EKSİK veriyle
  * tüketilmesi) ve React effect'i içinde sınanamıyordu.
