@@ -372,8 +372,10 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
       </div>
 
       <main className="w-full max-w-[680px] flex-1 flex flex-col items-center px-3">
-        {/* Tahta: 6 satır × 5 harf. */}
-        <div className="grid grid-cols-5 gap-[7px] w-full max-w-[300px] mt-3" data-kelime-avi-tahta="" role="grid" aria-label="Tahminler">
+        {/* Tahta: 6 satır × 5 harf. YATAYDA (iPad/yatay telefon, 12 Ara 2026 kullanıcı: "aşağıya uzuyor, klavye kesiliyor")
+            genişlik YÜKSEKLİĞE bağlanır: sabit kalan kısımlar (üst şerit + kart + sonuç + klavye) ≈ 440 px, tahta
+            yüksekliği ≈ 1,2 × genişlik; en az 180. Dikey yerleşim DEĞİŞMEZ. Port ikizi: kelime_avi_screen.dart `_boardWidth`. */}
+        <div className="grid grid-cols-5 gap-[7px] w-full max-w-[300px] landscape:max-w-[clamp(180px,calc((100dvh_-_440px)_/_1.2),300px)] mt-3" data-kelime-avi-tahta="" role="grid" aria-label="Tahminler">
           {rows.flatMap((row, r) =>
             Array.from({ length: KELIME_AVI_LENGTH }, (_, c) => {
               const ch = row.letters[c] ?? '';

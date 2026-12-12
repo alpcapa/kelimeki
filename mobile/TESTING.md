@@ -1734,3 +1734,4 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] **Rekor:** kapat-aç sonrası "Rekor N" korunur (yalnız cihazda; sunucuya hiçbir şey gitmez). Son cevaplar tekrar etmez (50).
 - [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
 - [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
+- [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).

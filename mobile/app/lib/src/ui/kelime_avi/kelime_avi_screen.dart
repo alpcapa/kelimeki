@@ -695,8 +695,17 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     );
   }
 
-  Widget _board(double width) {
-    final boardW = width < 300 ? width : 300.0;
+  /// Tahta genişliği: dikeyde web `max-w-[300px]`; YATAYDA yüksekliğe bağlı (web
+  /// `landscape:max-w-[clamp(180px,calc((100dvh-440px)/1.2),300px)]` ikizi) — sabit kalan
+  /// kısımlar ≈ 440, tahta yüksekliği ≈ 1,2 × genişlik; yoksa klavye ekran dışına taşar.
+  static double _boardWidth(double width, Size screen, double height) {
+    final cap = width < 300 ? width : 300.0;
+    if (screen.width <= screen.height) return cap;
+    final fit = ((height - 440) / 1.2).clamp(180.0, 300.0);
+    return fit < cap ? fit : cap;
+  }
+
+  Widget _board(double boardW) {
     const gap = 7.0;
     final size = (boardW - gap * (kKelimeAviLength - 1)) / kKelimeAviLength;
     return SizedBox(
@@ -1055,7 +1064,8 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
                             _header(w),
                             _scoreCard(),
                             const SizedBox(height: 12),
-                            _board(w - 24),
+                            _board(_boardWidth(w - 24,
+                                MediaQuery.sizeOf(context), c.maxHeight)),
                             if (_done) ...[
                               const SizedBox(height: 10),
                               _result(w - 24),

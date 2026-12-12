@@ -291,4 +291,40 @@ void main() {
       }
     }
   });
+
+  testWidgets('YATAY (iPad 1024x768): tahta küçülür, klavye ekranda kalır',
+      (tester) async {
+    await setPhoneViewSize(tester, const Size(1024, 768));
+    SharedPreferences.setMockInitialValues({
+      kKelimeAviStoreKey:
+          '{"best":{"streak":0,"avgGuesses":0,"seconds":0},"recent":[],"introHidden":true}',
+    });
+    final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+    await tester.pumpWidget(MaterialApp(
+      theme: kelimekiTheme(),
+      home: KelimeAviScreen(
+        words: Future.value(SetWordSource(_sozluk)),
+        store: KelimeAviStore(prefs),
+        rng: _ZeroRng(),
+        onExit: () {},
+      ),
+    ));
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    await basla(tester);
+    final tahta =
+        tester.getRect(find.byKey(const ValueKey('kelime-avi-tahta')));
+    expect(tahta.width, lessThan(300), reason: 'yatayda yüksekliğe bağlanır');
+    expect(tahta.width, greaterThanOrEqualTo(180));
+    // Sonuç satırı + anlam kartı da açıkken klavye ilk karede kalmalı.
+    await yaz(tester, 'KALEM');
+    await gonder(tester);
+    final alt =
+        tester.getRect(find.byKey(const ValueKey('kelime-avi-klavye'))).bottom;
+    expect(alt, lessThanOrEqualTo(768),
+        reason: 'klavye ekran dışına taşmamalı');
+  });
 }

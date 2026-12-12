@@ -39,6 +39,8 @@
 
 **Kanıt:** `kelime_avi_parity_test` (20) + `kelime_avi_screen_test` (11) + `setup_screen_test` + `help_text_parity_test` yeşil; `dart analyze` yeni dosyalarda temiz; web `npm run lint` temiz. Web ↔ Dart davranış çapraz kontrolü (`evaluateGuess`/`mergeKeyStates` aynı girdilerde aynı çıktı) tsx ile elle koşuldu.
 
+**Yatay düzen (12 Ara, kullanıcı iPad PR önizlemesinde bildirdi: *"aşağıya uzuyor ve kesiliyor"*):** tahta 300 px'te sabitti, yatayda klavye ekran dışına taştı. Web `landscape:max-w-[clamp(180px,calc((100dvh-440px)/1.2),300px)]` + port `_boardWidth` (yalnız YATAYDA; dikey yerleşim değişmedi). Playwright: 1024×700'de tahta 217 px, klavye alt sınırı 700 = viewport; testi `kelime_avi_screen_test` "YATAY (iPad 1024x768)". 844×390 yatay telefonda 180 px tabanına rağmen sığmaz, kaydırılır (kabul).
+
 **Doğrulama sınırı:** gerçek cihazda klavye/dokunma/anlam deposu/iPad fiziksel klavye → `mobile/TESTING.md` §41. Sürüm adı bu PR'da ARTIRILMADI (#1019 artırıyor).
 
 ## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
