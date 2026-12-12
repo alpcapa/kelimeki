@@ -51,13 +51,29 @@ function ModeCard({
 }
 
 // Ortalı metin + iki yanında çizgi (flex-1 h-px). `decorative` = yalnızca ayırıcı, okunmaz.
-function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
+export function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
   return (
     <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
       <div className="flex-1 h-px bg-border" />
       <span className="text-[10px] font-mono text-muted uppercase">{label}</span>
       <div className="flex-1 h-px bg-border" />
     </div>
+  );
+}
+
+// Alt ekran başlığı (12 Aralık 2026, kullanıcı: "alt sayfalardaki başlıkları da aynı tarza
+// getirmek iyi olabilir"): iki yanında çizgi, ortada başlık — ana sayfadaki ayırıcılarla aynı
+// iskelet, ama metin kart başlıklarıyla AYNI (14 px, kalın, büyük harf, `text` rengi) ki
+// sayfa başlığı olduğu belli olsun. `<h2>` kalır (ekran okuyucu/test başlık arar).
+export function SubScreenTitle({ label }: { label: string }) {
+  return (
+    <h2 className="flex items-center gap-3 font-sans" style={{ margin: 0 }}>
+      <span className="flex-1 h-px bg-border" aria-hidden />
+      <span className="text-sm font-bold text-text uppercase tracking-[0.5px] text-center leading-tight">
+        {label}
+      </span>
+      <span className="flex-1 h-px bg-border" aria-hidden />
+    </h2>
   );
 }
 

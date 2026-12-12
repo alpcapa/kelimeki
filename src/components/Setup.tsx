@@ -1,6 +1,6 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
 import { HamleAviButton } from "./HamleAviButton";
-import { SetupModeCards } from "./SetupModeCards";
+import { SetupModeCards, SubScreenTitle } from "./SetupModeCards";
 import { useCallback, useEffect, useState } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
 import type { PlayerSetup } from "../game/gameReducer";
@@ -710,9 +710,9 @@ export function Setup({
             <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
           </>
         ) : (
-          <h2 className="text-xl font-bold text-text leading-tight text-center" style={{ margin: 0 }}>
-            {mainView === "live" ? "Arkadaşına Karşı Oyna" : "Yapay Zekaya Karşı Oyna"}
-          </h2>
+          <SubScreenTitle
+            label={mainView === "live" ? "Arkadaşına Karşı Oyna" : "Yapay Zekaya Karşı Oyna"}
+          />
         )}
 
         {mainView === "home" ? null : mainView === "live" ? (
