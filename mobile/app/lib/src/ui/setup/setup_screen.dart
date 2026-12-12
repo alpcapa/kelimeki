@@ -52,8 +52,10 @@ import '../../storage/flags_store.dart';
 import '../../util/onboarding.dart';
 import '../tutorial/tutorial_game.dart';
 import '../hamle_avi/hamle_avi_screen.dart';
+import '../kelime_avi/kelime_avi_screen.dart';
 import '../../data/hamle_avi_api.dart';
 import '../../storage/hamle_avi_store.dart';
+import '../../storage/kelime_avi_store.dart';
 import '../../game/local_game_repo.dart';
 import '../../game/game_session_host.dart';
 import '../../storage/local_save_store.dart' show abandonTimeout;
@@ -1115,6 +1117,36 @@ class _SetupScreenState extends State<SetupScreen>
     ));
   }
 
+  /// Kelime Avı'nı kendi rotasında açar (web `App.tsx` `kelimeAviOpen`). Hamle
+  /// Avı ile aynı yalıtım: kayıt/k-lig/istatistik ÇALIŞMAZ; rekor yalnızca
+  /// cihazda. Depo açılamazsa ekran açılmaz.
+  Future<void> _openKelimeAvi() async {
+    final storage = widget.services.storage;
+    if (storage == null) return;
+    final AppStorage st;
+    try {
+      st = await storage;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      settings: const RouteSettings(name: 'kelime-avi'),
+      builder: (ctx) => KelimeAviScreen(
+        words: widget.services.dictionary,
+        store: KelimeAviStore(st.flags.prefs),
+        meanings: widget.services.meanings,
+        auth: widget.services.auth,
+        stats: widget.services.stats,
+        games: widget.services.games,
+        feedback: widget.services.feedback,
+        friends: widget.services.friends,
+        chat: widget.services.chat,
+        onExit: () => Navigator.of(ctx).pop(),
+      ),
+    ));
+  }
+
   /// Hamle Avı'nı kendi rotasında açar (web `App.tsx` `hamleAviOpen`).
   /// Tanıtımla aynı yalıtım: kayıt/k-lig/istatistik ÇALIŞMAZ. Depo
   /// açılamazsa (testler, Supabase'siz özel durumlar) ekran açılmaz.
@@ -1368,7 +1400,9 @@ class _SetupScreenState extends State<SetupScreen>
                         const SizedBox(height: 24),
                         // Hamle Avı HER görünümde en üstte (web `Setup.tsx`,
                         // kullanıcı 3 Kasım 2026) — bkz. `_HamleAviButonu`.
-                        _HamleAviButonu(onOpen: _openHamleAvi),
+                        _HamleAviButonu(
+                            onOpen: _openHamleAvi,
+                            onOpenKelimeAvi: _openKelimeAvi),
                         // 8, 20 DEĞİL (5 Kasım 2026, kullanıcı: "ekstra boşluğu
                         // kaldır"): "Ya da bir oyun kur" ayırıcısı altındaki
                         // "KİME KARŞI" başlığının önsözü gibi okunduğundan ona
@@ -2118,91 +2152,34 @@ class _SetupScreenState extends State<SetupScreen>
 /// "Ya da bir oyun kur" ayırıcısı oyun kurma bölümünden ayırır.
 class _HamleAviButonu extends StatelessWidget {
   final VoidCallback onOpen;
-  const _HamleAviButonu({required this.onOpen});
+  final VoidCallback onOpenKelimeAvi;
+  const _HamleAviButonu({required this.onOpen, required this.onOpenKelimeAvi});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            TapTarget(
-              key: const ValueKey('hamle-avi-buton'),
-              minHeight: 56,
-              onTap: onOpen,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 56),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: ShapeDecorationWithCssShadows(
-                  color: kPanel,
-                  radius: 6,
-                  shadows: const [
-                    CssShadow(
-                        color: Color(0x80A3B1C6),
-                        offset: Offset(2, 2),
-                        blur: 6),
-                    CssShadow(
-                        color: Color(0xD9FFFFFF),
-                        offset: Offset(-2, -2),
-                        blur: 5),
-                  ],
-                ),
-                foregroundDecoration: BoxDecoration(
-                  border: Border.all(color: kBorder),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Row(
-                  children: [
-                    Text('🎯', style: TextStyle(fontSize: 20)),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('HAMLE AVI',
-                              style: TextStyle(
-                                  fontFamily: 'SpaceGrotesk',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  letterSpacing: 0.5,
-                                  color: kText)),
-                          Text('3 dakikada en iyi hamleyi bul!',
-                              style: TextStyle(
-                                  fontFamily: 'SpaceMono',
-                                  fontSize: 10,
-                                  color: kMuted)),
-                        ],
-                      ),
-                    ),
-                    TurnTriangleBox(
-                        key: ValueKey('hamle-avi-ok'), color: kGreen),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              top: -8,
-              right: -4,
-              child: IgnorePointer(
-                child: Container(
-                  key: const ValueKey('hamle-avi-yeni'),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                      color: kRed, borderRadius: BorderRadius.circular(99)),
-                  child: const Text('YENİ',
-                      style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
-                          fontSize: 9,
-                          letterSpacing: 0.5,
-                          color: Colors.white)),
-                ),
-              ),
-            ),
-          ],
+        _AviGirisi(
+          emoji: '🎯',
+          title: 'HAMLE AVI',
+          subtitle: '3 dakikada en iyi hamleyi bul!',
+          buttonKey: 'hamle-avi-buton',
+          badgeKey: 'hamle-avi-yeni',
+          arrowKey: 'hamle-avi-ok',
+          onOpen: onOpen,
+        ),
+        // Kelime Avı (12 Aralık 2026, ROADMAP #54): kardeş mod, Hamle Avı'nın
+        // hemen altında; web `HamleAviButton`ın iki düğmesi aynı `gap-5`te (20).
+        const SizedBox(height: 20),
+        _AviGirisi(
+          emoji: '🔎',
+          title: 'KELİME AVI',
+          subtitle: '5 dakikada 5 harfli kelimeyi bul!',
+          buttonKey: 'kelime-avi-buton',
+          badgeKey: 'kelime-avi-yeni',
+          arrowKey: 'kelime-avi-ok',
+          onOpen: onOpenKelimeAvi,
         ),
         const SizedBox(height: 20),
         const Row(
@@ -2216,6 +2193,105 @@ class _HamleAviButonu extends StatelessWidget {
             ),
             Expanded(child: Divider(height: 1, color: kBorder)),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Hamle Avı / Kelime Avı giriş düğmesi (web `HamleAviButton.tsx`in iki
+/// düğmesi aynı sınıfları paylaşıyor): panel zemin, solda emoji + iki satır,
+/// sağda oynat üçgeni, sağ üstte "YENİ" balonu.
+class _AviGirisi extends StatelessWidget {
+  final String emoji;
+  final String title;
+  final String subtitle;
+  final String buttonKey;
+  final String badgeKey;
+  final String arrowKey;
+  final VoidCallback onOpen;
+  const _AviGirisi({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+    required this.buttonKey,
+    required this.badgeKey,
+    required this.arrowKey,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        TapTarget(
+          key: ValueKey(buttonKey),
+          minHeight: 56,
+          onTap: onOpen,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: ShapeDecorationWithCssShadows(
+              color: kPanel,
+              radius: 6,
+              shadows: const [
+                CssShadow(
+                    color: Color(0x80A3B1C6), offset: Offset(2, 2), blur: 6),
+                CssShadow(
+                    color: Color(0xD9FFFFFF), offset: Offset(-2, -2), blur: 5),
+              ],
+            ),
+            foregroundDecoration: BoxDecoration(
+              border: Border.all(color: kBorder),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Row(
+              children: [
+                Text(emoji, style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontFamily: 'SpaceGrotesk',
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              letterSpacing: 0.5,
+                              color: kText)),
+                      Text(subtitle,
+                          style: const TextStyle(
+                              fontFamily: 'SpaceMono',
+                              fontSize: 10,
+                              color: kMuted)),
+                    ],
+                  ),
+                ),
+                TurnTriangleBox(key: ValueKey(arrowKey), color: kGreen),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: -8,
+          right: -4,
+          child: IgnorePointer(
+            child: Container(
+              key: ValueKey(badgeKey),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                  color: kRed, borderRadius: BorderRadius.circular(99)),
+              child: const Text('YENİ',
+                  style: TextStyle(
+                      fontFamily: 'SpaceGrotesk',
+                      fontSize: 9,
+                      letterSpacing: 0.5,
+                      color: Colors.white)),
+            ),
+          ),
         ),
       ],
     );
