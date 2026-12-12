@@ -107,7 +107,7 @@ src/
 │   ├── UserMenu.tsx             # hesap menüsü (giriş / hesap ayarları / skor kartı)
 │   ├── TutorialGame.tsx         # ilk oyunda açılan "oynayarak öğren" tanıtımı — raylı, 4 sahne, gerçek motorla oynanır (kendi useReducer'ı; kayıt/telemetri/k-lig ÇALIŞMAZ). "Nasıl oynanır?" penceresinden TEKRAR de oynanır (o modda kapanışta oyun başlamaz)
 │   ├── KelimeAvi.tsx            # "Kelime Avı" ekranı (5 dk, 6 hamlede 5 harfli kelimeyi bul; sanal 29 harfli klavye; kendi state'i, motora/sunucuya dokunmaz)
-│   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup'ta `HamleAviButton.tsx`
+│   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup ana sayfasında `HamleAviButton.tsx` (mini oyun kartları) + `SetupModeCards.tsx` (iki asıl oyun kartı) + `KIcon.tsx` (favicon'dan altı çizgili "k") + `SetupLogo.tsx` (alt ekranlarda logo + "← Geri")
 │   ├── HelpModal.tsx            # nasıl oynanır sayfası (artık kendiliğinden AÇILMIYOR — tanıtım onun yerini aldı; Yardım linkinden ve /nasil-oynanir/ten erişilir)
 │   ├── AuthModal.tsx            # giriş / kayıt / şifre sıfırlama
 │   ├── ResetPasswordModal.tsx   # şifre sıfırlama e-postasındaki bağlantıdan sonra yeni şifre belirleme
@@ -384,7 +384,9 @@ Kullanıcının doğrudan yanıtı **admin panelinde okunmaz** — mailin asıl 
 Kelimeler ve anlamları **TDK Güncel Türkçe Sözlük (12. baskı)** kaynaklıdır;
 [ogun/guncel-turkce-sozluk](https://github.com/ogun/guncel-turkce-sozluk) (MIT lisansı) üzerinden alınmıştır. Ham dökümdeki çok sözcüklü maddeler birleştirilir ("dulavrat otu" → "dulavratotu"); ardından yalnızca Türk alfabesi harfleri içeren 2–25 harfli tokenlar tutularak süzülür. Çok sözcüklü atasözü/deyim/özel isim gibi oynanamayacak maddeler sonradan ayrıca temizlenmiştir (bkz. `supabase/migrations/2026071913*_remove_*`), bu yüzden güncel liste ilk süzülen haliyle aynı değildir — **~63 bin oynanabilir kelime**. TDK'de eksik olan başlıca dünya ülkesi/başkent/dil adları `scripts/proper-nouns.mjs`, GTS'te hiç geçmeyen diğer oynanabilir sözcükler `scripts/extra-words.mjs`, var olan bir kelimeye eklenen günlük dildeki anlamlar ise `scripts/extra-meanings.mjs` ile tamamlanır — üçü de `npm run augment-dictionary` ile 100 MB'lık GTS kaynağı indirilmeden uygulanabilir.
 
-Üretilen dosyaları yeniden oluşturmak için:
+> ⚠ **Kaynak depo artık erişilemiyor (12 Aralık 2026'da doğrulandı):** `raw.githubusercontent.com/ogun/guncel-turkce-sozluk/...` **404** dönüyor (depo silinmiş ya da gizlenmiş olabilir; bizim repomuzdan hiçbir şey silinmedi). **Üretilmiş çıktılar bu repoda duruyor** (`src/data/words.ts`, `src/data/meanings.json`, `mobile/app/assets/dictionary/*`, `supabase/migrations/20260628090300_seed_dictionary.sql`) ve oyun bunlardan çalışıyor — yani uygulama etkilenmiyor. Etkilenen tek şey sıfırdan yeniden üretim: ham `gts.json` repoda yok (~100 MB, bilerek eklenmedi) ve indirme adresi ölü. Yeni kelime/anlam, `docs/decisions/dictionary.md`'deki elle ekleme prosedürüyle girer. MIT lisans atfı yukarıda korunuyor. Kaynağın başka bir yerde yaşadığı (fork/arşiv) bulunursa aşağıdaki adres güncellenir.
+
+Üretilen dosyaları yeniden oluşturmak için (kaynak erişilebilir olduğunda):
 
 ```bash
 # 1) Kaynağı indir ve aç

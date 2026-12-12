@@ -74,11 +74,22 @@ e-posta görünümünü gerçek bir gelen kutusunda doğrula.
       HEMEN altında, akışta (27 Eylül 2026'ya kadar ekranın altına `fixed`
       sabitliydi ve iPad/iPhone tarayıcısının yüzen alt çubuğunun arkasına
       yarı giriyordu — kullanıcı ekran görüntüsüyle gösterdi).
-- [ ] **Girişsiz "Arkadaşınla" (27 Eylül 2026).** Çıkış yapmış hâlde
-      "Kime karşı" → Arkadaş: alttan "Arkadaşınla oynamak için giriş yap"
-      penceresi açılmalı. Üye Ol → kayıt formu, Giriş Yap → giriş formu;
-      "Yapay Zekayla devam et" ya da arka plana dokunmak pencereyi kapatıp
-      "Kime karşı"yı Yapay Zeka'ya çevirmeli.
+- [ ] **Setup ana sayfası (12 Aralık 2026).** Açılışta (misafir de girişli de,
+      bekleyen iş olsa bile) HEP ana sayfa: "Kelimeki oyna" altında
+      "Yapay Zekaya Karşı" + "Arkadaşınla Canlı" kartları, "Ya da bir
+      mini oyun dene" altında Hamle Avı + Kelime Avı. Girişte Arkadaş sekmesine
+      OTOMATİK atlama YOK (kaldırıldı). Kartlardaki kırmızı sayılar: Yapay Zeka =
+      devam eden oyun, Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
+      Karta dokun → kendi ekranı; logonun altında "← Geri" (tahtadaki "← Çıkış"
+      gibi) ana sayfaya döndürmeli. Canlı/YZ oyundan çıkınca dönülen yer son
+      açılan alt ekran olmalı. `?rastgele=1` bağlantısı ve Arkadaşlar
+      penceresindeki OYNA doğrudan Arkadaş ekranını (formla) açmalı.
+- [ ] **Girişsiz "Arkadaşınla Canlı" (27 Eylül 2026; 12 Aralık 2026'da
+      değişti).** Çıkış yapmış hâlde ana sayfada Arkadaş kartına dokun: ekran
+      DEĞİŞMEDEN alttan "Arkadaşınla oynamak için giriş yap" penceresi açılmalı.
+      Üye Ol → kayıt formu, Giriş Yap → giriş formu; giriş tamamlanınca Arkadaş
+      ekranı açılmalı. "Şimdi değil" ya da arka plana dokunmak pencereyi kapatıp
+      ana sayfada BIRAKMALI (eskiden Yapay Zeka'ya atıyordu).
 - [ ] **Davetlinin görünümü.** Karşı hesapta "Oyun Davetleri" sekmesinde kart
       görünmeli, katılımcıların yanında "Davet gönderen"/"Bekliyor" etiketleri
       ve "N gün M saat kaldı" satırı olmalı. (Metin iki kez değişti: 5 Ağustos

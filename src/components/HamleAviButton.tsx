@@ -8,7 +8,11 @@ import { TurnTriangle } from "./LiveGamesTab";
 // geniş satırında durur ve "Ya da bir oyun kur" ayırıcısıyla oyun kurma
 // bölümünden ayrılır. Sebep: Zorluk seçicisinin yanında dururken Kolay/Normal/Zor'a bağlıymış
 // gibi okunuyordu (Hamle Avı'nda rakip yok). 2/3+1/3 yan yana düzen denendi ve elendi.
-// 🎯 simgesi kullanıcı onaylı. "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
+// 12 Aralık 2026: Setup ana sayfası yeniden düzenlendi — iki mini oyun artık
+// "Ya da bir mini oyun dene" ayırıcısının ALTINDA, ana sayfada ve iki asıl oyun
+// kartının (`SetupModeCards`) ardından; ayırıcı oraya taşındı. Mini oyunlar
+// yalnızca ana sayfada görünür (alt ekranlarda yok).
+// 🎯 simgesi kullanıcı onaylı. İkon kabı `SetupModeCards`taki `KIcon` kabıyla AYNI (`w-7` + ~26 px): küçükken başlıklar hizasızdı (12 Ara 2026). "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
 // "Şimdi hep kalsın") — önce bir kez açılınca kalkıyordu, kaldırıldı; ileride süreli/
 // kullanıma bağlı bir kural istenirse karar kaydı product-backlog.md'de.
 export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void; onOpenKelimeAvi: () => void }) {
@@ -39,7 +43,7 @@ export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void
           YENİ
         </span>
         <span className="flex items-center gap-3">
-          <span className="text-xl" aria-hidden>
+          <span className="w-7 flex justify-center text-[26px] leading-none" aria-hidden>
             🎯
           </span>
           <span className="flex flex-col items-start leading-tight">
@@ -64,7 +68,7 @@ export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void
           YENİ
         </span>
         <span className="flex items-center gap-3">
-          <span className="text-xl" aria-hidden>
+          <span className="w-7 flex justify-center text-[26px] leading-none" aria-hidden>
             🔎
           </span>
           <span className="flex flex-col items-start leading-tight">
@@ -76,15 +80,6 @@ export function HamleAviButton({ onOpen, onOpenKelimeAvi }: { onOpen: () => void
         </span>
         <TurnTriangle inline={false} />
       </button>
-      {/* `-mb-3`: Setup'ın ana akışı bloklar arası 20 px bırakıyor; ayıraç altındaki
-          "Kime karşı" başlığının ÖNSÖZÜ gibi okunduğundan ona yapışık durur (5 Kasım
-          2026, kullanıcı: "ekstra boşluğu kaldır"). Ölçüm: ayıraç→başlık 20 → 8 px,
-          başlığın kendi altındaki boşlukla (gap-2) aynı. */}
-      <div className="-mb-3 flex items-center gap-2" aria-hidden>
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-[10px] font-mono text-muted uppercase">Ya da bir oyun kur</span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
     </>
   );
 }
