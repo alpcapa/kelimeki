@@ -988,7 +988,10 @@ export function Setup({
           "Son çağrı" section'ı da hukuki satır ile "© Kelimeki" arasını kendi
           `gap-3`üyle veriyor, yani iki footer artık BİREBİR aynı (ölçüldü:
           4.0 → 12.0px). Biri değişirse öteki de değişmeli. */}
-        <div className="flex flex-col items-center gap-3">
+        {/* `mt-5`: footer'ın ÜSTÜNE bir satır (20 px) ek boşluk — kabın `gap-5`ine EK,
+          yani içerik ile footer arası 40 px (12 Aralık 2026, kullanıcı: "Footer'ın üstüne
+          bir satır boşluk ekle"; ana sayfa dört karta inince footer kartlara yapışık duruyordu). */}
+        <div className="mt-5 flex flex-col items-center gap-3">
           {/* Mağaza rozetleri (ROADMAP #26) — hukuki linklerin ÜSTÜNDE, kendi
             ortalanmış satırında. Hiçbir mağaza yayında değilken `null` döner,
             yani bugün burada HİÇBİR ŞEY çizilmiyor; kurallar/gerekçeler
