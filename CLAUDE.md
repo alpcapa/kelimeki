@@ -22,62 +22,8 @@ npm run lint    # tsc --noEmit (ayrı bir ESLint kurulumu yok)
 npm run test    # Playwright duman testleri (tests/*.spec.ts)
 npm run generate-golden-vectors  # Flutter portu parite fixture'ları (bkz. "Flutter / Mobil Port")
 npm run generate-meanings-db     # Flutter portu için meanings.json → SQLite asset'i
-npm run generate-demo-board-dart # Karşılama tahtası → portun intro ekranı için demo_board_data.dart
-npm run verify-cloud-save-mirror # Bulut kaydı offline karar mantığı (saf fonksiyon kontrolleri)
-npm run verify-draft-rescue      # Iskalanan dokunuşun en yakın taslak taşına yönlendirilmesi
-npm run verify-swap-invariants   # Taş değiştirme: taslak taşlar yok olmuyor + senkron rafı yeniden sıralarsa seçim düşüyor + torbada kalandan fazla taş değiştirilemiyor
-npm run verify-live-draft        # Canlı oyunda TASLAK kuralı (5 Kas 2026): rakip oynayınca/ekrandan çıkıp girince kalır; YALNIZCA hücre çakışması ya da raf uyuşmazlığı atar (`liveDraft.ts` + `SYNC_ONLINE_STATE`; port ikizi `live_draft_test` + core `testLiveDraft`)
-npm run verify-edge-engine-parity # Motorun ÜÇÜNCÜ kopyası (supabase/functions/_game/) src/'den ayrışmadı mı — play-ai-turn onu kullanıyor
-npm run verify-game-list-order   # Liste sıralaması: "sıra bende" artan ↔ "sıra rakipte" azalan, null en sona
-npm run verify-recent-game-avatars # "Son Oynananlar" avatar çözümü: eşleme OYUNLA sınırlı mı (yanlış yüz koruması)
-npm run verify-rematch-slots     # Rövanş kadrosu: ilk koltuk çağıran, YZ'ler sonda (create_online_game kısıtları)
-npm run verify-head-to-head      # Kafa kafaya oran çubuğu: üç dilim TAM 100 eder mi (kümülatif yuvarlama)
-npm run verify-fetch-my-games    # Oyun geçmişi: ağ hatası ↔ boş liste ayrımı (sahte Supabase ucu)
-npm run verify-device-labels     # Admin cihaz AĞACI (Platform ▸ Marka ▸ Model ▸ Sürüm): model KODU → marka öneki + marka×sürüm çaprazı (canlıdan alınmış gerçek kodlar)
-npm run verify-admin-groups      # Admin AÇILIR tabloları: `?ref=` → kanal öneki (fbi Facebook DEĞİL) + (platform, sürüm) ağacı ve sürümün SAYISAL sıralaması
-npm run verify-league-tiers      # k-lig kademe/ödül tablosu: migration SQL'i ↔ leagueRank.ts
-npm run verify-beyin-ligi        # Beyin Ligi giriş eşiği: `beyin_ligi_siralama` SQL'i ↔ beyinLigi.ts (↔ beyin_ligi.dart)
-npm run verify-own-row-pin       # k-lig listelerinde sabit "senin sıran" satırı: satır YÜKLÜ ama görünmüyorsa gösterilir (ownRowPin.ts ↔ own_row_pin.dart)
-npm run verify-league-points     # k-lig PUAN tablosu (seviyeye göre): league_points_for SQL ↔ leaguePoints.ts ↔ league_points.dart
-npm run verify-sql-engine-parity # motorun DÖRDÜNCÜ (SQL) kopyası ↔ src/ sabitleri ve hata metinleri
-npm run simulate-ai-levels       # YZ↔YZ kadran ölçümü (ROADMAP #23): üretimin findAIMoves+pickTopMove çiftiyle "en iyi N'den rastgele" ↔ Normal; `-- --oyun 200 --n 2,3,4`
-npm run generate-hamle-avi-bank # Hamle Avı pozisyon bankası (`src/data/hamleAviBank.json`, ~1000 pozisyon, ~50 dk) — `-- --n 1000 --tohum 1`
-npm run verify-hamle-avi         # Hamle Avı: seri/rekor kuralları + tekrar yok + BANKA TAZELİĞİ (örnekler motorla yeniden çözülür; puan/vergi kuralı değişirse düşer)
-npm run measure-hamle-avi       # "Hamle Avı" fizibilite ölçümü: N rastgele pozisyonda vergi DAHİL 1./2./3. puan açıklığı + çözücü süresi + reducer doğrulaması (`-- --n 50 --tohum 1 --json yol`); motora dokunmaz
-npm run generate-initial-main-view-golden # Giriş sekmesi kuralı: web→port davranış golden'ı (CI tazeliği zorluyor)
-npm run verify-live-games-load    # Canlı oyun listesi: düşen istek sessizce tekrarlanır (boş liste sanılmaz) — ağ hatası VE geçici sunucu hatası (504/503/502/408); 500 ve 429 bilerek DIŞARIDA
-npm run verify-random-games     # Rastgele Oyuncu: kurucu/kabul eden oyun yalnız Devam Edenler'e (dört kova), açık koltuk YZ sanılmaz, ilan rozetleri ŞİŞİRMEZ, esnek kadro kuralları
-npm run verify-shared-realtime    # Canlı oyun aboneliği: üç çağıran → TEK Realtime kanalı (sunucu maliyeti çarpanı)
-npm run verify-tutorial-script   # "Oynayarak öğren" tanıtımı: senaryo GERÇEK motorda oynatılır (ekrandaki puanlar dahil)
-npm run verify-demo-board        # Karşılama katmanındaki tanıtım tahtaları + ilk ekran kesiti sözlüğe karşı doğrulanır
-npm run verify-remaining-tiles   # "Kalan Taşlar" dökümü ↔ oyun sonu raf düşümü değişmezi
-npm run check-doc-size           # doküman boyutu bütçesi (bkz. "Doküman Boyutu Bütçesi")
-npm run verify-draft-rescue      # ıskalanan dokunuşun en yakın taslak taşına yönlendirilmesi
-npm run verify-hook-order        # React hook sırası: erken `return` altında hook YOK (React #300 kapısı)
-npm run verify-error-reporting   # istemci hata telemetrisi: ne kaydedilir/kaydedilmez, tekrar bastırma, hız sınırı
-npm run verify-error-messages    # kullanıcıya gösterilen hata metni: ham makine çıktısı (504 gövdesi, SQLSTATE dökümü) ekrana DÜŞMÜYOR mu
-npm run verify-auth-user-identity # oturum kimliği: aynı içerik → aynı nesne + `null` olay DEPOYA sorulmadan çıkış sayılmaz + KAYNAK TARAMASI (hiçbir effect bağımlılığı bare `user` değil — port'un `AccountScope` değişmezi)
-npm run verify-sw-update-loop    # service worker güncellemesi: yeniden yükleme DÖNGÜSÜ kapısı (derleme değişmediyse ikinci kez yükleme YOK) + çağrı yerinin kaynak taraması
-npm run verify-chunk-reload     # eski derlemeden kalan sayfa: silinmiş JS parçası (`text/html` MIME hatası) → TEK kendiliğinden yeniden yükleme; döngü sınırı derleme kimliğiyle `localStorage`da (`utils/chunkReload.ts`)
-npm run verify-invite-queue      # davet kuyruğu: token RPC'den ÖNCE alınıyor mu (çift çağrı) + geçici arızada geri konuyor mu + ÇİFT YOL duruyor mu
-npm run verify-store-badges      # mağaza rozetleri + Smart App Banner (app-id tek kaynak `storeLinks.ts`): sıra/yükseklik/clear space/`?ref=` taşıma — kuralların tam listesi `docs/decisions/marketing-assets.md` → "verify-store-badges neyi kilitler"
-npm run verify-push-payload      # FCM yükünün ŞEKLİ: çakıştırma etiketi doğru seviyede mi, önekler çakışıyor mu + iOS rozeti (`aps.badge`) ve sürüm kapısı (`ROZET_ILK_SURUM`)
-npm run verify-away-return       # "uzun aradan sonra öne dönüş = ekrana yeniden giriş" eşiği
-npm run verify-chat-read         # Canlı sohbetin okundu kararı: sunucu ↔ cihaz damgasının büyüğü, bilinmeyen sunucuya tohum YAZILMAZ
-npm run verify-funnel-events     # Huni v2: eski cihaz → `mevcut`, İstanbul günü, gizlilik metni bayrağı + olay listesi ↔ migration SQL'i
-npm run verify-web-journey       # Web ziyaretçi yolculuğu (admin → "Ziyaretçi Yolculuğu"): misafir/üye kapısı, adım tekrarı + adım listesi ↔ migration SQL'i + anonim cihaz kodu (UUID değilse gönderilmez)
-npm run augment-dictionary       # Sözlüğe elle madde ekleme (GTS'siz — bkz. "Sözlüğe Kelime/Anlam Ekleme")
-npm run build:dict               # Sözlüğün TAM üretimi — 100 MB'lık GTS kaynağını ister
-npm run generate-logo-paths      # LogoMark.tsx + portun logo_mark_data.dart'ını birlikte üretir
-npm run generate-klig-paths      # KLigMark.tsx + portun klig_mark_data.dart'ını birlikte üretir
-npm run generate-icons           # favicon / app icon (public/) — og-image DEĞİL
-npm run generate-og-image        # public/og-image.png (sosyal paylaşım kartı)
-npm run generate-play-assets     # Play mağaza ikonu (512) + öne çıkan görsel (1024×500) + Promotional content kartı (1920×1080, metinsiz)
-npm run generate-meta-teaser    # Meta teaser kampanyası Aşama 1 görselleri (3 kanca × feed/story; `npm run build` ÖNCE) — marketing/meta-reklam/kampanya-teaser-ekim-2026.md
-npm run generate-store-header    # marketing/store/ — mağaza başlık görseli (4096×2304, ≤1 MB)
-npm run preview-store-frames     # App Store karelerinin YEREL önizlemesi (iPhone + iPad, ~14 sn, Linux) — mağazaya giden set yine CI'ın
-# Öteki pazarlama üreticileri (generate-reel, generate-fb-cover) bu listede
-# DEĞİL, kendi kararlarıyla birlikte docs/decisions/marketing-assets.md'de.
+# Diğer ~50 doğrulayıcı/üretici betik (verify-*, generate-*, simulate-*, measure-*, build:dict …) ve ne kilitledikleri:
+#   docs/decisions/komutlar.md  (tam liste: package.json → scripts). Bir alana dokunurken ilgili verify-* betiğini oradan bul.
 ```
 
 ⚠ **Web CI mobil testleri de koşuyor** (`.github/workflows/web-ci.yml` →
@@ -422,109 +368,28 @@ ilgilendiren iki kanca:
 
 ## Doküman Boyutu Bütçesi — `npm run check-doc-size`
 
-Kullanıcı isteği (24 Ağustos 2026): *"md dosyalarının büyümesinden dolayı
-sürekli hata alıyor ve senin işlerin takılıyordu. Dosyaları böldük ve
-düzeldi. Bundan sonra tekrar aynı şeyin yaşanmaması için gerekli kontrolleri
-koyup ona göre zamanında önlem alalım."*
-
-Ders aynı gün İKİ kez alındı ve ikincisi belirleyici: bölmek sorunu
-çözmedi, YER DEĞİŞTİRDİ. Yani "bir gün fark ederiz" işe yaramıyor, ölçüm
-otomatik olmak zorunda. Vaka: bölme günlüğü.
-
-`npm run check-doc-size` (bağımlılıksız node betiği) repodaki her `.md`
-dosyasını ölçüp üç sınıfa ayırır — çünkü maliyetleri farklı:
+Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları takıyordu; ölçüm OTOMATİK olmak zorunda
+(bölmek sorunu çözmedi, yer değiştirdi). Betik her `.md`'yi sınıfına göre ölçer (CI: `.github/workflows/docs-size.yml`):
 
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur ve büyümeye devam eder: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
-| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 260 KB / **400 KB** (15 Eyl 2026'da 200/300'den yükseltildi — aşağı bkz.) |
-| **frozen** | Dondurulmuş arşiv; okuması opt-in, tek kural BÜYÜMEMESİ | kendi tavanı |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
+| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 260 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
+| **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
-**Sınır aşılınca ne yapılır** (betik zaten yazdırıyor):
-- **auto** → tarihli "neden böyle" anlatılarını `docs/decisions/*.md` ya da
-  `mobile/docs/*.md`'ye taşı; burada yalnızca HER YERDE geçerli kural/
-  değişmez kalsın.
-- **active** → bir bölüm sınırından kes. Kesme noktası boyut değil İÇERİĞİN
-  TÜRÜ olsun (tek oturum ↔ iki oturum, normal kullanıcı ↔ admin — örnek:
-  `TESTING.md` → `docs/testing-admin.md`).
-- **reference** → **önce BÖLME.** Bu dosyalar grep'leniyor, baştan sona
-  okunmuyor; bölmek çoğu zaman baytı yer değiştirmekten ibaret. Sırayla:
-  (1) bayat/aşılmış anlatıyı buda, (2) hâlâ büyükse bir **cilt** dondur
-  (`FROZEN` listesi, örnek `mobile/docs/parca-log*.md`).
-- **frozen** → arşive yazılmış demektir; girişi AKTİF cilde taşı.
-
-⚠ **Bölme refleksi yalnızca baştan sona OKUNAN dosyalar için** — bir dosya
-uyarı bandına girdiğinde ilk soru *"nasıl bölerim"* DEĞİL, ***"bunu baştan
-sona okuyan var mı?"*** (`reference` sınıfının 29 Ağustos 2026'da neden
-eklendiği, bölmenin bu repoda ödenmiş bedeli: bölme günlüğü).
-
-**CI'da koşuyor:** `.github/workflows/docs-size.yml`, yalnızca `**/*.md`
-değiştiğinde. `npm install` ve derleme YOK (saniyeler) — bu repoda
-"yalnızca doküman değişikliği ücretsizdir" kuralı bilerek korunuyor.
-
-⚠ **Uyarı bandındaki dosyayı bir sonraki dokunuşunda böl.** Uyarı, sınıra
-çarpmadan önce hareket etme fırsatıdır; biriktirilirse kontrolün anlamı
-kalmaz.
-
-⚠ **İKİNCİ bir ölçü var: EN BÜYÜK BÖLÜM (15 Eylül 2026).** `reference`
-sınıfında dosya boyutu VEKİL bir sayıdır — kimse baştan sona okumaz, grep
-bir bölüme düşürür ve okunan o bölümdür. Betik bu yüzden her `reference`
-dosyasının en büyük **yaprak bölümünü** de ölçüyor ve **40 KB**'ı aşanı
-yazdırıyor. Bu bir UYARI, kapı DEĞİL (CI'ı düşürseydi ilgisiz her PR'ı bir
-doküman ameliyatına rehin alırdı) ve **ilacı bölmek değil, bloğa ALT BAŞLIK
-koymak** — dosya aynı kalır, grep'in düştüğü parça küçülür.
-
-Bölüm ölçüsü `##`'den `######`'ya kadar HER seviyede kesiyor (kod çiti
-içindeki `# ...` başlık sayılmaz) — grep seni en yakın başlıktan sonraki
-parçaya bırakır, o başlık hangi seviyede olursa olsun. **Ders, yeni bir ölçü
-eklerken: ölçünün kestiği şey ile reçetenin değiştirdiği şey AYNI olmalı;**
-değilse kontrol bir iş emri değil sabit bir gürültü üretir ve gürültü
-okunmaz. Bandın 260/400'e çıkarılması, ilk (yalnızca `##` kesen) sürümün
-sekiz dosyalık gürültü duvarına dönüşmesi ve düzeltmenin ölçümleri: bölme
-günlüğü.
-
-⚠ **Alt sınır da var:** betik 0 baytlık her `.md`'yi ve tabanının altına
-düşen altı baştan sona okunan dosyayı (`ROADMAP`, iki `CLAUDE`, `README`,
-iki `TESTING`) da düşürür — bir dosyanın BOŞALMASI da bir arıza.
-
-**Bölme günlüğü — hangi dosya ne zaman, hangi kuralla bölündü:**
-`docs/decisions/doc-size-history.md` (26 Ağustos'ta beş dosyanın birden
-boşaltılması, 3 Eylül `mobile/TESTING.md`, 4 Eylül `mobile/CLAUDE.md`,
-7 Eylül `TESTING.md`). Örnekler oradan okunur; buradaki kural yeter.
-
-**Her kesme noktası boyut değil, İÇERİĞİN TÜRÜ:** kural ↔ anlatı, tek
-oturum ↔ iki oturum, normal kullanıcı ↔ admin. Hiçbir satır
-değiştirilmez, bölüm numaraları korunur — atıflar kırılmasın diye.
+**Kurallar:** uyarı bandındaki dosyayı bir sonraki dokunuşta böl · kesme noktası boyut değil İÇERİĞİN TÜRÜ (kural ↔ anlatı,
+normal kullanıcı ↔ admin) · satır DEĞİŞTİRME, başlık/numara koru, yerinde işaretçi bırak · `reference` dosyayı önce BÖLME
+(bayat anlatıyı buda, sonra cilt dondur) · bölmeden önce "bunu baştan sona okuyan var mı?" diye sor · `auto` aşılırsa tarihli
+anlatıları `docs/decisions/*.md`'ye taşı, burada yalnız HER YERDE geçerli kural kalsın · 0 baytlık/tabanın altına düşen dosya da arıza.
+**Tam metin (gerekçeler, ikinci ölçü, alt sınır):** `docs/decisions/doc-size-budget.md` · bölme günlüğü: `docs/decisions/doc-size-history.md`.
 
 ## Oturum Hijyeni — yeni oturum ÖNERİSİ ajanın işi (3 Eylül 2026)
 
-Kullanıcı isteği, sözleri birebir: *"Bana gerektiğinde yeni session önerisi
-yap"*. Gerekçe aynı gün yaşandı: tek bir oturum "avatar boyutu → APK →
-canlıda çökme" zincirini taşıdı, birkaç kez sıkıştırma (compaction) yedi.
-Sıkıştırma repoyu etkilemez, ama erken turların ÖLÇÜMLERİ özete iner.
-
-**Kullanıcıdan beklenmiyor — bunu ben söyleyeceğim.** Bir iş kapandığında
-(merge edildi, doğrulandı) ve sıradaki iş ONDAN BAĞIMSIZSA, tek cümlelik bir
-öneri: *"Bu iş kapandı; sıradakine `/clear` ile temiz bir oturumda başlamak
-daha verimli olur."*
-
-| Öner | ÖNERME |
-|---|---|
-| İş kapandı + sıradaki konu ilgisiz | Zincir sürüyor: teşhis → düzeltme → PR → merge → doğrulama |
-| Oturumda zaten sıkıştırma olduysa ve yeni bir konuya geçiliyorsa | Kullanıcı bir hata bildirmiş ve bağlam DEĞERLİ (bugünkü React #300 turu: eski turların kararları teşhisi hızlandırdı) |
-| Çok okuma gerektiren bir tur başlıyorsa (cihaz testi turu, doküman bölme, sözlük işi) | Yalnızca "uzun sürdü" diye — süre değil KONU DEĞİŞİMİ ölçüt |
-
-⚠ **Öneriyle birlikte devir notunu da ver:** dal adı, açık PR numarası,
-bekleyen iş. Yeni oturum repoyu okuyabilir ama bu üçünü tahmin edemez.
-
-⚠ **DEVİR NOTU KISA OLUR — en fazla 5-6 madde işareti, tablo/başlık YOK**
-(12 Eylül 2026, kullanıcı: *"Kısa devir notu, yine hikaye yazmışsın. Bir
-daha yapma."*). Notun işi yeni oturumu **konumlandırmak**, ona dosyayı
-özetlemek değil: sıradaki iş + nerede kaldığı + varsa TEK tehlike. Gerekçe,
-ölçüm, tarihçe ve "nerede ne var" tablosu zaten repoda — devir notunda
-tekrar edilirse hem uzun hem bayat olur. Ayrıntı gerekiyorsa notta dosya
-adı yeter.
+Kullanıcı isteği: *"Bana gerektiğinde yeni session önerisi yap"*. İş kapandı (merge + doğrulama) ve sıradaki iş İLGİSİZSE tek
+cümle öner (*"…`/clear` ile temiz bir oturumda başlamak daha verimli olur"*); zincir sürüyorsa ya da bağlam değerliyse ÖNERME.
+Ölçüt süre değil KONU DEĞİŞİMİ. ⚠ **Devir notu KISA: en fazla 5-6 madde, tablo/başlık YOK** (dal adı, açık PR, bekleyen iş, varsa
+TEK tehlike; gerekçe/tarihçe repoda). Tam metin ve vaka: `docs/decisions/session-hygiene.md`.
 
 ## Karar Kayıtları (`docs/decisions/`) — geçmiş, arşivlenmiş
 
@@ -576,8 +441,11 @@ olabilir — atıf bulunamazsa önce buradaki tabloya bak.
 | Rastgele Oyuncu — açık ilanla yabancıyla 2/4 kişilik Canlı oyun (sunucu canlıda · web + port ikizi yazıldı, taslak PR, ROADMAP #45): kurulum, yatay şerit, sınırlar, sunucu tuzakları, port kararları (§13) | `docs/decisions/random-opponent.md` |
 | Sonraya bırakılan ürün fikirleri (karar verildi, henüz yapılmadı) | `docs/decisions/product-backlog.md` |
 | ROADMAP arşivi — kapanmış maddeler, fazlar ve sürüm turları (grep'lenir, baştan sona okunmaz) | `docs/decisions/roadmap-arsiv.md` (aktif cilt — YENİ kapananlar buraya) · `roadmap-arsiv-cilt-1.md` (27 Ağu – 12 Eyl, DONDURULDU) |
+| ROADMAP — AÇIK maddelerin uzun tasarım/analiz gövdeleri (#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46; 12 Ara 2026'da `ROADMAP.md`'den bölündü, başlıklar ROADMAP'te işaretçiyle duruyor; madde KAPANINCA `roadmap-arsiv.md`'ye) | `docs/decisions/roadmap-acik-ayrintilar.md` |
 | App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). ⚠ Cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
 | Doküman boyutu — bölme günlüğü (hangi dosya ne zaman, hangi kuralla bölündü) | `docs/decisions/doc-size-history.md` |
+| Komutlar — ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü ve ne kilitledikleri (12 Ara 2026'da buraya taşındı) | `docs/decisions/komutlar.md` |
+| Doküman boyutu bütçesi ve oturum hijyeni — tam metinler (kökte özet kaldı) | `docs/decisions/doc-size-budget.md` · `docs/decisions/session-hygiene.md` |
 
 **Yeni bir dated not eklerken:** eğer not, kod tabanında HER YERDE geçerli
 bir kural/değişmez tarif ediyorsa (Türkçe harf kuralı, migration disiplini,
@@ -616,7 +484,7 @@ src/
     constants.ts    # Tahta sabitleri, köşe hesapları, bonus konumları
     gameReducer.ts  # useReducer tabanlı oyun state makinesi
     types.ts        # GameState, Player, Tile tipleri
-  utils/        # Saf fonksiyonlar (validator, board, boardSnapshot, ai, bag, gameStorage, cloudSaveMirror, gameRecord, gameSync, feedbackSync, visitTracking, ranking, leaguePoints, leagueRank, beyinLigi, onboarding, csvExport, friendInvite, liveGameRequest, profileFields, platform, offlineNotice, shareLink, shareBoardImage, pendingLiveGames, errorReporting, chunkReload, errorMessage, storeLinks, ghostClick, dragFeel, draftRescue, boardZoom, gameListOrder, randomGames, hamleAvi, hamleAviStore, recentGameAvatars, headToHead, rematchSlots, awayReturn, chatRead, chatRules, webJourney, pageVisible, funnelEvents, aiLevel, tutorialScript, scoreLine, deviceLabels, adminGroups, dailySeries, outline...)
+  utils/        # Saf fonksiyonlar (validator, board, boardSnapshot, ai, bag, gameStorage, cloudSaveMirror, gameRecord, gameSync, feedbackSync, visitTracking, ranking, leaguePoints, leagueRank, beyinLigi, onboarding, csvExport, friendInvite, liveGameRequest, profileFields, platform, offlineNotice, shareLink, shareBoardImage, pendingLiveGames, errorReporting, chunkReload, errorMessage, storeLinks, ghostClick, dragFeel, draftRescue, boardZoom, gameListOrder, randomGames, hamleAvi, hamleAviStore, kelimeAvi, kelimeAviStore, recentGameAvatars, headToHead, rematchSlots, awayReturn, chatRead, chatRules, webJourney, pageVisible, funnelEvents, aiLevel, tutorialScript, scoreLine, deviceLabels, adminGroups, dailySeries, outline...)
   data/         # Kelime listesi (~63k), harf dağılımı, kelime anlamları, wordSetLoader (lazy chunk)
   lib/          # Supabase istemcisi ve API sarmalayıcısı
   fonts/        # @font-face tanımları (main.tsx import eder) + files/*.woff2 — bunlardan

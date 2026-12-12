@@ -106,6 +106,7 @@ src/
 │   ├── LogoMark.tsx             # "kelimeki" logosu — statik SVG path (üretilmiş, bkz. scripts/generate-logo-paths.mjs), font bağımsız
 │   ├── UserMenu.tsx             # hesap menüsü (giriş / hesap ayarları / skor kartı)
 │   ├── TutorialGame.tsx         # ilk oyunda açılan "oynayarak öğren" tanıtımı — raylı, 4 sahne, gerçek motorla oynanır (kendi useReducer'ı; kayıt/telemetri/k-lig ÇALIŞMAZ). "Nasıl oynanır?" penceresinden TEKRAR de oynanır (o modda kapanışta oyun başlamaz)
+│   ├── KelimeAvi.tsx            # "Kelime Avı" ekranı (5 dk, 6 hamlede 5 harfli kelimeyi bul; sanal 29 harfli klavye; kendi state'i, motora/sunucuya dokunmaz)
 │   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup'ta `HamleAviButton.tsx`
 │   ├── HelpModal.tsx            # nasıl oynanır sayfası (artık kendiliğinden AÇILMIYOR — tanıtım onun yerini aldı; Yardım linkinden ve /nasil-oynanir/ten erişilir)
 │   ├── AuthModal.tsx            # giriş / kayıt / şifre sıfırlama
@@ -200,6 +201,7 @@ src/
 │   ├── onboarding.ts   # ilk açılış / tanıtım / zoom balonu bayrakları + bağlamsal ipuçlarının kararı (pickOnboardingHint)
 │   ├── dragFeel.ts     # sürükleme jestinin "hissi" (eşikler, parmağın üstünde kaldırma, hayalet görseli) — App + OnlineGameScreen + TutorialGame ortak
 │   ├── tutorialScript.ts # tanıtımın senaryosu: 4 sahne + rakibin 4 cevabı, senaryolu torba/raf, beklenen puanlar (npm run verify-tutorial-script kilitler)
+│   ├── kelimeAvi.ts / kelimeAviStore.ts # Kelime Avı saf mantığı (havuz, boyama, klavye rengi, seri/rekor/pas) + cihaz deposu; `npm run verify-kelime-avi`
 │   ├── hamleAvi.ts / hamleAviStore.ts # Hamle Avı saf mantığı (doğru/yanlış, seri-rekor, görülenler) + cihaz deposu; banka `data/hamleAviBank.json` (npm run generate-hamle-avi-bank; npm run verify-hamle-avi bankayı motorla yeniden çözer)
 │   ├── visitTracking.ts # anonim misafir ziyaret kimliği, cihaz/standalone tespiti, UTM kaynağı
 │   ├── deviceLabels.ts # admin cihaz tablolarının saf etiketleyicileri: model KODUNDAN marka (SM- → Samsung), platform/OS sürümü etiketleri + iki açılır ağaç (marka→model, cihaz→OS sürümü) (npm run verify-device-labels kilitler)
@@ -251,7 +253,7 @@ src/
 ├── fonts/
 │   ├── *.css              # kendi sunucumuzdan servis edilen @font-face tanımları (main.tsx import eder)
 │   └── files/             # .woff2 dosyaları — mplus-rounded-1c-800-subset.woff2 ÜRETİLMİŞ
-│                          # (yalnızca RankSeal'ın harfi; yeniden üretimi: CLAUDE.md → "Rütbe Rozeti Fontu")
+│                          # (yalnızca RankSeal'ın harfi; yeniden üretimi: docs/decisions/league-system.md → "Rütbe Rozeti Fontu")
 ├── hooks/
 │   ├── useAuth.tsx        # Supabase auth context
 │   ├── useModalA11y.ts    # modal odak hapsi, Escape, dialog yığını
@@ -271,6 +273,11 @@ src/
 
 .claude/                   # oturum başlangıç hook'u: npm install + Flutter SDK +
                            # pub get (Dart testleri yerelde koşabilsin)
+docs/decisions/            # karar kayıtları: tarihli "neden böyle" anlatıları, grep'lenir (dizin: CLAUDE.md → "Karar Kayıtları")
+├── komutlar.md            # ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü (README'deki liste kısaltma)
+├── roadmap-acik-ayrintilar.md  # ROADMAP.md'deki açık maddelerin uzun tasarım gövdeleri
+└── roadmap-arsiv.md       # kapanmış ROADMAP maddeleri · product-backlog.md: sonraya bırakılan fikirler (Kelime Avı dahil)
+
 marketing/                 # reklam/tanıtım + mağaza çıktıları — üretilmiş görsel/metin;
                            # uygulamaya girmez (node scripts/sponsored-post/build.mjs)
 ├── meta-reklam/           # ücretli Meta (IG+FB) kampanya planları — kurgu, metin, etiket, karar kuralı
@@ -350,7 +357,7 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...   # Project Settings → API
 - `_shared/push.ts` — yine gerçek bir fonksiyon değil: FCM HTTP v1 ile mobil uygulamaya push bildirimi gönderen ortak kod (servis hesabı → RS256 JWT → OAuth2 token → gönderim; token önbellekli). `FCM_SERVICE_ACCOUNT` secret'ı tanımlı değilse tüm yüzey sessizce kapalı kalır. Hiçbir genel fonksiyonu FIRLATMAZ — push, e-postanın yanında **ikincil** bir kanal ve onu düşürmesi kabul edilemez. Google `UNREGISTERED`/`INVALID_ARGUMENT` dönerse çağıran, ölü token'ı `push_tokens`tan siler.
 - `feedback-reply/` — admin panelinden bir görüş bildirimine yanıt gönderildiğinde çağrılır; Brevo'nun Transactional Email API'siyle (SMTP değil, ayrı bir `BREVO_API_KEY` Edge Function secret'ı ile) yanıtı gönderenin e-postasına iletir ve `feedback.reply`/`replied_at`/`replied_by` alanlarını günceller.
 - `admin-send-message/` — admin panelinin Üyeler tablosundan bir üyeye elle yazılan serbest metinli mesajı (konu + gövde) aynı Brevo API'siyle gönderir; bir feedback kaydına bağlı olmadığından DB'ye bir şey yazmaz.
-- `play-ai-turn/` — Canlı (online) bir oyunda sırası gelen YZ koltuğunun turunu tamamen sunucuda oynar; YZ'nin gerçek rafı bu sayede hiçbir zaman tarayıcıya gönderilmez (bkz. `CLAUDE.md`, "Canlı Oyun — Faz 3"). `_game/` altındaki `ai.ts`/`validator.ts`/`board.ts`/`constants.ts`/`types.ts`/`turkish.ts`/`tiles.ts`/`wordSet.ts` kopyalarını kullanır — `src/`'deki kaynaklar değişirse elle senkronize edilmeli.
+- `play-ai-turn/` — Canlı (online) bir oyunda sırası gelen YZ koltuğunun turunu tamamen sunucuda oynar; YZ'nin gerçek rafı bu sayede hiçbir zaman tarayıcıya gönderilmez (bkz. `docs/decisions/live-game.md`, "Canlı Oyun — Faz 3"). `_game/` altındaki `ai.ts`/`validator.ts`/`board.ts`/`constants.ts`/`types.ts`/`turkish.ts`/`tiles.ts`/`wordSet.ts` kopyalarını kullanır — `src/`'deki kaynaklar değişirse elle senkronize edilmeli.
 - `notify-friend-request/` / `notify-game-invite/` — bir arkadaşlık isteği ya da Canlı oyun daveti oluşturulduğunda alıcıya işlemsel (marketing_consent'e bağlı olmayan) bir e-posta bildirimi gönderir; aynı Brevo API'sini kullanır. Best-effort/fire-and-forget çağrılır (`src/lib/api.ts`), bir e-posta hatası isteğin/davetin kendisini etkilemez. Detay için `CLAUDE.md`'deki "İşlemsel e-posta bildirimleri" bölümüne bakın.
 - `notify-deadline-warnings/` — Canlı oyunda sırası gelen oyuncuya (48 saatlik `turn_deadline`) ve YZ'ye karşı devam eden oyunlara (7 günlük terk-edilme penceresi) süre 24 saatten az kalınca hatırlatma gönderir. E-postanın YANINDA (yerine değil) mobil uygulamaya push bildirimi de atar — alıcının `profiles.push_notifications_enabled` tercihi ve `push_tokens` satırları varsa. Projenin ilk `pg_cron` + `pg_net` job'u — kullanıcı etkileşimine bağlı diğer "hafif" desenlerin aksine (`check_turn_timeout` gibi) 15 dakikada bir kendiliğinden tetiklenir, `verify_jwt: false`.
 - `notify-friend-request-reminders/` — 3 gün cevapsız kalan arkadaşlık isteklerine tek seferlik bir hatırlatma e-postası gönderir. İkinci `pg_cron` job'u, günde bir kez (08:00 UTC) tetiklenir. Detay için `CLAUDE.md`'deki "Arkadaşlık isteği hatırlatma e-postası" bölümüne bakın.
