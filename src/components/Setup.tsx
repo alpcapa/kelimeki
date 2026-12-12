@@ -1023,7 +1023,10 @@ export function Setup({
               Gizlilik Politikası
             </button>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          {/* `-mt-4`: "Paylaş · Yardım" satırının ÜSTÜNDEKİ boşluk bir satır (16 px) azaldı (12 Aralık 2026,
+              kullanıcı). Her buton hâlâ min-h-[48px]; üst satırla 16 px ÇAKIŞIR, çakışan bölge alttaki satıra
+              gider (üst satırın dokunma alanı ≥32 px kalır, metni kapsar). */}
+          <div className="-mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             {/* "Paylaş" (18 Ağustos 2026, aynı gün üçüncü/dördüncü tur —
               kullanıcı: "Yanlış anladın, buton istemedim. Tanıtım
               footerındakinin aynısını istedim", sonra: "Daha önce tanıtım
