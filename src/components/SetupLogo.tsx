@@ -3,7 +3,7 @@ import { SETUP_LOGO_HEIGHT } from "./GameHeader";
 
 // Kelimeki — Setup üst satırındaki logo (12 Aralık 2026).
 //
-// Ana sayfada düz logo. Alt ekranlarda (Yapay Zekaya Karşı / Arkadaşına Karşı)
+// Ana sayfada düz logo. Alt ekranlarda (Yapay Zekaya Karşı / Arkadaşınla Canlı)
 // logo bir DÜĞME olur ve altında tahtadaki "← Çıkış" ile AYNI biçimde (11 px,
 // mono, `text` rengi, logonun SOL kenarına hizalı, AKIŞ DIŞI — satırın
 // yüksekliğini değiştirmez) "← Geri" yazar. Kullanıcı kararı: "‹ yerine tahtadan

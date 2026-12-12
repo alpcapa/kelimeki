@@ -11,8 +11,8 @@ import { TurnTriangle } from "./LiveGamesTab";
 // dört karttan oluşur; asıl oyunlar ÜSTTE, mini oyunlar "Ya da bir mini oyun
 // dene" ayırıcısının altında.
 //
-// Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı Oyna" · "Arkadaşına Karşı
-// Oyna" (ilki "…Kelimeki Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
+// Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı" · "Arkadaşınla Canlı"
+// (12 Aralık 2026 ikinci tur; önce "…Karşı Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
 // ile AYNI sınıf dizesi — biri değişirse öteki de.
 // Rozet: kartın SAĞ ÜSTÜ (eski sekme rozetiyle aynı yer ve `CountBadge`).
 // Rozet zinciri anlamı değişmedi: Yapay Zeka = devam eden oyun sayısı;
@@ -95,14 +95,14 @@ export function SetupModeCards({
           başlık okunur kalır, alttaki saf ayırıcı gizlidir. */}
       <Divider label="Kelimeki oyna" />
       <ModeCard
-        title="Yapay Zekaya Karşı Oyna"
+        title="Yapay Zekaya Karşı"
         hint="2 ya da 4 kişilik · Kolay · Normal · Zor"
         badge={localBadge}
         onClick={onOpenLocal}
         testId="yapay-zeka"
       />
       <ModeCard
-        title="Arkadaşına Karşı Oyna"
+        title="Arkadaşınla Canlı"
         hint="Canlı oyun · davet et, sırayla oyna"
         badge={liveBadge}
         onClick={onOpenLive}
