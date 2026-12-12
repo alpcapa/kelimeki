@@ -13,11 +13,12 @@ import { TurnTriangle } from "./LiveGamesTab";
 // Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı" · "Arkadaşınla Canlı"
 // (12 Aralık 2026 ikinci tur; önce "…Karşı Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
 // ile AYNI sınıf dizesi — biri değişirse öteki de.
-// İkonlar (12 Aralık 2026, kullanıcı): sistem emojisi — 🤖 / 🧑‍🤝‍🧑, Hamle Avı'nın 🎯'si ve
+// İkonlar (12 Aralık 2026, kullanıcı): sistem emojisi — 🤖 / 👫, Hamle Avı'nın 🎯'si ve
 // Kelime Avı'nın 🔎'sı gibi. Önce favicon'daki altı çizgili k (`KIcon`) vardı, "çok beğenmedim"
 // denip kaldırıldı; çizgi (2D) robot/kişi önerileri de "standart sistem emojisi daha iyi ve renkli"
-// diye elendi. Kap `w-7` + 26 px, dört kartta AYNI (başlıklar hizalı). 🧑‍🤝‍🧑 birleşik emoji:
-// eski cihazda ikiye bölünürse yedek 👫.
+// diye elendi. Kap `w-7` + 26 px, dört kartta AYNI (başlıklar hizalı). 🧑‍🤝‍🧑 ÖNCE seçilmişti ama iPhone'da
+// iki AYNI cinsiyetten kişi çiziyor (kullanıcı ekran görüntüsüyle gösterdi: "dişi erkek olan daha
+// iyi sanki") → 👫 (kadın + erkek). Eski "birleşik emoji bölünür" riski de böylece kalktı.
 // Rozet: kartın SAĞ ÜSTÜ (eski sekme rozetiyle aynı yer ve `CountBadge`).
 // Rozet zinciri anlamı değişmedi: Yapay Zeka = devam eden oyun sayısı;
 // Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
@@ -109,7 +110,7 @@ export function SetupModeCards({
         testId="yapay-zeka"
       />
       <ModeCard
-        icon="🧑‍🤝‍🧑"
+        icon="👫"
         title="Arkadaşınla Canlı"
         hint="Canlı oyun · davet et, sırayla oyna"
         badge={liveBadge}
