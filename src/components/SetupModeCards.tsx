@@ -50,6 +50,17 @@ function ModeCard({
   );
 }
 
+// Ortalı metin + iki yanında çizgi (flex-1 h-px). `decorative` = yalnızca ayırıcı, okunmaz.
+function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
+  return (
+    <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
+      <div className="flex-1 h-px bg-border" />
+      <span className="text-[10px] font-mono text-muted uppercase">{label}</span>
+      <div className="flex-1 h-px bg-border" />
+    </div>
+  );
+}
+
 export function SetupModeCards({
   onOpenLocal,
   onOpenLive,
@@ -63,9 +74,10 @@ export function SetupModeCards({
 }) {
   return (
     <>
-      <div className="text-[10px] uppercase tracking-[1.5px] text-muted font-mono font-bold">
-        Kelimeki oyna
-      </div>
+      {/* "Kelimeki oyna" başlığı da alttaki ayırıcıyla AYNI çizgili-ortalı biçimde
+          (12 Aralık 2026, kullanıcı) — ikisi `Divider`; ekran okuyucu için bu
+          başlık okunur kalır, alttaki saf ayırıcı gizlidir. */}
+      <Divider label="Kelimeki oyna" />
       <ModeCard
         title="Yapay Zekaya Karşı Oyna"
         hint="2 ya da 4 kişilik · Kolay · Normal · Zor"
@@ -80,11 +92,7 @@ export function SetupModeCards({
         onClick={onOpenLive}
         testId="arkadas"
       />
-      <div className="flex items-center gap-2" aria-hidden>
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-[10px] font-mono text-muted uppercase">Ya da bir mini oyun dene</span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
+      <Divider label="Ya da bir mini oyun dene" decorative />
     </>
   );
 }
