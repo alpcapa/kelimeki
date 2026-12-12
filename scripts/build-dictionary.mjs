@@ -2,6 +2,9 @@
 // =====================================================================
 // Kaynak: TDK Güncel Türkçe Sözlük (12. baskı), MIT lisanslı açık veri:
 //   https://github.com/ogun/guncel-turkce-sozluk  (sozluk/v12/v12.gts.json.tar.gz)
+//   ⚠ 12 Aralık 2026: bu depo 404 dönüyor — aşağıdaki indirme adımı ŞU AN çalışmaz.
+//   Üretilmiş çıktılar repoda duruyor (uygulama etkilenmiyor); yeni kelime için
+//   docs/decisions/dictionary.md'deki elle ekleme prosedürü geçerli. Bkz. README.
 //
 // Bu betik, 99.236 maddelik NDJSON sözlük dökümünü alıp Kelimeki'nin
 // oynanabilir kelime kümesine indirger ve şu çıktıları üretir.

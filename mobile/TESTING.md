@@ -1639,6 +1639,8 @@ geçici olarak öne çekme; aşağıdaki maddeler ayrılış saatini seçerek ko
 Otomatik kapsam: `hamle_avi_parity_test` + `hamle_avi_screen_test`. Cihazda elle (web ikizi: kök `TESTING.md` §9):
 
 - [ ] Setup'ta (misafir formu, girişli liste, Arkadaşınla sekmesi) en üstte "🎯 HAMLE AVI · 3 dk · en iyi hamleyi bul" satırı + kırmızı "YENİ" balonu + altında "YA DA BİR OYUN KUR" ayırıcısı. **375 pt iPhone (SE / Display Zoom):** `OYUNU BAŞLAT` kaydırmayla ulaşılıyor mu? (bilinçli takas, Parça 256)
+- [ ] **"Bir daha gösterme" işaretliyken** girişte oyun KENDİLİĞİNDEN başlamaz: kısa kutu (tek cümle + VAZGEÇ/BAŞLA, madde ve onay kutusu yok), süre 3:00'da durur; "Sonraki" ile gelen bulmaca doğrudan başlar (7 Ara 2026, Parça 267).
+- [ ] **Bulamayınca** (süre bitince) doğru hamle tahtada SİLİK taşlarla görünür (sonuç penceresinin arkasında da, KAPAT'tan sonra da); taşlara dokunmak hücreye geçer, raf dolu kalır.
 - [ ] Giriş → tanıtım penceresi (3 madde + "Bir daha gösterme"); süre 3:00'da DURUR, "BAŞLA" ile akar; "VAZGEÇ" bulmacayı yakmaz.
 - [ ] **Süre biterken parmak taşın üzerindeyken** (savunma amaçlı; hata webde görüldü, portta GÖZLENMEDİ — Parça 256): hayalet taş/rafta boşluk KALMAMALI, sonraki bulmacada da. **Sürükleme gerçek parmakla:** raftan tahtaya, konmuş taşı taşıma/rafa bırakma, ıskalama kurtarma, çift dokunuş zoom + pan; joker (harf penceresi). Sürüklerken sayfa kaymaz.
 - [ ] Doğru hamle → "Tebrikler! 🎯", Seri +1; daha düşük geçerli hamle → "N puan aldın — daha iyisi var", pozisyon başa döner, süre SÜRER.
@@ -1720,7 +1722,7 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] Favoriler: A'nın beğendiği ama OYNAMADIĞI oyunda vurgu YOK, Hamleler yalnızca toplam (bilinçli); A'nın kendi oyunu olan favoride vurgu var.
 - [ ] Kendi kartımda değişen bir şey yok ("Sen", 4 kutu); sohbet/"Tekrar Oyna" başkasının kartında hâlâ gizli.
 
-## 41. Kelime Avı (12 Aralık 2026, ROADMAP #54 — `[Sonraki sürüm]` taslak PR, Parça 267)
+## 41. Kelime Avı (12 Aralık 2026, ROADMAP #54 — `[Sonraki sürüm]` taslak PR, Parça 268)
 
 `flutter test` ekranı sahte sözlükle sınıyor; cihazda gerçek sözlük (5.745 beş harfli) + gerçek klavye + anlam deposu gerekir.
 

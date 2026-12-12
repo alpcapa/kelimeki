@@ -25,7 +25,7 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
-## Parça 267 — Kelime Avı mobil portu (12 Aralık 2026, ROADMAP #54, taslak PR — 1.1.9 treni)
+## Parça 268 — Kelime Avı mobil portu (12 Aralık 2026, ROADMAP #54, taslak PR — 1.1.9 treni)
 
 **Ne:** Web'in Kelime Avı'nın (#1039) Dart portu. `ui/kelime_avi/kelime_avi_screen.dart` (≈ `KelimeAvi.tsx`), `util/kelime_avi.dart` (≈ `kelimeAvi.ts`), `storage/kelime_avi_store.dart` (≈ `kelimeAviStore.ts`), Setup'ta Hamle Avı'nın altında ikinci giriş (`_AviGirisi`, web `HamleAviButton`ın iki düğmesi), `help_modal.dart`'ta ayrı "Kelime Avı" bölümü (web `HelpModal.tsx` de aynı PR'da ayrı `<Section>`a bölündü).
 
@@ -45,6 +45,15 @@
 
 
 **Ölçüm (12 Ara 2026, kullanıcı: "funnel_events ile"):** `intro` → BAŞLA'da `funnel.kelimeAvi()` (cihaz başına bir kez; `FunnelRepo.kelimeAvi` + `FlagsStore.funnelKelimeAviSent`, web `funnelKelimeAvi` ikizi) + gizlilik (11) maddesi (`legal_modals.dart`, "on bir durum", 12 Aralık 2026). Doğrulama sınırı: ağ yazımı sahte uçla test edildi; gerçek satır cihaz listesinde (`mobile/TESTING` → `testing-olcum.md` §37).
+
+## Parça 267 — Hamle Avı: doğru hamle SİLİK gösterilir + "Bir daha gösterme" işaretliyken Başla/Vazgeç kutusu (7 Aralık 2026, kullanıcı, taslak PR — 1.1.9 treni)
+
+**Ne (kullanıcı):** *"Hamle avında oyuncu bilemediğinde doğru hamleyi tahtada silik şekilde gösterelim (normal oyunlarda son hamlenin olduğu gibi). Bir de 'bir daha gösterme' işaretlemiş kişi hamle avına tıklayınca oyun hemen başlıyor. Onun yerine başlat/vazgeç kutusu çıksın."* Web + port AYNI değişiklik.
+
+- **"Silik" hamle = normal oyundaki SON HAMLE görünümü (kullanıcı düzeltmesi, 8 Aralık 2026):** ilk sürüm `Opacity 0.45` ile soluk çiziyordu ve kullanıcı reddetti (*"normal oyunlarda son hamlenin tahtada gösterildiği gibi gölgeli… birebir aynısı"*). Şimdi `BoardWidget.hintTiles` (hücre anahtarı → `Tile`, `owner` = oyuncu indeksi): boş hücredeki ipucu taşı `boardTile` gibi işlenir ve `isLastMove` yoluyla koyulaştırılır (`darken` 0.12/0.14) — web `Board.tsx` `hintTile` ile aynı. Süre bitince (`missed`) çözücü 50 ms sonra hamleyi hazırlar; sonuç penceresinin arkasında tahtada görünür, "Kapat" taslakları temizler ve taşlar kalır (`review`). ⚠ Eskiden doğru hamle `PLACE_TILE` ile TASLAK taş yerleştirilirdi; artık yerleştirilmez. "SONRAKİ"de `_hint` temizlenir.
+- **Başla/Vazgeç:** `introHidden` artık "tanıtımı atla" DEĞİL "tanıtım METNİNİ atla": giriş fazı `intro` kalır, kutuda yalnızca tek cümle + VAZGEÇ/BAŞLA çıkar (madde listesi ve onay kutusu yok). "SONRAKİ" (sonuç penceresinden) bulmacayı hâlâ doğrudan başlatır — kutu yalnızca Setup'tan girişte. Vazgeç bulmacayı yakmaz (mevcut kural).
+- **Sürüm:** `appVersion` + `pubspec` 1.1.9 (1.1.8 Apple'da onaylı).
+- **Doğrulama:** `hamle_avi_screen_test` (yeni "Başla/Vazgeç" testi + review'da silik taş kontrolü; öteki `introHidden` testleri BAŞLA'ya basıyor), web `smoke.spec.ts` Hamle Avı testi. Cihaz doğrulaması yok: `mobile/TESTING.md` §35.
 
 ## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
 
