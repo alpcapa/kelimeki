@@ -341,8 +341,10 @@ Bu bölüm anahtarsız da koşulabilir; sunucuyla ilgisi yok.
 
 - [ ] **Ana sayfa HEP açılır** (girişliyken de; eskisi gibi Arkadaş
       sekmesine atlamaz). Sırayla: logo · "KELİMEKİ OYNA" çizgili başlık ·
-      YAPAY ZEKAYA KARŞI · ARKADAŞINLA CANLI (ikisinde altı çizgili
-      k ikonu, yeşil ▶) · "YA DA BİR MİNİ OYUN DENE" · Hamle Avı.
+      YAPAY ZEKAYA KARŞI (🤖) · ARKADAŞINLA CANLI (🧑‍🤝‍🧑; yeşil ▶) ·
+      "YA DA BİR MİNİ OYUN DENE" · Hamle Avı · Kelime Avı. Dört kartın
+      BAŞLIKLARI aynı x'te (emoji kapları eşit). Cihazda 🧑‍🤝‍🧑 çıkmazsa
+      (eski iOS/Android: iki ayrı kişi) yedek 👫 — web ile birlikte karar.
 - [ ] Yapay Zeka kartı → form/devam eden oyunlar ekranı, başlık ortalı ve
       çizgili, logonun altında "← Geri"; Geri ana sayfaya döner. Alt akışlar
       (OYUNU BAŞLAT, devam eden oyun, "Neden Ücretsiz Üye Olmalıyım?")

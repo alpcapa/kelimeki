@@ -1,5 +1,5 @@
 // Setup ANA SAYFASININ iki asıl oyun kartı + alt ekran başlığı + geri logosu —
-// web `SetupModeCards.tsx` / `KIcon.tsx` / `SetupLogo.tsx` ikizi (web 12 Aralık
+// web `SetupModeCards.tsx` / `SetupLogo.tsx` ikizi (web 12 Aralık
 // 2026, #1045/#1046; port ROADMAP #55).
 //
 // Neden: Hamle Avı + Kelime Avı eklenince ana sayfa doldu ve asıl Kelimeki
@@ -20,12 +20,17 @@ import '../game/neo_box.dart';
 import '../live/live_games_tab.dart' show TurnTriangleBox;
 import '../tap_target.dart';
 import '../tokens.dart';
-import 'k_icon_data.dart';
 
 /// Web `ModeCard` başlıkları — CSS'te `uppercase`, burada büyük harf SABİT
 /// yazılı (Türkçe: `i` → `İ`; `toUpperCase()` DEĞİL, bkz. kök CLAUDE.md).
 const String kModeCardLocalTitle = 'YAPAY ZEKAYA KARŞI';
 const String kModeCardLiveTitle = 'ARKADAŞINLA CANLI';
+
+/// Web `ModeCard` ikonları (12 Aralık 2026, kullanıcı): sistem emojisi. Önce
+/// favicon'daki altı çizgili k (`KIcon`) vardı, kaldırıldı. 🧑‍🤝‍🧑 eski cihazda
+/// bölünürse yedek 👫 (web ile birlikte karar verilir).
+const String kModeCardLocalIcon = '🤖';
+const String kModeCardLiveIcon = '🧑‍🤝‍🧑';
 
 /// Web `SetupModeCards` ipucu satırları (büyük/küçük harf aynen).
 const String kModeCardLocalHint = '2 ya da 4 kişilik · Kolay · Normal · Zor';
@@ -34,52 +39,6 @@ const String kModeCardLiveHint = 'Canlı oyun · davet et, sırayla oyna';
 /// Web `Divider` etiketleri (CSS `uppercase` → sabit büyük harf).
 const String kDividerPlay = 'KELİMEKİ OYNA';
 const String kDividerMini = 'YA DA BİR MİNİ OYUN DENE';
-
-/// Altı çizgili "k" — web `KIcon` (height 38). Path verisi `k_icon_data.dart`.
-class KIcon extends StatelessWidget {
-  final double height;
-  const KIcon({super.key, this.height = 38});
-
-  @override
-  Widget build(BuildContext context) {
-    final vb = kIconViewBox.split(' ').map(double.parse).toList();
-    return SizedBox(
-      height: height,
-      width: height * vb[2] / vb[3],
-      child: CustomPaint(painter: _KIconPainter()),
-    );
-  }
-}
-
-class _KIconPainter extends CustomPainter {
-  static const _blue = kAccent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final vb = kIconViewBox.split(' ').map(double.parse).toList();
-    canvas.save();
-    canvas.scale(size.height / vb[3]);
-    canvas.translate(-vb[0], -vb[1]);
-    // SVG `transform="translate(tx ty) scale(s)"`: önce ölçek, sonra öteleme.
-    canvas.save();
-    canvas.translate(kIconKTx, kIconKTy);
-    canvas.scale(kIconKScale);
-    canvas.drawPath(parseSvgPath(kIconKPath), Paint()..color = _blue);
-    canvas.restore();
-    canvas.drawPath(
-      parseSvgPath(kIconUnderlinePath),
-      Paint()
-        ..color = _blue
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = kIconUnderlineStroke
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_KIconPainter old) => false;
-}
 
 /// Ortalı metin + iki yanında çizgi — web `Divider`. `decorative` = yalnızca
 /// ayırıcı (ekran okuyucudan gizli).
@@ -197,6 +156,7 @@ List<Widget> setupModeCards({
       const SizedBox(height: 20),
       _ModeCard(
         testKey: 'mod-karti-yapay-zeka',
+        icon: kModeCardLocalIcon,
         title: kModeCardLocalTitle,
         hint: kModeCardLocalHint,
         badge: localBadge,
@@ -205,6 +165,7 @@ List<Widget> setupModeCards({
       const SizedBox(height: 20),
       _ModeCard(
         testKey: 'mod-karti-arkadas',
+        icon: kModeCardLiveIcon,
         title: kModeCardLiveTitle,
         hint: kModeCardLiveHint,
         badge: liveBadge,
@@ -216,12 +177,14 @@ List<Widget> setupModeCards({
 
 class _ModeCard extends StatelessWidget {
   final String testKey;
+  final String icon;
   final String title;
   final String hint;
   final int badge;
   final VoidCallback onTap;
   const _ModeCard({
     required this.testKey,
+    required this.icon,
     required this.title,
     required this.hint,
     required this.badge,
@@ -256,12 +219,13 @@ class _ModeCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // Web `w-7 flex justify-center` (28 px) içinde 38 px'lik simge
-                // (genişliği 28,5; 0,5 px taşma görünmez).
-                const SizedBox(
+                // Web `w-7 flex justify-center text-[26px]`: 28 px kap + 26 px emoji;
+                // dört kartta (iki asıl + iki mini oyun) AYNI.
+                SizedBox(
                   width: 28,
                   child: ExcludeSemantics(
-                    child: Center(child: KIcon()),
+                    child: Center(
+                        child: Text(icon, style: const TextStyle(fontSize: 26))),
                   ),
                 ),
                 const SizedBox(width: 12),

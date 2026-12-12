@@ -3245,3 +3245,5 @@ satır düştü mü" CEVAPLANMADI. Cihaz maddesi `mobile/TESTING.md`'de.
      okunacak (açık). iOS satırları `app` kalır.
 
 **12 Aralık 2026 (ikinci tur):** Kart başlıkları "Yapay Zekaya Karşı" / "Arkadaşınla Canlı" oldu (web #1048 ile birlikte; `setup_mode_cards_parity_test` web kaynağını okur, bu yüzden web yarısı bu PR'a da girdi). Hamle Avı ikonu `KIcon` kabıyla aynı (28 px kap + 26 px); **#1040'taki Kelime Avı düğmesi de AYNI kabı kullanmalı** (merge sırasında çakışma çözülürken kontrol et).
+
+**12 Aralık 2026 (üçüncü tur, kullanıcı):** altı çizgili k ikonu (`KIcon`, `k_icon_data.dart`) KALDIRILDI — "çok beğenmedim"; kartlarda sistem emojisi 🤖 / 🧑‍🤝‍🧑 (`kModeCardLocalIcon`/`kModeCardLiveIcon`, web `SetupModeCards.tsx` ile `setup_mode_cards_parity_test` kilitler). Çizgi (2D) robot/kişi/balon/dalga önerileri elendi ("standart sistem emojisi daha iyi ve renkli"). Web yarısı #1049 (ve bu PR'a da girdi: parite testi web kaynağını okur).

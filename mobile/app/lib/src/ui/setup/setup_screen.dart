@@ -2201,7 +2201,7 @@ class _AviGirisi extends StatelessWidget {
             ),
             child: Row(
               children: [
-                // `KIcon` kabıyla AYNI (w-7 + 26 px; web `HamleAviButton`) — küçükken
+                // emoji kabıyla AYNI (w-7 + 26 px; web `HamleAviButton`) — küçükken
                 // başlıklar iki kart tipi arasında hizasızdı (12 Ara 2026).
                 SizedBox(
                   width: 28,
