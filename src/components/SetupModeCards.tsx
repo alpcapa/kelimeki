@@ -1,5 +1,4 @@
 import { CountBadge } from "./CountBadge";
-import { KIcon } from "./KIcon";
 import { TurnTriangle } from "./LiveGamesTab";
 
 // Kelimeki — Setup ANA SAYFASININ iki asıl oyun kartı (12 Aralık 2026).
@@ -14,6 +13,11 @@ import { TurnTriangle } from "./LiveGamesTab";
 // Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı" · "Arkadaşınla Canlı"
 // (12 Aralık 2026 ikinci tur; önce "…Karşı Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
 // ile AYNI sınıf dizesi — biri değişirse öteki de.
+// İkonlar (12 Aralık 2026, kullanıcı): sistem emojisi — 🤖 / 🧑‍🤝‍🧑, Hamle Avı'nın 🎯'si ve
+// Kelime Avı'nın 🔎'sı gibi. Önce favicon'daki altı çizgili k (`KIcon`) vardı, "çok beğenmedim"
+// denip kaldırıldı; çizgi (2D) robot/kişi önerileri de "standart sistem emojisi daha iyi ve renkli"
+// diye elendi. Kap `w-7` + 26 px, dört kartta AYNI (başlıklar hizalı). 🧑‍🤝‍🧑 birleşik emoji:
+// eski cihazda ikiye bölünürse yedek 👫.
 // Rozet: kartın SAĞ ÜSTÜ (eski sekme rozetiyle aynı yer ve `CountBadge`).
 // Rozet zinciri anlamı değişmedi: Yapay Zeka = devam eden oyun sayısı;
 // Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
@@ -21,12 +25,14 @@ const CARD =
   "relative w-full btn-raised-neutral bg-panel text-text border border-border min-h-[56px] rounded-md font-sans font-bold flex items-center justify-between px-4 active:scale-[0.97] transition-transform";
 
 function ModeCard({
+  icon,
   title,
   hint,
   badge,
   onClick,
   testId,
 }: {
+  icon: string;
   title: string;
   hint: string;
   badge: number;
@@ -37,8 +43,8 @@ function ModeCard({
     <button onClick={onClick} data-setup-mod-karti={testId} className={CARD}>
       {badge > 0 && <CountBadge count={badge} className="absolute -top-1 -right-1" />}
       <span className="flex items-center gap-3">
-        <span className="w-7 flex justify-center" aria-hidden>
-          <KIcon />
+        <span className="w-7 flex justify-center text-[26px] leading-none" aria-hidden>
+          {icon}
         </span>
         <span className="flex flex-col items-start leading-tight text-left">
           <span className="text-sm uppercase tracking-[0.5px]">{title}</span>
@@ -95,6 +101,7 @@ export function SetupModeCards({
           başlık okunur kalır, alttaki saf ayırıcı gizlidir. */}
       <Divider label="Kelimeki oyna" />
       <ModeCard
+        icon="🤖"
         title="Yapay Zekaya Karşı"
         hint="2 ya da 4 kişilik · Kolay · Normal · Zor"
         badge={localBadge}
@@ -102,6 +109,7 @@ export function SetupModeCards({
         testId="yapay-zeka"
       />
       <ModeCard
+        icon="🧑‍🤝‍🧑"
         title="Arkadaşınla Canlı"
         hint="Canlı oyun · davet et, sırayla oyna"
         badge={liveBadge}
