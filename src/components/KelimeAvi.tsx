@@ -42,6 +42,7 @@ import { LogoMark } from './LogoMark';
 import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
+import { funnelKelimeAvi } from '../utils/funnelEvents';
 
 type Phase = 'loading' | 'intro' | 'play' | 'found' | 'missed';
 
@@ -281,6 +282,8 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
     if (dontShow) saveKelimeAvi({ introHidden: true });
     endsAt.current = Date.now() + KELIME_AVI_SECONDS * 1000;
     setPhase('play');
+    // Huni v2 `kelime_avi` (gizlilik (11)): cihaz başına ilk başlatma.
+    funnelKelimeAvi();
   };
 
   const leaveRef = useModalA11y(leaveOpen, () => setLeaveOpen(false));

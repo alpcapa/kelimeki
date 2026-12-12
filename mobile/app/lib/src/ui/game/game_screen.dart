@@ -18,6 +18,7 @@ import '../../util/onboarding.dart';
 import '../../storage/app_storage.dart';
 import '../../data/chat_api.dart';
 import '../../data/feedback_api.dart';
+import '../../data/funnel_api.dart';
 import '../../data/friends_api.dart';
 import '../../data/games_api.dart';
 import '../../data/stats_api.dart';
@@ -283,6 +284,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _hints.arm(_hintMoveCount(controller.state));
     }
     controller.addListener(_ipucuKontrol);
+    // Huni v2 `move_5`: açılıştaki hâl yalnızca TABAN (devam ettirmek "5.
+    // hamleyi yaptı" demek değil) — web `move5Ref`in ilk gözlemi.
+    _move5Taban();
+    controller.addListener(_move5Kontrol);
     // `ModalRoute` yalnızca ilk kare SONRASI okunabilir (initState'te
     // context henüz ağaca bağlı değil).
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -320,6 +325,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     // kalmasın — route animasyonu bu State'ten uzun yaşıyor.
     _routeAnim?.removeStatusListener(_onRouteAnim);
     controller.removeListener(_ipucuKontrol);
+    controller.removeListener(_move5Kontrol);
     _hintTimer?.cancel();
     _dragNotifier.dispose();
     _zoomHintTimer?.cancel();
@@ -547,6 +553,31 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// `App.tsx`in `hintMoves`ı.
   static int _hintMoveCount(GameState s) =>
       s.moveHistory.where((e) => e.invasionFrom == null).length;
+
+  // ── Huni v2 `move_5` (ROADMAP #52, gizlilik (10)) ─────────────────────────
+  // Web `App.tsx` `move5Ref` ikizi: oyunun insan hamlesi 5'e ulaşınca, cihaz
+  // başına BİR kez, misafir de üye de. Kayıttan devam ettirilen oyun da
+  // sayılır ama yalnızca bu açılışta YENİ bir insan hamlesi yapılınca. Karar
+  // saf fonksiyonda (`move5HumanMovesIfNew`, `funnel_api.dart`).
+  String? _move5Oyun;
+  int _move5Uzunluk = 0;
+
+  void _move5Taban() {
+    final s = controller.state;
+    _move5Oyun = s.phase == GamePhase.play ? s.startedAt : null;
+    _move5Uzunluk = s.moveHistory.length;
+  }
+
+  void _move5Kontrol() {
+    final s = controller.state;
+    if (s.phase != GamePhase.play) return;
+    final taban = _move5Oyun == s.startedAt ? _move5Uzunluk : null;
+    _move5Oyun = s.startedAt;
+    _move5Uzunluk = s.moveHistory.length;
+    final hamle = move5HumanMovesIfNew(
+        s.moveHistory, (p) => p < s.players.length && s.players[p].isAI, taban);
+    if (hamle != null) funnel.move5(hamle);
+  }
 
   /// Ekrandaki eğitim balonunu (anlam ya da öğeye çapalı) kaldırır.
   void _balonuKapat() {

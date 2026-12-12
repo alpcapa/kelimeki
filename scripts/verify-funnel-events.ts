@@ -19,7 +19,9 @@ import {
   funnelEventAllowed,
   hasPriorTrace,
   istanbulDay,
+  move5HumanMovesIfNew,
   normalizeFunnelChannel,
+  shouldSendMove5,
   planLand,
   shouldSendVisit,
 } from '../src/utils/funnelEvents';
@@ -101,6 +103,37 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
   );
 }
 
+// 5b — `move_5` (ROADMAP #52): insan hamlesi sayımı + "yalnızca yeni hamle".
+{
+  const yz = (p: number) => p === 1;
+  const h = (player: number, extra: Record<string, unknown> = {}) => ({ player, ...extra });
+  const bes = [h(0), h(1), h(0), h(1), h(0), h(1), h(0), h(1), h(0)]; // 5 insan, 4 YZ
+  check('ilk gözlem (başlangıç/devam) göndermez', move5HumanMovesIfNew(bes, yz, null) === null);
+  check('yeni hamle yoksa göndermez', move5HumanMovesIfNew(bes, yz, bes.length) === null);
+  check('yalnızca YZ hamlesi eklendiyse göndermez', move5HumanMovesIfNew([...bes, h(1)], yz, bes.length) === null);
+  check('yeni insan hamlesi → toplam insan hamlesi', move5HumanMovesIfNew(bes, yz, bes.length - 1) === 5);
+  check(
+    'sınır ihlali pay satırı ve teslim sayılmaz',
+    move5HumanMovesIfNew([h(0), h(0, { invasionFrom: 0 }), h(0, { action: 'surrender' }), h(0)], yz, 3) === 2,
+  );
+  check(
+    'kayıttan devam edilen oyunda yeni hamle eşiği geçerse sayılır',
+    move5HumanMovesIfNew(bes, yz, bes.length - 2) === 5 && shouldSendMove5(5, false),
+  );
+  check('4. hamlede gönderilmez', !shouldSendMove5(4, false));
+  check('cihaz başına bir kez: gönderildiyse bir daha YOK', !shouldSendMove5(9, true));
+}
+
+// 5c — gizlilik metni kapsamı: istemci bir olayı listeye aldıysa metin onu
+// sayıyor olmalı. `move_5` → 6. bölümde (10) ve "on durum".
+if ((FUNNEL_EVENTS as readonly string[]).includes('move_5')) {
+  const legal = readFileSync('src/legal/LegalContent.tsx', 'utf8');
+  const gizlilik = legal.slice(0, legal.indexOf('export function TermsBody')).replace(/\s+/g, ' ');
+  check('gizlilik metni "on bir durumda" diyor', gizlilik.includes('Bu kod on bir durumda sunucuya iletilir'));
+  check('gizlilik metninde (10) maddesi 5. hamleyi sayıyor', /\(10\)[^()]*5\. hamle/.test(gizlilik));
+  check('gizlilik metninde (11) maddesi Kelime Avı başlatmayı sayıyor', /\(11\)[^()]*Kelime Avı[^()]*başlattığınızda/.test(gizlilik));
+}
+
 // 6 — admin gruplaması: mevcut kohort DIŞINDA, toplam alt satırların toplamı.
 {
   const z = { returned: 0, signed_up: 0, started: 0, finished: 0, games_started: 0, games_finished: 0, store: 0, store_devices: 0, moved5: 0 };
@@ -171,12 +204,23 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
   );
   const kisitPlatform = adlar(ilk.match(/platform\s+text not null check \(platform in \(([^)]*)\)\)/)?.[1] ?? '');
   check('platform CHECK kısıtı ↔ FUNNEL_PLATFORMS', JSON.stringify(kisitPlatform) === JSON.stringify(FUNNEL_PLATFORMS));
-  // `land`/`visit` dışında idempotent olması gereken olay: `move_5` (cihaz
-  // başına BİR). Unique index yoksa her 5. hamle yeni satır yazar.
+  // `land`/`visit` dışında idempotent olması gereken olaylar (cihaz başına
+  // BİR): unique index yoksa her tekrar yeni satır yazar. Index, olayı ekleyen
+  // migration'da durur (en yeni dosyada olmayabilir) → TÜM migration'lar taranır.
+  const tumSql = readdirSync(klasor)
+    .filter((f) => f.endsWith('.sql'))
+    .map((f) => readFileSync(`${klasor}/${f}`, 'utf8'))
+    .join('\n');
   if (dizi('v_events').includes('move_5')) {
     check(
       'move_5 cihaz başına tek: kısmi unique index var',
-      /create unique index[^;]*\(anon_id\)\s+where event = 'move_5'/.test(sql),
+      /create unique index[^;]*\(anon_id\)\s+where event = 'move_5'/.test(tumSql),
+    );
+  }
+  if (dizi('v_events').includes('kelime_avi')) {
+    check(
+      'kelime_avi cihaz başına tek: kısmi unique index var',
+      /create unique index[^;]*\(anon_id\)\s+where event = 'kelime_avi'/.test(tumSql),
     );
   }
   check('tabloda user_id kolonu YOK', !/\buser_id\b\s+uuid/.test(ilk));
