@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { acYapayZeka } from './setupNav';
+import { acArkadas, acYapayZeka } from './setupNav';
 import { readFileSync } from 'node:fs';
 import { tanitimiAtla } from './gameOverFixture';
 
@@ -255,19 +255,19 @@ test('İlk oyun: misafire giriş penceresi ÇIKMAZ, zorluk Kolay açılır (#41)
   await expect(page.getByLabel('Giriş uyarısı')).toHaveCount(0);
 });
 
-test('Girişsiz Arkadaşınla: alttan giriş penceresi, "Yapay Zekayla devam et" geri döndürür (#41)', async ({ page }) => {
-  // 27 Eylül 2026, ROADMAP #41 karar 9. Kapatmak da Yapay Zeka'ya döner —
-  // misafir boş bir sekmede kalmıyor.
+test('Girişsiz Arkadaşına Karşı Oyna: pencere ana sayfanın üstünde, "Şimdi değil" ana sayfada bırakır (#41)', async ({ page }) => {
+  // 27 Eylül 2026, ROADMAP #41 karar 9; 12 Aralık 2026'da değişti: pencere artık
+  // ana sayfada açılıyor ve kapatınca Yapay Zeka'ya ATMIYOR, ana sayfada bırakıyor.
   await donenKullanici(page);
   await page.goto('/');
-  await acYapayZeka(page);
-  await page.getByRole('button', { name: 'Arkadaş', exact: true }).click();
+  await acArkadas(page);
   const pencere = page.getByRole('dialog', { name: 'Arkadaşınla oynamak için giriş yap' });
   await expect(pencere).toBeVisible();
   await expect(pencere.getByRole('button', { name: 'Üye Ol' })).toBeVisible();
-  await pencere.getByRole('button', { name: 'Yapay Zekayla devam et' }).click();
+  await expect(pencere.getByRole('button', { name: 'Giriş Yap' })).toBeVisible();
+  await pencere.getByRole('button', { name: 'Şimdi değil' }).click();
   await expect(pencere).toHaveCount(0);
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
 });
 
 test('Zorluk: Normal kayda aiLevel YAZMAZ — eski kayıt sözleşmesi', async ({ page }) => {
@@ -300,7 +300,7 @@ test('Zorluk: Normal kayda aiLevel YAZMAZ — eski kayıt sözleşmesi', async (
 
 test('Bilinmeyen bir path da uygulamayı normal açar (SPA fallback)', async ({ page }) => {
   await page.goto('/bu-path-hic-yok');
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
 });
 
 // 14 Ağustos 2026 — kullanıcı cihazda (ana ekrana eklenmiş PWA, iPad)
@@ -445,7 +445,7 @@ test('OYNA → Setup açılır, seen-intro yazılır, sayfa YENİDEN YÜKLENMEZ'
 
   await page.locator('[data-kelimeki-oyna]').first().click();
 
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
   await expect(page.locator('#karsilama')).toHaveCount(0);
   expect(await page.evaluate((k) => localStorage.getItem(k as string), SEEN_INTRO_KEY)).toBe('1');
   expect(
@@ -468,15 +468,13 @@ test('GİRİŞ → giriş penceresi açılır, URL\'de ?giris=1 KALMAZ', async (
 
 test('İkinci ziyaret (aynı localStorage) → katman HİÇ görünmez', async ({ page }) => {
   await page.goto('/');
-  await acYapayZeka(page);
   await page.locator('[data-kelimeki-oyna]').first().click();
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
 
   await page.goto('/');
-  await acYapayZeka(page);
 
   await expect(page.locator('#karsilama')).toHaveCount(0);
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
 });
 
 // Kayıtlı bir kullanıcı Supabase oturumunu `localStorage`'da taşır
@@ -623,7 +621,7 @@ test('Sayfa sonundaki OYNA da uygulamaya geçirir (öznitelikle bağlama)', asyn
   await expect(page.locator('#karsilama-alt-serit [data-kelimeki-oyna]')).toHaveCount(1);
   await page.locator('main [data-kelimeki-oyna]').last().click();
 
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
   await expect(page.locator('#karsilama')).toHaveCount(0);
 });
 
@@ -654,9 +652,8 @@ test('Kaydırınca logo kilitli başlığa park eder, tepede park etmez', async 
 
 test('?tanitim=1 karşılama katmanını yeniden açar (dönüş oku YOK)', async ({ page }) => {
   await page.goto('/');
-  await acYapayZeka(page);
   await page.locator('[data-kelimeki-oyna]').first().click();
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
 
   // Setup'taki `<` dönüş oku 2 Ekim 2026'da kaldırıldı (kullanıcı isteği);
   // `?tanitim=1` kapısı duruyor — `seen-intro` yazılmışken katmanı açan TEK
@@ -678,7 +675,7 @@ test('?tanitim=1 karşılama katmanını yeniden açar (dönüş oku YOK)', asyn
 
   // Geçişte URL temizleniyor — yenilemede kullanıcı katmana geri düşmemeli.
   await page.locator('[data-kelimeki-oyna]').first().click();
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
   await expect.poll(() => new URL(page.url()).search).toBe('');
 });
 
@@ -772,10 +769,10 @@ test('Oyun ekranında logonun altında "← Çıkış" var ve Setup\'a döndür�
   ).toBeVisible();
 
   await geri.click();
-  // ⚠ DOM metni "Kime karşı" (27 Eylül 2026'ya kadar "Oyun Tipi") — ekranda büyük harf görünmesi CSS
-  // `uppercase`inden geliyor ve `getByText` onu görmez (bu kod tabanında
-  // kayıtlı tuzak, "Oyna"/"Nasıl Oynanır?" vakasının kardeşi).
-  await expect(page.getByText('Kime karşı')).toBeVisible();
+  // 12 Aralık 2026: "Kime karşı" sekmesi kalktı. Oyun YZ ekranından başlatıldığı için
+  // çıkınca dönülen yer o alt ekran (form görünür) ve logonun altında "← Geri" var.
+  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-geri]')).toBeVisible();
 });
 
 // 22 Ağustos 2026 — bir kullanıcı (Android) tahtaya koyduğu jokere harfini
@@ -1545,7 +1542,8 @@ test('hiç başlamamış oyun İZ BIRAKMAZ, başlamış oyun kaydedilir', async 
   // Çıkış butonuna BASMADAN sayfayı yenile (sekme kapatmanın eşdeğeri) —
   // hatanın ortaya çıktığı yol tam olarak buydu.
   await page.reload();
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
+  await acYapayZeka(page);
   expect(await kayit()).toBeNull();
   await expect(page.getByText(/Devam Eden/i)).toHaveCount(0);
 
@@ -1560,6 +1558,8 @@ test('hiç başlamamış oyun İZ BIRAKMAZ, başlamış oyun kaydedilir', async 
   await expect.poll(kayit, { timeout: 20_000 }).toBeGreaterThanOrEqual(2);
 
   await page.reload();
+  // Kayıtlı oyun "Devam Eden Oyun" olarak YZ alt ekranında (12 Aralık 2026); ana sayfada kartın rozeti 1.
+  await acYapayZeka(page);
   await expect(page.getByText(/Devam Eden/i).first()).toBeVisible();
 });
 
@@ -2630,7 +2630,7 @@ test('Faz 3: Yardım penceresinden tanıtım tekrar oynanır, oyun BAŞLAMAZ', a
 
   // Atla → Setup'a DÖNER (gerçek oyun başlamaz: "Pas Geç" yok, tahta yok).
   await page.getByRole('button', { name: 'ATLA →' }).click();
-  await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
+  await expect(page.locator('[data-setup-mod-karti="yapay-zeka"]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pas Geç' })).toHaveCount(0);
   await expect(page.getByText('Bir şeyler ters gitti')).toHaveCount(0);
 });
