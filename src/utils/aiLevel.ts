@@ -32,10 +32,10 @@ export const SELECTABLE_AI_LEVELS: readonly AiLevel[] = ['kolay', 'normal', 'zor
  */
 export const AI_LEVEL_PITCH: Record<AiLevel, string> = {
   kolay:
-    'Karşımda o kadar zor bir rakip istemiyorum diyorsanız doğru yerdesiniz.',
+    'Çok iyi değilim, daha yeni yeni alışıyorum, karşımda o kadar zor bir rakip istemiyorum diyorsanız doğru yerdesiniz.',
   normal:
-    'Ortalama bir oyuncuyum diyorsanız burası size göre.',
-  zor: 'İyi oyuncuyum, genelde kazanırım diyorsanız bunu denemelisiniz.',
+    'Orta-iyi seviye bir oyuncuyum, sıradan oyunculardan biraz daha iyiyim diyorsanız burası size göre.',
+  zor: 'Çok iyi oyuncuyum, genelde %80+ kazanırım diyorsanız bunu denemelisiniz.',
 };
 
 /** Puan cümlesinin fiili — kullanıcının verdiği metinde Zor'unki farklı. */
