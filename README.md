@@ -384,7 +384,9 @@ Kullanıcının doğrudan yanıtı **admin panelinde okunmaz** — mailin asıl 
 Kelimeler ve anlamları **TDK Güncel Türkçe Sözlük (12. baskı)** kaynaklıdır;
 [ogun/guncel-turkce-sozluk](https://github.com/ogun/guncel-turkce-sozluk) (MIT lisansı) üzerinden alınmıştır. Ham dökümdeki çok sözcüklü maddeler birleştirilir ("dulavrat otu" → "dulavratotu"); ardından yalnızca Türk alfabesi harfleri içeren 2–25 harfli tokenlar tutularak süzülür. Çok sözcüklü atasözü/deyim/özel isim gibi oynanamayacak maddeler sonradan ayrıca temizlenmiştir (bkz. `supabase/migrations/2026071913*_remove_*`), bu yüzden güncel liste ilk süzülen haliyle aynı değildir — **~63 bin oynanabilir kelime**. TDK'de eksik olan başlıca dünya ülkesi/başkent/dil adları `scripts/proper-nouns.mjs`, GTS'te hiç geçmeyen diğer oynanabilir sözcükler `scripts/extra-words.mjs`, var olan bir kelimeye eklenen günlük dildeki anlamlar ise `scripts/extra-meanings.mjs` ile tamamlanır — üçü de `npm run augment-dictionary` ile 100 MB'lık GTS kaynağı indirilmeden uygulanabilir.
 
-Üretilen dosyaları yeniden oluşturmak için:
+> ⚠ **Kaynak depo artık erişilemiyor (12 Aralık 2026'da doğrulandı):** `raw.githubusercontent.com/ogun/guncel-turkce-sozluk/...` **404** dönüyor (depo silinmiş ya da gizlenmiş olabilir; bizim repomuzdan hiçbir şey silinmedi). **Üretilmiş çıktılar bu repoda duruyor** (`src/data/words.ts`, `src/data/meanings.json`, `mobile/app/assets/dictionary/*`, `supabase/migrations/20260628090300_seed_dictionary.sql`) ve oyun bunlardan çalışıyor — yani uygulama etkilenmiyor. Etkilenen tek şey sıfırdan yeniden üretim: ham `gts.json` repoda yok (~100 MB, bilerek eklenmedi) ve indirme adresi ölü. Yeni kelime/anlam, `docs/decisions/dictionary.md`'deki elle ekleme prosedürüyle girer. MIT lisans atfı yukarıda korunuyor. Kaynağın başka bir yerde yaşadığı (fork/arşiv) bulunursa aşağıdaki adres güncellenir.
+
+Üretilen dosyaları yeniden oluşturmak için (kaynak erişilebilir olduğunda):
 
 ```bash
 # 1) Kaynağı indir ve aç
