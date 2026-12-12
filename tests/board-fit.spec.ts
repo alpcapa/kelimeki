@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { acYapayZeka } from './setupNav';
 import { tanitimiAtla } from './gameOverFixture';
 import { BOARD_MIN_PX, BOTTOM_STRIP_MIN_HEIGHT_PX } from '../src/utils/boardFit';
 
@@ -36,6 +37,7 @@ async function oyunaGir(page: Page): Promise<void> {
     }
   }, SEEN_INTRO_KEY);
   await page.goto('/');
+  await acYapayZeka(page);
   await page.getByText('OYUNU BAŞLAT').click();
   const devam = page
     .getByLabel('Giriş uyarısı')

@@ -4,6 +4,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { clearGameState } from '../utils/gameStorage';
 import { reportClientError } from '../utils/errorReporting';
+import { isStaleChunkError, reloadForStaleChunk } from '../utils/chunkReload';
 
 interface Props {
   children: ReactNode;
@@ -22,6 +23,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Kelimeki çöktü:', error, info.componentStack);
+    // ESKİ DERLEMEDEN KALAN SAYFA: dağıtımdan sonra silinen bir JS parçası
+    // (`lazy(() => import(...))`) yüklenemedi. Sayfa BİR KEZ kendiliğinden
+    // yeniden yüklenir ve bu hata raporlanmaz (kendiliğinden iyileşen, bilinen
+    // durum = gürültü). Aynı derlemede ikinci kez olursa yükleme BASTIRILIR ve
+    // hata aşağıdaki olağan yolla görünür kalır. Gerekçe: utils/chunkReload.ts.
+    if (isStaleChunkError(error.message) && reloadForStaleChunk()) return;
     // React render hataları global `error` olayına DÜŞMEZ — React onları
     // burada tüketiyor. Bu yüzden ayrıca bildirilmek zorunda (ROADMAP #3).
     // Bu, telemetrinin en değerli tek kaydı: kullanıcı ekranında "Bir şeyler

@@ -220,3 +220,42 @@ rapordan ÖNCE konmalı. Duyarlılığı düzeltme geri alınarak kanıtlandı.
 **Ders:** bir "sessize alma" mekanizması eklerken sessize alınan ŞEYİ de say.
 Yeniden yükleme susturuldu, telemetri susturulmadı — ikisi aynı kapıdan
 geçiyor görünüyordu ama ömürleri farklıydı (biri sayfa, öteki cihaz).
+
+## Eski derlemeden kalan sayfa — silinmiş JS parçası (11 Aralık 2026)
+
+**Vaka:** Admin → Hatalar'da ÇÖKME satırı (web, `/auth`, derleme `3ae31f6`, 1 cihaz):
+`'text/html' is not a valid JavaScript MIME type for module script
+'https://kelimeki.com/assets/App-DejT__Az.js'`. Canlı derleme o gün `cc2846c`
+idi (curl ile doğrulandı: eski dosya adı `200 text/html` dönüyordu — Vercel'in
+SPA yedeği ana sayfayı veriyor, 404 değil).
+
+**Mekanik:** eski sekme/önbellek derleme `3ae31f6`'nın HTML'ini tutuyor →
+`boot.tsx`teki `lazy(() => import('./App'))` eski dosya adını istiyor → yeni
+dağıtım o dosyayı silmiş → `text/html` kod olarak yüklenemiyor →
+`ErrorBoundary` ("Bir şeyler ters gitti"). Kullanıcı "Yeniden Yükle"yince
+düzeliyordu; yani zararsız ama HER web dağıtımından sonra eski sekmesi olan
+herkes için tekrarlanabilir. Telemetride 7 günde yalnız 1 cihaz — sık değil.
+
+**Çözüm (`utils/chunkReload.ts`):** hata bu sınıfa girerse (`isStaleChunkError`:
+Chrome/Firefox/Safari metinleri) sayfa **bir kez** kendiliğinden yeniden
+yüklenir. İki çağrı yeri: `ErrorBoundary.componentDidCatch` (React `lazy`) ve
+`boot.tsx`te `vite:preloadError` dinleyicisi.
+
+⚠ **Döngü sınırı `swUpdate.ts` ile AYNI sözleşme** (yukarıdaki bölümlerin dersi):
+`localStorage` + derleme kimliği. Kayıtlı derleme şimdikiyle AYNIysa yeniden
+yükleme hiçbir şeyi değiştirmemiştir → YÜKLENMEZ, hata olağan yoldan
+(`ErrorBoundary` + telemetri) görünür kalır. Depo yazılamıyorsa korumasız
+reload yapılmaz.
+
+⚠ **Telemetri:** yeniden yükleme tetiklenirse hata RAPORLANMAZ (kendiliğinden
+iyileşen bilinen durum = gürültü); bastırılırsa raporlanır — o gerçekten
+bakılacak bir şey (CDN hâlâ eski dosyayı sunuyor demek). `isStaleChunkError`
+`trLower` KULLANMAZ, `/i` regex'i kullanır: Türkçe `I→ı` eşlemesi İngilizce
+mesaj eşleşmesini bozardı.
+
+**Doğrulama:** `npm run verify-chunk-reload` (CI'da; saf fonksiyonlar + sahte
+depoyla ardışık çağrılar + çağrı yeri taraması). **Gerçek tarayıcıda da
+sınandı (üretim derlemesi, Playwright, `App-*.js` yanıtı `text/html`):**
+(A) dosya KALICI bozuksa tam **2 App isteği, 2 navigasyon**, sonra
+`ErrorBoundary` görünür, döngü YOK; (B) yalnız ilk istek bozuksa sayfa
+kendiliğinden açılır. Port ikizi YOK (Flutter'da derleme-zamanı JS parçası yok).

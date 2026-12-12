@@ -253,3 +253,25 @@ harf kombinasyonu sayfalarıdır; bağlantı değeri göründüğünden düşük
 **10 Kasım 2026 — durum:** karşı teklif Kelimelodi'ye iletildi (kullanıcı
 bildirdi), henüz cevap gelmedi. Bekleyen iş YOK: ısrar edilmez, kabul gelirse
 metin/görsel/mağaza bağlantılarını biz hazırlarız, gelmezse konu kapanır.
+
+## GSC okuması — 11 Aralık 2026 (kullanıcının ekran görüntüleri)
+
+Tetik: GSC e-postası *"New reason preventing your pages from being indexed:
+Alternate page with proper canonical tag"*. **Sonuç: düzeltilecek bir şey
+YOK, kod değişmedi.** Rapor (son güncelleme 7 Ara): 2 indexed · 7 not indexed.
+
+| Neden | Sayfa | Hangi URL'ler | Durum |
+|---|---|---|---|
+| Page with redirect | 3 | `http://kelimeki.com/`, `http://www.kelimeki.com/`, `https://www.kelimeki.com/` | Doğru — hepsi `https://kelimeki.com/`a yönleniyor |
+| Alternate page with proper canonical tag | 1 | `https://kelimeki.com/?ref=li-hakkinda` (LinkedIn "Hakkında" bağlantısı) | Doğru — canonical ana sayfa |
+| Discovered – currently not indexed | 3 | `/gizlilik/`, `/hesap-silme/`, `/kullanim-kosullari/` | Henüz taranmadı; kullanıcı üçü için **Request indexing** yaptı (11 Ara) |
+
+Sitemap (`/sitemap.xml`, gönderim 30 Eyl, son okuma 7 Ara): **Success, 5
+URL**, hepsi sondaki `/` ile — son adreslerle birebir aynı, yönlendirme
+çakışması yok. Indexed 2 = büyük ihtimalle `/` + `/nasil-oynanir/`.
+URL Inspection hukuki sayfalarda "Referring page: None detected" diyor; bu
+henüz taranmamış sayfa için beklenen, footer linkinin yokluğunu KANITLAMAZ.
+**Sıradaki bakış: ~25 Ara 2026** — üç hukuki sayfa Pages raporunda Indexed'e
+geçti mi. Mağazalar bu sayfaların açılabilir olmasını ister, dizinde olmasını
+istemez; geçmezse acil değil.
+

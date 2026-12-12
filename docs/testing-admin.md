@@ -873,6 +873,13 @@ sayılmaz). Sayılar İstanbul GÜNÜNE göre; "2+ Gün" ertesi gün kontrol edi
       oturum), (cihaz) +1. Yeni gizli sekme + aynı etiket → (oturum) +1, (cihaz)
       +1 yeni cihaz olarak (land da +1). **18 Ekim'den ÖNCEKİ oturumlar (cihaz)
       sütununda GÖRÜNMEZ** (cihaz kodu yoktu) — beklenen. CSV'de iki sütun var.
+- [ ] **"5. Hamle" (11 Aralık 2026, ROADMAP #52; migration `20261211091100`
+      canlıda).** Bu web yayınından sonra sütun Başlatan ile Bitiren arasında
+      görünmeli ve **0** olmalı (istemciler 1.1.9 treninde yazmaya başlar);
+      CSV'de "5. Hamle" sütunu var, `?` popup'ı sütunu anlatıyor. **1.1.9
+      sonrası:** gizli sekmede YZ oyunu başlat, 5 hamle yap → 5. Hamle +1,
+      yüzdesi Başlatan'a göre (%100'ü AŞMAMALI); aynı sekmede yeni oyunda
+      tekrar 5 hamle → HÂLÂ +1 (cihaz başına bir kez).
 
 ## 9.24. Admin — "Kanal → Üye Kalitesi" tablosu (24 Eylül 2026)
 

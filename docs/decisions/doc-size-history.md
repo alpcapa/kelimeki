@@ -359,3 +359,14 @@ TÜRÜNE göre, hiçbir satır değişmedi, bölüm numaraları korundu:
 
 `mobile/TESTING.md`te her bölümün yerinde bir yönlendirme satırı kaldı.
 
+
+**12 Aralık 2026 — `ROADMAP.md` (120 KB uyarı bandı → 66 KB):** kesme noktası içeriğin TÜRÜ: üstte kısa yürütme planı
+(bekleyen tarihli işler, faz planı, sürüm treni, güvenlik geçişi) kaldı; açık maddelerin UZUN tasarım/analiz gövdeleri
+(#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46) `docs/decisions/roadmap-acik-ayrintilar.md`'ye (~58 KB) gitti.
+Her başlık `ROADMAP.md`'de işaretçi satırıyla durdu, hiçbir satır değiştirilmedi (doğrulandı: orijinalin her satırı iki dosyadan
+birinde var). Kural: madde KAPANINCA gövde `roadmap-arsiv.md`'ye taşınır.
+
+**12 Aralık 2026 — kök `CLAUDE.md` (84 KB uyarı bandı → 72 KB):** `auto` sınıfı, her turda yüklendiği için tarihli/uzun döküm dışarı:
+`npm run` betik dökümünün ~50 satırı `docs/decisions/komutlar.md`'ye, "Doküman Boyutu Bütçesi" ve "Oturum Hijyeni" tam
+metinleri `doc-size-budget.md` / `session-hygiene.md`'ye taşındı; kökte her biri için kısa kural/özet + işaretçi kaldı.
+Oyun mekaniği, Çalışma İlkesi tablosu ve değişmezlere DOKUNULMADI (her turda gereken kurallar).

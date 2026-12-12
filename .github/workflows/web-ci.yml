@@ -137,6 +137,10 @@ jobs:
       # yanlış puan gösteren bir tanıtım, hiç tanıtım olmamasından kötü.
       - run: npm run verify-tutorial-script
 
+      # Kelime Avı (11 Aralık 2026, ROADMAP #54): havuz = sözlükteki 5 harflilerin TAMAMI (5.745), boyama,
+      # seri/rekor/pas kuralları. Sözlük değişirse havuz sayısı burada düşer ve ROADMAP satırı güncellenir.
+      - run: npm run verify-kelime-avi
+
       # Taş değiştirme değişmezleri (5 Eylül 2026 hata avı geçişi #24/#25):
       # CONFIRM_SWAP taslak taşları yok etmemeli, ve rafı yeniden sıralayan
       # bir senkron indeks tabanlı `swapSelection`ı düşürmeli. Golden
@@ -268,6 +272,9 @@ jobs:
       # gerekiyor, CI'da ikisi de yok.
       - run: npm run verify-auth-user-identity
       - run: npm run verify-sw-update-loop
+      # Eski derlemeden kalan sayfa: silinmiş JS parçası → TEK yeniden yükleme
+      # (11 Aralık 2026, `utils/chunkReload.ts`). Duman testiyle sınanamaz.
+      - run: npm run verify-chunk-reload
       - run: npm run verify-invite-queue
 
       - run: npm run build

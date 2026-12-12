@@ -2,7 +2,8 @@
 import { LIVE_GAME_REQUEST_EVENT, requestRandomGameOpen } from './utils/liveGameRequest';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { GameHeader, SETUP_LOGO_HEIGHT } from './components/GameHeader';
+import { GameHeader } from './components/GameHeader';
+import { SetupLogo } from './components/SetupLogo';
 import { Board } from './components/Board';
 import { Rack } from './components/Rack';
 import { GameOver } from './components/GameOver';
@@ -58,6 +59,7 @@ import { HintBubble } from './components/HintBubble';
 import { zoomHintTarget } from './utils/boardZoom';
 import { TutorialGame } from './components/TutorialGame';
 import { HamleAvi } from './components/HamleAvi';
+import { KelimeAvi } from './components/KelimeAvi';
 import { swallowNextClick } from './utils/ghostClick';
 import { useBoardZoom } from './hooks/useBoardZoom';
 import { getFormedWords, getFullWordAt, key } from './utils/board';
@@ -859,6 +861,8 @@ export default function App() {
   const [showPostStartTutorial, setShowPostStartTutorial] = useState(false);
   // Hamle Avı (ROADMAP #48): kendi ekranı + kendi reducer'ı; oyun state'ine dokunmaz.
   const [hamleAviOpen, setHamleAviOpen] = useState(false);
+  // Kelime Avı (ROADMAP #54): aynı yalıtım, ayrı ekran.
+  const [kelimeAviOpen, setKelimeAviOpen] = useState(false);
   /**
    * "Oynayarak öğren" tanıtımı (7 Eylül 2026) — ilk oyunda Hızlı Başlangıç
    * PENCERESİ yerine 60 saniyelik raylı bir mini oyun açılır. Burada
@@ -1010,7 +1014,7 @@ export default function App() {
   // Canlı (arkadaş daveti/kabulü — Faz 2). Bilinçli olarak Setup'ın kendi
   // 2/4 kişilik seçicisinin içine değil, onun yanına ayrı bir sekme olarak
   // eklendi — iki mod farklı zihinsel modeller taşıyor (bkz. proje notları).
-  const [mainView, setMainView] = useState<'local' | 'live'>('local');
+  const [mainView, setMainView] = useState<'home' | 'local' | 'live'>('home');
   // Çıkışta (ve doğrudan hesap değişiminde) sekme seçimi varsayılana döner.
   // Bu bileşen çıkışta unmount OLMADIĞINDAN `mainView` aksi halde bir sonraki
   // oturuma taşınıyordu: Canlı sekmesindeyken çıkıp başka bir hesapla giren
@@ -1033,7 +1037,7 @@ export default function App() {
     const prev = lastAuthUserIdRef.current;
     if (prev === id) return;
     lastAuthUserIdRef.current = id;
-    if (prev !== null) setMainView('local');
+    if (prev !== null) setMainView('home');
   }, [user?.id]);
 
   // Açık olan Canlı oyun (Faz 3, 4. adım) — Setup/LiveGamesTab'daki "Devam
@@ -1484,6 +1488,11 @@ export default function App() {
     );
   }
 
+  // ── Kelime Avı ─────────────────────────────────────────────────────────────
+  if (kelimeAviOpen) {
+    return <KelimeAvi onExit={() => setKelimeAviOpen(false)} />;
+  }
+
   // ── Tanıtım ekranı ("Oynayarak öğren") ────────────────────────────────────
   // Kurulum/oyun ağacının önüne geçer: tanıtımın kendi `useReducer`'ı var ve
   // App'in oyun state'ine hiç dokunmaz (yalıtım — bkz. `TutorialGame`).
@@ -1539,7 +1548,9 @@ export default function App() {
           {/* Logo sol üstte, Giriş/avatar ile aynı satırda (5 Kasım 2026,
             kullanıcı isteği; önceden Setup'ta ortada 52px'ti). `<h1>` Setup'ta
             görünmez kaldı (SEO/ekran okuyucu). Port ikizi: `setup_screen.dart`. */}
-          <LogoMark height={SETUP_LOGO_HEIGHT} />
+          {/* 12 Aralık 2026: alt ekranlarda (Yapay Zekaya Karşı / Arkadaşınla Canlı)
+            logo bir düğme olur ve altında "← Geri" yazar → ana sayfa (`SetupLogo`). */}
+          <SetupLogo onBack={mainView === 'home' ? undefined : () => setMainView('home')} />
           {/* Karşılama sayfasına dönüş oku (`<`, `?tanitim=1`) 2 Ekim 2026'da
             kaldırıldı (kullanıcı isteği). `?tanitim=1` kapısı DURUYOR — adrese
             elle yazılınca katman yine açılır. Tarihçe: docs/decisions/landing-page.md. */}
@@ -1558,6 +1569,7 @@ export default function App() {
                bu ekrana geri dönülür. "Görüldü" işareti burada da konur:
                yardımı OKUMAK tanıtımı tüketmez, ama OYNAMAK tüketir. */
             onOpenHamleAvi={() => setHamleAviOpen(true)}
+            onOpenKelimeAvi={() => setKelimeAviOpen(true)}
             onReplayTutorial={() => {
               markTutorialSeen();
               journeyStep('tutorial_start');
