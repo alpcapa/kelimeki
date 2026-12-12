@@ -112,7 +112,7 @@ Finder arkadaslaRozeti() => find.descendant(
       matching: find.byType(CountBadge),
     );
 
-/// [anaSayfa] = false (varsayılan): kurulum ekranı "Yapay Zekaya Karşı Oyna"
+/// [anaSayfa] = false (varsayılan): kurulum ekranı "Yapay Zekaya Karşı"
 /// ekranı AÇIK başlar — web'in eski varsayılan sekmesi, yani formu/listeyi
 /// sınayan testler değişmeden kalır. true: yalnızca dört kartlı ana sayfa.
 Future<void> pumpSetup(WidgetTester tester, AppServices s,
@@ -494,7 +494,7 @@ void main() {
   });
 
   testWidgets(
-      'Arkadaşına Karşı Oyna ekranı misafire giriş çağrısı gösterir, '
+      'Arkadaşınla Canlı ekranı misafire giriş çağrısı gösterir, '
       '← Geri ana sayfaya döner', (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     await pumpSetup(tester, services(), anaSayfa: true);
@@ -540,13 +540,13 @@ void main() {
   });
 
   // ROADMAP #41 karar 9 (web 27 Eylül, port 1 Ekim 2026): girişsiz kullanıcı
-  // "Arkadaşına Karşı Oyna" kartına dokununca alttan pencere — Üye Ol · Giriş
+  // "Arkadaşınla Canlı" kartına dokununca alttan pencere — Üye Ol · Giriş
   // Yap · Şimdi değil. 12 Aralık 2026 (ROADMAP #55): pencere ANA SAYFANIN
   // üstünde açılır, ekran değişmez; "Şimdi değil"/kapatma ana sayfada bırakır
   // (eskiden Yapay Zeka sekmesine atardı); giriş tamamlanırsa Arkadaş ekranına
   // geçilir. Giriş penceresinden vazgeçilirse pencere geri gelir (web
   // `guestSheetOpen && !showAuthModal`).
-  group('girişsiz Arkadaşına Karşı Oyna penceresi', () {
+  group('girişsiz Arkadaşınla Canlı penceresi', () {
     Future<void> arkadasinla(WidgetTester tester) async {
       await setPhoneViewSize(tester, const Size(420, 900));
       await pumpSetup(tester, services(auth: AuthService.fake()),

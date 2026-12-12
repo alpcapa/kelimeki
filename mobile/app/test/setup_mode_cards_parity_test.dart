@@ -21,10 +21,10 @@ void main() {
       pick(src, RegExp('$name="([^"]+)"'), '$name="…"');
 
   test('kart başlıkları: web metni + trUpper = Dart sabiti', () {
-    final yz = pick(cards, RegExp(r'title="(Yapay Zekaya Karşı Oyna)"'),
+    final yz = pick(cards, RegExp(r'title="(Yapay Zekaya Karşı)"'),
         'Yapay Zeka başlığı');
     final ark = pick(
-        cards, RegExp(r'title="(Arkadaşına Karşı Oyna)"'), 'Arkadaş başlığı');
+        cards, RegExp(r'title="(Arkadaşınla Canlı)"'), 'Arkadaş başlığı');
     expect(kModeCardLocalTitle, trUpper(yz));
     expect(kModeCardLiveTitle, trUpper(ark));
   });
@@ -44,8 +44,8 @@ void main() {
   });
 
   test('alt ekran başlıkları: web Setup.tsx aynı iki başlığı kullanıyor', () {
-    expect(setup.contains('"Arkadaşına Karşı Oyna"'), isTrue);
-    expect(setup.contains('"Yapay Zekaya Karşı Oyna"'), isTrue);
+    expect(setup.contains('"Arkadaşınla Canlı"'), isTrue);
+    expect(setup.contains('"Yapay Zekaya Karşı"'), isTrue);
     expect(setup.contains('SubScreenTitle'), isTrue);
   });
 

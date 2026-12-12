@@ -118,8 +118,8 @@ async function kayitliSeviye(page: Page): Promise<string | undefined> {
 }
 
 // Setup ANA SAYFASI (12 Aralık 2026): yalnızca dört kart; her kart kendi ekranını
-// açar, logonun altındaki "← Geri" ana sayfaya döndürür. Misafirin "Arkadaşına
-// Karşı Oyna" kartı ekran DEĞİŞTİRMEDEN giriş penceresini açar ve "Şimdi değil"
+// açar, logonun altındaki "← Geri" ana sayfaya döndürür. Misafirin "Arkadaşınla
+// Canlı" kartı ekran DEĞİŞTİRMEDEN giriş penceresini açar ve "Şimdi değil"
 // ana sayfada bırakır (eskiden "Yapay Zekayla devam et" Yapay Zeka sekmesine atıyordu).
 test('Ana sayfa: dört kart · Yapay Zeka ekranı ve ← Geri · misafirin Arkadaş penceresi', async ({
   page,
@@ -139,7 +139,7 @@ test('Ana sayfa: dört kart · Yapay Zeka ekranı ve ← Geri · misafirin Arkad
   await expect(page.locator('[data-setup-geri]')).toHaveCount(0);
 
   await yz.click();
-  await expect(page.getByRole('heading', { name: 'Yapay Zekaya Karşı Oyna' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Yapay Zekaya Karşı' })).toBeVisible();
   await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
   await expect(yz).toHaveCount(0);
   await page.locator('[data-setup-geri]').click();
@@ -255,7 +255,7 @@ test('İlk oyun: misafire giriş penceresi ÇIKMAZ, zorluk Kolay açılır (#41)
   await expect(page.getByLabel('Giriş uyarısı')).toHaveCount(0);
 });
 
-test('Girişsiz Arkadaşına Karşı Oyna: pencere ana sayfanın üstünde, "Şimdi değil" ana sayfada bırakır (#41)', async ({ page }) => {
+test('Girişsiz Arkadaşınla Canlı: pencere ana sayfanın üstünde, "Şimdi değil" ana sayfada bırakır (#41)', async ({ page }) => {
   // 27 Eylül 2026, ROADMAP #41 karar 9; 12 Aralık 2026'da değişti: pencere artık
   // ana sayfada açılıyor ve kapatınca Yapay Zeka'ya ATMIYOR, ana sayfada bırakıyor.
   await donenKullanici(page);

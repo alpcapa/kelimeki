@@ -1548,7 +1548,7 @@ export default function App() {
           {/* Logo sol üstte, Giriş/avatar ile aynı satırda (5 Kasım 2026,
             kullanıcı isteği; önceden Setup'ta ortada 52px'ti). `<h1>` Setup'ta
             görünmez kaldı (SEO/ekran okuyucu). Port ikizi: `setup_screen.dart`. */}
-          {/* 12 Aralık 2026: alt ekranlarda (Yapay Zekaya Karşı / Arkadaşına Karşı)
+          {/* 12 Aralık 2026: alt ekranlarda (Yapay Zekaya Karşı / Arkadaşınla Canlı)
             logo bir düğme olur ve altında "← Geri" yazar → ana sayfa (`SetupLogo`). */}
           <SetupLogo onBack={mainView === 'home' ? undefined : () => setMainView('home')} />
           {/* Karşılama sayfasına dönüş oku (`<`, `?tanitim=1`) 2 Ekim 2026'da

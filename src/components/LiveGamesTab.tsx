@@ -659,7 +659,7 @@ interface LiveGamesTabProps {
  * Kapatmak (✕ yerine arka plana dokunmak / Esc) "Şimdi değil" ile AYNI:
  * misafiri boş bir ekranda bırakmıyoruz.
  * 12 Aralık 2026 (Setup ana sayfası): pencere artık `Setup`ın ana sayfasında,
- * "Arkadaşına Karşı Oyna" kartına dokunan misafire doğrudan açılır (dışa açıldı);
+ * "Arkadaşınla Canlı" kartına dokunan misafire doğrudan açılır (dışa açıldı);
  * kapatınca ana sayfada KALIR. Düğme "Yapay Zekayla devam et"ten "Şimdi değil"e
  * döndü — artık Yapay Zeka sekmesine atmıyor. Bu dosyadaki `!user` dalı
  * (`?rastgele=1` bağlantısı misafirde) aynı pencereyi kullanmaya devam eder;

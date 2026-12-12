@@ -23,7 +23,7 @@ void main() {
       versionGate: VersionGateStatus.ok,
     );
     await tester.pumpWidget(KelimekiApp(services: services));
-    expect(find.text('YAPAY ZEKAYA KARŞI OYNA'), findsOneWidget);
+    expect(find.text('YAPAY ZEKAYA KARŞI'), findsOneWidget);
     await tester.pump(); // FutureBuilder'lar çözülsün
     expect(find.textContaining('offline mod'), findsOneWidget);
     expect(find.text('HAMLE AVI'), findsOneWidget);
@@ -41,6 +41,6 @@ void main() {
     );
     await tester.pumpWidget(KelimekiApp(services: services));
     expect(find.text('Güncelleme Gerekli'), findsOneWidget);
-    expect(find.text('YAPAY ZEKAYA KARŞI OYNA'), findsNothing);
+    expect(find.text('YAPAY ZEKAYA KARŞI'), findsNothing);
   });
 }

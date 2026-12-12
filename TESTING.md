@@ -76,7 +76,7 @@ e-posta görünümünü gerçek bir gelen kutusunda doğrula.
       yarı giriyordu — kullanıcı ekran görüntüsüyle gösterdi).
 - [ ] **Setup ana sayfası (12 Aralık 2026).** Açılışta (misafir de girişli de,
       bekleyen iş olsa bile) HEP ana sayfa: "Kelimeki oyna" altında
-      "Yapay Zekaya Karşı Oyna" + "Arkadaşına Karşı Oyna" kartları, "Ya da bir
+      "Yapay Zekaya Karşı" + "Arkadaşınla Canlı" kartları, "Ya da bir
       mini oyun dene" altında Hamle Avı + Kelime Avı. Girişte Arkadaş sekmesine
       OTOMATİK atlama YOK (kaldırıldı). Kartlardaki kırmızı sayılar: Yapay Zeka =
       devam eden oyun, Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
@@ -84,7 +84,7 @@ e-posta görünümünü gerçek bir gelen kutusunda doğrula.
       gibi) ana sayfaya döndürmeli. Canlı/YZ oyundan çıkınca dönülen yer son
       açılan alt ekran olmalı. `?rastgele=1` bağlantısı ve Arkadaşlar
       penceresindeki OYNA doğrudan Arkadaş ekranını (formla) açmalı.
-- [ ] **Girişsiz "Arkadaşına Karşı Oyna" (27 Eylül 2026; 12 Aralık 2026'da
+- [ ] **Girişsiz "Arkadaşınla Canlı" (27 Eylül 2026; 12 Aralık 2026'da
       değişti).** Çıkış yapmış hâlde ana sayfada Arkadaş kartına dokun: ekran
       DEĞİŞMEDEN alttan "Arkadaşınla oynamak için giriş yap" penceresi açılmalı.
       Üye Ol → kayıt formu, Giriş Yap → giriş formu; giriş tamamlanınca Arkadaş

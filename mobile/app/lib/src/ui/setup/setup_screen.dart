@@ -132,7 +132,7 @@ enum _LocalSubTab { active, recent }
 /// Web `mainView` ('home' | 'local' | 'live') — Setup'ın HANGİ EKRANI (12
 /// Aralık 2026 ana sayfa yeniden tasarımı, ROADMAP #55): `home` = dört kartlı
 /// ana sayfa (HER açılışta; giriş varsayılanı KAPALI), `local` = "Yapay Zekaya
-/// Karşı Oyna", `live` = "Arkadaşına Karşı Oyna". Eskiden `bool _liveView`
+/// Karşı", `live` = "Arkadaşınla Canlı". Eskiden `bool _liveView`
 /// (iki üst sekme) idi.
 enum _MainView { home, local, live }
 
@@ -1071,7 +1071,7 @@ class _SetupScreenState extends State<SetupScreen>
   /// Hamle Avı'nı kendi rotasında açar (web `App.tsx` `hamleAviOpen`).
   /// Tanıtımla aynı yalıtım: kayıt/k-lig/istatistik ÇALIŞMAZ. Depo
   /// açılamazsa (testler, Supabase'siz özel durumlar) ekran açılmaz.
-  /// "Arkadaşına Karşı Oyna" kartı (web `onOpenLive`). Misafir (auth
+  /// "Arkadaşınla Canlı" kartı (web `onOpenLive`). Misafir (auth
   /// yapılandırılmış) için ekran DEĞİŞMEZ: ana sayfanın üstünde giriş
   /// penceresi açılır; "Şimdi değil" ana sayfada bırakır, giriş tamamlanırsa
   /// Arkadaş ekranına geçilir (misafirken Canlı'yı seçip giriş yapan kişi onu
@@ -2121,7 +2121,13 @@ class _HamleAviButonu extends StatelessWidget {
                 ),
                 child: const Row(
                   children: [
-                    Text('🎯', style: TextStyle(fontSize: 20)),
+                    // Web `HamleAviButton`: `KIcon` kabıyla AYNI (w-7 + 26 px) —
+                    // küçükken kart başlıkları hizasızdı (12 Ara 2026).
+                    SizedBox(
+                      width: 28,
+                      child: Center(
+                          child: Text('🎯', style: TextStyle(fontSize: 26))),
+                    ),
                     SizedBox(width: 12),
                     Expanded(
                       child: Column(

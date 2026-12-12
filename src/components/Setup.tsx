@@ -264,8 +264,8 @@ interface SetupProps {
   /**
    * Hangi ekran (12 Aralık 2026, ana sayfa yeniden tasarımı): `home` = dört
    * karttan oluşan ana sayfa (HER açılışta, giriş varsayılanı KAPALI),
-   * `local` = "Yapay Zekaya Karşı Oyna" ekranı, `live` = "Arkadaşına Karşı
-   * Oyna" ekranı. Eskiden yalnızca `local | live` (iki üst sekme) idi.
+   * `local` = "Yapay Zekaya Karşı" ekranı, `live` = "Arkadaşınla Canlı"
+   * ekranı. Eskiden yalnızca `local | live` (iki üst sekme) idi.
    */
   mainView: "home" | "local" | "live";
   onMainViewChange: (view: "home" | "local" | "live") => void;
@@ -383,7 +383,7 @@ export function Setup({
   }, [wordsReady]);
 
   const [showAuthModal, setShowAuthModal] = useState(false);
-  // Misafirin "Arkadaşına Karşı Oyna" kartı → ana sayfanın üstünde açılan giriş
+  // Misafirin "Arkadaşınla Canlı" kartı → ana sayfanın üstünde açılan giriş
   // penceresi (`GuestLiveSheet`). Üye Ol / Giriş Yap seçilirse giriş
   // tamamlanınca Arkadaş ekranına geçilir (misafirken Canlı'yı seçip giriş
   // yapan kişi onu görmek ister — eski `App.tsx` kuralının aynısı); pencere
@@ -711,7 +711,7 @@ export function Setup({
           </>
         ) : (
           <SubScreenTitle
-            label={mainView === "live" ? "Arkadaşına Karşı Oyna" : "Yapay Zekaya Karşı Oyna"}
+            label={mainView === "live" ? "Arkadaşınla Canlı" : "Yapay Zekaya Karşı"}
           />
         )}
 

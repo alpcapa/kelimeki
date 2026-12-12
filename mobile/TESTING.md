@@ -341,7 +341,7 @@ Bu bölüm anahtarsız da koşulabilir; sunucuyla ilgisi yok.
 
 - [ ] **Ana sayfa HEP açılır** (girişliyken de; eskisi gibi Arkadaş
       sekmesine atlamaz). Sırayla: logo · "KELİMEKİ OYNA" çizgili başlık ·
-      YAPAY ZEKAYA KARŞI OYNA · ARKADAŞINA KARŞI OYNA (ikisinde altı çizgili
+      YAPAY ZEKAYA KARŞI · ARKADAŞINLA CANLI (ikisinde altı çizgili
       k ikonu, yeşil ▶) · "YA DA BİR MİNİ OYUN DENE" · Hamle Avı.
 - [ ] Yapay Zeka kartı → form/devam eden oyunlar ekranı, başlık ortalı ve
       çizgili, logonun altında "← Geri"; Geri ana sayfaya döner. Alt akışlar

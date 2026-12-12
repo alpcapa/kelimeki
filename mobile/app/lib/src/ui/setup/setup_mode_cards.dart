@@ -24,8 +24,8 @@ import 'k_icon_data.dart';
 
 /// Web `ModeCard` başlıkları — CSS'te `uppercase`, burada büyük harf SABİT
 /// yazılı (Türkçe: `i` → `İ`; `toUpperCase()` DEĞİL, bkz. kök CLAUDE.md).
-const String kModeCardLocalTitle = 'YAPAY ZEKAYA KARŞI OYNA';
-const String kModeCardLiveTitle = 'ARKADAŞINA KARŞI OYNA';
+const String kModeCardLocalTitle = 'YAPAY ZEKAYA KARŞI';
+const String kModeCardLiveTitle = 'ARKADAŞINLA CANLI';
 
 /// Web `SetupModeCards` ipucu satırları (büyük/küçük harf aynen).
 const String kModeCardLocalHint = '2 ya da 4 kişilik · Kolay · Normal · Zor';

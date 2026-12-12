@@ -63,7 +63,7 @@ void main() {
     await tester.pumpWidget(kurulumEkrani('03-arkadasinla'));
     await settle(tester);
     // Ekran dört kartlı ana sayfayla açılıyor (12 Aralık 2026); kare Canlı
-    // oyunu anlatacak, o yüzden "Arkadaşına Karşı Oyna" kartına dokunuluyor
+    // oyunu anlatacak, o yüzden "Arkadaşınla Canlı" kartına dokunuluyor
     // (gerçek dokunuşla).
     await tester.tap(find.byKey(const ValueKey('mod-karti-arkadas')));
     await settle(tester);
