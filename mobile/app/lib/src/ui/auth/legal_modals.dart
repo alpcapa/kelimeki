@@ -305,7 +305,7 @@ class PrivacyModal extends StatelessWidget {
       child: _StackedSections([
         const _P('Kelimeki olarak gizliliğinize önem veriyoruz. Bu politika, '
             'hangi verileri topladığımızı, nasıl kullandığımızı ve '
-            'haklarınızı açıklar. Son güncelleme: 11 Aralık 2026.'),
+            'haklarınızı açıklar. Son güncelleme: 12 Aralık 2026.'),
         const _Section('1. Veri Sorumlusu', [
           _P('Kelimeki, herhangi bir şirket ya da tüzel kişilik '
               'bulunmaksızın, bağımsız bir geliştirici tarafından bireysel '
@@ -480,7 +480,7 @@ class PrivacyModal extends StatelessWidget {
               'hangi cihaz/işletim sistemlerinden geldiğimizi ve kaç '
               'kişinin oyuna başladığını anlayabilmek için cihazınızda '
               'rastgele, kimliğinizle hiçbir şekilde ilişkilendirilmeyen '
-              'anonim bir kod üretilir. Bu kod on durumda sunucuya '
+              'anonim bir kod üretilir. Bu kod on bir durumda sunucuya '
               'iletilir: '
               '(1) HER ziyarette — oturum açık olsun olmasın — işletim '
               'sistemi tipiyle (iOS/Android/masaüstü) ve, tarayıcınızdan '
@@ -542,7 +542,14 @@ class PrivacyModal extends StatelessWidget {
               'birlikte kaydedilir; hesap kimliğiniz yazılmaz ve saat '
               'tutulmaz. Böylece oyuna başlayanların kaçının oyunu '
               'gerçekten sürdürdüğünü kişileri tanımadan ölçebiliyoruz. '
-              'Bu on kaydın hiçbirinde anonim kod ile hesap '
+              '(11) Kelime Avı\'nı ilk kez başlattığınızda (cihaz başına '
+              'yalnızca bir kez, girişli olsanız da): yalnızca olayın türü, '
+              'platform (web/iOS/Android), uygulamadan geliyorsa uygulama '
+              'sürümü ve olayın GÜNÜ anonim kodla birlikte kaydedilir; hesap '
+              'kimliğiniz yazılmaz, saat tutulmaz, bulduğunuz ya da '
+              'bulamadığınız kelime kaydedilmez. Böylece Kelime Avı\'nı kaç '
+              'kişinin denediğini kişileri tanımadan ölçebiliyoruz. '
+              'Bu on bir kaydın hiçbirinde anonim kod ile hesap '
               'kimliğiniz BİR ARADA YER ALMAZ: girişli olsanız bile bu '
               'veriler hiçbir üçüncü tarafla paylaşılmaz ve hesabınızla asla '
               'eşleştirilmez. Yazı '

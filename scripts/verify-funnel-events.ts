@@ -129,8 +129,9 @@ check('bayrak açılınca üye bitişi + signup geçiyor', funnelEventAllowed('g
 if ((FUNNEL_EVENTS as readonly string[]).includes('move_5')) {
   const legal = readFileSync('src/legal/LegalContent.tsx', 'utf8');
   const gizlilik = legal.slice(0, legal.indexOf('export function TermsBody')).replace(/\s+/g, ' ');
-  check('gizlilik metni "on durumda" diyor', gizlilik.includes('Bu kod on durumda sunucuya iletilir'));
+  check('gizlilik metni "on bir durumda" diyor', gizlilik.includes('Bu kod on bir durumda sunucuya iletilir'));
   check('gizlilik metninde (10) maddesi 5. hamleyi sayıyor', /\(10\)[^()]*5\. hamle/.test(gizlilik));
+  check('gizlilik metninde (11) maddesi Kelime Avı başlatmayı sayıyor', /\(11\)[^()]*Kelime Avı[^()]*başlattığınızda/.test(gizlilik));
 }
 
 // 6 — admin gruplaması: mevcut kohort DIŞINDA, toplam alt satırların toplamı.

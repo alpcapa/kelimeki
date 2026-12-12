@@ -23,7 +23,8 @@ List<String> _tsArray(String src, String name) {
   final m = RegExp('export const $name = \\[([^\\]]*)\\]').firstMatch(src);
   expect(m, isNotNull, reason: '$name web kaynağında bulunamadı');
   return [
-    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!)) x.group(1)!
+    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!))
+      x.group(1)!
   ];
 }
 
@@ -32,7 +33,8 @@ List<String> _sqlArray(String sql, String name) {
       .firstMatch(sql);
   expect(m, isNotNull, reason: '$name SQL\'de bulunamadı');
   return [
-    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!)) x.group(1)!
+    for (final x in RegExp("'([a-z0-9_]+)'").allMatches(m!.group(1)!))
+      x.group(1)!
   ];
 }
 
@@ -82,8 +84,8 @@ void main() {
           .toList()
         ..sort();
       final tanimlayan = adlar
-          .where((n) => readRepoFile('supabase/migrations/$n').contains(
-              'create or replace function public.log_funnel_event'))
+          .where((n) => readRepoFile('supabase/migrations/$n')
+              .contains('create or replace function public.log_funnel_event'))
           .toList();
       // `group` gövdesi test DIŞI: `expect` burada OutsideTestException atar.
       if (tanimlayan.isEmpty) {
@@ -118,6 +120,29 @@ void main() {
     test('İstanbul günü: 00:30 İstanbul (21:30 UTC) YENİ güne sayılır', () {
       expect(istanbulDay(DateTime.utc(2026, 9, 26, 21, 30)), '2026-09-27');
       expect(istanbulDay(DateTime.utc(2026, 9, 26, 20, 59)), '2026-09-26');
+    });
+  });
+
+  group('kelime_avi (ROADMAP #54)', () {
+    test('FunnelRepo.kelimeAvi: bir kez gönderir, düşerse bayrak yazmaz',
+        () async {
+      final flags = await _flags();
+      final g = _FakeGateway()..failWith = Exception('ağ');
+      final repo = FunnelRepo.create(
+          gateway: g,
+          stamp: DeviceStamp(flags),
+          signedIn: false,
+          platform: 'android',
+          appVersion: '1.1.9')!;
+      expect(await repo.kelimeAvi(), isFalse);
+      expect(flags.funnelKelimeAviSent, isFalse);
+      g.failWith = null;
+      expect(await repo.kelimeAvi(), isTrue);
+      expect(flags.funnelKelimeAviSent, isTrue);
+      expect(await repo.kelimeAvi(), isFalse, reason: 'cihaz başına bir kez');
+      expect(g.calls.map((c) => c['event']), ['kelime_avi']);
+      expect(g.calls.single['platform'], 'android');
+      expect(g.calls.single['channel'], isNull);
     });
   });
 

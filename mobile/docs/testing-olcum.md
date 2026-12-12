@@ -193,3 +193,15 @@ Sunucu 11 Ara'dan beri hazır (`20261211091100_funnel_move_5.sql`); bu paketten 
 - [ ] **Üye:** girişliyken de yazılır (metin (10) "girişli olsanız da").
 - [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on durumda" + (10) maddesi + "Son güncelleme" web ile aynı tarih.
 - [ ] **Admin:** Huni v2 → 5. Hamle sütunu ilgili platform satırında +1, yüzdesi Başlatan'a göre.
+
+## 37. Huni v2 `kelime_avi` — Kelime Avı ilk başlatma satırı (12 Aralık 2026, ROADMAP #54, 1.1.9 treni)
+
+Sunucu 12 Ara'dan beri hazır (`20261212104835_funnel_kelime_avi.sql`). Kontrol: `select platform, app_version, day from funnel_events where event = 'kelime_avi' order by day desc limit 20;` (yalnızca toplamlar, `anon_id` okuma).
+
+- [ ] **Yeni kurulum (Android ve iOS ayrı):** Kelime Avı'nı aç, intro'da Başla → `kelime_avi` satırı, doğru `platform`, `app_version` 1.1.9, `channel` boş.
+- [ ] **Cihaz başına bir kez:** çık, tekrar gir, yeni tur başlat → ikinci satır YOK.
+- [ ] **Açmak yetmez:** intro'da Başla'ya BASMADAN çık → satır YOK.
+- [ ] **Üye:** girişliyken de yazılır (metin (11) "girişli olsanız da").
+- [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on bir durumda" + (11) maddesi + "Son güncelleme: 12 Aralık 2026", web ile aynı.
+- [ ] **Admin:** Huni v2 → Kelime Avı sütunu ilgili platform satırında +1, yüzdesi Land'e göre.
+

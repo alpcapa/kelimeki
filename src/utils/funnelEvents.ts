@@ -31,7 +31,7 @@ import { whenPageVisible } from './pageVisible';
  * olmalı (sıra dahil) — `npm run verify-funnel-events` karşılaştırır.
  * Port (PR 2) aynı adları bu dosyadan okuyarak test edecek.
  */
-export const FUNNEL_EVENTS = ['land', 'visit', 'signup', 'game_start', 'game_finish', 'move_5'] as const;
+export const FUNNEL_EVENTS = ['land', 'visit', 'signup', 'game_start', 'game_finish', 'move_5', 'kelime_avi'] as const;
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Platformlar — `v_platforms` ile birebir. Web her zaman `'web'` yazar. */
@@ -188,6 +188,7 @@ export function funnelEventAllowed(
 const LAND_KEY = 'funnel-v2:land';
 const VISIT_KEY = 'funnel-v2:visit-day';
 const MOVE5_KEY = 'funnel-v2:move5';
+const KELIME_AVI_KEY = 'funnel-v2:kelime-avi';
 
 function endpoint(): { url: string; key: string } | null {
   const env = import.meta.env as Record<string, string | undefined> | undefined;
@@ -345,6 +346,37 @@ export function funnelMove5(humanMoves: number): void {
     if (!ok) return;
     try {
       localStorage.setItem(MOVE5_KEY, '1');
+    } catch {
+      // yoksay — sunucu ikinci satırı zaten yazmaz
+    }
+  });
+}
+
+/**
+ * `kelime_avi` (ROADMAP #54, gizlilik 6. bölüm (11)): Kelime Avı'nın İLK turu
+ * başlatıldığında. CİHAZ BAŞINA BİR KEZ; bayrak yalnızca gönderim BAŞARILI
+ * olunca yazılır, düşerse sonraki başlatma yeniden dener (sunucu idempotent:
+ * `funnel_events_kelime_avi_uq`). Misafir de üye de sayılır. Bulundu/kaçtı/süre
+ * GÖNDERİLMEZ (metin yalnızca "başlattığınızda" der). Port ikizi:
+ * `FunnelRepo.kelimeAvi`.
+ */
+let kelimeAviInFlight = false;
+export function funnelKelimeAvi(): void {
+  if (kelimeAviInFlight) return;
+  try {
+    if (localStorage.getItem(KELIME_AVI_KEY) === '1') return;
+  } catch {
+    return; // depolama yoksa kimlik de yok
+  }
+  if (isExcluded()) return;
+  const anonId = getOrCreateAnonId();
+  if (!anonId) return;
+  kelimeAviInFlight = true;
+  void send(anonId, 'kelime_avi').then((ok) => {
+    kelimeAviInFlight = false;
+    if (!ok) return;
+    try {
+      localStorage.setItem(KELIME_AVI_KEY, '1');
     } catch {
       // yoksay — sunucu ikinci satırı zaten yazmaz
     }

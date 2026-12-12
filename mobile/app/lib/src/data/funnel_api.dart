@@ -46,6 +46,7 @@ const List<String> kFunnelEvents = [
   'game_start',
   'game_finish',
   'move_5',
+  'kelime_avi',
 ];
 
 /// Web `FUNNEL_PLATFORMS` ↔ SQL `v_platforms`. Port yalnızca iki mobili yazar;
@@ -265,6 +266,27 @@ class FunnelRepo {
     }
   }
 
+  bool _kelimeAviInFlight = false;
+
+  /// `kelime_avi` (ROADMAP #54, gizlilik (11)): Kelime Avı'nın İLK turu
+  /// başlatıldığında, cihaz başına BİR kez (web `funnelKelimeAvi`). Bayrak
+  /// yalnızca başarıdan sonra yazılır; düşerse sonraki başlatma yeniden dener
+  /// (sunucu idempotent). Dönüş yalnızca testler için: gönderildi mi.
+  Future<bool> kelimeAvi() async {
+    if (_kelimeAviInFlight || flags.funnelKelimeAviSent) return false;
+    _kelimeAviInFlight = true;
+    try {
+      await _send(await flags.anonId(), 'kelime_avi');
+      await flags.setFunnelKelimeAviSent();
+      return true;
+    } catch (e) {
+      debugPrint('[Kelimeki] funnel_events kelime_avi düştü: $e');
+      return false;
+    } finally {
+      _kelimeAviInFlight = false;
+    }
+  }
+
   bool _move5InFlight = false;
 
   /// `move_5`: oyunun toplam insan hamlesi (yalnızca yeni bir insan hamlesi
@@ -338,6 +360,14 @@ class Funnel {
   void event(String event, {required bool isGuest}) {
     _repo?.then((repo) async {
       await repo?.event(event, isGuest: isGuest);
+    }).catchError((Object e) {
+      debugPrint('[Kelimeki] funnel açılamadı: $e');
+    });
+  }
+
+  void kelimeAvi() {
+    _repo?.then((repo) async {
+      await repo?.kelimeAvi();
     }).catchError((Object e) {
       debugPrint('[Kelimeki] funnel açılamadı: $e');
     });
