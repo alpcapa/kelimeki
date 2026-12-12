@@ -414,3 +414,17 @@ Canlı veri okundu (yalnızca toplamlar). **Rakamlar tutarlı, iki sütun FARKLI
 2. **İstemci + gizlilik metni (1.1.9 treni, taslak PR):** web `funnelEvents.ts` + port `funnel_api.dart` + gizlilik 6. bölüme **(10)** maddesi ("dokuz durum" → "on durum") hem `LegalContent.tsx`te hem `legal_modals.dart`ta. ⚠ **Web istemcisi de trene biner:** `legal_text_test.dart` web↔port gizlilik metnini ve "Son güncelleme" tarihini birebir kilitliyor, yani metin iki tarafta AYNI PR'da değişmek zorunda; metin olmadan web `move_5` gönderemez. Sütun bu yüzden 1.1.9'a kadar 0.
 
 **Kapı değişikliği (`verify-funnel-events`):** olay listesi artık `log_funnel_event`i tanımlayan **en yeni** migration'dan okunuyor (önceden ilk dosyaya sabitti → bayat listeyi doğrulamaya devam edecekti). Kural eşitlikten **"istemci listesi sunucunun ÖNEKİ"**ne gevşedi: sunucu önce yayına girdiği için öndeyken geçer, GERİDE kalırsa düşer (geride kalmak = sunucu istemcinin olayını sessizce yok sayar). Tablo CHECK'i ile `v_events` ise BİREBİR. `funnel_events_parity_test.dart` hâlâ ilk migration'ı okuyor — mobil dosya olduğu için 2. PR'da yeni migration'a çevrilecek.
+
+## `kelime_avi` (Kelime Avı başlatıldı) — ROADMAP #54 (12 Aralık 2026)
+
+**Karar (kullanıcı: "Ölçümü ekle, funnel_events ile"):** Kelime Avı'nın ilk ölçümü Huni v2'ye bir olay olarak girer; `hamle_avi_events` gibi ayrı bir tablo AÇILMAZ.
+
+**Sözleşme:** `kelime_avi` = bu CİHAZDA Kelime Avı'nın ilk turunun başlatılması (intro'daki "Başla"). **Cihaz başına BİR kez** (`funnel_events_kelime_avi_uq`, `(anon_id) where event = 'kelime_avi'`). Admin → Huni v2'de **Kelime Avı** sütunu (`kelime_avi`, kohort cihazı, yüzde tabanı **Land** — oyundan bağımsız bir yüzey olduğu için `Başlatan` değil).
+
+**Ne ÖLÇMEZ (bilinçli):** bulundu/kaçtı, tur sayısı, süre, seri. `funnel_events` günlük cihaz olaylarını tutar; bunlar gerekirse `hamle_avi_events` kalıbında AYRI bir tablo + ayrı karar (sunucu rekoru/sıralama kararıyla birlikte, ilk ölçümden sonra).
+
+**Yayın (move_5 ile AYNI iki adım):**
+1. **Sunucu (canlıda, 12 Ara 2026, `20261212104835_funnel_kelime_avi.sql`):** event CHECK + kısmi unique index + `log_funnel_event`in `v_events`i + `admin_funnel`a `kelime_avi` (drop+create; `proacl` öncesiyle aynı: authenticated + service_role, anon YOK). Canlıda doğrulandı: aynı koda iki `kelime_avi` → tek satır, bilinmeyen olay → satır yok (rollback'li DO bloğu). Sunucu sırası `..., 'move_5', 'kelime_avi'`: istemci listesi bunun ÖN EKİ olmalı, yani istemci `kelime_avi`yi eklerken `move_5`i de içermeli (#1034 ile aynı trende).
+2. **İstemci + gizlilik metni (1.1.9 treni, taslak PR — YAZILMADI):** web `funnelEvents.ts` + Kelime Avı ekranı çağrısı, port `funnel_api.dart` + `kelime_avi_screen.dart`, gizlilik 6. bölüme yeni madde (`LegalContent.tsx` + `legal_modals.dart`, `legal_text_test.dart` kilitler). ⚠ #1034'ün (10) maddesiyle aynı bölümü değiştirdiğinden #1034'ten SONRA/üstüne yazılır.
+
+**Doğrulayıcı:** `verify-funnel-events`in unique-index kontrolü artık TÜM migration'ları tarar (index, olayı ekleyen dosyada durur; en yeni dosyada olmayabilir).
