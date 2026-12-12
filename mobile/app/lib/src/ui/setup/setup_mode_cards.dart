@@ -27,10 +27,10 @@ const String kModeCardLocalTitle = 'YAPAY ZEKAYA KARŞI';
 const String kModeCardLiveTitle = 'ARKADAŞINLA CANLI';
 
 /// Web `ModeCard` ikonları (12 Aralık 2026, kullanıcı): sistem emojisi. Önce
-/// favicon'daki altı çizgili k (`KIcon`) vardı, kaldırıldı. 🧑‍🤝‍🧑 eski cihazda
-/// bölünürse yedek 👫 (web ile birlikte karar verilir).
+/// favicon'daki altı çizgili k (`KIcon`) vardı, kaldırıldı. 🧑‍🤝‍🧑 iPhone'da
+/// iki AYNI cinsiyetten kişi çizdiği için 👫'ye çevrildi (kullanıcı, 12 Ara).
 const String kModeCardLocalIcon = '🤖';
-const String kModeCardLiveIcon = '🧑‍🤝‍🧑';
+const String kModeCardLiveIcon = '👫';
 
 /// Web `SetupModeCards` ipucu satırları (büyük/küçük harf aynen).
 const String kModeCardLocalHint = '2 ya da 4 kişilik · Kolay · Normal · Zor';
