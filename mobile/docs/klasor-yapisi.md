@@ -277,6 +277,16 @@ mobile/
       storage/hamle_avi_store.dart # cihaz deposu (rekor/görülenler/ÇÖZÜLENLER/tanıtım tercihi)
       data/hamle_avi_api.dart # RPC (hamle_avi_get/report) + hamle_avi_events
                              # ölçümü; `kHamleAviServerEnabled` web bayrağıyla AYNI
+      ui/kelime_avi/         # "Kelime Avı" (ROADMAP #54, 12 Aralık 2026): kelime_avi_screen
+                             # — web KelimeAvi.tsx portu; Hamle Avı ile AYNI yalıtım
+                             # (motor/sunucu yok, rekor yalnız cihazda). Sanal 29 harfli
+                             # klavye (sistem klavyesi açılmaz) + iPad fiziksel klavyesi.
+                             # Açan yer setup_screen (`_HamleAviButonu` içindeki ikinci
+                             # `_AviGirisi`).
+      util/kelime_avi.dart   # saf mantık (web kelimeAvi.ts ikizi: boyama, klavye
+                             # renkleri, rekor sırası, seri/pas). ⚠ enum SIRASI ok/near/no
+                             # rank'in TERSİ — `_rank` kullan, `index` değil
+      storage/kelime_avi_store.dart # cihaz deposu (rekor/son cevaplar/tanıtım tercihi)
       ui/tutorial/           # ilk OYUNDA açılan "oynayarak öğren" tanıtımı
                              # (Onboarding Faz 4, 7 Eylül 2026): tutorial_script
                              # (senaryo — web tutorialScript.ts ikizi, parite

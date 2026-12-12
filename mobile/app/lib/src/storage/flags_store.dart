@@ -149,6 +149,11 @@ class FlagsStore {
   static const _funnelLandChannel = 'funnel_v2_land_channel';
   static const _funnelLandSent = 'funnel_v2_land_sent';
   static const _funnelVisitDay = 'funnel_v2_visit_day';
+  // `move_5` (ROADMAP #52) — web `funnel-v2:move5`. Yalnızca BAŞARILI
+  // gönderimden sonra yazılır; cihaz başına bir kez.
+  static const _funnelMove5Sent = 'funnel_v2_move5_sent';
+  // `kelime_avi` (ROADMAP #54) — web `funnel-v2:kelime-avi`; aynı kural.
+  static const _funnelKelimeAviSent = 'funnel_v2_kelime_avi_sent';
 
   String? get funnelLandChannel => prefs.getString(_funnelLandChannel);
   Future<void> setFunnelLandChannel(String channel) =>
@@ -158,6 +163,11 @@ class FlagsStore {
   String? get funnelVisitDay => prefs.getString(_funnelVisitDay);
   Future<void> setFunnelVisitDay(String day) =>
       prefs.setString(_funnelVisitDay, day);
+  bool get funnelMove5Sent => prefs.getBool(_funnelMove5Sent) ?? false;
+  Future<void> setFunnelMove5Sent() => prefs.setBool(_funnelMove5Sent, true);
+  bool get funnelKelimeAviSent => prefs.getBool(_funnelKelimeAviSent) ?? false;
+  Future<void> setFunnelKelimeAviSent() =>
+      prefs.setBool(_funnelKelimeAviSent, true);
 
   /// `device_visits` günlük damgası — web `kelimeki:device-visit-date`.
   /// `anonVisitDate`ten AYRI (web'in aynı gerekçesi: paylaşılsaydı biri

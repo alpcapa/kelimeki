@@ -1063,6 +1063,13 @@ void main() {
       final mini = tester.getRect(find.text(kDividerMini));
       final hamle =
           tester.getRect(find.byKey(const ValueKey('hamle-avi-buton')));
+      // Kelime Avı (12 Aralık 2026, ROADMAP #54): Hamle Avı'nın hemen altında,
+      // aynı `gap-5` (20); web `HamleAviButton`ın iki düğmesi.
+      final kelime =
+          tester.getRect(find.byKey(const ValueKey('kelime-avi-buton')));
+      expect(find.text('KELİME AVI'), findsOneWidget);
+      expect(find.text('5 dakikada 5 harfli kelimeyi bul!'), findsOneWidget);
+      expect(find.byKey(const ValueKey('kelime-avi-yeni')), findsOneWidget);
       expect(find.text('HAMLE AVI'), findsOneWidget);
       expect(find.text('3 dakikada en iyi hamleyi bul!'), findsOneWidget);
       expect(find.byKey(const ValueKey('hamle-avi-yeni')), findsOneWidget);
@@ -1078,6 +1085,8 @@ void main() {
       expect(arkadas.top - yz.bottom, closeTo(20, 2));
       expect(mini.top - arkadas.bottom, closeTo(20, 2));
       expect(hamle.top - mini.bottom, closeTo(20, 2));
+      expect(kelime.top - hamle.bottom, closeTo(20, 2));
+      expect(kelime.height, greaterThanOrEqualTo(56 - 0.01));
     });
   }
 
