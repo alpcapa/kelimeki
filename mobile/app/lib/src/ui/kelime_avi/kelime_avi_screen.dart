@@ -23,6 +23,7 @@ import '../../data/auth_service.dart';
 import '../../data/chat_api.dart';
 import '../../data/feedback_api.dart';
 import '../../data/friends_api.dart';
+import '../../data/funnel_api.dart';
 import '../../data/games_api.dart';
 import '../../data/meaning_entry.dart';
 import '../../data/meaning_store.dart';
@@ -463,6 +464,9 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     if (start == true) {
       _remainingMs = kKelimeAviSeconds * 1000;
       _setPhase(KelimeAviPhase.play);
+      // Huni v2 `kelime_avi` (gizlilik (11)): cihaz başına ilk başlatma —
+      // web `startPlaying` ikizi. Ölçüm düşse de oyun etkilenmez.
+      funnel.kelimeAvi();
     } else {
       widget.onExit();
     }

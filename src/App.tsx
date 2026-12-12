@@ -103,7 +103,7 @@ import {
 } from './utils/visitTracking';
 import { journeyMoves, journeyStart, journeyStep } from './utils/webJourney';
 import { whenPageVisible } from './utils/pageVisible';
-import { funnelEvent } from './utils/funnelEvents';
+import { funnelEvent, funnelMove5, move5HumanMovesIfNew } from './utils/funnelEvents';
 import type { LocalGameSave, OnlineGame, WordMeaning } from './lib/database.types';
 import { OnlineGameScreen } from './components/OnlineGameScreen';
 import { useAuth } from './hooks/useAuth';
@@ -592,6 +592,27 @@ export default function App() {
       (h) => h.invasionFrom === undefined && h.action !== 'surrender' && !state.players[h.player]?.isAI,
     ).length;
     if (hamle > 0) journeyMoves(hamle);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.moveHistory.length, state.startedAt, state.phase]);
+
+  // Huni v2 `move_5` (ROADMAP #52, gizlilik (10)): bu oyunda insan
+  // oyuncunun 5. hamlesi, cihaz başına BİR kez, misafir de üye de. Yolculuk
+  // sayacından FARKLI olarak kayıttan devam ettirilen oyun da sayılır (mobilde
+  // oyun çoğu zaman birkaç açılışa yayılıyor) — ama yalnızca bu açılışta YENİ
+  // bir insan hamlesi yapılınca: devam ettirmek tek başına "5. hamleyi yaptı"
+  // demek değil. İlk gözlem (START ya da devam) yalnızca taban yazar.
+  // Karar saf fonksiyonda (`move5HumanMovesIfNew`); port ikizi `game_screen.dart`.
+  const move5Ref = useRef<{ id: string; len: number } | null>(null);
+  useEffect(() => {
+    if (state.phase !== 'play') return;
+    const onceki = move5Ref.current;
+    move5Ref.current = { id: state.startedAt, len: state.moveHistory.length };
+    const hamle = move5HumanMovesIfNew(
+      state.moveHistory,
+      (p) => !!state.players[p]?.isAI,
+      onceki && onceki.id === state.startedAt ? onceki.len : null,
+    );
+    if (hamle !== null) funnelMove5(hamle);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.moveHistory.length, state.startedAt, state.phase]);
 

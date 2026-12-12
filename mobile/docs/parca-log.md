@@ -43,6 +43,9 @@
 
 **Doğrulama sınırı:** gerçek cihazda klavye/dokunma/anlam deposu/iPad fiziksel klavye → `mobile/TESTING.md` §41. Sürüm adı bu PR'da ARTIRILMADI (#1019 artırıyor).
 
+
+**Ölçüm (12 Ara 2026, kullanıcı: "funnel_events ile"):** `intro` → BAŞLA'da `funnel.kelimeAvi()` (cihaz başına bir kez; `FunnelRepo.kelimeAvi` + `FlagsStore.funnelKelimeAviSent`, web `funnelKelimeAvi` ikizi) + gizlilik (11) maddesi (`legal_modals.dart`, "on bir durum", 12 Aralık 2026). Doğrulama sınırı: ağ yazımı sahte uçla test edildi; gerçek satır cihaz listesinde (`mobile/TESTING` → `testing-olcum.md` §37).
+
 ## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
 
 **Ne:** Web'in `GameHistoryModal` düzeltmesinin (aynı gün, `main`'de) port ikizi. `game_history_modal.dart`: yeni `_isOwnerRow(e)` — kendi kartımda `currentUserId` (bilinmiyorsa eski gevşek davranış), başkasının kartında `widget.userId`. Satır vurgusu, "Hamleler" kutuları ve güncel ad ikamesi artık bundan beslenir; önceden `widget.isMe &&` yüzünden başkasının kartında hep −1'di (hamle penceresi yalnızca TOPLAM kutusu). `_fallbackPlayers` web'le aynı: "Sen" yalnızca kendi geçmişimde, başkasının kartında satır hedefin oyunuysa onun adı, değilse nötr "Oyuncu" (eskiden hedefin adı başkasının skoruna yapışıyordu). `_EntryCard`a `selfView` alanı.
