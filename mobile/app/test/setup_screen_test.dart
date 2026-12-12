@@ -35,6 +35,7 @@ import 'package:kelimeki/src/ui/tutorial/tutorial_game.dart';
 import 'package:kelimeki/src/ui/live/guest_live_sheet.dart';
 import 'package:kelimeki/src/util/live_game_request.dart';
 import 'package:kelimeki/src/ui/live/live_games_tab.dart';
+import 'package:kelimeki/src/ui/setup/setup_mode_cards.dart';
 import 'package:kelimeki/src/ui/setup/setup_screen.dart';
 import 'package:kelimeki/src/ui/devam_eden_govde.dart';
 import 'package:kelimeki/src/ui/game/player_avatar_row.dart';
@@ -44,6 +45,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'support/setup_nav.dart';
 import 'support/fake_cloud_save_gateway.dart';
 import 'support/web_source.dart';
 import 'support/fake_online_gateway.dart';
@@ -105,11 +107,16 @@ AppServices liveBadgeServices(AuthService auth, OnlineGamesRepo onlineGames,
 /// found yet") — hata mesajı testin GERÇEK sonucunu gizliyor.
 Finder arkadaslaRozeti() => find.descendant(
       of: find.ancestor(
-          of: find.text('ARKADAŞ'), matching: find.byType(Stack)),
+          of: find.byKey(const ValueKey('mod-karti-arkadas')),
+          matching: find.byType(Stack)),
       matching: find.byType(CountBadge),
     );
 
-Future<void> pumpSetup(WidgetTester tester, AppServices s) async {
+/// [anaSayfa] = false (varsayılan): kurulum ekranı "Yapay Zekaya Karşı Oyna"
+/// ekranı AÇIK başlar — web'in eski varsayılan sekmesi, yani formu/listeyi
+/// sınayan testler değişmeden kalır. true: yalnızca dört kartlı ana sayfa.
+Future<void> pumpSetup(WidgetTester tester, AppServices s,
+    {bool anaSayfa = false}) async {
   await tester.pumpWidget(MaterialApp(
     theme: kelimekiTheme(),
     // ÜRETİMLE AYNI olmak ZORUNDA (app.dart `navigatorObservers`): Setup'ın
@@ -121,6 +128,7 @@ Future<void> pumpSetup(WidgetTester tester, AppServices s) async {
     home: SetupScreen(services: s),
   ));
   await tester.pumpAndSettle();
+  if (!anaSayfa) await acYapayZeka(tester);
 }
 
 void main() {
@@ -147,17 +155,14 @@ void main() {
   // (ROADMAP #41 karar 2) "Oyuncular" koltuk listesi tek satıra indi, form
   // kısaldı ve düğme web'le aynı yere, AKIŞA döndü — bu test hâlâ onu
   // KAYDIRMADAN, ilk karede ölçüyor; akıştaki düğme üç bileşimde de geçiyor.
-  // ⚠ 3 KASIM 2026 (ROADMAP #48): Hamle Avı girişi + "Ya da bir oyun kur"
-  // ayırıcısı (~126 px) HER görünümde en üstte (kullanıcı kararı, web ile
-  // aynı). 375 pt'te 1,3 yazı ölçeğiyle OYUNU BAŞLAT bu yüzden ilk kareden
-  // ~35 px aşağı düştü (813,5 > 778) — BİLİNÇLİ TAKAS: bileşim iPhone SE /
-  // Display Zoom + büyük sistem yazısı, düğme kaydırmayla bir hareket uzakta.
-  // Ölçek 1,0 (375) ve 393 pt @1,3 sıkı kalır; yalnızca o tek bileşim
-  // ilk-kare şartından muaf. Düğmeyi tekrar yukarı almak istenirse çözüm
-  // Hamle Avı satırını küçültmek, bu muafiyeti sessizce silmek değil.
+  // 3 Kasım 2026 (ROADMAP #48): Hamle Avı girişi + ayırıcı HER görünümde en
+  // üstteydi ve 375 pt @1,3'te düğmeyi ilk kareden ~35 px aşağı itip o tek
+  // bileşimi muaf bırakmıştı. 12 Aralık 2026 (ROADMAP #55): Hamle Avı artık
+  // YALNIZCA ana sayfada; Yapay Zeka ekranının üstünde yalnızca ince bir başlık
+  // var → muafiyet KALKTI, üç bileşim de ilk karede (ölçüldü).
   for (final (genislik, yukseklik, olcek, ilkKare) in const [
     (375.0, 812.0, 1.0, true),
-    (375.0, 812.0, kMaxTextScale, false),
+    (375.0, 812.0, kMaxTextScale, true),
     (393.0, 852.0, kMaxTextScale, true),
   ]) {
     testWidgets(
@@ -178,6 +183,7 @@ void main() {
         home: SetupScreen(services: services()),
       ));
       await tester.pumpAndSettle();
+      await acYapayZeka(tester);
 
       final r = tester.getRect(find.text('OYUNU BAŞLAT'));
       if (!ilkKare) {
@@ -191,6 +197,60 @@ void main() {
       expect(r.top, greaterThan(0));
     });
   }
+
+  testWidgets(
+      'ana sayfa + Yapay Zeka ekranı: dört kart, ← Geri, ekran görüntüsü',
+      (tester) async {
+    await setPhoneViewSize(tester, const Size(420, 900));
+    final key = GlobalKey();
+    await tester.pumpWidget(MaterialApp(
+      theme: kelimekiTheme(),
+      navigatorObservers: [kRouteObserver],
+      home: RepaintBoundary(
+        key: key,
+        child: ColoredBox(
+          color: Colors.white,
+          child: SetupScreen(services: services()),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    Future<void> yaz(String ad) => tester.runAsync(() async {
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 2);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          final out = File('build/screenshots/$ad.png');
+          out.parent.createSync(recursive: true);
+          out.writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+
+    // Ana sayfa: düz logo (düğme DEĞİL), dört kart.
+    expect(find.byKey(const ValueKey('setup-geri')), findsNothing);
+    expect(find.text('← Geri'), findsNothing);
+    expect(find.text(kModeCardLocalTitle), findsOneWidget);
+    expect(find.text(kModeCardLiveTitle), findsOneWidget);
+    expect(find.text('HAMLE AVI'), findsOneWidget);
+    expect(find.text('OYUNU BAŞLAT'), findsNothing);
+    await yaz('setup_ana_sayfa');
+
+    // Alt ekran: başlık + logo "← Geri" düğmesi; mini oyunlar YOK.
+    await acYapayZeka(tester);
+    expect(find.byKey(const ValueKey('setup-geri')), findsOneWidget);
+    expect(find.text('← Geri'), findsOneWidget);
+    expect(find.text(kModeCardLocalTitle), findsOneWidget,
+        reason: 'alt ekran başlığı (kart değil)');
+    expect(find.text('HAMLE AVI'), findsNothing);
+    expect(find.text(kDividerPlay), findsNothing);
+    expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+    await yaz('setup_yapay_zeka');
+
+    // ← Geri → ana sayfa.
+    await anaSayfayaDon(tester);
+    expect(find.text('HAMLE AVI'), findsOneWidget);
+    expect(find.byKey(const ValueKey('setup-geri')), findsNothing);
+  });
 
   testWidgets('form: 2/4 seçimi kadroyu değiştirir, ekran görüntüsü',
       (tester) async {
@@ -207,6 +267,7 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
+    await acYapayZeka(tester);
 
     // "Oyuncular" koltuk listesi YOK (ROADMAP #41 karar 2) — yerine web'le
     // BİREBİR aynı tek satırlık kadro özeti.
@@ -259,20 +320,20 @@ void main() {
     // "(Puan takibi üyelik gerektirir)" eki. Normal'e geçip 2 kişilik →
     // birincilik + "ikincilik puan kazandırmaz". Tam metinler
     // `ai_level_parity_test`te.
-    expect(find.textContaining('Çok iyi değilim'), findsOneWidget);
+    expect(find.textContaining('Karşımda o kadar zor'), findsOneWidget);
     await tester.tap(find.text('NORMAL'));
     await tester.pump();
-    expect(find.textContaining('Orta-iyi seviye'), findsOneWidget);
+    expect(find.textContaining('Ortalama bir oyuncuyum'), findsOneWidget);
     expect(
         find.textContaining('birincilik 2 k-lig puanı kazandırır, ikincilik '
             'puan kazandırmaz. (Puan takibi üyelik gerektirir)'),
         findsOneWidget);
     await tester.tap(find.text('KOLAY'));
     await tester.pump();
-    expect(find.textContaining('Çok iyi değilim'), findsOneWidget);
+    expect(find.textContaining('Karşımda o kadar zor'), findsOneWidget);
     expect(find.textContaining('birincilik 1 k-lig puanı kazandırır'),
         findsOneWidget);
-    expect(find.textContaining('Orta-iyi seviye'), findsNothing);
+    expect(find.textContaining('Ortalama bir oyuncuyum'), findsNothing);
     // 4 kişilik → Kolay'da ikincilik 0 → "puan kazandırmaz" kalır; Normal'de
     // "birincilik 2, ikincilik 1".
     await tester.tap(find.text('4 KİŞİ'));
@@ -284,10 +345,10 @@ void main() {
         find.textContaining('birincilik 2, ikincilik 1 k-lig puanı kazandırır. '
             '(Puan takibi üyelik gerektirir)'),
         findsOneWidget);
-    expect(find.textContaining('Çok iyi değilim'), findsNothing);
+    expect(find.textContaining('Karşımda o kadar zor'), findsNothing);
     await tester.tap(find.text('ZOR'));
     await tester.pump();
-    expect(find.textContaining('Çok iyi oyuncuyum'), findsOneWidget);
+    expect(find.textContaining('İyi oyuncuyum'), findsOneWidget);
     expect(
         find.textContaining('birincilik 4, ikincilik 2 k-lig puanı '
             'kazandırıyor. (Puan takibi üyelik gerektirir) Bol şans!'),
@@ -432,21 +493,22 @@ void main() {
     expect(find.byType(AuthModal), findsOneWidget);
   });
 
-  testWidgets('ARKADAŞINLA sekmesi misafire giriş çağrısı gösterir, geri döner',
-      (tester) async {
+  testWidgets(
+      'Arkadaşına Karşı Oyna ekranı misafire giriş çağrısı gösterir, '
+      '← Geri ana sayfaya döner', (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
-    await pumpSetup(tester, services());
+    await pumpSetup(tester, services(), anaSayfa: true);
 
-    await tester.tap(find.text('ARKADAŞ'));
-    await tester.pumpAndSettle();
+    await acArkadas(tester);
     // Girişsiz + Supabase yapılandırılmamış: LiveGamesTab'ın misafir görünümü;
     // GİRİŞ YAP butonu yalnızca auth.configured iken çizilir (burada değil).
     expect(
         find.text('Canlı oyun oynamak için giriş yapmalısın.'), findsOneWidget);
     expect(find.text('OYUNU BAŞLAT'), findsNothing);
 
-    await tester.tap(find.text('YAPAY ZEKA'));
-    await tester.pumpAndSettle();
+    await anaSayfayaDon(tester);
+    expect(find.byKey(const ValueKey('mod-karti-yapay-zeka')), findsOneWidget);
+    await acYapayZeka(tester);
     expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
   });
 
@@ -478,35 +540,46 @@ void main() {
   });
 
   // ROADMAP #41 karar 9 (web 27 Eylül, port 1 Ekim 2026): girişsiz kullanıcı
-  // "Arkadaşınla"yı seçince alttan pencere — Üye Ol · Giriş Yap · Yapay
-  // Zekayla devam et. Kapatmak Yapay Zeka'ya döndürür; giriş penceresinden
-  // vazgeçilirse pencere geri gelir (web `guestSheetOpen && !showAuthModal`).
-  group('girişsiz Arkadaşınla penceresi', () {
+  // "Arkadaşına Karşı Oyna" kartına dokununca alttan pencere — Üye Ol · Giriş
+  // Yap · Şimdi değil. 12 Aralık 2026 (ROADMAP #55): pencere ANA SAYFANIN
+  // üstünde açılır, ekran değişmez; "Şimdi değil"/kapatma ana sayfada bırakır
+  // (eskiden Yapay Zeka sekmesine atardı); giriş tamamlanırsa Arkadaş ekranına
+  // geçilir. Giriş penceresinden vazgeçilirse pencere geri gelir (web
+  // `guestSheetOpen && !showAuthModal`).
+  group('girişsiz Arkadaşına Karşı Oyna penceresi', () {
     Future<void> arkadasinla(WidgetTester tester) async {
       await setPhoneViewSize(tester, const Size(420, 900));
-      await pumpSetup(tester, services(auth: AuthService.fake()));
-      await tester.tap(find.text('ARKADAŞ'));
+      await pumpSetup(tester, services(auth: AuthService.fake()),
+          anaSayfa: true);
+      await tester.tap(find.byKey(const ValueKey('mod-karti-arkadas')));
       await tester.pumpAndSettle();
       expect(find.text(kGuestLiveTitle), findsOneWidget);
       expect(find.text(kGuestLiveBody), findsOneWidget);
+      // Pencere ana sayfanın ÜSTÜNDE: ekran değişmedi.
+      expect(
+          find.byKey(const ValueKey('mod-karti-yapay-zeka')), findsOneWidget);
     }
 
-    testWidgets(
-        '"Yapay Zekayla devam et" → pencere kapanır, Yapay Zeka sekmesi',
+    testWidgets('"Şimdi değil" → pencere kapanır, ana sayfada kalınır',
         (tester) async {
       await arkadasinla(tester);
-      await tester.tap(find.text('YAPAY ZEKAYLA DEVAM ET'));
+      await tester.tap(find.text('ŞİMDİ DEĞİL'));
       await tester.pumpAndSettle();
       expect(find.text(kGuestLiveTitle), findsNothing);
-      expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('mod-karti-yapay-zeka')), findsOneWidget);
+      expect(find.text('OYUNU BAŞLAT'), findsNothing);
+      expect(find.byKey(const ValueKey('setup-geri')), findsNothing);
     });
 
-    testWidgets('zemine dokunmak da Yapay Zeka\'ya döndürür', (tester) async {
+    testWidgets('zemine dokunmak da ana sayfada bırakır', (tester) async {
       await arkadasinla(tester);
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();
       expect(find.text(kGuestLiveTitle), findsNothing);
-      expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('mod-karti-yapay-zeka')), findsOneWidget);
+      expect(find.text('OYUNU BAŞLAT'), findsNothing);
     });
 
     testWidgets(
@@ -534,6 +607,29 @@ void main() {
       expect(find.byType(AuthModal), findsOneWidget);
       expect(find.textContaining('TAKMA İSİM', findRichText: true),
           findsOneWidget);
+    });
+
+    testWidgets(
+        'giriş TAMAMLANIRSA Arkadaş ekranına geçilir (ana sayfada kalınmaz)',
+        (tester) async {
+      await setPhoneViewSize(tester, const Size(420, 900));
+      final auth = AuthService.fake();
+      await pumpSetup(tester, services(auth: auth), anaSayfa: true);
+      await tester.tap(find.byKey(const ValueKey('mod-karti-arkadas')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+          of: find.byType(BottomSheet), matching: find.text('GİRİŞ YAP')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthModal), findsOneWidget);
+      auth.debugSetUser(fakeUser('me'));
+      await tester.pumpAndSettle();
+      if (find.byType(AuthModal).evaluate().isNotEmpty) {
+        Navigator.of(tester.element(find.byType(AuthModal))).pop();
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(kGuestLiveTitle), findsNothing);
+      expect(find.byKey(const ValueKey('setup-geri')), findsOneWidget,
+          reason: 'alt ekrana (Arkadaş) geçildi → logo "← Geri" düğmesi');
     });
 
     test('metinler web `GuestLiveSheet` ile BİREBİR', () {
@@ -746,8 +842,9 @@ void main() {
   });
 
   testWidgets(
-      'ARKADAŞINLA rozeti: bekleyen davet + sırası bende olan oyun toplamı, '
-      'girişte otomatik sekme açılışı', (tester) async {
+      'Arkadaş kartı rozeti: bekleyen davet + sırası bende olan oyun toplamı; '
+      'girişte ekran OTOMATİK AÇILMAZ (12 Aralık 2026: ana sayfa hep açılır)',
+      (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final gw = FakeOnlineGamesGateway()
       ..rows = [
@@ -762,32 +859,37 @@ void main() {
     await pumpSetup(
         tester,
         liveBadgeServices(
-            AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw)));
+            AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw)),
+        anaSayfa: true);
 
     expect(tester.widget<CountBadge>(find.byType(CountBadge)).count, 1);
-    // Bekleyen iş varken girişte "Arkadaşınla" kendiliğinden açılmalı (web
-    // `appliedLoginDefaultRef`).
-    expect(find.byType(LiveGamesTab), findsOneWidget);
+    expect(arkadaslaRozeti(), findsOneWidget);
+    // Eskiden bekleyen iş varken girişte "Arkadaşınla" kendiliğinden açılırdı
+    // (web `appliedLoginDefaultRef`); kullanıcı kararıyla KAPANDI.
+    expect(find.byType(LiveGamesTab), findsNothing);
+    expect(find.byKey(const ValueKey('mod-karti-yapay-zeka')), findsOneWidget);
   });
 
   testWidgets(
-      'ARKADAŞINLA rozeti: bekleyen iş YOKKEN rozet çıkmaz ve sekme otomatik '
-      'açılmaz (negatif eşi — kök CLAUDE.md dersi)', (tester) async {
+      'Arkadaş kartı rozeti: bekleyen iş YOKKEN rozet çıkmaz ve ana sayfa '
+      'açık kalır (negatif eşi — kök CLAUDE.md dersi)', (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final gw = FakeOnlineGamesGateway();
     await pumpSetup(
         tester,
         liveBadgeServices(
-            AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw)));
+            AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw)),
+        anaSayfa: true);
 
     expect(find.byType(CountBadge), findsNothing);
     expect(find.byType(LiveGamesTab), findsNothing);
-    expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+    expect(find.text('OYUNU BAŞLAT'), findsNothing);
+    expect(find.byKey(const ValueKey('mod-karti-arkadas')), findsOneWidget);
   });
 
   testWidgets(
-      'hesap değişiminde (çıkış) Arkadaşınla seçimi sıfırlanır; ikinci hesap '
-      'kendi bekleyen işi için ayrıca otomatik geçer (web 5 Ağustos dersi)',
+      'hesap değişiminde (çıkış) alt ekran ANA SAYFAYA döner; ikinci hesap '
+      'bekleyen işi olsa bile ana sayfada kalır (web 5 Ağustos dersi + 12 Aralık)',
       (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final gw = FakeOnlineGamesGateway()
@@ -801,17 +903,20 @@ void main() {
             myInviteId: 'i1'),
       ];
     final auth = AuthService.fake(user: fakeUser('a'));
-    await pumpSetup(tester, liveBadgeServices(auth, OnlineGamesRepo(gw)));
+    await pumpSetup(tester, liveBadgeServices(auth, OnlineGamesRepo(gw)),
+        anaSayfa: true);
+    expect(find.byType(LiveGamesTab), findsNothing);
+    await acArkadas(tester);
     expect(find.byType(LiveGamesTab), findsOneWidget);
 
-    // Çıkış: `_liveView` bomboş kalmasın diye sıfırlanmalı.
+    // Çıkış: bomboş bir alt ekranda kalmasın diye ana sayfaya sıfırlanmalı.
     auth.debugSetUser(null);
     await tester.pumpAndSettle();
     expect(find.byType(LiveGamesTab), findsNothing);
-    expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mod-karti-arkadas')), findsOneWidget);
 
-    // İkinci hesap (b) kendi bekleyen işiyle girer — `appliedLoginDefault`
-    // hesap başına sıfırlanmadıysa bu hesap hiç Canlı'ya geçirilmezdi.
+    // İkinci hesap (b): kendi bekleyen işi var ama ekran AÇILMAZ — yalnızca
+    // kart rozeti sayıyı gösterir.
     gw.rows = [
       gameRow(
           id: 'inv2',
@@ -823,7 +928,8 @@ void main() {
     ];
     auth.debugSetUser(fakeUser('b'));
     await tester.pumpAndSettle();
-    expect(find.byType(LiveGamesTab), findsOneWidget);
+    expect(find.byType(LiveGamesTab), findsNothing);
+    expect(arkadaslaRozeti(), findsOneWidget);
   });
 
   // 1 Ekim 2026: "Tanıtım" linki KALKTI. 5 Kasım 2026: "Nasıl oynanır?"
@@ -855,8 +961,8 @@ void main() {
   });
 
   testWidgets(
-      'sekme butonları web ile AYNI punto/satır/kutu — ölçülerek eşlendi '
-      '(Parça 37: OYUN TİPİ+OYUNCU SAYISI 14px/46px, alt sekmeler 11px/38.5px)',
+      'oyun kartları + seçim butonları web ile AYNI punto/kutu — ölçülerek '
+      'eşlendi (kart 14px başlık/56px; OYUNCU SAYISI 14px/44px)',
       (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     await tester.pumpWidget(MaterialApp(
@@ -865,16 +971,27 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // 12 Aralık 2026: "YAPAY ZEKA"/"ARKADAŞ" sekmeleri iki karta döndü (web
+    // `ModeCard`: `min-h-[56px]`, başlık `text-sm` 14px kalın, ipucu 10px mono).
+    final baslik = tester.widget<Text>(find.text(kModeCardLocalTitle));
+    expect(baslik.style!.fontSize, 14);
+    expect(baslik.style!.fontWeight, FontWeight.bold);
+    final ipucu = tester.widget<Text>(find.text(kModeCardLocalHint));
+    expect(ipucu.style!.fontSize, 10);
+    expect(
+        tester
+            .getSize(find.byKey(const ValueKey('mod-karti-yapay-zeka')))
+            .height,
+        greaterThanOrEqualTo(56 - 0.01));
+
     // Beklenen değerler web'in DERLENMİŞ CSS'i (dist/assets/index-*.css)
     // Chromium'da render edilip `getComputedStyle`/`getBoundingClientRect`
     // ile okunarak alındı — Tailwind sınıflarından zihnen türetilmedi
-    // (Parça 33'ün dersi).
-    final tipi = tester.widget<Text>(find.text('YAPAY ZEKA'));
-    expect(tipi.style!.fontSize, 14);
-    expect(tipi.style!.height, moreOrLessEquals(20 / 14, epsilon: 0.001));
-
+    // (Parça 33'ün dersi). Oyuncu sayısı butonları (`_ChoiceButton`) aynen:
+    await acYapayZeka(tester);
     final sayi = tester.widget<Text>(find.text('2 KİŞİ'));
     expect(sayi.style!.fontSize, 14);
+    expect(sayi.style!.height, moreOrLessEquals(20 / 14, epsilon: 0.001));
 
     // Kutu yüksekliği: 12+12 dolgu + 20 satır = 44. Web'de 46 ölçülüyor;
     // aradaki 2px, web'in `border`ının yer kaplaması. Flutter'da çerçeve
@@ -923,56 +1040,67 @@ void main() {
     expect(find.text('Gizlilik Politikası'), findsOneWidget);
   });
 
-  // Web `HamleAviButton` (3 Kasım 2026): düğme → ayırıcı kabın `gap-5`iyle
-  // (20 px), ayırıcı → "KİME KARŞI" ise 8 px (5 Kasım 2026, kullanıcı: "ekstra
-  // boşluğu kaldır"; web ayırıcıda `-mb-3`, 20 → 8, Chromium'da ölçüldü); hem
-  // misafirde hem girişlide EN ÜSTTE ve "YENİ" balonu hep görünür.
+  // Web `Setup.tsx` ana sayfa (12 Aralık 2026, ROADMAP #55): DÖRT kart, kabın
+  // `gap-5`iyle (20 px) alt alta — "Kelimeki oyna" ayırıcısı → Yapay Zeka →
+  // Arkadaş → "Ya da bir mini oyun dene" → Hamle Avı. Hem misafirde hem
+  // girişlide aynı; Hamle Avı YALNIZCA ana sayfada, "YENİ" balonu hep görünür.
   for (final girisli in [false, true]) {
     testWidgets(
-        'Hamle Avı girişi (${girisli ? "girişli" : "misafir"}): düğme → ayırıcı '
-        '→ "KİME KARŞI" 20 + 8 px aralıkla, YENİ balonu görünür', (tester) async {
+        'ana sayfa (${girisli ? "girişli" : "misafir"}): dört kart 20 px '
+        'aralıkla, Hamle Avı ayırıcının altında, YENİ balonu görünür',
+        (tester) async {
       await setPhoneViewSize(tester, const Size(420, 900));
       await pumpSetup(
           tester,
           services(
-              auth: girisli ? AuthService.fake(user: fakeUser('me')) : null));
-      final dugme =
+              auth: girisli ? AuthService.fake(user: fakeUser('me')) : null),
+          anaSayfa: true);
+      final baslik = tester.getRect(find.text(kDividerPlay));
+      final yz =
+          tester.getRect(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+      final arkadas =
+          tester.getRect(find.byKey(const ValueKey('mod-karti-arkadas')));
+      final mini = tester.getRect(find.text(kDividerMini));
+      final hamle =
           tester.getRect(find.byKey(const ValueKey('hamle-avi-buton')));
-      final ayirici = tester.getRect(find.text('YA DA BİR OYUN KUR'));
-      final oyunTipi = tester.getRect(find.text('KİME KARŞI'));
       expect(find.text('HAMLE AVI'), findsOneWidget);
       expect(find.text('3 dakikada en iyi hamleyi bul!'), findsOneWidget);
       expect(find.byKey(const ValueKey('hamle-avi-yeni')), findsOneWidget);
+      // Eski "KİME KARŞI" sekme başlığı ve "YA DA BİR OYUN KUR" ayırıcısı YOK.
+      expect(find.text('KİME KARŞI'), findsNothing);
+      expect(find.text('YA DA BİR OYUN KUR'), findsNothing);
       // 56 = dokunma hedefi tabanı. `- 0.01` payı: logo satırı #940'tan beri
-      // AKIŞKAN (kesirli) yükseklikte olduğundan düğmenin üst/alt koordinatları
-      // kesirli çıkıyor ve fark ~1e-14 oynuyor (ölçüldü: 55.99999999999999);
-      // düğme boyu değişmedi.
-      expect(dugme.height, greaterThanOrEqualTo(56 - 0.01));
-      expect(ayirici.top - dugme.bottom, closeTo(20, 2));
-      expect(oyunTipi.top - ayirici.bottom, closeTo(8, 2));
+      // AKIŞKAN (kesirli) yükseklikte olduğundan koordinatlar kesirli çıkıyor.
+      expect(yz.height, greaterThanOrEqualTo(56 - 0.01));
+      expect(arkadas.height, greaterThanOrEqualTo(56 - 0.01));
+      expect(hamle.height, greaterThanOrEqualTo(56 - 0.01));
+      expect(yz.top - baslik.bottom, closeTo(20, 2));
+      expect(arkadas.top - yz.bottom, closeTo(20, 2));
+      expect(mini.top - arkadas.bottom, closeTo(20, 2));
+      expect(hamle.top - mini.bottom, closeTo(20, 2));
     });
   }
 
-  // 6 Kasım 2026 (#940 + #924): logo satırı → İLK öğe (Hamle Avı girişi) arası
-  // web `py-6` = 24, girişli ve misafir aynı ("Nasıl oynanır?" satırı kalktı).
+  // 6 Kasım 2026 (#940 + #924): logo satırı → İLK öğe arası web `py-6` = 24,
+  // girişli ve misafir aynı. 12 Aralık 2026: ilk öğe artık "Kelimeki oyna"
+  // başlığı (eskiden Hamle Avı girişi).
   testWidgets(
-      'logo satırı → Hamle Avı girişi arası web py-6 = 24 (girişli ve misafir aynı)',
+      'logo satırı → ilk öğe arası web py-6 = 24 (girişli ve misafir aynı)',
       (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     for (final svc in [
       services(),
       services(auth: AuthService.fake(user: fakeUser('me'))),
     ]) {
-      await pumpSetup(tester, svc);
+      await pumpSetup(tester, svc, anaSayfa: true);
       expect(find.textContaining('Kelimeler kurarak'), findsNothing);
       expect(find.text('Nasıl oynanır?'), findsNothing);
 
       final satir = tester.getRect(find
           .ancestor(of: find.byType(LogoMark).first, matching: find.byType(Row))
           .first);
-      final hamleAvi =
-          tester.getRect(find.byKey(const ValueKey('hamle-avi-buton')));
-      expect(hamleAvi.top - satir.bottom, closeTo(24, 1.5));
+      final ilk = tester.getRect(find.text(kDividerPlay));
+      expect(ilk.top - satir.bottom, closeTo(24, 1.5));
     }
   });
 
@@ -1073,7 +1201,8 @@ void main() {
   // başına alt satıra düşüyordu. Artık BİLİNÇLİ iki satır; yazı ölçeğinden
   // bağımsız: hukuki iki bağlantı üstte, Paylaş · Yardım altta AYNI satırda.
   for (final olcek in [1.0, kMaxTextScale]) {
-    testWidgets('footer İKİ satır: Paylaş ile Yardım AYNI satırda (ölçek $olcek)',
+    testWidgets(
+        'footer İKİ satır: Paylaş ile Yardım AYNI satırda (ölçek $olcek)',
         (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = olcek;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -1145,7 +1274,8 @@ void main() {
         tester,
         liveBadgeServices(
             AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw),
-            onlineStatus: net));
+            onlineStatus: net),
+        anaSayfa: true);
     expect(tester.widget<CountBadge>(find.byType(CountBadge)).count, 1);
 
     // Sunucuda iş bitti ama HİÇBİR olay gelmedi (kanal kopuktu).
@@ -1210,9 +1340,14 @@ void main() {
         tester,
         liveBadgeServices(
             AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw),
-            friends: FriendsRepo(FakeFriendsGateway())));
+            friends: FriendsRepo(FakeFriendsGateway())),
+        anaSayfa: true);
     expect(tester.widget<CountBadge>(arkadaslaRozeti()).count, 1);
 
+    // Kart rozeti yalnızca ANA SAYFADA görünür; oyunun listesi Arkadaş
+    // ekranında (12 Aralık 2026) — oraya geçilir, dönüşte ana sayfaya çıkılıp
+    // rozet okunur.
+    await acArkadas(tester);
     // "Esiner açtı" satırı 6 Eylül 2026'da kalktı (yerine puan satırı);
     // kart artık anahtarıyla bulunuyor.
     await tester.tap(find.byKey(const ValueKey('game-g1')));
@@ -1233,6 +1368,7 @@ void main() {
     // dönüşün KENDİSİ, kullanıcının onu nasıl tetiklediği değil.
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
+    await anaSayfayaDon(tester);
     expect(arkadaslaRozeti(), findsNothing,
         reason: 'oyundan dönüş, listeninki gibi, rozet için de KESİN bir an');
   });
@@ -1262,10 +1398,12 @@ void main() {
         tester,
         liveBadgeServices(
             AuthService.fake(user: fakeUser('me')), OnlineGamesRepo(gw),
-            friends: FriendsRepo(FakeFriendsGateway())));
+            friends: FriendsRepo(FakeFriendsGateway())),
+        anaSayfa: true);
     // Bekleyen iş var → giriş varsayılanı Canlı sekmesini zaten açtı.
-    expect(find.text('KABUL ET'), findsOneWidget);
     expect(tester.widget<CountBadge>(arkadaslaRozeti()).count, 1);
+    await acArkadas(tester);
+    expect(find.text('KABUL ET'), findsOneWidget);
 
     // (1) Kabul: sunucuda oyun başladı, sıra RAKİPTE (koltuk 0 = Esiner).
     // Sahte uç hiçbir Realtime olayı yayınlamıyor — kanal kopuk gibi.
@@ -1279,6 +1417,7 @@ void main() {
     await tester.tap(find.text('KABUL ET'));
     await tester.pumpAndSettle();
     expect(gw.responded, [('i1', true)]);
+    await anaSayfayaDon(tester);
     expect(arkadaslaRozeti(), findsNothing,
         reason: 'kabulden sonra liste tazelendi — rozet listeyle ÇELİŞEMEZ');
 
@@ -1286,15 +1425,13 @@ void main() {
     // geldi ama olayı kaçtı; kullanıcı öteki sekmeye gidip geri geliyor.
     gw.rows = [davet()];
     gw.turnRows = [];
-    await tester.tap(find.text('YAPAY ZEKA'));
-    await tester.pumpAndSettle();
     expect(arkadaslaRozeti(), findsNothing,
         reason: 'olay gelmeden rozet zaten tazelenmiş — test bir şey '
             'kanıtlamıyor demektir');
-    await tester.tap(find.text('ARKADAŞ'));
-    await tester.pumpAndSettle();
+    await acArkadas(tester);
+    await anaSayfayaDon(tester);
     expect(tester.widget<CountBadge>(arkadaslaRozeti()).count, 1,
-        reason: 'sekmeye dönüş listeyi yeniden yükler, rozet onunla gelir');
+        reason: 'ekrana dönüş listeyi yeniden yükler, rozet onunla gelir');
   });
 
   // ─────────────────────────────────────────────────────────────────────
@@ -1352,6 +1489,14 @@ void main() {
         ),
       ));
       await tester.pumpAndSettle();
+      // İkinci çağrıda widget ağacı YERİNDE güncellenir, Setup state'i (zaten
+      // Yapay Zeka ekranında) korunur — kart yalnızca ana sayfadaysa aranır.
+      if (find
+          .byKey(const ValueKey('mod-karti-yapay-zeka'))
+          .evaluate()
+          .isNotEmpty) {
+        await acYapayZeka(tester);
+      }
       for (var i = 0;
           i < 50 && tester.any(find.text('KAYITLAR KONTROL EDİLİYOR…'));
           i++) {

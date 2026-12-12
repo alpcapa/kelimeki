@@ -337,6 +337,25 @@ Bu bölüm anahtarsız da koşulabilir; sunucuyla ilgisi yok.
       native build (TestFlight/Appetize) bu ağ bağımlılığını hiç
       taşımaz, kesin doğrulama orada yapılmalı.
 
+## 1.8 Setup ana sayfası — dört kart (Parça 268, 12 Aralık 2026, 1.1.9)
+
+- [ ] **Ana sayfa HEP açılır** (girişliyken de; eskisi gibi Arkadaş
+      sekmesine atlamaz). Sırayla: logo · "KELİMEKİ OYNA" çizgili başlık ·
+      YAPAY ZEKAYA KARŞI OYNA · ARKADAŞINA KARŞI OYNA (ikisinde altı çizgili
+      k ikonu, yeşil ▶) · "YA DA BİR MİNİ OYUN DENE" · Hamle Avı.
+- [ ] Yapay Zeka kartı → form/devam eden oyunlar ekranı, başlık ortalı ve
+      çizgili, logonun altında "← Geri"; Geri ana sayfaya döner. Alt akışlar
+      (OYUNU BAŞLAT, devam eden oyun, "Neden Ücretsiz Üye Olmalıyım?")
+      eskisi gibi.
+- [ ] Rozetler: devam eden YZ oyunu sayısı YZ kartında, bekleyen
+      davet/sıra/bitmiş-görülmemiş Arkadaş kartında (kartın sağ üst köşesi).
+- [ ] **Misafir** Arkadaş kartı → alt pencere, düğme **"Şimdi değil"** (ana
+      sayfada bırakır); GİRİŞ YAP/ÜYE OL → giriş bitince Arkadaş ekranı açılır.
+- [ ] Footer: üstünde boşluk, Paylaş · Yardım web ile aynı görünüm.
+- [ ] YZ seviye hitapları: Kolay "Karşımda o kadar zor bir rakip…", Normal
+      "Ortalama bir oyuncuyum…", Zor "İyi oyuncuyum, genelde kazanırım…".
+- [ ] Küçük ekran (375 pt) + büyük yazı: kartlar sarmıyor/taşmıyor.
+
 ## 1.9 Tanıtım — ilk oyun ("Oynayarak öğren", Onboarding Faz 4, 7 Eylül 2026)
 
 Web'in `TESTING.md` §13.5'inin port eşi. Senaryo (koordinat/kelime/puan)

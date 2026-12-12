@@ -38,8 +38,6 @@ import '../../bootstrap.dart';
 import '../../config/env.dart';
 import '../../data/cloud_save_repo.dart';
 import '../../data/games_api.dart';
-import '../../data/online_games_api.dart'
-    show InitialMainView, PendingLiveGameCounts, decideInitialMainView;
 import '../../data/friend_invite_inbox.dart' show inviteTokensFromEvents;
 import '../../storage/pending_event_store.dart' show friendInviteTokenKind;
 import '../../data/error_reporter.dart';
@@ -57,24 +55,24 @@ import '../../storage/hamle_avi_store.dart';
 import '../../game/local_game_repo.dart';
 import '../../game/game_session_host.dart';
 import '../../storage/local_save_store.dart' show abandonTimeout;
-import '../../util/away_return.dart';
 import '../../util/share_board.dart';
 import '../game/count_badge.dart';
 import '../game/game_screen.dart';
 import '../game/help_modal.dart';
 import '../game/fluid.dart';
-import '../game/logo_mark.dart';
 import '../game/neo_button.dart';
 import '../game/player_avatar_row.dart';
 import '../../util/game_list_order.dart';
 import '../devam_eden_govde.dart';
 import '../ai_level_badge.dart';
 import '../../util/ai_level.dart';
+import '../live/guest_live_sheet.dart';
 import '../live/live_games_tab.dart';
 import '../../util/live_game_request.dart';
 import '../rank/league_rewards_host.dart';
 import '../auth/account_button.dart';
 import 'membership_perks_box.dart';
+import 'setup_mode_cards.dart';
 import 'recent_games_section.dart';
 import '../tap_target.dart';
 import '../tokens.dart';
@@ -131,6 +129,13 @@ class SetupScreen extends StatefulWidget {
 /// iki sekme.
 enum _LocalSubTab { active, recent }
 
+/// Web `mainView` ('home' | 'local' | 'live') — Setup'ın HANGİ EKRANI (12
+/// Aralık 2026 ana sayfa yeniden tasarımı, ROADMAP #55): `home` = dört kartlı
+/// ana sayfa (HER açılışta; giriş varsayılanı KAPALI), `local` = "Yapay Zekaya
+/// Karşı Oyna", `live` = "Arkadaşına Karşı Oyna". Eskiden `bool _liveView`
+/// (iki üst sekme) idi.
+enum _MainView { home, local, live }
+
 class _SetupScreenState extends State<SetupScreen>
     with WidgetsBindingObserver, RouteAware {
   int _count = 2;
@@ -152,14 +157,14 @@ class _SetupScreenState extends State<SetupScreen>
   /// sorusunu build içinde (senkron) cevaplayabilmek için.
   FlagsStore? _flags;
 
-  /// Web `mainView` ('local' | 'live') — KİME KARŞI sekmeleri. Canlı sekme
+  /// Web `mainView` — hangi ekran (bkz. [_MainView]). Ekran değişimi
   /// yalnızca görünümü değiştirir; YZ tarafının state'i (kayıtlar/form)
   /// mount'ta kaldığından geçişte kaybolmaz.
-  bool _liveView = false;
+  _MainView _mainView = _MainView.home;
 
   /// Web: sekme değişiminde (Arkadaşınla ↔ Yapay Zeka ile) her zaman
   /// "Devam Edenler"e döner (`useEffect(() => setLocalSubTab('active'),
-  /// [mainView])`) — `_liveView`'i değiştiren HER yer bunu da sıfırlamalı.
+  /// [mainView])`) — `_mainView`'i değiştiren HER yer bunu da sıfırlamalı.
   _LocalSubTab _localSubTab = _LocalSubTab.active;
 
   /// "Arkadaşınla (N)" rozeti — bekleyen davet + sırası çağıranda olan
@@ -179,11 +184,6 @@ class _SetupScreenState extends State<SetupScreen>
   /// `Setup.tsx` → `finishedUnseen`.
   List<String> _finishedUnseen = const [];
 
-  /// Giriş varsayılanı kararının HAM girdisi (rozetten ayrı): karar bir de
-  /// `_cloudSaves`in bilinmesini bekliyor, ama rozet ilk sayı gelir gelmez
-  /// güncellenmeli. `_lastUserId` değişince sıfırlanır.
-  PendingLiveGameCounts? _liveCounts;
-
   /// "Yapay Zeka ile (N)" rozeti — web `Setup.tsx`'teki `localSaveCount` ile
   /// BİREBİR aynı formül: girişli kullanıcıda devam eden bulut kaydı sayısı,
   /// misafirde tek slot olduğundan 0 ya da 1. Bu, "Devam Edenler" alt
@@ -201,13 +201,12 @@ class _SetupScreenState extends State<SetupScreen>
   Timer? _cloudSyncDebounce;
   void Function()? _unsubscribeLiveBadge;
 
-  /// Girişte "Arkadaşınla"ya otomatik geçiş — yalnızca hesap başına BİR
-  /// KEZ (web `appliedLoginDefaultRef`); `_lastUserId` değişince sıfırlanır.
-  bool _appliedLoginDefault = false;
-
-  /// Öne dönüşte "bu bir yeniden giriş mi?" sorusunu yanıtlar (web
-  /// `awayTrackerRef`).
-  final AwayTracker _awayTracker = AwayTracker();
+  // ⚠ Girişte "bekleyen iş varsa Arkadaşınla'yı otomatik aç" kuralı KALDIRILDI
+  // (web 12 Aralık 2026, kullanıcı: "otomatik açılış kapansın, ana sayfa hep
+  // açılsın"; ROADMAP #55). `decideInitialMainView` (`online_games_api.dart`)
+  // DURUYOR — `initial_main_view_parity_test` web golden'ına karşı kilitli
+  // (fonksiyon web'de de duruyor, yalnızca çağrılmıyor); uzun aradan dönüşte
+  // kararı yeniden silahlayan `AwayTracker` bağlantısı da buradan sökülü.
 
   /// Web `lastAuthUserIdRef` (`useRef<string|null>(null)`) — React'te bu
   /// ref'in effect'i mount'tan HEMEN sonra bir kez kendiliğinden çalışıp
@@ -280,7 +279,7 @@ class _SetupScreenState extends State<SetupScreen>
       Navigator.of(context).popUntil((r) => r == route);
     }
     setState(() {
-      _liveView = true;
+      _mainView = _MainView.live;
       _localSubTab = _LocalSubTab.active;
     });
   }
@@ -387,23 +386,7 @@ class _SetupScreenState extends State<SetupScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) {
-      _awayTracker.markAway();
-      return;
-    }
-    // Uzun bir aradan sonra dönüş = ekrana yeniden giriş: varsayılan sekme
-    // kararı yeniden silahlanır (bkz. `util/away_return.dart`). Tek başına
-    // sekmeyi DEĞİŞTİRMEZ — `_refreshLiveBadge` hâlâ yalnızca bekleyen bir
-    // iş varsa Canlı'ya geçiriyor, yani boş dönüşte kullanıcı yerinde kalır.
-    // Üstte bir oyun ekranı varsa bu dönüş Setup'a bir GİRİŞ değil: sekmeyi
-    // kullanıcının arkasında sessizce değiştirmemek için karar atlanır (yine
-    // de tüketilir — bir sonraki dönüş kendi süresini ölçsün). Webde bunun
-    // karşılığı yapısal: orada Setup oyun sırasında zaten unmount oluyor,
-    // yani ref'ler her dönüşte kendiliğinden tazeleniyor.
-    final setupVisible = ModalRoute.of(context)?.isCurrent ?? true;
-    if (_awayTracker.takeLongAway() && setupVisible) {
-      _appliedLoginDefault = false;
-    }
+    if (state != AppLifecycleState.resumed) return;
     _scheduleLiveBadgeRefresh();
     // Bulut senkronu da öne dönüşte tazelenmeli — web'in `refreshCloudSaves`
     // için kurduğu visibilitychange/focus/online dinleyicilerinin karşılığı
@@ -461,11 +444,9 @@ class _SetupScreenState extends State<SetupScreen>
         Timer(const Duration(milliseconds: 300), () => unawaited(_syncCloud()));
   }
 
-  /// Web `fetchPendingLiveGameCounts` + rozet/varsayılan-sekme birleşimi
-  /// (`Setup.tsx`'teki aynı effect). `_appliedLoginDefault` yalnızca bu
-  /// hesap için İLK başarılı sonuçta bir kez tetiklenir — sonraki her
-  /// tazeleme (Realtime/foreground) kullanıcıyı elle seçtiği sekmeden
-  /// zorla çekmez.
+  /// Web `fetchPendingLiveGameCounts` + rozet birleşimi (`Setup.tsx`'teki
+  /// aynı effect). Sayılar yalnızca ana sayfadaki iki kartın rozetini besler;
+  /// kullanıcıyı hiçbir ekrana ZORLA çekmez (giriş varsayılanı kapalı).
   Future<void> _refreshLiveBadge() async {
     final repo = widget.services.onlineGames;
     final user = widget.services.auth.user;
@@ -477,36 +458,14 @@ class _SetupScreenState extends State<SetupScreen>
     }
     final counts = await repo.pendingCounts();
     if (!mounted || widget.services.auth.user?.id != user.id) return;
-    // `null` = sayılar bilinmiyor (ağ): son bilinen rozet KORUNUR ve tek
-    // seferlik giriş kararı TÜKETİLMEZ — bir sonraki başarılı tazeleme
-    // (foreground/Realtime) hâlâ uygulayabilsin (21 Ağustos 2026).
+    // `null` = sayılar bilinmiyor (ağ): son bilinen rozet KORUNUR.
     if (counts == null) return;
     setState(() {
-      _liveCounts = counts;
       _liveActionCount = counts.inviteCount + counts.myTurnCount;
       // ⚠ `null` = bilinmiyor → son bilineni KORU (yukarıdaki iki sayının
       // aynı doktrini). Boş liste yazmak rozeti sessizce kaybettirirdi.
       final unseen = counts.finishedUnseenIds;
       if (unseen != null) _finishedUnseen = unseen;
-    });
-    _applyInitialTab();
-  }
-
-  /// Tek seferlik giriş varsayılanı. İKİ yerden çağrılıyor — sayılar
-  /// geldiğinde ve `_cloudSaves` geldiğinde — çünkü hangisinin önce
-  /// döneceği belli değil ve karar İKİSİNİ birden gerektiriyor. Sonradan
-  /// gelen taraf kararı tetiklemezse, ilk turda ertelenen karar bir daha
-  /// hiç uygulanmazdı (yalnızca foreground/Realtime tazelemesini
-  /// bekleyerek).
-  void _applyInitialTab() {
-    if (_appliedLoginDefault || !mounted) return;
-    final hedef = decideInitialMainView(_liveCounts, _cloudSaves);
-    if (hedef == null) return; // veri eksik — karar TÜKETİLMEZ
-    _appliedLoginDefault = true;
-    if (hedef != InitialMainView.live) return;
-    setState(() {
-      _liveView = true;
-      _localSubTab = _LocalSubTab.active;
     });
   }
 
@@ -685,14 +644,14 @@ class _SetupScreenState extends State<SetupScreen>
   }
 
   /// Faz 3 — bildirim yönlendirmesinin sekme dalı. Sayaç her arttığında
-  /// Arkadaşınla'ya geç; alt sekme kuralı (`_liveView` değişen her yer
+  /// Arkadaşınla'ya geç; alt sekme kuralı (`_mainView` değişen her yer
   /// `_localSubTab`ı sıfırlar) burada da geçerli. "Oyun Davetleri" alt
   /// sekmesini AYRICA seçmek gerekmiyor: bekleyen davet varken LiveGamesTab
   /// zaten o alt sekmeyle açılıyor (kendi varsayılan-kova kuralı, testli).
   void _onLiveTabRequest() {
     if (!mounted) return;
     setState(() {
-      _liveView = true;
+      _mainView = _MainView.live;
       _localSubTab = _LocalSubTab.active;
     });
   }
@@ -701,15 +660,14 @@ class _SetupScreenState extends State<SetupScreen>
     final id = widget.services.auth.user?.id;
 
     // Web `lastAuthUserIdRef`: yalnızca GİRİŞLİDEN başka bir şeye (çıkış/
-    // hesap değişimi) geçişte `_liveView`'i sıfırlar — `prev == null` iken
-    // (misafirken login olan kullanıcı) BİLEREK dokunmaz, o kişi zaten
-    // "Arkadaşınla"yı görmek istediğinden orada bırakılır.
+    // hesap değişimi) geçişte `_mainView`'ı ANA SAYFAYA sıfırlar — `prev ==
+    // null` iken (misafirken login olan kullanıcı) BİLEREK dokunmaz.
     final prevAuthId = _lastAuthUserIdForLiveViewReset;
     _lastAuthUserIdForLiveViewReset = id;
-    if (prevAuthId != null && prevAuthId != id && _liveView) {
+    if (prevAuthId != null && prevAuthId != id && _mainView != _MainView.home) {
       if (mounted) {
         setState(() {
-          _liveView = false;
+          _mainView = _MainView.home;
           _localSubTab = _LocalSubTab.active;
         });
       }
@@ -719,11 +677,9 @@ class _SetupScreenState extends State<SetupScreen>
       // Çıkış ya da hesap değişimi: önceki hesabın listesi/form durumu
       // yeni hesaba sızmasın (web mainView/cloudSaves sıfırlama dersleri).
       _lastUserId = id;
-      _appliedLoginDefault = false;
       if (mounted) {
         setState(() {
           _cloudSaves = null;
-          _liveCounts = null;
           _creatingLocal = false;
           _liveActionCount = 0;
           _finishedUnseen = const [];
@@ -854,9 +810,6 @@ class _SetupScreenState extends State<SetupScreen>
       _cloudSaves = list?.saves ?? (offline ? const <CloudSave>[] : null);
       _diagPendingMirrors = pending;
     });
-    // YZ listesi artık biliniyor — sayılar önce geldiyse ertelenen karar
-    // burada uygulanır.
-    _applyInitialTab();
   }
 
   /// Normal biten oyunun `games` kaydı + anonim bitiş telemetrisi
@@ -1118,6 +1071,29 @@ class _SetupScreenState extends State<SetupScreen>
   /// Hamle Avı'nı kendi rotasında açar (web `App.tsx` `hamleAviOpen`).
   /// Tanıtımla aynı yalıtım: kayıt/k-lig/istatistik ÇALIŞMAZ. Depo
   /// açılamazsa (testler, Supabase'siz özel durumlar) ekran açılmaz.
+  /// "Arkadaşına Karşı Oyna" kartı (web `onOpenLive`). Misafir (auth
+  /// yapılandırılmış) için ekran DEĞİŞMEZ: ana sayfanın üstünde giriş
+  /// penceresi açılır; "Şimdi değil" ana sayfada bırakır, giriş tamamlanırsa
+  /// Arkadaş ekranına geçilir (misafirken Canlı'yı seçip giriş yapan kişi onu
+  /// görmek ister). Girişli kullanıcı doğrudan ekrana geçer.
+  Future<void> _openLiveCard() async {
+    final auth = widget.services.auth;
+    if (auth.user != null || !auth.configured) {
+      setState(() {
+        _mainView = _MainView.live;
+        _localSubTab = _LocalSubTab.active;
+      });
+      return;
+    }
+    await showGuestLiveSheet(context,
+        auth: auth, feedback: widget.services.feedback, onSwitchToAi: () {});
+    if (!mounted || auth.user == null) return;
+    setState(() {
+      _mainView = _MainView.live;
+      _localSubTab = _LocalSubTab.active;
+    });
+  }
+
   Future<void> _openHamleAvi() async {
     final storage = widget.services.storage;
     if (storage == null) return;
@@ -1346,13 +1322,19 @@ class _SetupScreenState extends State<SetupScreen>
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            LogoMark(
+                            // 12 Aralık 2026 (web `SetupLogo`): alt ekranlarda logo
+                            // bir düğme olur ve altında "← Geri" yazar.
+                            SetupLogo(
                                 height: fluidSize(
                                     MediaQuery.sizeOf(context).width,
                                     33.6,
                                     -6.4,
                                     10.67,
-                                    43.2)),
+                                    43.2),
+                                onBack: _mainView == _MainView.home
+                                    ? null
+                                    : () => setState(
+                                        () => _mainView = _MainView.home)),
                             if (auth.configured)
                               AccountButton(
                                   feedback: widget.services.feedback,
@@ -1366,113 +1348,97 @@ class _SetupScreenState extends State<SetupScreen>
                         // Web: Setup kabının `py-6`sı (24) — logo satırı ile ilk
                         // öğe arası (artık görünmez `<h1>` akışa girmiyor).
                         const SizedBox(height: 24),
-                        // Hamle Avı HER görünümde en üstte (web `Setup.tsx`,
-                        // kullanıcı 3 Kasım 2026) — bkz. `_HamleAviButonu`.
-                        _HamleAviButonu(onOpen: _openHamleAvi),
-                        // 8, 20 DEĞİL (5 Kasım 2026, kullanıcı: "ekstra boşluğu
-                        // kaldır"): "Ya da bir oyun kur" ayırıcısı altındaki
-                        // "KİME KARŞI" başlığının önsözü gibi okunduğundan ona
-                        // yapışık durur. Web ikizi `HamleAviButton.tsx`in `-mb-3`ü
-                        // (20 → 8, ölçüldü).
-                        const SizedBox(height: 8),
-                        const _SectionLabel('KİME KARŞI'),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _ChoiceButton(
-                                label: 'YAPAY ZEKA',
-                                selected: !_liveView,
-                                badge: _localSaveCount,
-                                onTap: () => setState(() {
-                                  _liveView = false;
-                                  _localSubTab = _LocalSubTab.active;
-                                }),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _ChoiceButton(
-                                label: 'ARKADAŞ',
-                                selected: _liveView,
-                                // 3 Eylül 2026: bekleyen iş (davet + sırası
-                                // sende) YANINDA bitişini görmediğin oyunlar
-                                // da sayılıyor — "Son Oynananlar" bir ALT
-                                // sekme olduğundan, üst sekmede görünmezse
-                                // kullanıcı "Yapay Zeka ile" tarafında
-                                // açılıp haberi hiç görmeyebilirdi
-                                // (kullanıcı kararı).
-                                badge:
-                                    _liveActionCount + _finishedUnseen.length,
-                                onTap: () => setState(() {
-                                  _liveView = true;
-                                  _localSubTab = _LocalSubTab.active;
-                                }),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        if (_liveView)
-                          // Dönüşte rozet tazelemesi ARTIK BURADAN GEÇMİYOR:
-                          // `didPopNext` (kRouteObserver) hangi kapıdan
-                          // dönülürse dönülsün yakalıyor — gerekçe
-                          // `ui/route_observer.dart`.
-                          LiveGamesTab(
-                            services: widget.services,
-                            newlyFinishedIds: _finishedUnseen,
-                            onFinishesSeen: () {
-                              if (mounted) {
-                                setState(() => _finishedUnseen = const []);
-                              }
-                            },
-                            // Liste taze veriyle yüklendi → rozetin "bekleyen
-                            // iş" yarısı ONUNLA hizalanır (gerekçe:
-                            // `LiveGamesTab.onActionCount`).
-                            onActionCount: (n) {
-                              if (mounted && _liveActionCount != n) {
-                                setState(() => _liveActionCount = n);
-                              }
-                            },
-                            // Girişsiz pencerenin "Yapay Zekayla devam et"i /
-                            // kapatılması → Kime karşı: Yapay Zeka (karar 9).
-                            onSwitchToAi: () {
-                              if (mounted) {
-                                setState(() {
-                                  _liveView = false;
-                                  _localSubTab = _LocalSubTab.active;
-                                });
-                              }
-                            },
-                          )
-                        else
-                          FutureBuilder<SetWordSource>(
-                            future: widget.services.dictionary,
-                            builder: (context, snap) {
-                              if (snap.hasError) {
-                                return Text('Sözlük yüklenemedi: ${snap.error}',
-                                    style: const TextStyle(color: kRed));
-                              }
-                              final words = snap.data;
-                              final durum = _formDurumu();
-                              // Girişli kullanıcı: liste varsayılan görünüm, form
-                              // yalnızca "+ Yeni" ile açılır (web creatingLocal).
-                              if (auth.user != null &&
-                                  widget.services.cloudSaves != null) {
+                        if (_mainView == _MainView.home) ...[
+                          // ANA SAYFA (web `Setup.tsx`, 12 Aralık 2026): yalnızca
+                          // dört kart. Asıl oyunlar üstte, mini oyunlar "Ya da bir
+                          // mini oyun dene" ayırıcısının altında. Rozet zinciri
+                          // aynen: Yapay Zeka = devam eden oyun sayısı; Arkadaş =
+                          // sırası sende + davet + bitişini görmediğin oyun.
+                          ...setupModeCards(
+                            onOpenLocal: () =>
+                                setState(() => _mainView = _MainView.local),
+                            onOpenLive: _openLiveCard,
+                            localBadge: _localSaveCount,
+                            liveBadge:
+                                _liveActionCount + _finishedUnseen.length,
+                          ),
+                          const SizedBox(height: 20),
+                          _HamleAviButonu(onOpen: _openHamleAvi),
+                        ] else ...[
+                          SetupSubScreenTitle(
+                              label: _mainView == _MainView.live
+                                  ? kModeCardLiveTitle
+                                  : kModeCardLocalTitle),
+                          const SizedBox(height: 20),
+                          if (_mainView == _MainView.live)
+                            // Dönüşte rozet tazelemesi ARTIK BURADAN GEÇMİYOR:
+                            // `didPopNext` (kRouteObserver) hangi kapıdan
+                            // dönülürse dönülsün yakalıyor — gerekçe
+                            // `ui/route_observer.dart`.
+                            LiveGamesTab(
+                              services: widget.services,
+                              newlyFinishedIds: _finishedUnseen,
+                              onFinishesSeen: () {
+                                if (mounted) {
+                                  setState(() => _finishedUnseen = const []);
+                                }
+                              },
+                              // Liste taze veriyle yüklendi → rozetin "bekleyen
+                              // iş" yarısı ONUNLA hizalanır (gerekçe:
+                              // `LiveGamesTab.onActionCount`).
+                              onActionCount: (n) {
+                                if (mounted && _liveActionCount != n) {
+                                  setState(() => _liveActionCount = n);
+                                }
+                              },
+                              // Girişsiz pencerenin "Şimdi değil"i / kapatılması
+                              // (`?rastgele=1`/bildirim kapısıyla misafir bu
+                              // ekrana düştüyse) → ANA SAYFA (web `onSwitchToAi`).
+                              onSwitchToAi: () {
+                                if (mounted) {
+                                  setState(() {
+                                    _mainView = _MainView.home;
+                                    _localSubTab = _LocalSubTab.active;
+                                  });
+                                }
+                              },
+                            )
+                          else
+                            FutureBuilder<SetWordSource>(
+                              future: widget.services.dictionary,
+                              builder: (context, snap) {
+                                if (snap.hasError) {
+                                  return Text(
+                                      'Sözlük yüklenemedi: ${snap.error}',
+                                      style: const TextStyle(color: kRed));
+                                }
+                                final words = snap.data;
+                                final durum = _formDurumu();
+                                // Girişli kullanıcı: liste varsayılan görünüm, form
+                                // yalnızca "+ Yeni" ile açılır (web creatingLocal).
+                                if (auth.user != null &&
+                                    widget.services.cloudSaves != null) {
+                                  return durum.form
+                                      ? _buildNewGameForm(words)
+                                      : _buildCloudListView(words);
+                                }
+                                if (!_saveChecked) {
+                                  return const _SectionLabel(
+                                      'KAYITLAR KONTROL EDİLİYOR…');
+                                }
                                 return durum.form
                                     ? _buildNewGameForm(words)
-                                    : _buildCloudListView(words);
-                              }
-                              if (!_saveChecked) {
-                                return const _SectionLabel(
-                                    'KAYITLAR KONTROL EDİLİYOR…');
-                              }
-                              return durum.form
-                                  ? _buildNewGameForm(words)
-                                  : _buildSavedGameView(words);
-                            },
-                          ),
-                        const SizedBox(height: 20),
+                                    : _buildSavedGameView(words);
+                              },
+                            ),
+                        ],
+                        // 32 = 20 (akış) + 12 (footer `mt-3`; web 12 Aralık 2026,
+                        // kullanıcı: önce "bir satır" → `mt-5`, sonra "yarım satır
+                        // kısalt" → `mt-3`). "Paylaş · Yardım" satırının web'deki
+                        // `-mt-4`ü BİLEREK taşınmadı: portta iki satır arası zaten
+                        // 0 (web `gap-3` = 12 → -4), yani port o boşluğu hiç
+                        // taşımamıştı.
+                        const SizedBox(height: 32),
                         // Web Setup'ın en altındaki hukuki link satırı
                         // (`text-[10px] font-mono text-muted gap-2`). Port bunu
                         // hiç taşımamıştı — modaller vardı ama Setup'tan
@@ -1960,7 +1926,7 @@ class _SetupScreenState extends State<SetupScreen>
   /// "VAZGEÇ" butonu var mı? Gövde hangi görünümün çizileceğini buradan
   /// okur, form da VAZGEÇ'i buradan alır — tek kaynak.
   ({bool form, bool cancel}) _formDurumu() {
-    if (_liveView) return (form: false, cancel: false);
+    if (_mainView != _MainView.local) return (form: false, cancel: false);
     final auth = widget.services.auth;
     // Girişli kullanıcı: liste varsayılan, form yalnızca "+ Yeni" ile açılır
     // (web `creatingLocal`) — o yüzden VAZGEÇ yalnızca bu dalda var.
@@ -2114,8 +2080,8 @@ class _SetupScreenState extends State<SetupScreen>
 /// Setup'taki "Hamle Avı" girişi — web `HamleAviButton.tsx` ikizi (3 Kasım
 /// 2026). Kendi geniş satırı: Zorluk seçicisinin yanında dururken Kolay/
 /// Normal/Zor'a bağlıymış gibi okunuyordu (Hamle Avı'nda rakip yok). "YENİ"
-/// balonu HEP görünür (kullanıcı, 3 Kasım 2026: "Şimdi hep kalsın"). Altındaki
-/// "Ya da bir oyun kur" ayırıcısı oyun kurma bölümünden ayırır.
+/// balonu HEP görünür (kullanıcı, 3 Kasım 2026: "Şimdi hep kalsın").
+/// (12 Aralık 2026: "Ya da bir mini oyun dene" ayırıcısı artık `setup_mode_cards.dart`ta.)
 class _HamleAviButonu extends StatelessWidget {
   final VoidCallback onOpen;
   const _HamleAviButonu({required this.onOpen});
@@ -2204,19 +2170,6 @@ class _HamleAviButonu extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
-        const Row(
-          children: [
-            Expanded(child: Divider(height: 1, color: kBorder)),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text('YA DA BİR OYUN KUR',
-                  style: TextStyle(
-                      fontFamily: 'SpaceMono', fontSize: 10, color: kMuted)),
-            ),
-            Expanded(child: Divider(height: 1, color: kBorder)),
-          ],
-        ),
       ],
     );
   }
@@ -2247,12 +2200,10 @@ class _SectionLabel extends StatelessWidget {
 class _ChoiceButton extends StatelessWidget {
   final String label;
   final bool selected;
-  final int badge;
   final VoidCallback onTap;
   const _ChoiceButton({
     required this.label,
     required this.selected,
-    this.badge = 0,
     required this.onTap,
   });
 
@@ -2270,17 +2221,7 @@ class _ChoiceButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
       onPressed: onTap,
     );
-    if (badge <= 0) return button;
-    // Stack TÜM tıklanabilir kutuyu sarmalı (yalnızca metni değil) — web
-    // `relative`/`absolute -top-1 -right-1` referansı buton, `LiveGamesTab`/
-    // `FriendsModal`'daki aynı düzeltmenin dersi (bkz. mobile/CLAUDE.md).
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        button,
-        Positioned(top: -4, right: -4, child: CountBadge(count: badge)),
-      ],
-    );
+    return button;
   }
 }
 

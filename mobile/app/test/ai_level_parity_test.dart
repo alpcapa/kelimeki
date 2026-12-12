@@ -73,11 +73,10 @@ void main() {
   test(
       'aiLevelDescription: altı bileşim tam metin (web smoke testi aynı '
       'metinleri Setup\'ta okuyor; sayılar leaguePoints tablosundan)', () {
-    const kolay = 'Çok iyi değilim, daha yeni yeni alışıyorum, karşımda o '
-        'kadar zor bir rakip istemiyorum diyorsanız doğru yerdesiniz.';
-    const normal = 'Orta-iyi seviye bir oyuncuyum, sıradan oyunculardan biraz '
-        'daha iyiyim diyorsanız burası size göre.';
-    const zor = 'Çok iyi oyuncuyum, genelde %80+ kazanırım diyorsanız bunu '
+    const kolay = 'Karşımda o kadar zor bir rakip istemiyorum diyorsanız '
+        'doğru yerdesiniz.';
+    const normal = 'Ortalama bir oyuncuyum diyorsanız burası size göre.';
+    const zor = 'İyi oyuncuyum, genelde kazanırım diyorsanız bunu '
         'denemelisiniz.';
     expect(
         aiLevelDescription(AiLevel.kolay, 2, signedIn: true),

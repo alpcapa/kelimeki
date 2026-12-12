@@ -12,6 +12,7 @@
 // KOŞMA ANINDA üretiliyor.
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show ValueKey;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -61,9 +62,10 @@ void main() {
   testWidgets('03 — kurulum ekranı, "Arkadaşınla" sekmesi', (tester) async {
     await tester.pumpWidget(kurulumEkrani('03-arkadasinla'));
     await settle(tester);
-    // Ekran "Yapay Zeka ile" sekmesiyle açılıyor; kare Canlı oyunu
-    // anlatacak, o yüzden sekme DEĞİŞTİRİLİYOR (gerçek dokunuşla).
-    await tester.tap(find.text('ARKADAŞ'));
+    // Ekran dört kartlı ana sayfayla açılıyor (12 Aralık 2026); kare Canlı
+    // oyunu anlatacak, o yüzden "Arkadaşına Karşı Oyna" kartına dokunuluyor
+    // (gerçek dokunuşla).
+    await tester.tap(find.byKey(const ValueKey('mod-karti-arkadas')));
     await settle(tester);
 
     await kareCek(binding, tester, '03-arkadasinla');

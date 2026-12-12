@@ -144,6 +144,9 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
+    // 12 Aralık 2026: ana sayfa dört kart — form YZ kartının ekranında.
+    await tester.tap(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+    await tester.pumpAndSettle();
 
     // GİRİŞ butonu YOK (avatar var). 1 Ekim 2026'dan beri formda koltuk
     // listesi yok (ROADMAP #41 karar 2) — hesap sahibinin adı aşağıda,
@@ -230,6 +233,8 @@ void main() {
     ));
     await tester.pump();
     await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+    await tester.pumpAndSettle();
 
     // 1 Ekim 2026 (ROADMAP #41 karar 2): "Oyuncular" koltuk listesi kalktı,
     // yani 1. koltuğun "Yükleniyor…" gösterimi de yok. Korunan değişmez web

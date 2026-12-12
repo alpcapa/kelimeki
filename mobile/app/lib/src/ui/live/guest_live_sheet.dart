@@ -3,10 +3,11 @@
 // Eylül 2026, port 1 Ekim 2026).
 //
 // Misafir o noktada zaten bir şey SEÇMİŞ oluyor; cevap bir karar anı: Üye Ol
-// · Giriş Yap · Yapay Zekayla devam et. Kapatmak (zemine dokunmak, aşağı
-// sürüklemek, geri tuşu) "Yapay Zekayla devam et" ile AYNI — misafiri boş bir
-// sekmede bırakmıyoruz. Giriş penceresi vazgeçilerek kapanırsa bu pencere
-// geri gelir (web: `guestSheetOpen && !showAuthModal`).
+// · Giriş Yap · Şimdi değil. Kapatmak (zemine dokunmak, aşağı sürüklemek,
+// geri tuşu) "Şimdi değil" ile AYNI — misafiri boş bir ekranda bırakmıyoruz.
+// 12 Aralık 2026 (web, ROADMAP #55): düğme "Yapay Zekayla devam et"ten "Şimdi
+// değil"e döndü — artık Yapay Zeka'ya atmıyor, ana sayfada bırakıyor.
+// Giriş penceresi vazgeçilerek kapanırsa bu pencere geri gelir (web: `guestSheetOpen && !showAuthModal`).
 //
 // Metinler web'le BİREBİR (`guest_live_sheet_test.dart` web kaynağını okur).
 import 'package:flutter/material.dart';
@@ -23,12 +24,13 @@ const String kGuestLiveBody =
     'giriş yapın. Üyelik ücretsiz.';
 const String kGuestLiveSignup = 'Üye Ol';
 const String kGuestLiveLogin = 'Giriş Yap';
-const String kGuestLiveToAi = 'Yapay Zekayla devam et';
+const String kGuestLiveToAi = 'Şimdi değil';
 
 enum _Choice { signup, login }
 
-/// Pencereyi açar; misafir giriş yapana ya da Yapay Zeka'ya dönene kadar
-/// döngüde kalır. Yapay Zeka'ya dönüşte `onSwitchToAi` çağrılır.
+/// Pencereyi açar; misafir giriş yapana ya da "Şimdi değil"e basana kadar
+/// döngüde kalır. "Şimdi değil"de `onSwitchToAi` çağrılır (Setup'ta no-op:
+/// ana sayfada kalır; `LiveGamesTab`ta ana sayfaya döner).
 Future<void> showGuestLiveSheet(
   BuildContext context, {
   required AuthService auth,
@@ -144,7 +146,7 @@ class _GuestLiveSheet extends StatelessWidget {
                 child: const Center(
                   widthFactor: 1,
                   child: Text(
-                    'YAPAY ZEKAYLA DEVAM ET',
+                    'ŞİMDİ DEĞİL',
                     style: TextStyle(
                       fontFamily: 'SpaceMono',
                       fontSize: 11,

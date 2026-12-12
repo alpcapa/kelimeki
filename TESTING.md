@@ -1049,9 +1049,9 @@ gerekiyor).
       Girişli hesapla Yapay Zeka sekmesi → listenin üstündeki "Yeni Oyun Başlat" (29 Eylül 2026'ya kadar "Yeni Oyun Kur") (27 Eylül 2026'ya kadar "+ Yeni Yapay Zeka Oyunu Aç") →
       "Oyuncu sayısı"nın ALTINDA **Zorluk** satırı: `Kolay` · `Normal` ·
       `Zor` (Zor Faz 5'le, 7 Eylül 2026'da girdi), Normal seçili (27 Eylül 2026'dan beri hiç oynamamış kullanıcıda Kolay seçili). Seçicinin altında
-      seçili seviyenin açıklaması: Normal'de "Orta-iyi seviye bir
-      oyuncuyum… birincilik 2 k-lig puanı kazandırır, ikincilik puan
-      kazandırmaz.", Kolay'ı seçince "Çok iyi değilim… birincilik 1 k-lig
+      seçili seviyenin açıklaması: Normal'de "Ortalama bir
+      oyuncuyum diyorsanız… birincilik 2 k-lig puanı kazandırır, ikincilik puan
+      kazandırmaz.", Kolay'ı seçince "Karşımda o kadar zor bir rakip istemiyorum… birincilik 1 k-lig
       puanı kazandırır, ikincilik puan kazandırmaz."; 4 Oyunculu'ya geçince
       Normal: "birincilik 2, ikincilik 1 k-lig puanı kazandırır", Zor:
       "birincilik 4, ikincilik 2 k-lig puanı kazandırıyor. Bol şans!" (7

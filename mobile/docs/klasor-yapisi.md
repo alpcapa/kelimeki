@@ -313,6 +313,10 @@ mobile/
                              # util/chat_rules.dart, web ile kilitli:
                              # chat_rules_parity_test)
       ui/setup/              # kurulum ekranı (yeni oyun / devam edenler) +
+                             # setup_mode_cards (ana sayfa kartları, KIcon,
+                             # SetupLogo "← Geri"; web ile setup_mode_cards_
+                             # parity_test'le kilitli) + k_icon_data (web
+                             # KIcon.tsx'ten ELLE senkron path),
                              # recent_games_section ("Son Oynadıklarım") +
                              # membership_perks_box (misafir "Neden Üye
                              # Olmalıyım?" kutusu, 7 Ağustos 2026)

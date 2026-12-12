@@ -25,6 +25,18 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 268 — Setup ana sayfa yeniden tasarımı: mobil port + YZ seviye metinleri (12 Aralık 2026, ROADMAP #55, taslak PR — 1.1.9 treni)
+
+**Ne:** Web'in dört kartlı ana sayfası (#1045/#1046, `kelimeki.com`'da) `setup_screen.dart`'a taşındı. `_MainView {home, local, live}` eski `_liveView` bool'unun yerini aldı; ana sayfa HEP açılır (girişte otomatik Arkadaş açılışı + `AwayTracker` Setup'tan çıkarıldı; `decideInitialMainView` ve golden'ı `online_games_api.dart`'ta DURUYOR, Setup artık çağırmıyor). Yeni dosyalar: `ui/setup/setup_mode_cards.dart` (`KIcon`, `SetupDivider`, `SetupSubScreenTitle`, `SetupLogo` + "← Geri", `setupModeCards`), `ui/setup/k_icon_data.dart` (web `KIcon.tsx`'ten ELLE senkron path), `test/setup_mode_cards_parity_test.dart` (başlık/ipucu/ayırıcı/geri/KIcon geometrisi web kaynağından okunur), `test/support/setup_nav.dart` (`acYapayZeka`/`acArkadas`/`anaSayfayaDon`). Misafir "Arkadaşına Karşı Oyna" → `showGuestLiveSheet`, düğme **"Şimdi değil"**, giriş tamamlanırsa Arkadaş ekranı. **YZ seviye hitapları** (web `aiLevel.ts` ile AYNI PR'da): Kolay "Karşımda o kadar zor…", Normal "Ortalama bir oyuncuyum…", Zor "İyi oyuncuyum, genelde kazanırım…".
+
+**Bilinçli ayrışmalar:** web'in Paylaş·Yardım satırındaki `-mt-4` PORT EDİLMEDİ (Dart satırlarında zaten 0 boşluk); footer üstü boşluğu 32 px. Kelime Avı kartı #1040'ta (Hamle Avı altına girecek).
+
+**Etkilenen testler (hepsi ana sayfaya göre güncellendi):** setup_screen/setup_cloud/auth/ipad_layout/game_link_routing/store_frames_preview/widget_smoke/unknown_route/reset_password + `integration_test/store_screenshots_test.dart` (kartı `ValueKey('mod-karti-arkadas')` ile açar).
+
+**Birleşme notu:** #1040 `_HamleAviButonu`'nu yeniden yazıyor (`_AviGirisi`, sondaki "YA DA BİR OYUN KUR" ayırıcısı) ve `setup_screen_test.dart`'a dokunuyor → bu PR #1040'tan SONRA merge edilirse çakışma elle çözülür (onun sondaki ayırıcısı atılır, kartlar+ayırıcı bu PR'dan kalır).
+
+**Doğrulama sınırı:** `flutter test` tam takım yeşil, `dart analyze` yalnızca info/deprecation; ekran görüntüleri Linux'ta üretildi (`build/screenshots/setup_ana_sayfa.png`, `setup_yapay_zeka.png`). Cihazda doğrulanmadı → `mobile/TESTING.md` maddeleri.
+
 ## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
 
 **Ne:** Web'in `GameHistoryModal` düzeltmesinin (aynı gün, `main`'de) port ikizi. `game_history_modal.dart`: yeni `_isOwnerRow(e)` — kendi kartımda `currentUserId` (bilinmiyorsa eski gevşek davranış), başkasının kartında `widget.userId`. Satır vurgusu, "Hamleler" kutuları ve güncel ad ikamesi artık bundan beslenir; önceden `widget.isMe &&` yüzünden başkasının kartında hep −1'di (hamle penceresi yalnızca TOPLAM kutusu). `_fallbackPlayers` web'le aynı: "Sen" yalnızca kendi geçmişimde, başkasının kartında satır hedefin oyunuysa onun adı, değilse nötr "Oyuncu" (eskiden hedefin adı başkasının skoruna yapışıyordu). `_EntryCard`a `selfView` alanı.
