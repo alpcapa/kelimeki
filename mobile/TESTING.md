@@ -1719,3 +1719,19 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] O oyunda "Hamleler": A'nın kutuları (vergi dahil) çıkar, yalnızca TOPLAM değil.
 - [ ] Favoriler: A'nın beğendiği ama OYNAMADIĞI oyunda vurgu YOK, Hamleler yalnızca toplam (bilinçli); A'nın kendi oyunu olan favoride vurgu var.
 - [ ] Kendi kartımda değişen bir şey yok ("Sen", 4 kutu); sohbet/"Tekrar Oyna" başkasının kartında hâlâ gizli.
+
+## 41. Kelime Avı (12 Aralık 2026, ROADMAP #54 — `[Sonraki sürüm]` taslak PR, Parça 267)
+
+`flutter test` ekranı sahte sözlükle sınıyor; cihazda gerçek sözlük (5.745 beş harfli) + gerçek klavye + anlam deposu gerekir.
+
+- [ ] **Giriş:** Setup'ta Hamle Avı'nın HEMEN altında 🔎 "KELİME AVI" · "5 dakikada 5 harfli kelimeyi bul!" düğmesi + "YENİ" balonu; iki düğme arası 20 px, "Ya da bir oyun kur" ayırıcısı İKİSİNİN de altında. Web (390 px) ile aynı yerde.
+- [ ] **Tanıtım:** 4 madde ("Mavi"/"Turuncu" renkli), "Bir daha gösterme"; işaretliyse sonraki açılışta yalnız cümle + Başla/Vazgeç (oyun kendiliğinden başlamaz). Süre BAŞLA'ya kadar 5:00'da durur.
+- [ ] **Klavye:** 29 harf (10+11+8) + ⌫ + GÖNDER; sistem klavyesi HİÇ açılmaz. 320-375 pt'te tuşlar taşmaz, İ/I/Ş/Ğ/Ü/Ö/Ç doğru harfi yazar. Büyük sistem yazısında (×1,3) tuş harfleri kesilmez.
+- [ ] **Tahmin:** 5 harften azı → "Kelime 5 harfli olmalı"; sözlükte olmayan → "Sözlükte yok" (hak yanmaz, 1,8 sn sonra silinir). Renkler: mavi doğru yer, turuncu başka yerde, gri yok; tekrarlayan harfte fazladan turuncu YOK; klavye renkleri geri DÜŞMEZ.
+- [ ] **Sonuç:** buldun → "Tebrikler! N. hamlede buldun 🎯", seri +1, SONRAKİ ›; bulamadın/süre bitti → "Bulamadın — serin sıfırlandı". Tahta ile klavye arasında cevap + TDK anlamı (3 satır + "Tümünü gör ›" anlam penceresi); anlamsız kelimede "Bu kelimenin anlamı bulunamadı."
+- [ ] **Pas:** PAS (2) → onay penceresi (süre DURUR) → kelime değişir, PAS (1), seri bozulmaz; Vazgeç hak yakmaz; hak 0'da düğme soluk. Seri bozulunca hak 2'ye döner.
+- [ ] **Çıkış:** seri varken ÇIK/logo/geri → "Çıkmak istiyor musun?" (Rekor korunur); seri yokken doğrudan çıkar. Uygulamayı arka plana atıp dönünce süre duvar saatiyle akmış olur (web ile aynı).
+- [ ] **Rekor:** kapat-aç sonrası "Rekor N" korunur (yalnız cihazda; sunucuya hiçbir şey gitmez). Son cevaplar tekrar etmez (50).
+- [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
+- [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
+- [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).

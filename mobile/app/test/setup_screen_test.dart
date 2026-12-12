@@ -155,10 +155,15 @@ void main() {
   // Ölçek 1,0 (375) ve 393 pt @1,3 sıkı kalır; yalnızca o tek bileşim
   // ilk-kare şartından muaf. Düğmeyi tekrar yukarı almak istenirse çözüm
   // Hamle Avı satırını küçültmek, bu muafiyeti sessizce silmek değil.
+  // ⚠ 12 ARALIK 2026 (ROADMAP #54): web `HamleAviButton` ikinci bir düğme
+  // (Kelime Avı, 56 + 20 px) aldı ve port aynısını taşıdı. 393 pt @1,3
+  // bileşimi de DÜŞTÜ (837 > 818, 19 px) — ikinci muafiyet, aynı gerekçe;
+  // 375 pt @1,0 sıkı kalır. Karar kullanıcının (web canlıda); geri almak ya da
+  // iki girişi tek satıra indirmek ürün kararı, bu testin işi değil.
   for (final (genislik, yukseklik, olcek, ilkKare) in const [
     (375.0, 812.0, 1.0, true),
     (375.0, 812.0, kMaxTextScale, false),
-    (393.0, 852.0, kMaxTextScale, true),
+    (393.0, 852.0, kMaxTextScale, false),
   ]) {
     testWidgets(
         'OYUNU BAŞLAT ilk karede GÖRÜNÜR — ${genislik.toInt()} pt @$olcek '
@@ -936,13 +941,21 @@ void main() {
           tester,
           services(
               auth: girisli ? AuthService.fake(user: fakeUser('me')) : null));
-      final dugme =
+      final hamle =
           tester.getRect(find.byKey(const ValueKey('hamle-avi-buton')));
+      // 12 Aralık 2026: ayırıcı artık SON girişin (Kelime Avı) altında; iki
+      // giriş arası da web `gap-5` = 20 px.
+      final dugme =
+          tester.getRect(find.byKey(const ValueKey('kelime-avi-buton')));
+      expect(dugme.top - hamle.bottom, closeTo(20, 2));
       final ayirici = tester.getRect(find.text('YA DA BİR OYUN KUR'));
       final oyunTipi = tester.getRect(find.text('KİME KARŞI'));
       expect(find.text('HAMLE AVI'), findsOneWidget);
       expect(find.text('3 dakikada en iyi hamleyi bul!'), findsOneWidget);
       expect(find.byKey(const ValueKey('hamle-avi-yeni')), findsOneWidget);
+      expect(find.text('KELİME AVI'), findsOneWidget);
+      expect(find.text('5 dakikada 5 harfli kelimeyi bul!'), findsOneWidget);
+      expect(find.byKey(const ValueKey('kelime-avi-yeni')), findsOneWidget);
       // 56 = dokunma hedefi tabanı. `- 0.01` payı: logo satırı #940'tan beri
       // AKIŞKAN (kesirli) yükseklikte olduğundan düğmenin üst/alt koordinatları
       // kesirli çıkıyor ve fark ~1e-14 oynuyor (ölçüldü: 55.99999999999999);

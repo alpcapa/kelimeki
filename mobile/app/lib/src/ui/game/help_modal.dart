@@ -677,6 +677,22 @@ class _DetailedRules extends StatelessWidget {
         ],
       ),
       const _Section(
+        title: 'Kelime Avı',
+        children: [
+          _P('Ana ekranda Hamle Avı\'nın altındaki **Kelime Avı**\'nda gizli '
+              'bir **5 harfli** kelimeyi **5 dakikada** ve **6 hamlede** '
+              'bulmaya çalışırsın. Her tahmin sözlükte olan 5 harfli bir '
+              'kelime olmalı. Harfler renklenir: **mavi** doğru yerde, '
+              '**turuncu** kelimede var ama yeri yanlış, gri kelimede yok.'),
+          _P('**Seri ve pas:** Kelimeyi bulursan serin bir artar ve '
+              '**SONRAKİ** ile yeni kelimeye geçersin; bulamazsan ya da süre '
+              'dolarsa serin sıfırlanır. Her seride **2 pas** hakkın var; pas '
+              'kelimeyi değiştirir, seriyi bozmaz. En uzun serin rekor olarak '
+              'saklanır. Sonuçta kelimenin anlamı gösterilir. Kelime Avı '
+              'k-lig puanını etkilemez.'),
+        ],
+      ),
+      const _Section(
         title: 'Skor Kartı ve Puanlama',
         children: [
           _P('Oyun oynamak için giriş yapman gerekmez. Sadece arkadaşınla '
