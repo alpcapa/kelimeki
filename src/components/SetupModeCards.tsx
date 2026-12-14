@@ -58,11 +58,25 @@ function ModeCard({
 }
 
 // Ortalı metin + iki yanında çizgi (flex-1 h-px). `decorative` = yalnızca ayırıcı, okunmaz.
-export function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
+// `brand` = Kelimeki mavisi + kalın (`accent` = LOGO_COLOR #2563EB). Yalnızca ana sayfanın iki
+// başlığı kullanır (14 Aralık 2026, kullanıcı isteği); `BeyinLigiList` gibi öteki çağıranlar soluk kalır.
+export function Divider({
+  label,
+  decorative = false,
+  brand = false,
+}: {
+  label: string;
+  decorative?: boolean;
+  brand?: boolean;
+}) {
   return (
     <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
       <div className="flex-1 h-px bg-border" />
-      <span className="text-[10px] font-mono text-muted uppercase">{label}</span>
+      <span
+        className={`text-[10px] font-mono uppercase ${brand ? "font-bold text-accent" : "text-muted"}`}
+      >
+        {label}
+      </span>
       <div className="flex-1 h-px bg-border" />
     </div>
   );
@@ -100,7 +114,7 @@ export function SetupModeCards({
       {/* "Kelimeki oyna" başlığı da alttaki ayırıcıyla AYNI çizgili-ortalı biçimde
           (12 Aralık 2026, kullanıcı) — ikisi `Divider`; ekran okuyucu için bu
           başlık okunur kalır, alttaki saf ayırıcı gizlidir. */}
-      <Divider label="Kelimeki oyna" />
+      <Divider label="Kelimeki oyna" brand />
       <ModeCard
         icon="🤖"
         title="Yapay Zekaya Karşı"
@@ -117,7 +131,7 @@ export function SetupModeCards({
         onClick={onOpenLive}
         testId="arkadas"
       />
-      <Divider label="Ya da bir mini oyun dene" decorative />
+      <Divider label="Ya da bir mini oyun dene" decorative brand />
     </>
   );
 }
