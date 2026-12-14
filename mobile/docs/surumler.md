@@ -460,6 +460,13 @@ buradaki satır sayısı bilerek tutmuyor.
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
 
+## 1.1.9 — KESİM (14 Aralık 2026)
+
+**Kesim:** `00b1aae` (PR **#1047**, squash) — #1019 (Hamle Avı port ikizi) · #1034 (`move_5` istemci) · #1042 (`kelime_avi` istemci + gizlilik (11)) · #1040 (Kelime Avı mobil port) · Setup ana sayfa mobil ikizi (#55) · YZ seviye metinleri tek dalda. `appVersion`/`pubspec` **1.1.9+1** (1.1.8 Apple'da onaylı olduğundan numara yükseltildi). Dört kaynak PR "#1047 içinde" notuyla kapatıldı.
+- **Merge öncesi (ölçüldü):** PR başı `5554c2d`, CI tamamen yeşil (Android APK ilk koşuda geçici Gradle ağ hatasıyla düştü, tek yeniden koşuda geçti); `main`'in 30 commit önünde, 0 geride; 52 dosya, 34'ü mobil. Kullanıcıya *"mobil derlemeyi tetikler → `mobile-latest` ezilir, TestFlight'a build gider"* uyarısı verildi, onay ("Et") sonrası merge.
+- **Merge'in etkisi:** `main` koşuları başladı (Mobil derleme #1054). ⚠ **Yükleme, versionCode ve TestFlight sonucu henüz DOĞRULANMADI** — bu satırlar doğrulanınca güncellenir; `degisiklikler.csv` + `surumler-*.csv` de o zaman.
+- **BEKLEYEN:** TestFlight/Play yükleme doğrulaması · cihazda `mobile/TESTING.md` §1.8 + §41 ve `testing-olcum.md` §36/§37 (kullanıcı) · What's New metni · iki mağazaya AYNI GÜN gönderim (SÜRÜM SENKRONU).
+
 ## 1.1.8 — KESİM (7 Aralık 2026)
 
 **Kesim:** `43d5817` (PR **#1008**, squash) — dört `[Sonraki sürüm]` taslağın TEK dalda birleşimi (1.1.7'deki #990 deseni): #1000 (başkasının skor kartında oyun geçmişi, port) · #1003 (Hamle Avı çözülen sayacı + Gizlilik) · #1005 (misafire kayıt çağrısı, üyelik kutusu, oynat üçgeni) · #1008 (Hamle Avı çökme düzeltmesi + "Hepsini çözdün" kuralı) + `appVersion`/`pubspec` **1.1.8**. #1000/#1003/#1005 içerik burada olduğu için KAPATILDI. Kullanıcı kararı: kesim 7 Aralık Pazartesi; cihaz turu "yapıldı" sayıldı, "yeşilse merge et".
