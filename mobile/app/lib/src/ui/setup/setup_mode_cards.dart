@@ -111,10 +111,24 @@ class SetupSubScreenTitle extends StatelessWidget {
       );
 }
 
+/// "← Geri" etiketinin logonun altında kapladığı dikey bant (boşluk + yazı).
+/// Etiket artık dokunma kutusunun İÇİNDE durduğundan logo birimi bu kadar
+/// uzar; çağıran (`setup_screen.dart`) aynı miktarı altındaki boşluktan ve
+/// yanındaki hesap düğmesinin altından kısarak düzeni BİREBİR korur.
+const double kSetupBackExtra = kBackGap + kBackFontSize;
+
 /// Setup üst satırındaki logo — web `SetupLogo`. Ana sayfada düz logo; alt
 /// ekranlarda (`onBack != null`) logo bir DÜĞME olur ve altında tahtadaki
-/// "← Çıkış" ile AYNI biçimde "← Geri" yazar (AKIŞ DIŞI, satır yüksekliğini
-/// değiştirmez). `GameHeader` bilerek DEĞİŞTİRİLMEDİ (`layout_parity_test`).
+/// "← Çıkış" ile AYNI biçimde "← Geri" yazar. `GameHeader` bilerek
+/// DEĞİŞTİRİLMEDİ (`layout_parity_test`).
+///
+/// ⚠ **Etiket dokunma kutusunun İÇİNDE olmak zorunda** (14 Ara 2026, 1.1.9
+/// cihaz bildirimi: *"Android'de geri üstüne tıklayınca çalışmıyor, sadece
+/// logo üstüne tıklayınca çalışıyor"*). Flutter'da bir kutunun DIŞINA taşan
+/// çocuk dokunuş ALMAZ (`GameHeader`ın "← Geri"sinin 24 Ağustos 2026
+/// geçmişiyle aynı hata). Web'de etiket `<button>`un DOM çocuğu olduğundan
+/// taşsa da tıklanır; Dart'ta eşi yok. Bu yüzden logo birimi etiketin
+/// bandı kadar (`kSetupBackExtra`) UZUYOR ve düzen dengesi çağıranda.
 class SetupLogo extends StatelessWidget {
   final double height;
   final VoidCallback? onBack;
@@ -126,30 +140,35 @@ class SetupLogo extends StatelessWidget {
     return TapTarget(
       key: const ValueKey('setup-geri'),
       onTap: onBack,
-      alignment: Alignment.centerLeft,
+      alignment: Alignment.topLeft,
+      // Asgari 48 yükseklik birimi (height + 14 ≈ 48-57) olduğundan
+      // zaten karşılanıyor; zorlanırsa düzen kayar.
+      minHeight: 0,
       child: Semantics(
         button: true,
         label: 'Ana sayfaya dön',
         excludeSemantics: true,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            LogoMark(height: height),
-            Positioned(
-              left: 0,
-              top: height + kBackGap,
-              child: const Text(
-                '← Geri',
-                softWrap: false,
-                style: TextStyle(
-                  fontFamily: 'SpaceMono',
-                  fontSize: kBackFontSize,
-                  height: 1,
-                  color: kText,
+        child: SizedBox(
+          height: height + kSetupBackExtra,
+          child: Stack(
+            children: [
+              LogoMark(height: height),
+              Positioned(
+                left: 0,
+                top: height + kBackGap,
+                child: const Text(
+                  '← Geri',
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'SpaceMono',
+                    fontSize: kBackFontSize,
+                    height: 1,
+                    color: kText,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

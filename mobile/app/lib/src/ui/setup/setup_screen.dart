@@ -1368,18 +1368,33 @@ class _SetupScreenState extends State<SetupScreen>
                                     : () => setState(
                                         () => _mainView = _MainView.home)),
                             if (auth.configured)
-                              AccountButton(
-                                  feedback: widget.services.feedback,
-                                  friends: widget.services.friends,
-                                  chat: widget.services.chat,
-                                  auth: auth,
-                                  stats: widget.services.stats,
-                                  games: widget.services.games),
+                              // Alt ekranda logo birimi "← Geri" bandı kadar
+                              // uzuyor (`kSetupBackExtra`); hesap düğmesi
+                              // aynı miktar alttan kısılır ki logoyla AYNI
+                              // hizada kalsın.
+                              Padding(
+                                padding: EdgeInsets.only(
+                                    bottom: _mainView == _MainView.home
+                                        ? 0
+                                        : kSetupBackExtra),
+                                child: AccountButton(
+                                    feedback: widget.services.feedback,
+                                    friends: widget.services.friends,
+                                    chat: widget.services.chat,
+                                    auth: auth,
+                                    stats: widget.services.stats,
+                                    games: widget.services.games),
+                              ),
                           ],
                         ),
                         // Web: Setup kabının `py-6`sı (24) — logo satırı ile ilk
                         // öğe arası (artık görünmez `<h1>` akışa girmiyor).
-                        const SizedBox(height: 24),
+                        // Alt ekranda satır "← Geri" bandı kadar uzadığından
+                        // (`kSetupBackExtra`) aynı miktar buradan düşer.
+                        SizedBox(
+                            height: _mainView == _MainView.home
+                                ? 24
+                                : 24 - kSetupBackExtra),
                         if (_mainView == _MainView.home) ...[
                           // ANA SAYFA (web `Setup.tsx`, 12 Aralık 2026): yalnızca
                           // dört kart. Asıl oyunlar üstte, mini oyunlar "Ya da bir

@@ -1759,10 +1759,12 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
 - [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).
 
-## 42. Setup alt ekran başlığı TEK satır (14 Aralık 2026, 1.1.9 cihaz bildirimi — `[Sonraki sürüm]`)
+## 42. Setup alt ekran başlığı TEK satır + "← Geri" yazısı dokunulabilir (14 Aralık 2026, 1.1.9 cihaz bildirimi — `[Sonraki sürüm]`)
 
 Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 satırda gördü. Kök neden: `SetupSubScreenTitle`da `Row` içindeki `Flexible` metin iki `Expanded` çizgiyle eşit (1/3) pay alıyordu; düzeltme `setup_mode_cards.dart`ta, kilit `test/setup_subscreen_title_test.dart` (eski kodda 4 test düşüyor).
 
 - [ ] iPhone: Setup → Yapay Zekaya Karşı ve Arkadaşınla Canlı başlıkları TEK satır, iki yanda çizgi görünür.
 - [ ] iPad (dikey + yatay): aynı iki başlık tek satır.
 - [ ] Yazı ölçeği büyükken (Ayarlar → Büyük Metin) başlık taşmaz, gerekirse kırılır ve çizgiler kaybolmaz.
+- [ ] **"← Geri" YAZISINA** dokunmak ana sayfaya döner (yalnızca logoya değil) — Android + iOS. Kök neden: etiket dokunma kutusunun dışına taşıyordu (`SetupLogo`); düzeltme logo birimini `kSetupBackExtra` kadar uzatıp altındaki boşluktan düşüyor. Kilit: `test/setup_logo_back_test.dart` (eski kodda 2 test düşüyor).
+- [ ] Alt ekranda logo, avatar ve başlığın yerleri düzeltmeden ÖNCEKİYLE aynı (kayma yok): logo/avatar aynı hizada, başlık eski yüksekliğinde.
