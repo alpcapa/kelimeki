@@ -54,9 +54,14 @@ class SetupDivider extends StatelessWidget {
         const Expanded(child: Divider(height: 1, color: kBorder)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
+          // Kalın + Kelimeki mavisi (14 Aralık 2026, kullanıcı isteği; web `Divider`
+          // `font-bold text-accent`). Yalnızca ana sayfanın iki başlığı kullanır.
           child: Text(label,
               style: const TextStyle(
-                  fontFamily: 'SpaceMono', fontSize: 10, color: kMuted)),
+                  fontFamily: 'SpaceMono',
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: kAccent)),
         ),
         const Expanded(child: Divider(height: 1, color: kBorder)),
       ],

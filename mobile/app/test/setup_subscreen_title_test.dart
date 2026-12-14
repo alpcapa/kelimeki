@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kelimeki/src/ui/setup/setup_mode_cards.dart';
+import 'package:kelimeki/src/ui/tokens.dart';
 
 void main() {
   Future<Size> titleSize(WidgetTester tester, double width, String label) async {
@@ -37,4 +38,16 @@ void main() {
     expect(size.width, lessThanOrEqualTo(160 - 2 * (24 + 12)));
     expect(tester.takeException(), isNull);
   });
+
+  // Ana sayfa başlıkları: kalın + Kelimeki mavisi (14 Aralık 2026, web `Divider`).
+  for (final label in [kDividerPlay, kDividerMini]) {
+    testWidgets('ayırıcı "$label" kalın + Kelimeki mavisi', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(body: SetupDivider(label: label)),
+      ));
+      final style = tester.widget<Text>(find.text(label)).style!;
+      expect(style.fontWeight, FontWeight.bold);
+      expect(style.color, kAccent);
+    });
+  }
 }
