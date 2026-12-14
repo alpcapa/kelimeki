@@ -1758,3 +1758,11 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
 - [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
 - [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).
+
+## 42. Setup alt ekran başlığı TEK satır (14 Aralık 2026, 1.1.9 cihaz bildirimi — `[Sonraki sürüm]`)
+
+Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 satırda gördü. Kök neden: `SetupSubScreenTitle`da `Row` içindeki `Flexible` metin iki `Expanded` çizgiyle eşit (1/3) pay alıyordu; düzeltme `setup_mode_cards.dart`ta, kilit `test/setup_subscreen_title_test.dart` (eski kodda 4 test düşüyor).
+
+- [ ] iPhone: Setup → Yapay Zekaya Karşı ve Arkadaşınla Canlı başlıkları TEK satır, iki yanda çizgi görünür.
+- [ ] iPad (dikey + yatay): aynı iki başlık tek satır.
+- [ ] Yazı ölçeği büyükken (Ayarlar → Büyük Metin) başlık taşmaz, gerekirse kırılır ve çizgiler kaybolmaz.

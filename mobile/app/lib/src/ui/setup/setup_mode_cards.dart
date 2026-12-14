@@ -71,28 +71,42 @@ class SetupSubScreenTitle extends StatelessWidget {
   final String label;
   const SetupSubScreenTitle({super.key, required this.label});
 
+  /// Başlığın iki yanında kalması gereken asgari çizgi genişliği.
+  static const double _minRule = 24;
+  static const double _gap = 12;
+
   @override
   Widget build(BuildContext context) => Semantics(
         header: true,
-        child: Row(
-          children: [
-            const Expanded(child: Divider(height: 1, color: kBorder)),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(label,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontFamily: 'SpaceGrotesk',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        height: 1.25,
-                        letterSpacing: 0.5,
-                        color: kText)),
+        // ⚠ Metin `Flexible` DEĞİL: `Row`da `Flexible(flex: 1)` iki `Expanded`
+        // çizgiyle EŞİT pay (1/3 genişlik) alır ve "YAPAY ZEKAYA KARŞI" iPhone'da
+        // 3, iPad'de 2 satıra kırılırdı (14 Ara 2026, 1.1.9 cihaz bildirimi).
+        // Web'deki flex öğesi gibi DOĞAL genişliğinde durur; yalnızca satıra
+        // sığmayacak kadar uzunsa çizgilere `_minRule` bırakıp o zaman kırılır.
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            children: [
+              const Expanded(child: Divider(height: 1, color: kBorder)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _gap),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxWidth: (c.maxWidth - 2 * (_minRule + _gap))
+                          .clamp(0.0, double.infinity)),
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: 'SpaceGrotesk',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          height: 1.25,
+                          letterSpacing: 0.5,
+                          color: kText)),
+                ),
               ),
-            ),
-            const Expanded(child: Divider(height: 1, color: kBorder)),
-          ],
+              const Expanded(child: Divider(height: 1, color: kBorder)),
+            ],
+          ),
         ),
       );
 }
