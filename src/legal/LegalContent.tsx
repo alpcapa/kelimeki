@@ -44,7 +44,7 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
       <div className="flex flex-col gap-5">
         <P>
           Kelimeki olarak gizliliğinize önem veriyoruz. Bu politika, hangi verileri topladığımızı,
-          nasıl kullandığımızı ve haklarınızı açıklar. Son güncelleme: 27 Kasım 2026</P>
+          nasıl kullandığımızı ve haklarınızı açıklar. Son güncelleme: 12 Aralık 2026</P>
 
         <Section title="1. Veri Sorumlusu">
           <P>
@@ -236,7 +236,7 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
             veya pazarlama amaçlı herhangi bir çerez ya da izleme teknolojisi kullanılmamaktadır.
             Kaç benzersiz ziyaretçimiz olduğunu, hangi cihaz/işletim sistemlerinden geldiğimizi
             ve kaç kişinin oyuna başladığını anlayabilmek için cihazınızda rastgele, kimliğinizle
-            hiçbir şekilde ilişkilendirilmeyen anonim bir kod üretilir. Bu kod dokuz durumda
+            hiçbir şekilde ilişkilendirilmeyen anonim bir kod üretilir. Bu kod on bir durumda
             sunucuya iletilir: (1) HER ziyarette — oturum açık olsun olmasın — işletim sistemi
             tipiyle (iOS/Android/masaüstü) ve, tarayıcınızdan elde edilebiliyorsa, işletim
             sistemi sürümü/cihaz modeliyle birlikte (bu ikisi bazı tarayıcı ve cihazlarda hiç
@@ -275,7 +275,18 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
             süre, o ana kadarki seriniz, girişli olup olmadığınız, platform (web/iOS/Android) ve
             uygulamadan geliyorsa uygulama sürümü anonim kodla birlikte kaydedilir; böylece
             bulmacaların ne kadar zor olduğunu kişileri tanımadan ölçebiliyoruz.
-            Bu dokuz kaydın
+            (10) Başlattığınız bir oyunda 5. hamlenizi yaptığınızda (cihaz başına yalnızca bir
+            kez, girişli olsanız da): yalnızca olayın türü, platform (web/iOS/Android),
+            uygulamadan geliyorsa uygulama sürümü ve olayın GÜNÜ anonim kodla birlikte
+            kaydedilir; hesap kimliğiniz yazılmaz ve saat tutulmaz. Böylece oyuna başlayanların
+            kaçının oyunu gerçekten sürdürdüğünü kişileri tanımadan ölçebiliyoruz.
+            (11) Kelime Avı'nı ilk kez başlattığınızda (cihaz başına yalnızca bir kez, girişli
+            olsanız da): yalnızca olayın türü, platform (web/iOS/Android), uygulamadan
+            geliyorsa uygulama sürümü ve olayın GÜNÜ anonim kodla birlikte kaydedilir; hesap
+            kimliğiniz yazılmaz, saat tutulmaz, bulduğunuz ya da bulamadığınız kelime
+            kaydedilmez. Böylece Kelime Avı'nı kaç kişinin denediğini kişileri tanımadan
+            ölçebiliyoruz.
+            Bu on bir kaydın
             hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA YER ALMAZ: girişli
             olsanız bile bu veriler hiçbir üçüncü tarafla paylaşılmaz ve hesabınızla asla
             eşleştirilmez. Yazı tipleri de dahil tüm statik

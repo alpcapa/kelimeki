@@ -169,6 +169,16 @@ void main() {
       ));
       await settle(tester);
 
+      // 12 Aralık 2026: ana sayfa dört kart; iki asıl oyun kartı ve Hamle Avı
+      // her boyutta ekranın İÇİNDE, sonra form Yapay Zeka kartının ekranında.
+      expect(tester.takeException(), isNull);
+      ekraninIcinde(tester, 'Yapay Zeka kartı',
+          find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+      ekraninIcinde(
+          tester, 'Hamle Avı', find.byKey(const ValueKey('hamle-avi-buton')));
+      await tester.tap(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+      await settle(tester);
+
       expect(tester.takeException(), isNull);
       ekraninIcinde(tester, 'OYUNU BAŞLAT', find.text('OYUNU BAŞLAT'));
     });

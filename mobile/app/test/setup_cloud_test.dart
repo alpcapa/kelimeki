@@ -33,6 +33,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
 import 'support/fake_games_gateway.dart';
+import 'support/setup_nav.dart';
 import 'support/game_rows.dart' show gameRow;
 import 'support/real_io.dart';
 import 'support/test_fonts.dart';
@@ -195,7 +196,8 @@ void main() {
       {Future<GamesRepo>? games,
       FeedbackRepo? feedback,
       CloudSaveRepo? cloud,
-      OnlineStatus? status}) async {
+      OnlineStatus? status,
+      bool anaSayfa = false}) async {
     await setPhoneViewSize(tester, const Size(420, 950));
     await tester.pumpWidget(MaterialApp(
       theme: kelimekiTheme(),
@@ -204,6 +206,10 @@ void main() {
               games: games, feedback: feedback, cloud: cloud, status: status)),
     ));
     await tester.pumpAndSettle();
+    // 12 Aralık 2026: ana sayfa dört kart; YZ ekranı karttan açılır.
+    if (!anaSayfa) {
+      await acYapayZeka(tester);
+    }
   }
 
   testWidgets(
@@ -219,6 +225,8 @@ void main() {
       home:
           RepaintBoundary(key: key, child: SetupScreen(services: services(gw))),
     ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
     await tester.pumpAndSettle();
 
     expect(find.text('YENİ OYUN BAŞLAT'), findsOneWidget);
@@ -313,14 +321,12 @@ void main() {
     final gw = MemGateway();
     await seedSave(gw, 'save-1');
     await seedSave(gw, 'save-2');
-    await pumpSetup(tester, gw);
+    await pumpSetup(tester, gw, anaSayfa: true);
 
-    // Rozet bir sekme butonunun KENDİ Stack'inde yaşıyor (yalnızca metnin
-    // değil tüm kutunun üzerinde) — en yakın Stack atası o. `_ChoiceButton`
-    // rozetsizken Stack'i hiç kurmuyor, yani "rozet yok" = Stack yok.
-    int? badgeOf(String label) {
-      final stack =
-          find.ancestor(of: find.text(label), matching: find.byType(Stack));
+    // Rozet kartın KENDİ Stack'inde yaşıyor (web `ModeCard`ın `absolute
+    // -top-1 -right-1`i); en yakın Stack atası o.
+    int? badgeOf(Finder anchor) {
+      final stack = find.ancestor(of: anchor, matching: find.byType(Stack));
       if (stack.evaluate().isEmpty) return null;
       final badge =
           find.descendant(of: stack.first, matching: find.byType(CountBadge));
@@ -328,10 +334,12 @@ void main() {
       return tester.widget<CountBadge>(badge.first).count;
     }
 
-    // İkisi de 2 olmalı; alt sekmeninkini de ölçüyoruz ki "üstteki rozeti
-    // ekledim" iddiası, ikisi ayrışsa da geçmesin.
-    expect(badgeOf('DEVAM EDENLER'), 2);
-    expect(badgeOf('YAPAY ZEKA'), 2);
+    // İkisi de 2 olmalı: ana sayfadaki KART rozeti ve içerdeki "Devam
+    // Edenler" alt sekmesi (12 Aralık 2026: eski üst sekme rozetinin yeri).
+    final kart = badgeOf(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
+    await acYapayZeka(tester);
+    expect(kart, 2);
+    expect(badgeOf(find.text('DEVAM EDENLER')), 2);
     await drainRealIo(tester);
   });
 
@@ -371,9 +379,13 @@ void main() {
     await tester.tap(find.text('SON OYNANANLAR'));
     await tester.pumpAndSettle();
     expect(find.text('SON OYNADIKLARIM'), findsOneWidget);
-    await tester.tap(find.text('ARKADAŞ'));
+    await tester.tap(find.byKey(const ValueKey('setup-geri')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('YAPAY ZEKA'));
+    await tester.tap(find.byKey(const ValueKey('mod-karti-arkadas')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('setup-geri')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mod-karti-yapay-zeka')));
     await tester.pumpAndSettle();
     expect(find.textContaining('SIRA SENDE'), findsOneWidget);
     expect(find.text('SON OYNADIKLARIM'), findsNothing);

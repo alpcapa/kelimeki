@@ -374,9 +374,11 @@ export function DetailedRules() {
           <strong>Süre bitince:</strong> Doğru hamle tahtada gösterilir; kelimelere dokunarak
           anlamlarına bakabilirsin. Hamle Avı k-lig puanını etkilemez.
         </P>
+      </Section>
+
+      <Section title="Kelime Avı">
         <P>
-          <strong>Kelime Avı:</strong> Ana ekranda Hamle Avı'nın altındaki <strong>Kelime Avı</strong>'nda
-          gizli bir <strong>5 harfli</strong> kelimeyi <strong>5 dakikada</strong> ve{' '}
+          Ana ekranda Hamle Avı'nın altındaki <strong>Kelime Avı</strong>'nda gizli bir <strong>5 harfli</strong> kelimeyi <strong>5 dakikada</strong> ve{' '}
           <strong>6 hamlede</strong> bulmaya çalışırsın. Her tahmin sözlükte olan 5 harfli bir kelime
           olmalı. Harfler renklenir: <strong className="text-accent">mavi</strong> doğru yerde,{' '}
           <strong className="text-orange">turuncu</strong> kelimede var ama yeri yanlış, gri kelimede yok.

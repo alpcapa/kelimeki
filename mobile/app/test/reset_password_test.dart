@@ -188,7 +188,8 @@ void main() {
           key: key, child: KelimekiApp(services: services(auth))));
       await tester.pump();
       await tester.pump();
-      expect(find.text('OYUNU BAŞLAT'), findsOneWidget); // Setup açık
+      expect(find.text('YAPAY ZEKAYA KARŞI'),
+          findsOneWidget); // Setup (ana sayfa) açık
       expect(find.text('YENİ ŞİFRE BELİRLE'), findsNothing);
 
       // Deep link geldi (supabase_flutter passwordRecovery olayını yayınladı).
@@ -198,7 +199,8 @@ void main() {
       // Beyaz bariyer alttaki Setup'ı örter ve dokunuşu yutar — OYUNU BAŞLAT
       // ağaçta durur (state korunur) ama artık dokunulamaz (warnIfMissed
       // false: vuruş bariyere gider, bu beklenen davranış).
-      await tester.tap(find.text('OYUNU BAŞLAT'), warnIfMissed: false);
+      await tester.tap(find.text('YAPAY ZEKAYA KARŞI'),
+          warnIfMissed: false);
       await tester.pump();
       expect(find.text('YENİ ŞİFRE BELİRLE'), findsOneWidget);
 
@@ -217,7 +219,7 @@ void main() {
       await tester.pump();
       expect(auth.passwordRecovery, isFalse);
       expect(find.text('YENİ ŞİFRE BELİRLE'), findsNothing);
-      expect(find.text('OYUNU BAŞLAT'), findsOneWidget);
+      expect(find.text('YAPAY ZEKAYA KARŞI'), findsOneWidget);
     });
   });
 }

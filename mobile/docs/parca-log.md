@@ -25,6 +25,48 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 269 — Setup ana sayfa yeniden tasarımı: mobil port + YZ seviye metinleri (12 Aralık 2026, ROADMAP #55, taslak PR — 1.1.9 treni)
+
+**Ne:** Web'in dört kartlı ana sayfası (#1045/#1046, `kelimeki.com`'da) `setup_screen.dart`'a taşındı. `_MainView {home, local, live}` eski `_liveView` bool'unun yerini aldı; ana sayfa HEP açılır (girişte otomatik Arkadaş açılışı + `AwayTracker` Setup'tan çıkarıldı; `decideInitialMainView` ve golden'ı `online_games_api.dart`'ta DURUYOR, Setup artık çağırmıyor). Yeni dosyalar: `ui/setup/setup_mode_cards.dart` (`KIcon`, `SetupDivider`, `SetupSubScreenTitle`, `SetupLogo` + "← Geri", `setupModeCards`), `ui/setup/k_icon_data.dart` (web `KIcon.tsx`'ten ELLE senkron path), `test/setup_mode_cards_parity_test.dart` (başlık/ipucu/ayırıcı/geri/KIcon geometrisi web kaynağından okunur), `test/support/setup_nav.dart` (`acYapayZeka`/`acArkadas`/`anaSayfayaDon`). Misafir "Arkadaşınla Canlı" → `showGuestLiveSheet`, düğme **"Şimdi değil"**, giriş tamamlanırsa Arkadaş ekranı. **YZ seviye hitapları** (web `aiLevel.ts` ile AYNI PR'da): Kolay "Karşımda o kadar zor…", Normal "Ortalama bir oyuncuyum…", Zor "İyi oyuncuyum, genelde kazanırım…".
+
+**Bilinçli ayrışmalar:** web'in Paylaş·Yardım satırındaki `-mt-4` PORT EDİLMEDİ (Dart satırlarında zaten 0 boşluk); footer üstü boşluğu 32 px. Kelime Avı kartı #1040'ta (Hamle Avı altına girecek).
+
+**Etkilenen testler (hepsi ana sayfaya göre güncellendi):** setup_screen/setup_cloud/auth/ipad_layout/game_link_routing/store_frames_preview/widget_smoke/unknown_route/reset_password + `integration_test/store_screenshots_test.dart` (kartı `ValueKey('mod-karti-arkadas')` ile açar).
+
+**Birleşme notu (ÇÖZÜLDÜ, 12 Ara 2026):** #1040 `_HamleAviButonu`'nu `_AviGirisi`ye çevirmişti; çakışma #1047'de elle çözüldü: yeni ana sayfa yerleşimi korundu, #1040'ın sondaki "YA DA BİR OYUN KUR" ayırıcısı ATILDI, Kelime Avı düğmesi Hamle Avı'nın altında. İki kartın emoji kabı `KIcon` kabıyla aynı (28 px + 26 px). Parça numaraları sıraya göre: #1019 = 267, #1040 = 268, bu = 269.
+
+**Doğrulama sınırı:** `flutter test` tam takım yeşil, `dart analyze` yalnızca info/deprecation; ekran görüntüleri Linux'ta üretildi (`build/screenshots/setup_ana_sayfa.png`, `setup_yapay_zeka.png`). Cihazda doğrulanmadı → `mobile/TESTING.md` maddeleri.
+
+## Parça 268 — Kelime Avı mobil portu (12 Aralık 2026, ROADMAP #54, taslak PR — 1.1.9 treni)
+
+**Ne:** Web'in Kelime Avı'nın (#1039) Dart portu. `ui/kelime_avi/kelime_avi_screen.dart` (≈ `KelimeAvi.tsx`), `util/kelime_avi.dart` (≈ `kelimeAvi.ts`), `storage/kelime_avi_store.dart` (≈ `kelimeAviStore.ts`), Setup'ta Hamle Avı'nın altında ikinci giriş (`_AviGirisi`, web `HamleAviButton`ın iki düğmesi), `help_modal.dart`'ta ayrı "Kelime Avı" bölümü (web `HelpModal.tsx` de aynı PR'da ayrı `<Section>`a bölündü).
+
+**Yalıtım:** Hamle Avı ile aynı — motor/sunucu/k-lig/ölçüm YOK, rekor yalnız cihazda (`kelime_avi_v1`). Ölçüm (`funnel_events`) ve sunucu kaydı web'de de ertelendi.
+
+**Bulunan hata (testle):** `kelimeAviMergeKeyStates` ilk yazımda `result.index > cur.index` karşılaştırıyordu; enum sırası `ok, near, no` web `RANK`ının (`no 0 < near 1 < ok 2`) TERSİ → klavye renkleri yükselmek yerine düşüyordu. `_rank` ile düzeltildi; `kelime_avi_parity_test` "klavye renkleri hiçbir zaman zayıflamaz". Ders: web'de sayısal rank gören yerde Dart enum'unun `index`ine güvenme.
+
+**Taşan düzen (testle):** skor kartında PAS+ÇIK eklenince 320 pt @1,3'te 16 px sağa taşma; süre bloğu `Flexible(FittedBox)` oldu (geniş ekranda davranış değişmez).
+
+**Setup yan etkisi (BİLİNÇLİ takas):** ikinci düğme (56 + 20 px) 393 pt @1,3 bileşiminde OYUNU BAŞLAT'ı ilk kareden 19 px aşağı itti (837 > 818); `setup_screen_test` o bileşimi ilk-kare şartından muaf tuttu (3 Kasım'daki 375 pt @1,3 muafiyetinin yanına). Web aynı yerleşimi taşıyor; geri almak/küçültmek ürün kararı.
+
+**Kanıt:** `kelime_avi_parity_test` (20) + `kelime_avi_screen_test` (11) + `setup_screen_test` + `help_text_parity_test` yeşil; `dart analyze` yeni dosyalarda temiz; web `npm run lint` temiz. Web ↔ Dart davranış çapraz kontrolü (`evaluateGuess`/`mergeKeyStates` aynı girdilerde aynı çıktı) tsx ile elle koşuldu.
+
+**Yatay düzen (12 Ara, kullanıcı iPad PR önizlemesinde bildirdi: *"aşağıya uzuyor ve kesiliyor"*):** tahta 300 px'te sabitti, yatayda klavye ekran dışına taştı. Web `landscape:max-w-[clamp(180px,calc((100dvh-440px)/1.2),300px)]` + port `_boardWidth` (yalnız YATAYDA; dikey yerleşim değişmedi). Playwright: 1024×700'de tahta 217 px, klavye alt sınırı 700 = viewport; testi `kelime_avi_screen_test` "YATAY (iPad 1024x768)". 844×390 yatay telefonda 180 px tabanına rağmen sığmaz, kaydırılır (kabul).
+
+**Doğrulama sınırı:** gerçek cihazda klavye/dokunma/anlam deposu/iPad fiziksel klavye → `mobile/TESTING.md` §41. Sürüm adı bu PR'da ARTIRILMADI (#1019 artırıyor).
+
+
+**Ölçüm (12 Ara 2026, kullanıcı: "funnel_events ile"):** `intro` → BAŞLA'da `funnel.kelimeAvi()` (cihaz başına bir kez; `FunnelRepo.kelimeAvi` + `FlagsStore.funnelKelimeAviSent`, web `funnelKelimeAvi` ikizi) + gizlilik (11) maddesi (`legal_modals.dart`, "on bir durum", 12 Aralık 2026). Doğrulama sınırı: ağ yazımı sahte uçla test edildi; gerçek satır cihaz listesinde (`mobile/TESTING` → `testing-olcum.md` §37).
+
+## Parça 267 — Hamle Avı: doğru hamle SİLİK gösterilir + "Bir daha gösterme" işaretliyken Başla/Vazgeç kutusu (7 Aralık 2026, kullanıcı, taslak PR — 1.1.9 treni)
+
+**Ne (kullanıcı):** *"Hamle avında oyuncu bilemediğinde doğru hamleyi tahtada silik şekilde gösterelim (normal oyunlarda son hamlenin olduğu gibi). Bir de 'bir daha gösterme' işaretlemiş kişi hamle avına tıklayınca oyun hemen başlıyor. Onun yerine başlat/vazgeç kutusu çıksın."* Web + port AYNI değişiklik.
+
+- **"Silik" hamle = normal oyundaki SON HAMLE görünümü (kullanıcı düzeltmesi, 8 Aralık 2026):** ilk sürüm `Opacity 0.45` ile soluk çiziyordu ve kullanıcı reddetti (*"normal oyunlarda son hamlenin tahtada gösterildiği gibi gölgeli… birebir aynısı"*). Şimdi `BoardWidget.hintTiles` (hücre anahtarı → `Tile`, `owner` = oyuncu indeksi): boş hücredeki ipucu taşı `boardTile` gibi işlenir ve `isLastMove` yoluyla koyulaştırılır (`darken` 0.12/0.14) — web `Board.tsx` `hintTile` ile aynı. Süre bitince (`missed`) çözücü 50 ms sonra hamleyi hazırlar; sonuç penceresinin arkasında tahtada görünür, "Kapat" taslakları temizler ve taşlar kalır (`review`). ⚠ Eskiden doğru hamle `PLACE_TILE` ile TASLAK taş yerleştirilirdi; artık yerleştirilmez. "SONRAKİ"de `_hint` temizlenir.
+- **Başla/Vazgeç:** `introHidden` artık "tanıtımı atla" DEĞİL "tanıtım METNİNİ atla": giriş fazı `intro` kalır, kutuda yalnızca tek cümle + VAZGEÇ/BAŞLA çıkar (madde listesi ve onay kutusu yok). "SONRAKİ" (sonuç penceresinden) bulmacayı hâlâ doğrudan başlatır — kutu yalnızca Setup'tan girişte. Vazgeç bulmacayı yakmaz (mevcut kural).
+- **Sürüm:** `appVersion` + `pubspec` 1.1.9 (1.1.8 Apple'da onaylı).
+- **Doğrulama:** `hamle_avi_screen_test` (yeni "Başla/Vazgeç" testi + review'da silik taş kontrolü; öteki `introHidden` testleri BAŞLA'ya basıyor), web `smoke.spec.ts` Hamle Avı testi. Cihaz doğrulaması yok: `mobile/TESTING.md` §35.
+
 ## Parça 266 — Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 seçenek (a), taslak PR — 1.1.8 treni)
 
 **Ne:** Web'in `GameHistoryModal` düzeltmesinin (aynı gün, `main`'de) port ikizi. `game_history_modal.dart`: yeni `_isOwnerRow(e)` — kendi kartımda `currentUserId` (bilinmiyorsa eski gevşek davranış), başkasının kartında `widget.userId`. Satır vurgusu, "Hamleler" kutuları ve güncel ad ikamesi artık bundan beslenir; önceden `widget.isMe &&` yüzünden başkasının kartında hep −1'di (hamle penceresi yalnızca TOPLAM kutusu). `_fallbackPlayers` web'le aynı: "Sen" yalnızca kendi geçmişimde, başkasının kartında satır hedefin oyunuysa onun adı, değilse nötr "Oyuncu" (eskiden hedefin adı başkasının skoruna yapışıyordu). `_EntryCard`a `selfView` alanı.
@@ -3201,3 +3243,7 @@ satır düştü mü" CEVAPLANMADI. Cihaz maddesi `mobile/TESTING.md`'de.
      Gizlilik metni: aynı anonim kodla zaten giden tablolara yazılıyor, yeni
      veri türü yok; `LegalContent.tsx` "kaynak etiketi" cümlesi ayrıca
      okunacak (açık). iOS satırları `app` kalır.
+
+**12 Aralık 2026 (ikinci tur):** Kart başlıkları "Yapay Zekaya Karşı" / "Arkadaşınla Canlı" oldu (web #1048 ile birlikte; `setup_mode_cards_parity_test` web kaynağını okur, bu yüzden web yarısı bu PR'a da girdi). Hamle Avı ikonu `KIcon` kabıyla aynı (28 px kap + 26 px); **#1040'taki Kelime Avı düğmesi de AYNI kabı kullanmalı** (merge sırasında çakışma çözülürken kontrol et).
+
+**12 Aralık 2026 (üçüncü tur, kullanıcı):** altı çizgili k ikonu (`KIcon`, `k_icon_data.dart`) KALDIRILDI — "çok beğenmedim"; kartlarda sistem emojisi 🤖 / 👫 (önce 🧑‍🤝‍🧑 idi; iPhone'da aynı cinsiyetten iki kişi çizdiği için 👫, kullanıcı ekran görüntüsü) (`kModeCardLocalIcon`/`kModeCardLiveIcon`, web `SetupModeCards.tsx` ile `setup_mode_cards_parity_test` kilitler). Çizgi (2D) robot/kişi/balon/dalga önerileri elendi ("standart sistem emojisi daha iyi ve renkli"). Web yarısı #1049 (ve bu PR'a da girdi: parite testi web kaynağını okur).

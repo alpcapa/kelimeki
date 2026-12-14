@@ -187,9 +187,9 @@ listesi kök `TESTING.md` bölüm 10.
       hamleleri gözle görülür takılma olmadan gelmeli, şeritte ve oyun
       sonunda KIRMIZI `Zor`, birincilik k-lig **+4**), varsayılan NORMAL
       seçili. Seçicinin altında seçili seviyenin açıklaması, web ile
-      BİREBİR: Normal'de "Orta-iyi seviye bir oyuncuyum… birincilik 2 k-lig
-      puanı kazandırır, ikincilik puan kazandırmaz.", KOLAY'a dokununca "Çok
-      iyi değilim… birincilik 1 k-lig puanı kazandırır, ikincilik puan
+      BİREBİR: Normal'de "Ortalama bir oyuncuyum… birincilik 2 k-lig
+      puanı kazandırır, ikincilik puan kazandırmaz.", KOLAY'a dokununca "Karşımda o kadar
+      zor bir rakip… birincilik 1 k-lig puanı kazandırır, ikincilik puan
       kazandırmaz."; 4 OYUNCULU'ya geçince Normal: "birincilik 2, ikincilik 1
       k-lig puanı kazandırır" (7 Eylül 2026: her bileşimde ikincilik de
       yazılır). **Girişsiz** açınca puan cümlesinin ardında AYRI bir not var:

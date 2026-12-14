@@ -35,13 +35,10 @@ const List<AiLevel> selectableAiLevels = [
 /// karşılaştırıyor). Kullanıcı kararı (6 Eylül 2026): YZ'nin nasıl
 /// zayıflatıldığı ürün metnine GİRMEZ.
 const Map<AiLevel, String> aiLevelPitch = {
-  AiLevel.kolay:
-      'Çok iyi değilim, daha yeni yeni alışıyorum, karşımda o kadar zor bir '
-          'rakip istemiyorum diyorsanız doğru yerdesiniz.',
-  AiLevel.normal:
-      'Orta-iyi seviye bir oyuncuyum, sıradan oyunculardan biraz daha iyiyim '
-          'diyorsanız burası size göre.',
-  AiLevel.zor: 'Çok iyi oyuncuyum, genelde %80+ kazanırım diyorsanız bunu '
+  AiLevel.kolay: 'Karşımda o kadar zor bir rakip istemiyorum diyorsanız doğru '
+      'yerdesiniz.',
+  AiLevel.normal: 'Ortalama bir oyuncuyum diyorsanız burası size göre.',
+  AiLevel.zor: 'İyi oyuncuyum, genelde kazanırım diyorsanız bunu '
       'denemelisiniz.',
 };
 

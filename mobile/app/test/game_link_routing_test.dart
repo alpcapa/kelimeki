@@ -91,15 +91,9 @@ void main() {
     final s =
         services(gw: gw, inbox: inbox, auth: TestAuth(user: fakeUser('u1')));
     await pumpApp(tester, s);
-    // Bekleyen davet varken Setup ZATEN otomatik Arkadaşınla'ya geçer
-    // (hesap başına bir kez — kendi kuralı, kendi testi var). Dinleyicinin
-    // GERÇEK işini ayırt etmek için kullanıcıyı elle YZ sekmesine döndür:
-    // link, sekmeyi GERİ getirmeli.
+    // Setup ana sayfada açılır (12 Aralık 2026: girişte otomatik Arkadaş
+    // ekranı KAPALI) — link, Arkadaş ekranını AÇMALI.
     await tester.pump();
-    if (tester.any(find.byType(LiveGamesTab))) {
-      await tester.tap(find.text('YAPAY ZEKA'));
-      await tester.pump();
-    }
     expect(find.byType(LiveGamesTab), findsNothing);
 
     inbox.handleUri(Uri.parse('kelimeki://oyun/g2'));
