@@ -466,7 +466,8 @@ notu). Daha eskisi burada görünmez.
 - **Merge öncesi (ölçüldü):** PR başı `5554c2d`, CI tamamen yeşil (Android APK ilk koşuda geçici Gradle ağ hatasıyla düştü, tek yeniden koşuda geçti); `main`'in 30 commit önünde, 0 geride; 52 dosya, 34'ü mobil. Kullanıcıya *"mobil derlemeyi tetikler → `mobile-latest` ezilir, TestFlight'a build gider"* uyarısı verildi, onay ("Et") sonrası merge.
 - **Merge'in etkisi (ölçüldü, 14 Ara 07:33 UTC):** `main` koşusu **#1054 başarılı** (Android APK · Analiz + testler · Web Pages · iOS dört iş da yeşil). `mobile-latest` ezildi (`kelimeki.aab`/`.apk` 07:15 UTC, simülatör zip'i 07:25 UTC). iOS işinde "TestFlight'a yükle (imzalı .ipa)" adımı **başarılı** (iş 07:15:15 → 07:32:02 UTC). Build/versionCode = koşu numarası **1054** (kuraldan; `.aab` indirilip manifest OKUNMADI). Web: `kelimeki.com` canlı sha **`00b1aae`** (curl ile doğrulandı). CSV'ler güncellendi.
 - ✅ **ASC/TestFlight'ta 1.1.9 (1054) GELDİ — 14 Ara 2026, kullanıcı bildirdi** (ekran görüntüsü/e-posta ajana verilmedi; saat ölçülmedi). Kullanıcı mağazalara yüklemeye başladı.
-- ⏳ **DOĞRULANMADI:** Play Console'a yükleme + iki mağazaya gönderim (Submission ID/saat), What's New metni, cihazda TESTING listeleri.
+- 🍎 **iOS GÖNDERİLDİ — 14 Ara 2026 10:42 (ASC saati = TSİ):** `iOS App 1.1.9 (1054)` → **Waiting for Review**, Submission ID `a104fbd9-964b-4574-aefc-6de1266c1155`, Submitted By Alp Reşat Çapa (ASC → Distribution → App Review ekran görüntüsünden OKUNDU).
+- ⏳ **DOĞRULANMADI / BEKLEYEN:** Play Console'a yükleme + gönderim (Submission ID/saat; iki mağaza AYNI GÜN yayına) · iOS onay/yayın saatleri · What's New + Promotional Text (taslak sunuldu, kullanıcı onayı bekleniyor) · cihazda TESTING listeleri.
 - **BEKLEYEN:** TestFlight/Play yükleme doğrulaması · cihazda `mobile/TESTING.md` §1.8 + §41 ve `testing-olcum.md` §36/§37 (kullanıcı) · What's New metni · iki mağazaya AYNI GÜN gönderim (SÜRÜM SENKRONU).
 
 ## 1.1.8 — KESİM (7 Aralık 2026)
