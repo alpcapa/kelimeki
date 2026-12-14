@@ -604,7 +604,7 @@ düşürürse sürüm sessizce kuyruktan çıkmış olur ve kimse fark etmez.
 Yeni: Kelime Avı! 5 harfli kelimeyi 6 hamlede bul. Hamle Avı'nda en iyi hamleyi yakala. Türkçe için sıfırdan tasarlanmış kelime oyunu. Ücretsiz, reklamsız.
 ```
 
-**AS-BUILT (14 Ara 2026, 1.1.9 gönderimi; 155/170, kullanıcı ASC'ye girdi ve doğruladı — ekran görüntüsü yok).** Önceki metin (1.1.6'dan sonrası; "çevrimdışı oynanır" içeriyordu): `Türkçe için sıfırdan tasarlanmış bir kelime oyunu. Kelime kur, bölgeni büyüt, rakibinin alanına girerken vergiyi göze al. Ücretsiz, reklamsız, çevrimdışı oynanır.`
+**AS-BUILT (14 Ara 2026, 1.1.9 gönderimi; kullanıcı ASC'ye girdi — ekran görüntüsü yok). SON HÂL (aynı gün, kullanıcı sonradan güncelledi, 167/170): `Yeni: Kelime Avı! 5 harfli kelimeyi 6 hamlede bul. Hamle Avı'nda en iyi hamleyi yakala. Türkçe için sıfırdan tasarlanmış kelime oyunu. Ücretsiz, reklamsız, çevrimdışı.` (sonuna `, çevrimdışı` eklendi; promo metni sürüme bağlı değil, yayında da değiştirilebilir). İlk girilen hâl (155/170):** Önceki metin (1.1.6'dan sonrası; "çevrimdışı oynanır" içeriyordu): `Türkçe için sıfırdan tasarlanmış bir kelime oyunu. Kelime kur, bölgeni büyüt, rakibinin alanına girerken vergiyi göze al. Ücretsiz, reklamsız, çevrimdışı oynanır.`
 
 ### Description
 
