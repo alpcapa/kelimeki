@@ -58,25 +58,16 @@ function ModeCard({
 }
 
 // Ortalı metin + iki yanında çizgi (flex-1 h-px). `decorative` = yalnızca ayırıcı, okunmaz.
-// `brand` = Kelimeki mavisi + kalın (`accent` = LOGO_COLOR #2563EB). Yalnızca ana sayfanın iki
-// başlığı kullanır (14 Aralık 2026, kullanıcı isteği); `BeyinLigiList` gibi öteki çağıranlar soluk kalır.
-export function Divider({
-  label,
-  decorative = false,
-  brand = false,
-}: {
-  label: string;
-  decorative?: boolean;
-  brand?: boolean;
-}) {
+// Kelimeki mavisi + kalın (`accent` = LOGO_COLOR #2563EB): ana sayfanın iki başlığı (14 Aralık 2026,
+// kullanıcı isteği). Başka çağıranı YOK (`BeyinLigiList` kendi yerel `Divider`ını taşıyor).
+// ⚠ İki çağrının JSX biçimi (etiket ilk, ardından kapanış) BİLEREK değişmiyor: mobil
+// `setup_mode_cards_parity_test` etiketleri kaynaktan regex ile ayrıştırıyor — araya özellik
+// eklemek ya da bu yoruma o kalıbı yazmak testi (web CI `parite`) düşürür.
+export function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
   return (
     <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
       <div className="flex-1 h-px bg-border" />
-      <span
-        className={`text-[10px] font-mono uppercase ${brand ? "font-bold text-accent" : "text-muted"}`}
-      >
-        {label}
-      </span>
+      <span className="text-[10px] font-mono font-bold text-accent uppercase">{label}</span>
       <div className="flex-1 h-px bg-border" />
     </div>
   );
@@ -114,7 +105,7 @@ export function SetupModeCards({
       {/* "Kelimeki oyna" başlığı da alttaki ayırıcıyla AYNI çizgili-ortalı biçimde
           (12 Aralık 2026, kullanıcı) — ikisi `Divider`; ekran okuyucu için bu
           başlık okunur kalır, alttaki saf ayırıcı gizlidir. */}
-      <Divider label="Kelimeki oyna" brand />
+      <Divider label="Kelimeki oyna" />
       <ModeCard
         icon="🤖"
         title="Yapay Zekaya Karşı"
@@ -131,7 +122,7 @@ export function SetupModeCards({
         onClick={onOpenLive}
         testId="arkadas"
       />
-      <Divider label="Ya da bir mini oyun dene" decorative brand />
+      <Divider label="Ya da bir mini oyun dene" decorative />
     </>
   );
 }
