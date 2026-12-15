@@ -13,6 +13,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/data/harf_agi_api.dart';
 import 'package:kelimeki/src/util/harf_agi.dart';
 import 'package:kelimeki_core/kelimeki_core.dart';
 
@@ -243,5 +244,54 @@ void main() {
       expect(buttons, contains('5 dakikada tahtadaki kelimeleri bul!'));
       expect(buttons, contains('🔠'));
     });
+  });
+
+  test(
+      'ölçüm satırı (#57): sütunlar web `logHarfAgiEvent` ile AYNI + sunucu kısıtları',
+      () {
+    final api = readRepoFile('src/lib/harfAgiApi.ts');
+    final block = pick(
+        api,
+        RegExp(r"from\('harf_agi_events'\)\.insert\(\{([\s\S]*?)\}\)"),
+        'harf_agi_events insert');
+    final webKeys = {
+      for (final m
+          in RegExp(r'^\s*(\w+)\s*[:,]', multiLine: true).allMatches(block))
+        m.group(1)!
+    };
+    final row = harfAgiEventRow(
+        anonId: 'a',
+        size: 4,
+        result: 'time',
+        words: 1,
+        score: 1,
+        longest: 3,
+        totalWords: 5,
+        seconds: 5,
+        newRecord: false);
+    expect(row.keys.toSet(), webKeys);
+    // Sunucu kısıtları: words ≤ 2000, score ≤ 20000, longest ≤ 25, total ≤ 5000, seconds ≤ 300.
+    final big = harfAgiEventRow(
+        anonId: null,
+        size: 5,
+        result: 'finish',
+        words: 99999,
+        score: 99999999,
+        longest: 99,
+        totalWords: 99999,
+        seconds: 9999,
+        newRecord: true);
+    expect(big['words'], 2000);
+    expect(big['score'], 20000);
+    expect(big['longest'], 25);
+    expect(big['total_words'], 5000);
+    expect(big['seconds'], 300);
+    // Web tavanlarıyla aynı sayılar.
+    for (final n in ['2000', '20000', '25', '5000', '300']) {
+      expect(api, contains('$n)'), reason: 'web tavanı $n');
+    }
+    // Sonuç adları ve tahta boyları web tipiyle aynı.
+    expect(api, contains("'time' | 'finish' | 'left'"));
+    expect(api, contains('size: 4 | 5'));
   });
 }

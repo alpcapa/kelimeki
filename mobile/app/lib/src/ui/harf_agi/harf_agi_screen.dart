@@ -23,6 +23,7 @@ import '../../data/chat_api.dart';
 import '../../data/feedback_api.dart';
 import '../../data/friends_api.dart';
 import '../../data/games_api.dart';
+import '../../data/harf_agi_api.dart';
 import '../../data/meaning_store.dart';
 import '../../data/stats_api.dart';
 import '../../storage/harf_agi_store.dart';
@@ -57,6 +58,10 @@ class HarfAgiScreen extends StatefulWidget {
   final ChatRepo? chat;
   final Random? rng;
 
+  /// Sonuç ölçümü (#57). `null` (Supabase yok/test) → ölçüm yok.
+  final HarfAgiGateway? gateway;
+  final Future<String?> Function()? anonId;
+
   const HarfAgiScreen({
     super.key,
     required this.words,
@@ -70,6 +75,8 @@ class HarfAgiScreen extends StatefulWidget {
     this.friends,
     this.chat,
     this.rng,
+    this.gateway,
+    this.anonId,
   });
 
   @override
@@ -100,6 +107,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   Timer? _noteTimer;
   Timer? _badTimer;
   bool _alive = true;
+  // Ölçüm (#57): her tur için TEK sonuç olayı; bayrak her turun başında sıfırlanır.
+  bool _loggedRound = false;
   final ScrollController _listScroll = ScrollController();
 
   bool get _canPlay =>
@@ -162,7 +171,37 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       _newRecord = false;
       _remainingMs = kHarfAgiSeconds * 1000;
     });
+    _loggedRound = false;
     _setPhase(HarfAgiPhase.play);
+  }
+
+  /// Geçen süre: duraklatılmışken (onay penceresi) `_remainingMs` durur.
+  int get _elapsedSeconds =>
+      (kHarfAgiSeconds - (_remainingMs < 0 ? 0 : _remainingMs) / 1000).round();
+
+  /// Tur sonucunu bir kez yazar (web `logRound`). Hesap kimliği/kelimeler YOK.
+  void _logRound(String result, int seconds, bool newRecord) {
+    if (_loggedRound) return;
+    _loggedRound = true;
+    final gw = widget.gateway;
+    if (gw == null) return;
+    final rec = harfAgiRecordOf(_found, _size);
+    final solutions = _solutions.length;
+    final size = _size;
+    unawaited(() async {
+      final anon = await widget.anonId?.call();
+      await gw.logEvent(
+        anonId: anon,
+        size: size,
+        result: result,
+        words: rec.words,
+        score: rec.score,
+        longest: rec.longest,
+        totalWords: solutions,
+        seconds: seconds,
+        newRecord: newRecord,
+      );
+    }());
   }
 
   /// Tur bitti (süre doldu ya da BİTİR): puan sayılır, rekorsa cihaza yazılır.
@@ -175,6 +214,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       _best = {..._best, _size: rec};
       unawaited(widget.store.save(best: _best));
     }
+    _logRound(byTime ? 'time' : 'finish',
+        byTime ? kHarfAgiSeconds : _elapsedSeconds, isNew);
     setState(() {
       _path = const [];
       _endByTime = byTime;
@@ -281,6 +322,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       await _confirmLeave();
       return;
     }
+    // Kelime yokken onaysız çıkış: tur sürüyorsa 'left' (açılış/sonuç ekranından çıkış ölçülmez).
+    if (_phase == HarfAgiPhase.play) _logRound('left', _elapsedSeconds, false);
     widget.onExit();
   }
 
@@ -314,6 +357,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     );
     if (!_alive) return;
     if (leave == true) {
+      _logRound('left', _elapsedSeconds, false);
       widget.onExit();
       return;
     }
