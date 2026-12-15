@@ -780,7 +780,7 @@ Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıc�
 - **Yapılmadı (bilerek):** sunucu rekoru/sıralama, ölçüm, mobil port, HelpModal bölümü, gizlilik metni (sunucuya veri gitmediği için gerekmedi — sunucu kaydı eklenirse TermsModal/PrivacyModal GEREKİR).
 - **Elle kontrol (otomatik testi yok):** dokunmatikte klavye çift dokunuşla yakınlaşmıyor mu (`touch-manipulation`), küçük ekranda (320 px) 11 tuşlu satır sığıyor mu, süre dolunca "missed", ÇIK onayı (seri>0), servis çalışanı güncellemesi kelime sürerken yeniden yüklemiyor (`setActivelyPlaying`). Tarayıcıda (Playwright, 390×844) doğrulananlar: giriş → açılış → tahmin → sözlükte yok → fiziksel klavye → pas → 6 yanlış → "missed" → Sonraki (pas 2'ye döner) → kısa pencere.
 
-## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR KISMEN VERİLDİ, kod YOK (15 Aralık 2026, ROADMAP #57)
+## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, kod YOK (15 Aralık 2026, ROADMAP #57)
 
 **Kullanıcı fikri (15 Ara 2026):** *"Hamle avı, kelime avı gibi yeni bir oyun fikrim var: Boggle. 4X4 ve 5X5 tahtada
 kelimeleri bulma. … Diğer oyunların benzer formatında olacak. 4x4 ve 5x5 seçmeli opsiyon. 5 dk süre. Rekor tutma.
@@ -799,19 +799,24 @@ diye tahta, kelime sayısı bir ARALIĞA düşene kadar yeniden çekilir (karar 
 **Fikri mülkiyet:** "Boggle" Hasbro markası → uygulamada ve mağaza metninde GEÇMEZ (Wordle dersi); kural korunmuyor.
 
 **Kararlar (15 Ara 2026, kullanıcı):**
-1. **Ad — AÇIK.** Ajan önerisi "Harf Ağı" 🔠; kullanıcı "Kelime Bulmaca"yı sordu. Ajan notu: "Kelime Bulmaca"
+1. **Ad: "Harf Ağı" 🔠** (kullanıcı onayladı). "Kelime Bulmaca" soruldu ve elendi: "Kelime Bulmaca"
    Kelimeki'nin KENDİ SEO tanımında geçiyor (`Setup.tsx` ve `Landing.tsx` `<h1>`: *"Ücretsiz Online Türkçe
    Stratejik Kelime Bulmaca Oyunu"*) ve Türkçede çengel bulmacayı çağrıştırıyor.
 2. **Rekor:** puan → eşitlikte kelime sayısı → o da eşitse en uzun kelime. Her tahta boyunun rekoru AYRI.
 3. **Sonuçta kaçırılan kelimeler:** en uzun 10 tanesi, soluk ve linkli.
 4. **BİTİR düğmesi var:** turu bitirir, puan sayılır, rekora girer. ÇIK onay sorar, turu SAYMAZ.
-5. **Tahta kelime aralığı — AÇIK** (ajan önerisi 4×4 40–80, 5×5 50–100; yayından önce dondurulur).
+5. **Tahta kelime aralığı: 4×4 40–80, 5×5 50–100** (kullanıcı onayladı). Tahta, kelime sayısı aralığa düşene
+   kadar tarayıcıda yeniden çekilir; amaç rekorun şansa dönmemesi. Yayından önce DONDURULUR, sonradan değişirse
+   eski rekorlar karşılaştırılamaz.
 6. **"YENİ" balonu:** şimdilik tüm mini oyun kutularında kalır.
 7. **Önce web** (Kelime Avı gibi yalnızca cihazda, sunucu/ölçüm YOK), mobil port sonra.
 8. **Hamle Avı ana sayfada "Kelimeki oyna" bölümüne, "Arkadaşınla Canlı" kartının ALTINA taşınır** (kullanıcı:
    *"o kelimeki oyun formatında, diğerleri farklı"*). "Ya da bir mini oyun dene" altında Kelime Avı + yeni oyun
-   kalır. Port ikizi (`setup_screen.dart`) sürüm trenine.
-9. **Bulunan kelimeler kutusu — öneri bekliyor:** sabit yükseklik, içinde kaydırma, yeni kelimede sona kayar.
+   kalır. Web PR #1056 (15 Ara 2026). Port ikizi (`setup_screen.dart`) sürüm trenine, ayrı taslak PR.
+9. **Bulunan kelimeler kutusu** (kullanıcı onayladı): oyunda sabit yükseklik (~3 satır), içinde kaydırma, yeni
+   kelimede sona kayar; sonuçta kalan boşluğu doldurur, bulunan + kaçırılan içinde kaydırılır, her kelime linkli.
+10. **Kelimenin yanında puanı — ÖNERİ BEKLİYOR** (kullanıcı sordu): ajan önerisi `İNANÇ (2)`, puan soluk ve küçük,
+   oyunda ve sonuçta, kaçırılanlarda da.
 
 **Bilinen tuzaklar:** sözlük yalnız madde başı ("evler" geçmez → kural metninde yaz) · I/İ ayrı taş (`trUpper`) ·
 Yardım bölümü port gelince (`help_text_parity_test.dart` web'in her `<Section>`ını portta arar) · sürükleme yeni
