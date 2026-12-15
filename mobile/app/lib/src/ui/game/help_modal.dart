@@ -679,7 +679,7 @@ class _DetailedRules extends StatelessWidget {
       const _Section(
         title: 'Kelime Avı',
         children: [
-          _P('Ana ekranda Hamle Avı\'nın altındaki **Kelime Avı**\'nda gizli '
+          _P('Ana ekranda mini oyunlar arasındaki **Kelime Avı**\'nda gizli '
               'bir **5 harfli** kelimeyi **5 dakikada** ve **6 hamlede** '
               'bulmaya çalışırsın. Her tahmin sözlükte olan 5 harfli bir '
               'kelime olmalı. Harfler renklenir: **mavi** doğru yerde, '
@@ -690,6 +690,23 @@ class _DetailedRules extends StatelessWidget {
               'kelimeyi değiştirir, seriyi bozmaz. En uzun serin rekor olarak '
               'saklanır. Sonuçta kelimenin anlamı gösterilir. Kelime Avı '
               'k-lig puanını etkilemez.'),
+        ],
+      ),
+      const _Section(
+        title: 'Harf Ağı',
+        children: [
+          _P('Ana ekranda Kelime Avı\'nın altındaki **Harf Ağı**\'nda **4×4** '
+              'ya da **5×5** bir harf tahtasında **5 dakikada** bulabildiğin '
+              'kadar kelime bulursun. Komşu harfleri (çapraz dahil) parmağınla '
+              'birleştirirsin; bir harf aynı kelimede bir kez kullanılır. En '
+              'kısa kelime 4×4\'te 3, 5×5\'te 4 harftir; yalnızca sözlükteki '
+              'kök hâller sayılır.'),
+          _P('**Puan:** 3 ve 4 harf 1, 5 harf 2, 6 harf 3, 7 harf 5, 8 ve '
+              'üstü **11** puan. **BİTİR** ile turu erken bitirebilirsin, '
+              'puanın sayılır. Her tahta boyunun en iyi turu rekor olarak '
+              'saklanır. Sonuçta bulduğun ve kaçırdığın en uzun kelimelere '
+              'dokunarak anlamlarına bakabilirsin. Harf Ağı k-lig puanını '
+              'etkilemez.'),
         ],
       ),
       const _Section(

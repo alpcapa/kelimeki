@@ -378,7 +378,7 @@ export function DetailedRules() {
 
       <Section title="Kelime Avı">
         <P>
-          Ana ekranda Hamle Avı'nın altındaki <strong>Kelime Avı</strong>'nda gizli bir <strong>5 harfli</strong> kelimeyi <strong>5 dakikada</strong> ve{' '}
+          Ana ekranda mini oyunlar arasındaki <strong>Kelime Avı</strong>'nda gizli bir <strong>5 harfli</strong> kelimeyi <strong>5 dakikada</strong> ve{' '}
           <strong>6 hamlede</strong> bulmaya çalışırsın. Her tahmin sözlükte olan 5 harfli bir kelime
           olmalı. Harfler renklenir: <strong className="text-accent">mavi</strong> doğru yerde,{' '}
           <strong className="text-orange">turuncu</strong> kelimede var ama yeri yanlış, gri kelimede yok.
@@ -388,6 +388,21 @@ export function DetailedRules() {
           yeni kelimeye geçersin; bulamazsan ya da süre dolarsa serin sıfırlanır. Her seride{' '}
           <strong>2 pas</strong> hakkın var; pas kelimeyi değiştirir, seriyi bozmaz. En uzun serin rekor
           olarak saklanır. Sonuçta kelimenin anlamı gösterilir. Kelime Avı k-lig puanını etkilemez.
+        </P>
+      </Section>
+
+      <Section title="Harf Ağı">
+        <P>
+          Ana ekranda Kelime Avı'nın altındaki <strong>Harf Ağı</strong>'nda <strong>4×4</strong> ya da{' '}
+          <strong>5×5</strong> bir harf tahtasında <strong>5 dakikada</strong> bulabildiğin kadar kelime
+          bulursun. Komşu harfleri (çapraz dahil) parmağınla birleştirirsin; bir harf aynı kelimede bir
+          kez kullanılır. En kısa kelime 4×4'te 3, 5×5'te 4 harftir; yalnızca sözlükteki kök hâller sayılır.
+        </P>
+        <P>
+          <strong>Puan:</strong> 3 ve 4 harf 1, 5 harf 2, 6 harf 3, 7 harf 5, 8 ve üstü <strong>11</strong>{' '}
+          puan. <strong>BİTİR</strong> ile turu erken bitirebilirsin, puanın sayılır. Her tahta boyunun en
+          iyi turu rekor olarak saklanır. Sonuçta bulduğun ve kaçırdığın en uzun kelimelere dokunarak
+          anlamlarına bakabilirsin. Harf Ağı k-lig puanını etkilemez.
         </P>
       </Section>
 

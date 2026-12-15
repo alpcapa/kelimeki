@@ -81,6 +81,9 @@ const Map<String, String> _olcusuzIstisnalar = {
   // kendisi `<button>`); boyu 36 px avatar + dolgulu kutudan (≥56 px) — küçük bir metin değil.
   'live/live_game_create_form.dart': 'boş koltuk / "?" koltuk kartı — boyu avatar + dolgulu kutudan',
   'game/rack_widget.dart': 'raf taşı — boyu taşın kendisi',
+  // 15 Aralık 2026 (Harf Ağı): sonuçtaki bulunan/kaçırılan kelimeler virgülle
+  // akan bir paragrafın İÇİNDE (WidgetSpan) — web'de de satır içi `<button>`.
+  'harf_agi/harf_agi_screen.dart': 'akan kelime listesinin İÇİNDEKİ link (WidgetSpan)',
   'rank/rank_header_seal.dart': 'başlıktaki 34 px mühür; bilgi kısayolu',
   'score/game_history_modal.dart': 'liste satırı, tahta önizlemesi ve '
       'hamle ikonu (Parça 65: 44 px bilinçli reddedildi)',

@@ -1,0 +1,301 @@
+// Harf Ağı ekranı — web `tests/smoke.spec.ts` "Harf Ağı" akışının port
+// karşılığı (ROADMAP #57, 15 Aralık 2026): tanıtım + boy seçici, sürükleyerek
+// kelime bulma, tekrar/kısa/bilinmeyen mesajları, BİTİR onayı → sonuç + rekor,
+// süre bitimi, kelime varken ÇIK uyarısı.
+//
+// Tahta sabit: rng hep 0 → `harfAgiDrawBoard` torbanın İLK 16 harfini alır
+// (tileData sırası, jokersiz): AAAA / AAAA / AAAA / BBCC.
+//   0  1  2  3
+//   4  5  6  7
+//   8  9 10 11
+//  12 13 14 15
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/storage/harf_agi_store.dart';
+import 'package:kelimeki/src/ui/harf_agi/harf_agi_screen.dart';
+import 'package:kelimeki/src/ui/theme.dart';
+import 'package:kelimeki/src/util/harf_agi.dart';
+import 'package:kelimeki_core/kelimeki_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/test_fonts.dart';
+import 'support/test_view.dart';
+
+class _ZeroRng implements Random {
+  @override
+  double nextDouble() => 0;
+  @override
+  int nextInt(int max) => 0;
+  @override
+  bool nextBool() => false;
+}
+
+const _sozluk = ['aba', 'abaca', 'ab'];
+
+const _aba = [8, 12, 9]; // A B A
+const _abaca = [8, 12, 9, 14, 10]; // A B A C A
+const _bab = [12, 9, 13]; // B A B — sözlükte yok
+const _ab = [8, 12]; // kısa
+
+Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(
+    WidgetTester tester,
+    {bool introHidden = false,
+    String? stored,
+    Size size = const Size(390, 844)}) async {
+  await setPhoneViewSize(tester, size);
+  SharedPreferences.setMockInitialValues({
+    if (stored != null)
+      kHarfAgiStoreKey: stored
+    else if (introHidden)
+      kHarfAgiStoreKey: '{"introHidden":true}',
+  });
+  final prefs = (await tester.runAsync(SharedPreferences.getInstance))!;
+  final store = HarfAgiStore(prefs);
+  var exited = false;
+  await tester.pumpWidget(MaterialApp(
+    theme: kelimekiTheme(),
+    home: HarfAgiScreen(
+      words: Future.value(SetWordSource(_sozluk)),
+      store: store,
+      rng: _ZeroRng(),
+      onExit: () => exited = true,
+    ),
+  ));
+  for (var i = 0; i < 4; i++) {
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.pump();
+  }
+  return (exited: () => exited, store: store);
+}
+
+Future<void> basla(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('harf-agi-basla')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
+Offset _center(WidgetTester tester, int i) =>
+    tester.getCenter(find.byKey(ValueKey('harf-agi-hucre-$i')));
+
+Future<void> surukle(WidgetTester tester, List<int> path) async {
+  final g = await tester.startGesture(_center(tester, path.first));
+  await tester.pump();
+  for (final c in path.skip(1)) {
+    // Ara noktadan geç: gerçek parmak hücreler arasında sürünür.
+    await g.moveTo(_center(tester, c));
+    await tester.pump();
+  }
+  await g.up();
+  await tester.pump();
+}
+
+Finder puan() => find.byKey(const ValueKey('harf-agi-puan'));
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('tanıtım: maddeler + boy seçici + süre BAŞLA\'ya kadar durur',
+      (tester) async {
+    final h = await pumpScreen(tester);
+    expect(find.text('5 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
+    expect(
+        find.textContaining('Bir harf aynı kelimede bir kez'), findsOneWidget);
+    expect(find.text('Bir daha gösterme'), findsOneWidget);
+    expect(find.byKey(const ValueKey('harf-agi-boy-4')), findsOneWidget);
+    expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
+    expect(find.text('Rekor —'), findsNWidgets(2));
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.text('5:00'), findsOneWidget, reason: 'tanıtımda süre akmaz');
+    await tester.tap(find.text('VAZGEÇ'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(h.exited(), isTrue);
+  });
+
+  testWidgets(
+      'kısa kutu: madde listesi yok, boy seçici VAR, kendiliğinden '
+      'başlamaz; 5×5 seçimi kaydedilir', (tester) async {
+    final h = await pumpScreen(tester, introHidden: true);
+    expect(find.text('Bir daha gösterme'), findsNothing);
+    expect(find.textContaining('Bir harf aynı kelimede'), findsNothing);
+    expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
+    expect(find.text('5:00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-boy-5')));
+    await tester.pump();
+    await basla(tester);
+    expect(find.text('PUAN · 5×5'), findsOneWidget);
+    expect(find.byKey(const ValueKey('harf-agi-hucre-24')), findsOneWidget);
+    expect(h.store.load().size, 5);
+  });
+
+  testWidgets(
+      'sürükle: kelime bulunur (+puan), tekrar/kısa/bilinmeyen mesajları',
+      (tester) async {
+    await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    expect(find.text('Henüz kelime yok.'), findsOneWidget);
+
+    await surukle(tester, _aba);
+    expect(find.text('ABA +1 puan'), findsOneWidget);
+    expect(tester.widget<Text>(puan()).data, '1');
+    expect(find.text('BULUNANLAR (1)'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await surukle(tester, _aba);
+    expect(find.text('Zaten buldun'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await surukle(tester, _ab);
+    expect(find.text('En az 3 harf'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await surukle(tester, _bab);
+    expect(find.text('Sözlükte yok'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await surukle(tester, _abaca);
+    expect(find.text('ABACA +2 puan'), findsOneWidget);
+    expect(tester.widget<Text>(puan()).data, '3');
+    expect(find.text('BULUNANLAR (2)'), findsOneWidget);
+  });
+
+  testWidgets('geri dönüş yolu kısaltır: A-B-A-B(geri) → A-B-A',
+      (tester) async {
+    await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    final g = await tester.startGesture(_center(tester, 8));
+    await tester.pump();
+    for (final c in [12, 9, 13]) {
+      await g.moveTo(_center(tester, c));
+      await tester.pump();
+    }
+    expect(find.text('ABAB'), findsOneWidget);
+    await g.moveTo(_center(tester, 9));
+    await tester.pump();
+    expect(find.text('ABA'), findsOneWidget);
+    await g.up();
+    await tester.pump();
+    expect(find.text('ABA +1 puan'), findsOneWidget);
+  });
+
+  testWidgets('BİTİR → onay → Tur bitti, YENİ REKOR, kaçırılanlar, YENİ TUR',
+      (tester) async {
+    final h = await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    await surukle(tester, _aba);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+    await tester.pump();
+    expect(find.text('Tur bitsin mi?'), findsOneWidget);
+    // Pencere açıkken süre AKMAZ.
+    final once =
+        tester.widget<Text>(find.byKey(const ValueKey('harf-agi-sure'))).data;
+    await tester.pump(const Duration(seconds: 10));
+    expect(
+        tester.widget<Text>(find.byKey(const ValueKey('harf-agi-sure'))).data,
+        once);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Tur bitti! 1 kelime · 1 puan'), findsOneWidget);
+    expect(find.byKey(const ValueKey('harf-agi-rekor')), findsOneWidget);
+    expect(h.store.load().best[4],
+        const HarfAgiRecord(score: 1, words: 1, longest: 3));
+    expect(find.byKey(const ValueKey('harf-agi-kacirilanlar')), findsOneWidget);
+    expect(find.byKey(const ValueKey('harf-agi-kelime-ABACA')), findsOneWidget);
+    expect(find.text('BULUNANLAR (1) · DOKUN, ANLAMINI GÖR'), findsOneWidget);
+    // Sonuçta tahta pasif.
+    await surukle(tester, _abaca);
+    expect(find.text('Tur bitti! 1 kelime · 1 puan'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('harf-agi-yeni-tur')));
+    await tester.pump();
+    expect(find.text('5:00'), findsOneWidget);
+    expect(find.text('Henüz kelime yok.'), findsOneWidget);
+    expect(find.text('Rekor 1'), findsOneWidget);
+  });
+
+  testWidgets('rekordan kötü tur rekoru EZMEZ', (tester) async {
+    final h = await pumpScreen(tester,
+        stored: '{"best":{"4":{"score":9,"words":5,"longest":6}},'
+            '"introHidden":true}');
+    // Kart + tanıtımdaki 4×4 seçeneği.
+    expect(find.text('Rekor 9'), findsNWidgets(2));
+    await basla(tester);
+    await surukle(tester, _aba);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('harf-agi-rekor')), findsNothing);
+    expect(h.store.load().best[4]!.score, 9);
+  });
+
+  testWidgets('süre biter → Süre doldu!, son 30 sn kırmızı', (tester) async {
+    await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    await tester.pump(const Duration(seconds: 200));
+    expect(find.text('1:40'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 80));
+    final sure =
+        tester.widget<Text>(find.byKey(const ValueKey('harf-agi-sure')));
+    expect(sure.style!.color, const Color(0xFFDC2626));
+    await tester.pump(const Duration(seconds: 25));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Süre doldu! 0 kelime · 0 puan'), findsOneWidget);
+    expect(find.text('Bu turda kelime bulamadın.'), findsOneWidget);
+  });
+
+  testWidgets('kelime varken ÇIK → uyarı; DEVAM kalır, ÇIK çıkar',
+      (tester) async {
+    final h = await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    await surukle(tester, _aba);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+    await tester.pump();
+    expect(find.text('Çıkmak istiyor musun?'), findsOneWidget);
+    await tester.tap(find.text('DEVAM'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(h.exited(), isFalse);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+    await tester.pump();
+    await tester.tap(find.text('ÇIK'));
+    await tester.pump();
+    expect(h.exited(), isTrue);
+  });
+
+  testWidgets('kelime yokken ÇIK doğrudan çıkar', (tester) async {
+    final h = await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+    await tester.pump();
+    expect(h.exited(), isTrue);
+  });
+
+  for (final s in const [Size(375, 667), Size(375, 812), Size(820, 1180)]) {
+    testWidgets(
+        'düzen taşmaz: ${s.width.toInt()}×${s.height.toInt()} '
+        '(oyun + sonuç, 5×5)', (tester) async {
+      await pumpScreen(tester, introHidden: true, size: s);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-boy-5')));
+      await tester.pump();
+      await basla(tester);
+      expect(tester.takeException(), isNull);
+      final tahta =
+          tester.getRect(find.byKey(const ValueKey('harf-agi-tahta')));
+      expect(tahta.width, lessThanOrEqualTo(330 + 0.01));
+      expect(tahta.width, greaterThanOrEqualTo(200 - 0.01));
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const ValueKey('harf-agi-yeni-tur')), findsOneWidget);
+    });
+  }
+}

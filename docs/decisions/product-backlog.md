@@ -780,7 +780,7 @@ Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıc�
 - **Yapılmadı (bilerek):** sunucu rekoru/sıralama, ölçüm, mobil port, HelpModal bölümü, gizlilik metni (sunucuya veri gitmediği için gerekmedi — sunucu kaydı eklenirse TermsModal/PrivacyModal GEREKİR).
 - **Elle kontrol (otomatik testi yok):** dokunmatikte klavye çift dokunuşla yakınlaşmıyor mu (`touch-manipulation`), küçük ekranda (320 px) 11 tuşlu satır sığıyor mu, süre dolunca "missed", ÇIK onayı (seri>0), servis çalışanı güncellemesi kelime sürerken yeniden yüklemiyor (`setActivelyPlaying`). Tarayıcıda (Playwright, 390×844) doğrulananlar: giriş → açılış → tahmin → sözlükte yok → fiziksel klavye → pas → 6 yanlış → "missed" → Sonraki (pas 2'ye döner) → kısa pencere.
 
-## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, WEB İLK SÜRÜM YAZILDI (15 Aralık 2026, ROADMAP #57)
+## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, WEB YAYINDA, PORT TASLAK PR'DA (15 Aralık 2026, ROADMAP #57)
 
 **Kullanıcı fikri (15 Ara 2026):** *"Hamle avı, kelime avı gibi yeni bir oyun fikrim var: Boggle. 4X4 ve 5X5 tahtada
 kelimeleri bulma. … Diğer oyunların benzer formatında olacak. 4x4 ve 5x5 seçmeli opsiyon. 5 dk süre. Rekor tutma.
@@ -839,3 +839,5 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
   muhtemelen."* → Harf Ağı port ikizi + Yardım bölümü (web `<Section>` ile AYNI PR) + Hamle Avı ana sayfa
   taşınmasının port ikizi, `[Sonraki sürüm]` taslak PR olarak 1.2.0 trenine. Koşul: web cihaz testleri (TESTING.md
   → "Harf Ağı") sorunsuz.
+- **Port YAZILDI (15 Ara 2026, taslak PR, Parça 271):** ekran/util/depo + Setup yerleşimi + Yardım bölümü (web+port).
+  Port farkı: sayfa kaymaz, sürükleme `Listener`la (jest arenası yok). Ayrıntı: `mobile/docs/parca-log.md` → Parça 271.

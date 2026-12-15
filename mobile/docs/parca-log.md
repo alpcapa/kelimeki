@@ -25,6 +25,26 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 271 — Harf Ağı mobil portu + Hamle Avı "Kelimeki oyna"ya taşındı (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
+
+**Ne:** Web'in Harf Ağı'nın (#1057, `kelimeki.com`'da) Dart portu ve aynı gün web'de yapılan ana sayfa düzeninin (#1056: Hamle Avı "Arkadaşınla Canlı"nın ALTINA, mini oyun ayırıcısının ÜSTÜNE) ikizi. Yeni dosyalar: `util/harf_agi.dart` (≈ `harfAgi.ts`: puan tablosu, komşuluk/yol, trie çözücü, aralıklı tahta üretici, kaçırılanlar, rekor sırası), `storage/harf_agi_store.dart` (≈ `harfAgiStore.ts`, anahtar `harf_agi_v1`, JSON biçimi web ile aynı), `ui/harf_agi/harf_agi_screen.dart` (≈ `HarfAgi.tsx`), `test/harf_agi_parity_test.dart`, `test/harf_agi_screen_test.dart`. Setup: `setupModeCards(hamleAvi:)` yuvası (Hamle Avı artık kartların içinde), `_HamleAviButonu` → `_MiniOyunlar` (Kelime Avı + Harf Ağı), `_AviGirisi.hamleAvi`. Yardım: "Harf Ağı" bölümü web `HelpModal.tsx` + port `help_modal.dart` AYNI PR'da (`help_text_parity_test` bölüm başlıklarını kilitler); Kelime Avı paragrafındaki *"Hamle Avı'nın altındaki"* bayatladığı için iki tarafta *"mini oyunlar arasındaki"* oldu.
+
+**Yalıtım:** Kelime Avı ile aynı — motor/sunucu/k-lig/`funnel_events` YOK, rekor yalnız cihazda (web de ölçüm göndermiyor).
+
+**Bilinçli yapı farkı — sayfa KAYMAZ:** Kelime Avı'nın gövdesi `SingleChildScrollView`; Harf Ağı'nda değil (web de `h-[100dvh] overflow-hidden`). Tahtadaki sürükleme bir dış kaydırıcıyla jest yarışına girmesin diye sürükleme `Listener` ile (jest arenası yok, ilk dokunuşta yol başlar); kaydırılan tek şey kelime kutusu (oyunda 76 px sabit, sonuçta kalan alanı doldurur). Tahta genişliği web formülü: `min(boardMax, max(200, yükseklik − 330))`, boardMax 4×4 300 / 5×5 330.
+
+**İsabet:** hücre merkezinden hücre genişliğinin %36'sı yarıçaplı daire (web `cellAt` ile aynı) — çapraz geçişte yandaki taş yakalanmaz. Bağlantı çizgisi `CustomPainter` (turuncu %60, kalınlık hücrenin %12'si; PathOps YOK).
+
+**Parite:** örnek tahtalar ve beklenen kelime SAYISI web doğrulayıcısından (`scripts/verify-harf-agi.ts`) okunur — TS trie ↔ Dart trie aynı sözlükte aynı kümeyi bulmak zorunda (4×4 örnekte 62, kaçırılanlar `SİNARA, TİFLİS, TİRFİL`). Üretici web ile aynı RNG dizisini BİREBİR üretmeyi hedeflemiyor (web doğrulayıcısının LCG'si JS çift duyarlıkta 2^53'ü aşıyor, Dart int'te aşmıyor); yalnız "kelime sayısı aralıkta" sınanır.
+
+**`tap_target_test` istisnası:** sonuçtaki kelime linkleri akan paragrafın İÇİNDE (`WidgetSpan`) — `legal_modals.dart` ile aynı gerekçe, `_olcusuzIstisnalar`a eklendi.
+
+**Birleşme notu:** #1052 ve #1055 de `setup_screen.dart` / `setup_mode_cards.dart` / `setup_screen_test.dart`'a dokunuyor; kesim günü sıralı squash'ta çakışma beklenir — yerleşim kuralı: "Kelimeki oyna" → YZ → Arkadaş → Hamle Avı → "Ya da bir mini oyun dene" → Kelime Avı → Harf Ağı.
+
+**Kanıt:** `flutter test` tam takım yeşil (1410); `dart analyze` yeni dosyalarda yalnız deprecation info'su; web `npm run lint` temiz.
+
+**Doğrulama sınırı:** gerçek parmakla sürükleme hissi, iPad yatay, anlam deposu ve gerçek sözlükte tahta üretim süresi cihazda ölçülmedi → `mobile/TESTING.md` §43.
+
 ## Parça 269 — Setup ana sayfa yeniden tasarımı: mobil port + YZ seviye metinleri (12 Aralık 2026, ROADMAP #55, taslak PR — 1.1.9 treni)
 
 **Ne:** Web'in dört kartlı ana sayfası (#1045/#1046, `kelimeki.com`'da) `setup_screen.dart`'a taşındı. `_MainView {home, local, live}` eski `_liveView` bool'unun yerini aldı; ana sayfa HEP açılır (girişte otomatik Arkadaş açılışı + `AwayTracker` Setup'tan çıkarıldı; `decideInitialMainView` ve golden'ı `online_games_api.dart`'ta DURUYOR, Setup artık çağırmıyor). Yeni dosyalar: `ui/setup/setup_mode_cards.dart` (`KIcon`, `SetupDivider`, `SetupSubScreenTitle`, `SetupLogo` + "← Geri", `setupModeCards`), `ui/setup/k_icon_data.dart` (web `KIcon.tsx`'ten ELLE senkron path), `test/setup_mode_cards_parity_test.dart` (başlık/ipucu/ayırıcı/geri/KIcon geometrisi web kaynağından okunur), `test/support/setup_nav.dart` (`acYapayZeka`/`acArkadas`/`anaSayfayaDon`). Misafir "Arkadaşınla Canlı" → `showGuestLiveSheet`, düğme **"Şimdi değil"**, giriş tamamlanırsa Arkadaş ekranı. **YZ seviye hitapları** (web `aiLevel.ts` ile AYNI PR'da): Kolay "Karşımda o kadar zor…", Normal "Ortalama bir oyuncuyum…", Zor "İyi oyuncuyum, genelde kazanırım…".

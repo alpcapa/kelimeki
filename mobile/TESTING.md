@@ -1758,3 +1758,20 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 - [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
 - [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
 - [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).
+
+## 43. Harf Ağı + Hamle Avı'nın yeni yeri (15 Aralık 2026, ROADMAP #57 — `[Sonraki sürüm]` taslak PR, Parça 271)
+
+`flutter test` ekranı sahte sözlükle ve sentetik jestle sınıyor; cihazda gerçek sözlük + gerçek parmak + anlam deposu gerekir. (§42 #1052'nin.)
+
+- [ ] **Ana sayfa:** "KELİMEKİ OYNA" → Yapay Zeka → Arkadaş → 🎯 HAMLE AVI → "YA DA BİR MİNİ OYUN DENE" → 🔎 KELİME AVI → 🔠 HARF AĞI; aralar 20 px, üç mini oyunda da "YENİ" balonu. Web (390 px) ile aynı sıra.
+- [ ] **Tanıtım:** 5 madde + 4×4/5×5 seçici ("Rekor —" ya da sayı) + "Bir daha gösterme"; işaretliyse sonraki açılışta madde YOK ama boy seçici VAR, oyun kendiliğinden başlamaz. Seçilen boy sonraki açılışta hatırlanır.
+- [ ] **Sürükleme:** komşu harfler (çapraz dahil) parmakla birleşir, seçili taşlar mavi + turuncu çizgi; bir önceki taşa geri dönünce son harf düşer; çapraz geçişte yandaki taş YANLIŞLIKLA seçilmez. Sürüklerken sayfa kaymaz/yakınlaşmaz.
+- [ ] **Mesajlar:** bulunca "KELİME +N puan" (mavi), tekrar "Zaten buldun", kısa "En az 3/4 harf", sözlükte yoksa "Sözlükte yok" + taşlar kısa süre kırmızı.
+- [ ] **Kelime kutusu:** oyunda sabit yükseklik, yeni kelimede sona kayar, kelimelerin yanında soluk "(puan)".
+- [ ] **BİTİR:** onay penceresi (süre DURUR) → "Tur bitti! N kelime · P puan", rekorsa "YENİ REKOR"; kutu kalan alanı doldurur; bulunanlara ve "Kaçırdıkların · en uzunlar"a (10) dokununca anlam penceresi. YENİ TUR › aynı boyda yeni tahta.
+- [ ] **Süre:** son 30 sn kırmızı; dolunca "Süre doldu!". Uygulamayı arka plana atıp dönünce süre duvar saatiyle akmış olur.
+- [ ] **Çıkış:** kelime varken ÇIK/logo/geri → "Çıkmak istiyor musun?" (tur sayılmaz, rekor korunur); kelime yokken doğrudan çıkar.
+- [ ] **Rekor:** boy başına ayrı; kapat-aç sonrası korunur; daha kötü tur rekoru ezmez.
+- [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
+- [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
+- [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
