@@ -1848,3 +1848,14 @@ Hamle Avı kartının kalıbı (`hamle_avi_events` ↔ `admin_hamle_avi_stats`).
 - **Kalan (aynı sırayla):** web istemcisi `logKelimeAviEvent` + gizlilik §6 (12) (`LegalContent.tsx` ↔ `legal_modals.dart` ↔ `legal_text_test.dart`) → port ikizi (taslak PR, Sonraki sürüm) → `KelimeAviCard` + `api.ts`/`database.types.ts` → `TESTING.md`/`testing-olcum.md`.
 
 **Admin kartı (15 Aralık 2026, kullanıcı isteği: Hamle Avı + Kelime Avı Oyun sekmesinde):** `KelimeAviCard` (`AdminDashboard.tsx`) ← `fetchAdminKelimeAviStats` (`api.ts`) ← `AdminKelimeAviStats` (`database.types.ts`); Hamle Avı'nın hemen altında. Sekiz kutu: oynayan kişi · toplam tur (pas hariç) · kişi başı tur · bulma oranı · ort. tahmin · ort. bulma süresi · ort. seri · pas. Bulma oranı = found / rounds (pas paydada YOK). Üye rekoru kutuları yok (sunucuda rekor tutulmuyor). Elle koşulan liste: `docs/testing-admin.md` §9.18.
+
+## Harf Ağı kartı (15 Aralık 2026, ROADMAP #57)
+
+Kelime Avı kartının kalıbı (`harf_agi_events` ↔ `admin_harf_agi_stats`). **Sunucu CANLIDA:** migration `20261215165236_harf_agi_events` (RLS: yalnızca `anon`/`authenticated` INSERT, okuma yok · RPC `is_admin()` kapılı, `proacl` = authenticated + service_role, anon YOK; kısıtlar rollback'li denemeyle doğrulandı: `size=6`, `result='FINISH'`, `seconds=301` reddedildi).
+
+- **Şema:** `anon_id`, `is_guest` (sunucu varsayılanı), `size` 4/5, `result` ∈ time (süre doldu) / finish (BİTİR) / **left** (tur sürerken ÇIKIŞ), `words`, `score`, `longest`, `total_words` (tahtadaki toplam çözülebilir kelime), `seconds`, `new_record`, `source`, `platform`, `app_version`. **`user_id`, bulunan kelimeler ve tahta harfleri YOK.**
+- **`left` ortalamalara GİRMEZ** (puan sayılmadı, rekor yazılmadı); "Tamamlanan" = (time+finish) / tüm tur. Doluluk = bulunan / tahtadaki kelime. Kelime bulunmadan ÇIK onaysız `left` yazar; kelime varken onay sonrası. Açılış/sonuç ekranından çıkış ölçülmez. Bir tur = en fazla BİR satır.
+- **Rekor sunucuda tutulmaz** — `new_records` cihaz rekoruna göredir.
+- **Admin kartı:** `HarfAgiCard` (`AdminDashboard.tsx`) ← `fetchAdminHarfAgiStats` ← `AdminHarfAgiStats`; Kelime Avı'nın altında, Oyun sekmesinin dönem seçicisini izler. Elle liste: `docs/testing-admin.md` §9.19.
+- **Gizlilik:** §6 (13) (`LegalContent.tsx` ↔ `legal_modals.dart` ↔ `legal_text_test.dart`); "on üç durumda". `verify-funnel-events` sayıyı kilitler.
+- **Port ikizi:** `harf_agi_api.dart` + Harf Ağı ekranına bağlama, #1058 (Harf Ağı portu) dalına bağımlı olduğundan AYRI taslak PR'da.

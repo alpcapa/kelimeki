@@ -1422,3 +1422,15 @@ Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `s
       "YENİ REKOR". 4×4 ve 5×5 rekoru AYRI; açılış penceresinde ikisi de görünüyor, son boy hatırlanıyor.
 - [ ] "Bir daha gösterme" → sonraki açılışta kural maddeleri yok, boy seçici ve Başla/Vazgeç VAR.
 - [ ] Tur sürerken site güncellemesi sayfayı yeniden yüklemiyor (`setActivelyPlaying`).
+
+## Harf Ağı sonuç ölçümü — web (15 Aralık 2026, ROADMAP #57, 1.2.0 treni)
+
+Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, result, words, score, longest, total_words, seconds, new_record, source, platform from harf_agi_events order by created_at desc limit 20;`
+
+- [ ] kelimeki.com'da süreyi bitir → `time` (`seconds` 300, `words`/`score` ekrandakiyle aynı, `total_words` tahtadaki çözüm sayısı, `source='prod'`, `platform='web'`).
+- [ ] BİTİR (onaylı) → `finish`; rekor kırdıysa `new_record = true`.
+- [ ] Kelime bulup ÇIK (onaylı) → `left`, `new_record = false`; kelime YOKKEN ÇIK (onaysız) → `left`; açılış penceresinden çıkış satır YAZMAZ.
+- [ ] Bir tur = en fazla BİR satır (süre dolunca ya da BİTİR sonrası çıkış ikinci satır doğurmaz).
+- [ ] Preview adresinde `source = 'preview'`; admin kartı saymaz.
+- [ ] `/gizlilik/` ve uygulama içi Gizlilik: "on üç durumda", (13) maddesi.
+- [ ] Admin → Büyüme → **Oyun**: Harf Ağı kartı (bkz. `docs/testing-admin.md` §9.19).

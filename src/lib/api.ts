@@ -47,6 +47,7 @@ import type {
   AdminWebJourneyRow,
   AdminHamleAviStats,
   AdminKelimeAviStats,
+  AdminHarfAgiStats,
   AdminTutorialFunnelRow,
   AdminMemberQualityRow,
   AdminFunnelRow,
@@ -3132,6 +3133,17 @@ export async function fetchAdminKelimeAviStats(days = 30): Promise<AdminKelimeAv
   const { data, error } = await supabase.rpc('admin_kelime_avi_stats', { p_days: days, p_source: 'prod' });
   if (error) rethrowSupabase(error);
   return (data as AdminKelimeAviStats) ?? null;
+}
+
+/**
+ * Harf Ağı kutuları + günlük seri (admin → Büyüme → Oyun; ROADMAP #57). Sözleşme: `AdminHarfAgiStats`.
+ * Yalnızca `source='prod'` sayılır.
+ */
+export async function fetchAdminHarfAgiStats(days = 30): Promise<AdminHarfAgiStats | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('admin_harf_agi_stats', { p_days: days, p_source: 'prod' });
+  if (error) rethrowSupabase(error);
+  return (data as AdminHarfAgiStats) ?? null;
 }
 
 /**
