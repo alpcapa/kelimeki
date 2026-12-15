@@ -1777,7 +1777,7 @@ void main() {
         onFinishesSeen: () => sifirlandi = true,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(trUpper('Son Oynananlar')));
+      await tester.tap(find.text(trUpper('Bitenler')));
       await tester.pumpAndSettle();
 
       // ⚠ `null` = TOPLU. Tek oyunluk yol yalnızca bitiş modalına ait;
@@ -1800,7 +1800,7 @@ void main() {
         onFinishesSeen: () => sifirlandi = true,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text(trUpper('Son Oynananlar')));
+      await tester.tap(find.text(trUpper('Bitenler')));
       await tester.pumpAndSettle();
 
       expect(gw.finishesSeenCalls, isEmpty);

@@ -1789,7 +1789,7 @@ class _SetupScreenState extends State<SetupScreen>
           _localSubTabBtn(_LocalSubTab.active, 'Devam Edenler',
               badge: saves?.length ?? 0),
           const SizedBox(width: 8),
-          _localSubTabBtn(_LocalSubTab.recent, 'Son Oynananlar'),
+          _localSubTabBtn(_LocalSubTab.recent, 'Bitenler'),
         ]),
         const SizedBox(height: 20),
         switch (_localSubTab) {
