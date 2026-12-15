@@ -775,7 +775,7 @@ export function Setup({
                   label: "Devam Edenler",
                   badge: cloudSaves?.length ?? 0,
                 },
-                { key: "recent" as const, label: "Son Oynananlar", badge: 0 },
+                { key: "recent" as const, label: "Bitenler", badge: 0 },
               ].map((tab) => (
                 <button
                   key={tab.key}

@@ -635,7 +635,7 @@ Her birinde gerçekten bekleyen bir iş varken ekranı **kapatıp yeniden aç**.
       açık gelmeli (yoksa "Büyüme"). Gelen kutusunda bekleyen yokken yalnızca
       şikayet varsa doğrudan **"Şikayetler"** alt sekmesi açılmalı — aksi
       halde rozette sayı görünüp boş bir "Gelen Kutusu" karşılar.
-- [ ] **YZ sekmesi.** "Son Oynananlar"a geç, "Arkadaşınla"ya gidip dön —
+- [ ] **YZ sekmesi.** "Bitenler"e geç, "Arkadaşınla"ya gidip dön —
       "Devam Edenler" açılmalı. (İki taraf da sıfırlanır; bu bilinçli, akıllı
       varsayılan ancak sıfırlanan bir sekmede çalışabiliyor.)
 - [ ] **Elle seçim ezilmemeli.** Bir ekranı açıp veri yüklenmeden HEMEN bir
@@ -777,7 +777,7 @@ Gerek de yok: `fetchMyGames` modal açılınca / sekme değişince koşuyor.
 > KANITLANMADI; düzeltmek istenirse yol açık: `GameHistoryModal` çevrimdışı
 > olduğunu `useOnlineStatus` ile baştan bilip çekimi hiç denemez, mesajı
 > anında gösterir ve bağlantı dönünce kendiliğinden tazeler.
-- [ ] **"Son Oynananlar" — YALNIZCA "Yapay Zeka ile" sekmesinde, İKİ dalı
+- [ ] **"Bitenler" (eski adı Son Oynananlar) — YALNIZCA "Yapay Zeka ile" sekmesinde, İKİ dalı
       da, BU SIRAYLA.** `RecentGamesSection` çevrimdışıyken SADECE orada
       render ediliyor (aşağıdaki Canlı maddesine bkz.), ve koşulu
       (`setGames(cur => (!failed || cur === null ? rows : cur))`) iki
@@ -799,9 +799,9 @@ Gerek de yok: `fetchMyGames` modal açılınca / sekme değişince koşuyor.
       kıldı ve bölüm o günden beri hiç koşulmadığı için 17 Ağustos'a kadar
       fark edilmedi. `RecentGamesSection`'da "yüklenemedi" artık yalnızca
       çevrimİÇİ ama çekim başarısızken görünebilir.)
-- [ ] **Canlı sekmesinde "Son Oynananlar" ÇEVRİMDIŞI HİÇ ÇİZİLMEZ — bu
+- [ ] **Canlı sekmesinde "Bitenler" ÇEVRİMDIŞI HİÇ ÇİZİLMEZ — bu
       doğru davranış.** "Arkadaşınla"da uçak modu: üç alt sekme de (Devam
-      Edenler / Oyun Davetleri / Son Oynananlar) tek bir **"İnternet
+      Edenler / Oyun Davetleri / Bitenler) tek bir **"İnternet
       bağlantısı yok"** gösterir; `LiveGamesTab`'ın `!online` dalı hepsini
       birden kısa devre yapıyor, yani orada "eski liste kalmalı" diye bir
       beklenti YOK. Önceden dolu olan liste kaybolur — bilinçli: Canlı
