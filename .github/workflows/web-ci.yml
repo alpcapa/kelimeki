@@ -141,6 +141,10 @@ jobs:
       # seri/rekor/pas kuralları. Sözlük değişirse havuz sayısı burada düşer ve ROADMAP satırı güncellenir.
       - run: npm run verify-kelime-avi
 
+      # Harf Ağı (15 Aralık 2026, ROADMAP #57): puan tablosu, en kısa kelime, komşuluk, çözücü, kelime aralıklı
+      # tahta üretici, rekor sırası. Sözlük değişirse örnek tahtanın kelime sayısı (62) burada düşer.
+      - run: npm run verify-harf-agi
+
       # Taş değiştirme değişmezleri (5 Eylül 2026 hata avı geçişi #24/#25):
       # CONFIRM_SWAP taslak taşları yok etmemeli, ve rafı yeniden sıralayan
       # bir senkron indeks tabanlı `swapSelection`ı düşürmeli. Golden

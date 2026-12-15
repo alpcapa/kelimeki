@@ -60,6 +60,7 @@ import { zoomHintTarget } from './utils/boardZoom';
 import { TutorialGame } from './components/TutorialGame';
 import { HamleAvi } from './components/HamleAvi';
 import { KelimeAvi } from './components/KelimeAvi';
+import { HarfAgi } from './components/HarfAgi';
 import { swallowNextClick } from './utils/ghostClick';
 import { useBoardZoom } from './hooks/useBoardZoom';
 import { getFormedWords, getFullWordAt, key } from './utils/board';
@@ -884,6 +885,7 @@ export default function App() {
   const [hamleAviOpen, setHamleAviOpen] = useState(false);
   // Kelime Avı (ROADMAP #54): aynı yalıtım, ayrı ekran.
   const [kelimeAviOpen, setKelimeAviOpen] = useState(false);
+  const [harfAgiOpen, setHarfAgiOpen] = useState(false);
   /**
    * "Oynayarak öğren" tanıtımı (7 Eylül 2026) — ilk oyunda Hızlı Başlangıç
    * PENCERESİ yerine 60 saniyelik raylı bir mini oyun açılır. Burada
@@ -1514,6 +1516,11 @@ export default function App() {
     return <KelimeAvi onExit={() => setKelimeAviOpen(false)} />;
   }
 
+  // ── Harf Ağı (ROADMAP #57) ────────────────────────────────────────────────
+  if (harfAgiOpen) {
+    return <HarfAgi onExit={() => setHarfAgiOpen(false)} />;
+  }
+
   // ── Tanıtım ekranı ("Oynayarak öğren") ────────────────────────────────────
   // Kurulum/oyun ağacının önüne geçer: tanıtımın kendi `useReducer`'ı var ve
   // App'in oyun state'ine hiç dokunmaz (yalıtım — bkz. `TutorialGame`).
@@ -1591,6 +1598,7 @@ export default function App() {
                yardımı OKUMAK tanıtımı tüketmez, ama OYNAMAK tüketir. */
             onOpenHamleAvi={() => setHamleAviOpen(true)}
             onOpenKelimeAvi={() => setKelimeAviOpen(true)}
+            onOpenHarfAgi={() => setHarfAgiOpen(true)}
             onReplayTutorial={() => {
               markTutorialSeen();
               journeyStep('tutorial_start');

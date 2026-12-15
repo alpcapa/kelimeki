@@ -2,6 +2,8 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { acArkadas, acYapayZeka } from './setupNav';
 import { readFileSync } from 'node:fs';
 import { tanitimiAtla } from './gameOverFixture';
+import { preloadWordSet } from '../src/data/wordSetLoader';
+import { isAdjacent, solveBoard, type BoardSize } from '../src/utils/harfAgi';
 
 // Kelimeki — kritik yol duman testleri. Amaç kapsamlı bir test paketi değil,
 // "uygulama açılıyor, bir oyun başlatılabiliyor, YZ hamle yapabiliyor"
@@ -134,6 +136,7 @@ test('Ana sayfa: dört kart · Yapay Zeka ekranı ve ← Geri · misafirin Arkad
   await expect(arkadas).toBeVisible();
   await expect(page.locator('[data-hamle-avi-buton]')).toBeVisible();
   await expect(page.locator('[data-kelime-avi-buton]')).toBeVisible();
+  await expect(page.locator('[data-harf-agi-buton]')).toBeVisible();
   // Form ana sayfada YOK; alt ekranda.
   await expect(page.getByText('OYUNU BAŞLAT')).toHaveCount(0);
   await expect(page.locator('[data-setup-geri]')).toHaveCount(0);
@@ -2718,4 +2721,80 @@ test('Hamle Avı: süre biterken sürüklenen taş ASILI KALMAZ', async ({ page 
   // Bulunamayınca doğru hamle tahtada SİLİK taşlarla görünür (çözücü 50 ms sonra çalışır).
   await page.clock.fastForward(1_000);
   await expect(page.locator('[data-hamle-avi-ipucu]').first()).toBeVisible({ timeout: 30_000 });
+});
+
+// 15 Aralık 2026 — Harf Ağı (ROADMAP #57): açılış → boy seçimi → sürükleyerek kelime → sözlükte olmayan →
+// BİTİR → sonuç (bulunan + kaçırılan, puan parantezde) → anlam penceresi → rekor cihaza yazıldı.
+// Tahta rastgele: test tahtayı DOM'dan okuyup aynı çözücüyle (`solveBoard`) bir kelime ve yolunu bulur.
+test('Harf Ağı: sürükleyerek kelime bul, bitir, sonuç ve rekor', async ({ page }) => {
+  await donenKullanici(page);
+  await oynamisKullanici(page);
+  await page.goto('/');
+  await page.locator('[data-harf-agi-buton]').click();
+  const intro = page.locator('[data-harf-agi-intro]');
+  await expect(intro).toBeVisible({ timeout: 30_000 });
+  await expect(intro).toContainText('evler');
+  await page.locator('[data-harf-agi-boy="5"]').click();
+  await page.locator('[data-harf-agi-boy="4"]').click();
+  await expect(page.locator('[data-harf-agi-boy="4"]')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('[data-harf-agi-basla]').click();
+  await expect(page.locator('[data-harf-agi-sure]')).toHaveText(/^[45]:\d\d$/);
+
+  const size: BoardSize = 4;
+  const cells = page.locator('[data-harf-agi-hucre]');
+  await expect(cells).toHaveCount(16);
+  const letters = (await cells.allTextContents()).map((t) => t.trim());
+  const ws = await preloadWordSet();
+  const words = [...solveBoard(letters, size, ws)].sort((a, b) => a.length - b.length);
+  expect(words.length).toBeGreaterThanOrEqual(40);
+  const findPath = (w: string): number[] | null => {
+    const ch = [...w];
+    const go = (p: number[]): number[] | null => {
+      if (p.length === ch.length) return p;
+      for (let i = 0; i < letters.length; i++) {
+        if (letters[i] === ch[p.length] && !p.includes(i) && (p.length === 0 || isAdjacent(p[p.length - 1], i, size))) {
+          const r = go([...p, i]);
+          if (r) return r;
+        }
+      }
+      return null;
+    };
+    return go([]);
+  };
+  const drag = async (path: number[]) => {
+    const center = async (i: number) => {
+      const b = await cells.nth(i).boundingBox();
+      if (!b) throw new Error('hücre yok');
+      return [b.x + b.width / 2, b.y + b.height / 2] as const;
+    };
+    const [x0, y0] = await center(path[0]);
+    await page.mouse.move(x0, y0);
+    await page.mouse.down();
+    for (const i of path.slice(1)) {
+      const [x, y] = await center(i);
+      await page.mouse.move(x, y, { steps: 6 });
+    }
+    await page.mouse.up();
+  };
+
+  const word = words[0];
+  const p = findPath(word);
+  expect(p).not.toBeNull();
+  await drag(p!);
+  const list = page.locator('[data-harf-agi-kelimeler]');
+  await expect(list).toContainText(`${word}(1)`);
+  await expect(page.locator('[data-harf-agi-puan]')).toContainText('1');
+  // Aynı kelime ikinci kez sayılmaz.
+  await drag(p!);
+  await expect(page.getByText('Zaten buldun')).toBeVisible();
+
+  await page.locator('[data-harf-agi-bitir]').click();
+  await page.locator('[data-harf-agi-bitir-onay]').click();
+  await expect(page.locator('[data-harf-agi-sonuc]')).toContainText('Tur bitti!');
+  await expect(page.locator('[data-harf-agi-rekor]')).toBeVisible();
+  await expect(page.locator('[data-harf-agi-kacirilanlar] button')).toHaveCount(10);
+  await page.locator(`[data-harf-agi-kelime="${word}"]`).first().click();
+  await expect(page.getByRole('dialog')).toContainText(word);
+  const saved = await page.evaluate(() => localStorage.getItem('kelimeki:harf-agi:v1'));
+  expect(JSON.parse(saved ?? '{}').best?.['4']?.score).toBe(1);
 });
