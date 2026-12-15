@@ -1820,7 +1820,7 @@ yok, yalnızca grup etiketi.
 
 ## Hamle Avı kartı (3 Kasım 2026, ROADMAP #48)
 
-Admin → Büyüme → Kullanıcı, "Tanıtım Turu"nun altında, `PlatformTag kind="web"` ile (uygulama portu 3 Kasım 2026'da yazıldı, 1.1.6 ile gelir — `platform=ios/android` olayları o zaman düşer; kart etiketi o PR/sürümde gözden geçirilmeli). Kullanıcı isteği: *"kaç kişi oynamış, toplam oyun, ortalama oyun sayısı, win ratio vb. kutular"*; seçimler: **üye + misafir ANONİM**, kutular = oynayan kişi + toplam oyun · bulma oranı · süre ve seri · günlük trend.
+**KONUM (15 Aralık 2026, kullanıcı isteği): Admin → Büyüme → OYUN sekmesinde** (öncesinde Kullanıcı'da "Tanıtım Turu"nun altındaydı); `PlatformTag kind="web"` etiketi KALDIRILDI (port da `hamle_avi_events`e yazıyor). Kart Oyun sekmesinin DÖNEM seçicisini izler (`gamePeriod × gameGranularity`); kaynak/kapsam/oyuncu sayısı kombolarına uygulanmaz. Kullanıcı isteği (özgün, 3 Kasım): Kullanıcı isteği: *"kaç kişi oynamış, toplam oyun, ortalama oyun sayısı, win ratio vb. kutular"*; seçimler: **üye + misafir ANONİM**, kutular = oynayan kişi + toplam oyun · bulma oranı · süre ve seri · günlük trend.
 
 **Kutu biçimi (5 Kasım 2026, kullanıcı isteği):** sekiz kutu "YZ Dengesi" kutularının AYNI biçimine çekildi — `btn-raised-neutral bg-bg border border-border rounded-md py-3 px-1 text-center`, büyük ortalı değer, altında 8px büyük harfli etiket ve ayrıntı. Izgara Hamle Avı'na özgü kaldı (mobilde 2, ≥580 px 4 sütun; sekiz kutu). İki yerde biçim ayrışırsa biri değişince öteki de değişmeli.
 
@@ -1844,3 +1844,5 @@ Hamle Avı kartının kalıbı (`hamle_avi_events` ↔ `admin_hamle_avi_stats`).
 - **Rekor sunucuda tutulmadığından (#54) "üye rekoru" kutuları YOK.**
 - **Test:** rollback'li DO bloğu — geçerli `pass`+`found` satırları girdi; `result='x'`, `'FOUND'` ve `guesses=7` check ile reddedildi.
 - **Kalan (aynı sırayla):** web istemcisi `logKelimeAviEvent` + gizlilik §6 (12) (`LegalContent.tsx` ↔ `legal_modals.dart` ↔ `legal_text_test.dart`) → port ikizi (taslak PR, Sonraki sürüm) → `KelimeAviCard` + `api.ts`/`database.types.ts` → `TESTING.md`/`testing-olcum.md`.
+
+**Admin kartı (15 Aralık 2026, kullanıcı isteği: Hamle Avı + Kelime Avı Oyun sekmesinde):** `KelimeAviCard` (`AdminDashboard.tsx`) ← `fetchAdminKelimeAviStats` (`api.ts`) ← `AdminKelimeAviStats` (`database.types.ts`); Hamle Avı'nın hemen altında. Sekiz kutu: oynayan kişi · toplam tur (pas hariç) · kişi başı tur · bulma oranı · ort. tahmin · ort. bulma süresi · ort. seri · pas. Bulma oranı = found / rounds (pas paydada YOK). Üye rekoru kutuları yok (sunucuda rekor tutulmuyor). Elle koşulan liste: `docs/testing-admin.md` §9.18.

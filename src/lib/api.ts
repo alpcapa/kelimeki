@@ -46,6 +46,7 @@ import type {
   AdminSignupFunnelRow,
   AdminWebJourneyRow,
   AdminHamleAviStats,
+  AdminKelimeAviStats,
   AdminTutorialFunnelRow,
   AdminMemberQualityRow,
   AdminFunnelRow,
@@ -3120,6 +3121,17 @@ export async function fetchAdminHamleAviStats(days = 30): Promise<AdminHamleAviS
   const { data, error } = await supabase.rpc('admin_hamle_avi_stats', { p_days: days, p_source: 'prod' });
   if (error) rethrowSupabase(error); // panelin .catch(setError) zinciri hatayı görmeli
   return (data as AdminHamleAviStats) ?? null;
+}
+
+/**
+ * Kelime Avı kutuları + günlük seri (admin → Büyüme → Oyun; ROADMAP #56). Sözleşme: `AdminKelimeAviStats`.
+ * Yalnızca `source='prod'` sayılır.
+ */
+export async function fetchAdminKelimeAviStats(days = 30): Promise<AdminKelimeAviStats | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('admin_kelime_avi_stats', { p_days: days, p_source: 'prod' });
+  if (error) rethrowSupabase(error);
+  return (data as AdminKelimeAviStats) ?? null;
 }
 
 /**

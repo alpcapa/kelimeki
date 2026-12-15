@@ -922,10 +922,20 @@ Ayrıntı: `docs/decisions/admin-panel.md` → "Hamle Avı kartı".
 
 ⚠ **Ölçüm AÇIK, Gizlilik metni 1.1.6 YAYINA ÇIKANA kadar GECİKMELİ** (3 Kasım 2026, kullanıcı kararı): tüm maddeler bugün koşulabilir; ölçüm bugünden itibaren birikir.
 
-- [ ] **Kart Büyüme → Kullanıcı'da, "Tanıtım Turu"nun altında; başlıkta "web" etiketi ve "?" ipucu var.**
+- [ ] **Kart Büyüme → OYUN sekmesinde (15 Aralık 2026'da Kullanıcı'dan taşındı), en altta; "?" ipucu var, "web" etiketi YOK (port da yazıyor). Kullanıcı sekmesinde ARTIK yok. Kart yalnızca Oyun sekmesinin dönem seçicisini izler (kaynak/kapsam/oyuncu sayısı kombolarına tepki VERMEZ).**
 - [ ] **Kutular dolu:** Oynayan kişi (altında üye · misafir), Toplam oyun, Kişi başı oyun, Bulma oranı (altında bulundu · süre bitti · çıktı), Ort. bulma süresi, Ort. seri (altında en yüksek seri), Rekorlu üye, Üye başına görülen. Veri yoksa "—".
 - [ ] **Preview/yerel denemeler SAYILMAZ:** preview adresinde birkaç bulmaca oyna → kutular DEĞİŞMEZ; kelimeki.com'da oyna → değişir (yalnızca bu).
 - [ ] **Olaylar:** bir bulmaca bul → "bulundu" +1; süre bitir → "süre bitti" +1; bulmaca sürerken ÇIK → "çıktı" +1; süre bitip review'dan ÇIK ikinci olay DOĞURMAZ.
 - [ ] **Günlük liste:** son 14 gün, gün başına oyun · kişi çubuğu.
 - [ ] **Misafir ve üye ayrı sayılıyor** (üye bir cihazdan girişliyken oynayınca "üye" sayısı artar; hesap kimliği tabloda YOK).
 
+## 9.18. Admin — "Kelime Avı" kartı (15 Aralık 2026, ROADMAP #56)
+
+Ayrıntı: `docs/decisions/admin-panel.md` → "Kelime Avı kartı". ⚠ İstemci (web + port) 1.2.0 trenindeki gizlilik maddesiyle (§6 (12)) YAYINA ÇIKANA kadar kart "0/—" gösterir; maddeler o zaman koşulur.
+
+- [ ] **Kart Büyüme → Oyun'da, Hamle Avı'nın hemen altında; başlıkta dönem, "?" ipucu var.**
+- [ ] **Kutular:** Oynayan kişi (üye · misafir), Toplam tur (pas hariç), Kişi başı tur, Bulma oranı (bulundu · bulamadı · çıktı), Ort. tahmin, Ort. bulma süresi, Ort. seri (en yüksek seri), Pas. Veri yoksa "—".
+- [ ] **Pas oranı bozmaz:** bir kelimeyi pas geç → "Pas" +1, "Toplam tur" ve bulma oranı DEĞİŞMEZ.
+- [ ] **Olaylar:** bul → "bulundu" +1; 6 hamlede bulamayıp/ süre bitir → "bulamadı" +1; tur sürerken ÇIK → "çıktı" +1 (seri sorusu çıkan onayla da, serisizken onaysız da).
+- [ ] **Preview/yerel denemeler SAYILMAZ** (yalnızca kelimeki.com + mağaza uygulamaları).
+- [ ] **Tabloda kimlik YOK:** `select * from kelime_avi_events limit 5` → user_id kolonu ve cevap kelimesi yok.
