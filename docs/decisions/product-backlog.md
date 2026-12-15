@@ -835,3 +835,7 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
 - **Yapılmadı (bilerek):** sunucu/ölçüm/`funnel_events`, mobil port, Yardım bölümü (`help_text_parity_test`
   web'in her `<Section>`ını portta arar → port PR'ı ekler), fiziksel klavyeyle yazma, gizlilik metni (veri
   sunucuya gitmiyor).
+- **Port kararı (15 Ara 2026, kullanıcı):** *"Eğer web ok olursa mobili 1.2.0'a dahil ederiz. 21.12.26 Pazartesi
+  muhtemelen."* → Harf Ağı port ikizi + Yardım bölümü (web `<Section>` ile AYNI PR) + Hamle Avı ana sayfa
+  taşınmasının port ikizi, `[Sonraki sürüm]` taslak PR olarak 1.2.0 trenine. Koşul: web cihaz testleri (TESTING.md
+  → "Harf Ağı") sorunsuz.
