@@ -53,6 +53,7 @@ import '../../util/onboarding.dart';
 import '../tutorial/tutorial_game.dart';
 import '../hamle_avi/hamle_avi_screen.dart';
 import '../../data/hamle_avi_api.dart';
+import '../../data/kelime_avi_api.dart';
 import '../../storage/hamle_avi_store.dart';
 import '../../game/local_game_repo.dart';
 import '../../game/game_session_host.dart';
@@ -1109,11 +1110,14 @@ class _SetupScreenState extends State<SetupScreen>
       return;
     }
     if (!mounted) return;
+    final sb = widget.services.supabase;
     await Navigator.of(context).push(MaterialPageRoute(
       settings: const RouteSettings(name: 'kelime-avi'),
       builder: (ctx) => KelimeAviScreen(
         words: widget.services.dictionary,
         store: KelimeAviStore(st.flags.prefs),
+        gateway: sb == null ? null : SupabaseKelimeAviGateway(sb),
+        anonId: () => st.flags.anonId(),
         meanings: widget.services.meanings,
         auth: widget.services.auth,
         stats: widget.services.stats,
