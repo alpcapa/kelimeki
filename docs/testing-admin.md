@@ -946,3 +946,14 @@ Ayrıntı: `docs/decisions/admin-panel.md` → "Kelime Avı kartı". ⚠ İstemc
 - [ ] **Olaylar:** bul → "bulundu" +1; 6 hamlede bulamayıp/ süre bitir → "bulamadı" +1; tur sürerken ÇIK → "çıktı" +1 (seri sorusu çıkan onayla da, serisizken onaysız da).
 - [ ] **Preview/yerel denemeler SAYILMAZ** (yalnızca kelimeki.com + mağaza uygulamaları).
 - [ ] **Tabloda kimlik YOK:** `select * from kelime_avi_events limit 5` → user_id kolonu ve cevap kelimesi yok.
+
+## 9.19. Admin — "Harf Ağı" kartı (15 Aralık 2026, ROADMAP #57)
+
+Ayrıntı: `docs/decisions/admin-panel.md` → "Harf Ağı kartı". ⚠ İstemci (web + port) 1.2.0 trenindeki gizlilik maddesiyle (§6 (13)) YAYINA ÇIKANA kadar kart "0/—" gösterir; maddeler o zaman koşulur.
+
+- [ ] **Kart Büyüme → Oyun'da, Kelime Avı'nın hemen altında; başlıkta dönem, "?" ipucu var.**
+- [ ] **Kutular:** Oynayan kişi (üye · misafir), Toplam tur (4×4 · 5×5), Kişi başı tur, Tamamlanan (süre · bitir · çıktı), Ort. kelime, Ort. puan (4×4 · 5×5 · en yüksek), Doluluk (ort. en uzun harf), Rekor kıran (ort. süre). Veri yoksa "—".
+- [ ] **Çıkış ortalamaları bozmaz:** kelime bulup ÇIK → "çıktı" +1, "Tamamlanan" oranı düşer, Ort. kelime/puan DEĞİŞMEZ.
+- [ ] **Olaylar:** süre bitir → "süre" +1; BİTİR → "bitir" +1; rekor kır → "Rekor kıran" +1.
+- [ ] **Preview/yerel denemeler SAYILMAZ** (yalnızca kelimeki.com + mağaza uygulamaları).
+- [ ] **Tabloda kimlik/kelime YOK:** `select * from harf_agi_events limit 5` → user_id ve kelime kolonu yok.

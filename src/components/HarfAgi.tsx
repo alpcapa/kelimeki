@@ -37,6 +37,7 @@ import { LogoMark } from './LogoMark';
 import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
+import { logHarfAgiEvent, type HarfAgiResult } from '../lib/harfAgiApi';
 
 type Phase = 'loading' | 'intro' | 'play' | 'done';
 type Tone = 'ok' | 'bad' | 'info';
@@ -119,6 +120,29 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
   foundRef.current = found;
   const bestRef = useRef(best);
   bestRef.current = best;
+  // Ölçüm (#57): her tur için TEK sonuç olayı; bayrak her turun başında sıfırlanır.
+  const loggedRound = useRef(false);
+  const solutionsRef = useRef(solutions);
+  solutionsRef.current = solutions;
+  const logRound = (result: HarfAgiResult, seconds: number, newRecord: boolean) => {
+    if (loggedRound.current) return;
+    loggedRound.current = true;
+    const rec = recordOf(foundRef.current, size);
+    void logHarfAgiEvent({
+      result,
+      size,
+      words: rec.words,
+      score: rec.score,
+      longest: rec.longest,
+      totalWords: solutionsRef.current.size,
+      seconds,
+      newRecord,
+    });
+  };
+  /** Geçen süre: akarken `endsAt` kesin, onay penceresi açıkken (duraklatılmış) `remaining` durur. */
+  const remainingRef = useRef(remaining);
+  remainingRef.current = remaining;
+  const elapsedSeconds = () => HARF_AGI_SECONDS - Math.max(0, remainingRef.current) / 1000;
 
   // Sözlük hazır olana kadar bekle (ana pakette değil, ayrı parça).
   useEffect(() => {
@@ -167,6 +191,7 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
       setBad([]);
       setNote(null);
       setNewRecord(false);
+      loggedRound.current = false;
       setRemaining(HARF_AGI_SECONDS * 1000);
       endsAt.current = Date.now() + HARF_AGI_SECONDS * 1000;
       setPhase('play');
@@ -191,6 +216,7 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
         setBest(next);
       }
       setNewRecord(isNew);
+      logRound(reason, reason === 'time' ? HARF_AGI_SECONDS : elapsedSeconds(), isNew);
       setPhase('done');
     },
     [size],
@@ -287,6 +313,12 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
       setLeaveOpen(true);
       return;
     }
+    // Kelime yokken onaysız çıkış: tur sürüyorsa 'left' (açılış/sonuç ekranından çıkış ölçülmez).
+    if (phase === 'play') logRound('left', elapsedSeconds(), false);
+    onExit();
+  };
+  const confirmLeave = () => {
+    logRound('left', elapsedSeconds(), false);
     onExit();
   };
   const startPlaying = () => {
@@ -616,7 +648,7 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
             </p>
             <div className="flex gap-2 mt-1">
               <button
-                onClick={onExit}
+                onClick={confirmLeave}
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Çık
