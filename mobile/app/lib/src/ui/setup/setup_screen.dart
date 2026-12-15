@@ -31,6 +31,7 @@
 import 'dart:async' show Timer, unawaited;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxParentData, RenderShiftedBox;
 import 'package:kelimeki_core/kelimeki_core.dart';
 
 import '../../data/analytics.dart';
@@ -1473,9 +1474,11 @@ class _SetupScreenState extends State<SetupScreen>
                         // 32 = 20 (akış) + 12 (footer `mt-3`; web 12 Aralık 2026,
                         // kullanıcı: önce "bir satır" → `mt-5`, sonra "yarım satır
                         // kısalt" → `mt-3`). "Paylaş · Yardım" satırının web'deki
-                        // `-mt-4`ü BİLEREK taşınmadı: portta iki satır arası zaten
-                        // 0 (web `gap-3` = 12 → -4), yani port o boşluğu hiç
-                        // taşımamıştı.
+                        // `-mt-4`ü (#1046) 15 Aralık 2026'ya kadar taşınmamıştı ve
+                        // gerekçesi YANLIŞTI ("web `gap-3` = 12 → -4"): `gap-3`
+                        // hukuki bloğu ©'den ayırıyor; iki satırın İÇİNDEKİ sütunda
+                        // aralık YOK. Ölçü: web satır merkezleri 32 px, port 48 idi
+                        // (kullanıcı cihazda yakaladı). Şimdi `_PullUp(16)`.
                         const SizedBox(height: 32),
                         // Web Setup'ın en altındaki hukuki link satırı
                         // (`text-[10px] font-mono text-muted gap-2`). Port bunu
@@ -1519,70 +1522,76 @@ class _SetupScreenState extends State<SetupScreen>
                                       onFeedback: _openFeedback)),
                             ],
                           ),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              // 19 Ağustos 2026: "Paylaş" artık GİRİŞTEN
-                              // BAĞIMSIZ — web `Setup.tsx` de onu `user &&`
-                              // gibi bir koşula BAĞLAMIYOR (`handleShare`
-                              // oturumdan bağımsız çalışıyor), yani misafir de
-                              // girişli de aynı üç maddeli satırı görüyor.
-                              // Ad BİLEREK "Arkadaşını Davet Et" DEĞİL — o,
-                              // FriendsModal'daki AYRI bir özelliğin (kalıcı
-                              // davet token'ı) adı; burada web'in mevcut
-                              // `handleShare`'i (aynen çağrılıyor, yeni bir
-                              // paylaşım fonksiyonu YAZILMADI) `?ref=arkadas`
-                              // UTM'li genel bir tahta/site linki paylaşıyor —
-                              // admin panelindeki "Kaynak Hunisi" bu parametreye
-                              // bağlı, korunması şart. Ayraç stili yukarıdaki
-                              // ilk ayraçla birebir aynı — yeni bir stil yazma.
-                              // ⚠ Bu satır 24 Ağustos 2026'da bir kez ATLANDI:
-                              // taramam "GestureDetector'ın DOĞRUDAN çocuğu
-                              // Text mi" diye baktığından, çocuğu bir `Row`
-                              // (ikon + metin) olan bu link gözden kaçtı ve
-                              // kullanıcı Android'de tekrar bildirdi ("hâlâ
-                              // yukarısına dokunmak gerekiyor"). Ders: hedef
-                              // taraması çocuğun TÜRÜNE değil, kutuya bir
-                              // ölçü veren bir şey olup olmadığına bakmalı.
-                              TapTarget(
-                                key: _shareLinkKey,
-                                onTap: _handleShare,
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.share, size: 12, color: _muted),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Paylaş',
-                                      style: TextStyle(
+                          // Web `-mt-4`: ikinci satır 16 px yukarı biner (üstteki satırın
+                          // dokunma alanıyla ÇAKIŞIR; metinler birbirini kapsamaz).
+                          _PullUp(
+                            pull: 16,
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                // 19 Ağustos 2026: "Paylaş" artık GİRİŞTEN
+                                // BAĞIMSIZ — web `Setup.tsx` de onu `user &&`
+                                // gibi bir koşula BAĞLAMIYOR (`handleShare`
+                                // oturumdan bağımsız çalışıyor), yani misafir de
+                                // girişli de aynı üç maddeli satırı görüyor.
+                                // Ad BİLEREK "Arkadaşını Davet Et" DEĞİL — o,
+                                // FriendsModal'daki AYRI bir özelliğin (kalıcı
+                                // davet token'ı) adı; burada web'in mevcut
+                                // `handleShare`'i (aynen çağrılıyor, yeni bir
+                                // paylaşım fonksiyonu YAZILMADI) `?ref=arkadas`
+                                // UTM'li genel bir tahta/site linki paylaşıyor —
+                                // admin panelindeki "Kaynak Hunisi" bu parametreye
+                                // bağlı, korunması şart. Ayraç stili yukarıdaki
+                                // ilk ayraçla birebir aynı — yeni bir stil yazma.
+                                // ⚠ Bu satır 24 Ağustos 2026'da bir kez ATLANDI:
+                                // taramam "GestureDetector'ın DOĞRUDAN çocuğu
+                                // Text mi" diye baktığından, çocuğu bir `Row`
+                                // (ikon + metin) olan bu link gözden kaçtı ve
+                                // kullanıcı Android'de tekrar bildirdi ("hâlâ
+                                // yukarısına dokunmak gerekiyor"). Ders: hedef
+                                // taraması çocuğun TÜRÜNE değil, kutuya bir
+                                // ölçü veren bir şey olup olmadığına bakmalı.
+                                TapTarget(
+                                  key: _shareLinkKey,
+                                  onTap: _handleShare,
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.share,
+                                          size: 12, color: _muted),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Paylaş',
+                                        style: TextStyle(
+                                          fontFamily: 'SpaceMono',
+                                          fontSize: 10,
+                                          color: _muted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Text('·',
+                                    style: TextStyle(
                                         fontFamily: 'SpaceMono',
                                         fontSize: 10,
-                                        color: _muted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Text('·',
-                                  style: TextStyle(
-                                      fontFamily: 'SpaceMono',
-                                      fontSize: 10,
-                                      color: _muted)),
-                              // "Yardım" (5 Kasım 2026): eski "Nasıl oynanır?"
-                              // bağlantısının yeni yeri — web `Setup.tsx` footer'ıyla
-                              // AYNI sıra (… · Paylaş · Yardım: EN SONDA).
-                              _LegalLink('Yardım',
-                                  onTap: () => showHelpModal(
-                                        context,
-                                        onReplayTutorial: () {
-                                          Navigator.of(context).pop();
-                                          unawaited(_replayTutorial());
-                                        },
-                                      )),
-                            ],
+                                        color: _muted)),
+                                // "Yardım" (5 Kasım 2026): eski "Nasıl oynanır?"
+                                // bağlantısının yeni yeri — web `Setup.tsx` footer'ıyla
+                                // AYNI sıra (… · Paylaş · Yardım: EN SONDA).
+                                _LegalLink('Yardım',
+                                    onTap: () => showHelpModal(
+                                          context,
+                                          onReplayTutorial: () {
+                                            Navigator.of(context).pop();
+                                            unawaited(_replayTutorial());
+                                          },
+                                        )),
+                              ],
+                            ),
                           ),
                         ]),
                         // Web'in "Son çağrı" footer'ıyla aynı telif satırı
@@ -2315,6 +2324,42 @@ class _ChoiceButton extends StatelessWidget {
 /// linkleri — "Nasıl oynanır?" satırı.
 /// Setup'ın en altındaki hukuki linkler — web `text-[10px] font-mono
 /// text-muted` (accent DEĞİL, `_InlineLink`'ten bu yüzden ayrı).
+/// Web'deki negatif üst kenar boşluğu (`-mt-4`): çocuğu [pull] px YUKARI çeker ve
+/// kapladığı yüksekliği de o kadar azaltır (Flutter'da `Padding`/`Container` negatif
+/// değer kabul etmez). Çocuk üst komşusunun üstüne biner; çakışan bölgenin dokunuşu
+/// üst komşuya gider, çocuğun görünen/dokunulur alanı ≥ 32 px kalır.
+class _PullUp extends SingleChildRenderObjectWidget {
+  final double pull;
+  const _PullUp({required this.pull, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderPullUp(pull);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPullUp renderObject) {
+    renderObject.pull = pull;
+  }
+}
+
+class _RenderPullUp extends RenderShiftedBox {
+  _RenderPullUp(this._pull) : super(null);
+  double _pull;
+  set pull(double v) {
+    if (v == _pull) return;
+    _pull = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final c = child!;
+    c.layout(constraints, parentUsesSize: true);
+    final h = (c.size.height - _pull).clamp(0.0, double.infinity);
+    size = constraints.constrain(Size(c.size.width, h));
+    (c.parentData! as BoxParentData).offset = Offset(0, -_pull);
+  }
+}
+
 class _LegalLink extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
