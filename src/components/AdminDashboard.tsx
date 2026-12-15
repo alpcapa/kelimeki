@@ -3237,6 +3237,14 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       .catch((e) => setError(String(e)));
   }, [userPeriod, userGranularity, journeyDevice, journeyEntry]);
 
+  // Hamle Avı Oyun alt sekmesinde (15 Ara 2026): yalnızca dönem seçimine bağlı,
+  // Kapsam/Kişi/Kaynak süzgeçleri değişince yeniden çekilmez.
+  useEffect(() => {
+    fetchAdminHamleAviStats(gamePeriod * GRANULARITY_TO_DAYS[gameGranularity])
+      .then(setHamleAvi)
+      .catch((e) => setError(String(e)));
+  }, [gamePeriod, gameGranularity]);
+
   useEffect(() => {
     fetchAdminGameActivitySeries(
       gamePeriod,
@@ -3258,14 +3266,13 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       .catch((e) => setError(String(e)));
   }, [gamePeriod, gameGranularity, gameScope, gamePlayerCount, gameSource]);
 
-  // Hamle Avı + Kelime Avı kartları Oyun sekmesinde (15 Aralık 2026, kullanıcı isteği) ve yalnızca
+  // Kelime Avı kartı Oyun sekmesinde (Hamle Avı'nın kendi effect'i yukarıda — #1054) (15 Aralık 2026, kullanıcı isteği) ve yalnızca
   // dönem seçiciyi izler: kombolar (kaynak/kapsam/oyuncu sayısı) bu modlara uygulanmaz.
   useEffect(() => {
     const days = gamePeriod * GRANULARITY_TO_DAYS[gameGranularity];
-    Promise.all([
-      fetchAdminHamleAviStats(days).then(setHamleAvi),
-      fetchAdminKelimeAviStats(days).then(setKelimeAvi),
-    ]).catch((e) => setError(String(e)));
+    fetchAdminKelimeAviStats(days)
+      .then(setKelimeAvi)
+      .catch((e) => setError(String(e)));
   }, [gamePeriod, gameGranularity]);
 
   // "Aktif Saatler" AYRI bir effect'te ve bağımlılık dizisi BOŞ — grafik
@@ -4744,7 +4751,11 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                       </div>
                     )}
                   </div>
-
+                  {/* Hamle Avı — 15 Aralık 2026'da Kullanıcı alt sekmesinden buraya
+                      taşındı (kullanıcı isteği: bulmaca modlarının verisi "Oyun"
+                      altında toplansın). Yalnızca DÖNEM seçimine bağlı; Kapsam /
+                      Kişi / Kaynak süzgeçleri bu karta uygulanmaz (olay tablosu
+                      anonim, kişi sayısı ve kayıt kaynağı yok). */}
                   <div className="flex flex-col gap-2">
                     <span className={sectionTitleCls}>
                       Hamle Avı (Son {gamePeriod} {PERIOD_UNIT_LABEL[gameGranularity]})

@@ -923,6 +923,7 @@ Ayrıntı: `docs/decisions/admin-panel.md` → "Hamle Avı kartı".
 ⚠ **Ölçüm AÇIK, Gizlilik metni 1.1.6 YAYINA ÇIKANA kadar GECİKMELİ** (3 Kasım 2026, kullanıcı kararı): tüm maddeler bugün koşulabilir; ölçüm bugünden itibaren birikir.
 
 - [ ] **Kart Büyüme → OYUN sekmesinde (15 Aralık 2026'da Kullanıcı'dan taşındı), en altta; "?" ipucu var, "web" etiketi YOK (port da yazıyor). Kullanıcı sekmesinde ARTIK yok. Kart yalnızca Oyun sekmesinin dönem seçicisini izler (kaynak/kapsam/oyuncu sayısı kombolarına tepki VERMEZ).**
+- [ ] **Yalnızca dönem seçimini izler:** Oyun alt sekmesinde Günlük/Haftalık ve "Son N" değişince başlık ve kutular değişir; Kapsam / Kişi sayısı / Kaynak süzgeçleri kartı DEĞİŞTİRMEZ.
 - [ ] **Kutular dolu:** Oynayan kişi (altında üye · misafir), Toplam oyun, Kişi başı oyun, Bulma oranı (altında bulundu · süre bitti · çıktı), Ort. bulma süresi, Ort. seri (altında en yüksek seri), Rekorlu üye, Üye başına görülen. Veri yoksa "—".
 - [ ] **Preview/yerel denemeler SAYILMAZ:** preview adresinde birkaç bulmaca oyna → kutular DEĞİŞMEZ; kelimeki.com'da oyna → değişir (yalnızca bu).
 - [ ] **Olaylar:** bir bulmaca bul → "bulundu" +1; süre bitir → "süre bitti" +1; bulmaca sürerken ÇIK → "çıktı" +1; süre bitip review'dan ÇIK ikinci olay DOĞURMAZ.
