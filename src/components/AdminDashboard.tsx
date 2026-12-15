@@ -554,6 +554,10 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         <br />
         ⚠ Ölçüm 3 Kasım 2026'dan itibaren birikir; geçmiş veri yok. Web yarısı yayındayken uygulama
         (iOS/Android) henüz Hamle Avı'na sahip değil.
+        <br />
+        <br />
+        Kart <b>Oyun</b> alt sekmesinde ve yalnızca <b>dönem</b> seçimini izler; Kapsam / Kişi
+        sayısı / Kaynak süzgeçleri bu karta uygulanmaz.
       </>
     ),
   },
@@ -3101,7 +3105,6 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       fetchAdminFunnel(days).then(setFunnelV2),
       fetchAdminSignupFunnel(days).then(setSignupFunnel),
       fetchAdminTutorialFunnel(days).then(setTutorialFunnel),
-      fetchAdminHamleAviStats(days).then(setHamleAvi),
       fetchAdminDeviceBreakdown(days).then(setDeviceBreakdown),
       fetchAdminDeviceModelBreakdown(days).then(setDeviceModels),
       fetchAdminOsVersionBreakdown(days).then(setOsVersions),
@@ -3124,6 +3127,14 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       .then(setWebJourney)
       .catch((e) => setError(String(e)));
   }, [userPeriod, userGranularity, journeyDevice, journeyEntry]);
+
+  // Hamle Avı Oyun alt sekmesinde (15 Ara 2026): yalnızca dönem seçimine bağlı,
+  // Kapsam/Kişi/Kaynak süzgeçleri değişince yeniden çekilmez.
+  useEffect(() => {
+    fetchAdminHamleAviStats(gamePeriod * GRANULARITY_TO_DAYS[gameGranularity])
+      .then(setHamleAvi)
+      .catch((e) => setError(String(e)));
+  }, [gamePeriod, gameGranularity]);
 
   useEffect(() => {
     fetchAdminGameActivitySeries(
@@ -4241,16 +4252,6 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                   </div>
                   <div className="flex flex-col gap-2">
                     <span className={sectionTitleCls}>
-                      Hamle Avı (Son {userPeriod} {PERIOD_UNIT_LABEL[userGranularity]})
-                      <PlatformTag kind="web" />
-                    </span>
-                    <HamleAviCard
-                      stats={hamleAvi}
-                      infoHint={<InfoHint id="hamle-avi" onOpen={setHint} />}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <span className={sectionTitleCls}>
                       Cihaz (Son {userPeriod} {PERIOD_UNIT_LABEL[userGranularity]})
                     </span>
                     <DeviceTreeTable
@@ -4631,6 +4632,21 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                         ))}
                       </div>
                     )}
+                  </div>
+                  {/* Hamle Avı — 15 Aralık 2026'da Kullanıcı alt sekmesinden buraya
+                      taşındı (kullanıcı isteği: bulmaca modlarının verisi "Oyun"
+                      altında toplansın). Yalnızca DÖNEM seçimine bağlı; Kapsam /
+                      Kişi / Kaynak süzgeçleri bu karta uygulanmaz (olay tablosu
+                      anonim, kişi sayısı ve kayıt kaynağı yok). */}
+                  <div className="flex flex-col gap-2">
+                    <span className={sectionTitleCls}>
+                      Hamle Avı (Son {gamePeriod} {PERIOD_UNIT_LABEL[gameGranularity]})
+                      <PlatformTag kind="web" />
+                    </span>
+                    <HamleAviCard
+                      stats={hamleAvi}
+                      infoHint={<InfoHint id="hamle-avi" onOpen={setHint} />}
+                    />
                   </div>
                 </>
               )}
