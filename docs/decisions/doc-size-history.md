@@ -376,3 +376,9 @@ BİTMİŞ oyunun verisini okuyan dört bölüm (§4 kayıtlar/istatistik · §5 
 ~26 KB) `mobile/docs/testing-oyun-kayitlari.md`'ye taşındı — aynı turda, aynı hazırlıkla koşuluyorlar. Dosyanın SONUNA
 dokunulmadı (açık taslak PR'lar #1052/#1058 oraya §42/§43 ekliyor; çakışma olmasın). Her bölümün yerinde yönlendirme
 satırı kaldı, hiçbir madde değişmedi.
+
+**15 Aralık 2026 — kök `TESTING.md` (135 KB uyarı bandı → 101 KB):** `active` sınıfı. Kesme noktası içeriğin TÜRÜ: kendi
+içinde bütün bir tur olan iki özellik dışarı — §3 oyun içi mesajlaşma (~15 KB) `docs/testing-mesajlasma.md`'ye, §10 + §10.5
+k-lig (~20 KB) `docs/testing-klig.md`'ye (mobil ikizi 27 Eylül'de aynı gerekçeyle `mobile/docs/testing-klig.md`'ye gitmişti).
+Dosyanın SONUNA dokunulmadı (açık #1055 oraya §13 ekliyor). Her bölümün yerinde yönlendirme satırı kaldı, madde değişmedi
+(betikle doğrulandı: orijinalin her satırı üç dosyadan birinde).
