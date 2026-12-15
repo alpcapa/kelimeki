@@ -75,6 +75,7 @@
     "verify-tutorial-script": "esbuild scripts/verify-tutorial-script.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kelimeki/verify-tutorial-script.mjs --log-level=error && node node_modules/.cache/kelimeki/verify-tutorial-script.mjs",
     "generate-hamle-avi-bank": "esbuild scripts/generate-hamle-avi-bank.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kelimeki/generate-hamle-avi-bank.mjs --log-level=error && node node_modules/.cache/kelimeki/generate-hamle-avi-bank.mjs",
     "verify-hamle-avi": "esbuild scripts/verify-hamle-avi.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kelimeki/verify-hamle-avi.mjs --log-level=error && node node_modules/.cache/kelimeki/verify-hamle-avi.mjs",
+    "verify-harf-agi": "esbuild scripts/verify-harf-agi.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kelimeki/verify-harf-agi.mjs --log-level=error && node node_modules/.cache/kelimeki/verify-harf-agi.mjs",
     "verify-kelime-avi": "esbuild scripts/verify-kelime-avi.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/kelimeki/verify-kelime-avi.mjs --log-level=error && node node_modules/.cache/kelimeki/verify-kelime-avi.mjs"
   },
   "dependencies": {

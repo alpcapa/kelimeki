@@ -76,8 +76,9 @@ e-posta görünümünü gerçek bir gelen kutusunda doğrula.
       yarı giriyordu — kullanıcı ekran görüntüsüyle gösterdi).
 - [ ] **Setup ana sayfası (12 Aralık 2026).** Açılışta (misafir de girişli de,
       bekleyen iş olsa bile) HEP ana sayfa: "Kelimeki oyna" altında
-      "Yapay Zekaya Karşı" + "Arkadaşınla Canlı" kartları, "Ya da bir
-      mini oyun dene" altında Hamle Avı + Kelime Avı. Girişte Arkadaş sekmesine
+      "Yapay Zekaya Karşı" + "Arkadaşınla Canlı" + Hamle Avı kartları (Hamle
+      Avı 15 Aralık 2026'da buraya taşındı), "Ya da bir mini oyun dene" altında
+      Kelime Avı + Harf Ağı. Girişte Arkadaş sekmesine
       OTOMATİK atlama YOK (kaldırıldı). Kartlardaki kırmızı sayılar: Yapay Zeka =
       devam eden oyun, Arkadaş = sırası sende + davet + bitişini görmediğin oyun.
       Karta dokun → kendi ekranı; logonun altında "← Geri" (tahtadaki "← Çıkış"
@@ -1847,3 +1848,22 @@ Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği + **gör�
 - [ ] Misafir çöz → giriş yap: cihazdaki çözülenler sunucuya birleşir.
 - [ ] `/gizlilik/` sayfası ve uygulama içi Gizlilik penceresi §2: "çözdüğünüz bulmaca sayısı" cümlesi, tarih 27 Kasım 2026.
 - [ ] Eski önbellekli sayfa (1.1.7-öncesi JS) Hamle Avı'nı hâlâ açabilir, rekor kaydı çalışır (eski 2 argümanlı RPC imzası).
+
+## Harf Ağı (15 Aralık 2026, ROADMAP #57 — web)
+
+Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `smoke.spec.ts` "Harf Ağı"
+(açılış → boy → sürükleyerek kelime → tekrar → BİTİR → sonuç → anlam → rekor). Aşağıdakiler cihazda elle:
+
+- [ ] **Dokunmatik sürükleme (iPhone + Android):** çapraz kayarken yandaki taş yakalanmıyor; bir önceki taşa
+      geri dönünce son harf çıkıyor; sürüklerken sayfa kaymıyor, tahtada çift dokunuş yakınlaştırmıyor.
+- [ ] Hızlı sürüklemede harf atlanmıyor (parmak bir taşın merkez dairesine hiç girmeden geçerse o taş SAYILMAZ —
+      bu bilinçli; çok sık oluyorsa isabet dairesi (`cellAt`, %72) genişletilecek).
+- [ ] 320 px genişlikte 5×5 tahta + kelime kutusu sığıyor; yatay telefonda / iPad'de tahta ekrandan taşmıyor.
+- [ ] Kelime kutusu oyunda sabit (~3 satır), dolunca içinde kayıyor ve yeni kelimede sona iniyor; sonuçta kalan
+      boşluğu dolduruyor; kelimelerin yanında soluk puan `(2)`.
+- [ ] Süre son 30 sn'de kırmızı; 0:00'da "Süre doldu!", tahta soluk, kelimeler linkli; bir kelimeye dokun →
+      anlam penceresi (çevrimdışıyken yerel sözlük).
+- [ ] ÇIK: kelime bulduysan onay sorar ("bu tur sayılmaz"), rekor değişmez. BİTİR: onay → puan sayılır, rekorsa
+      "YENİ REKOR". 4×4 ve 5×5 rekoru AYRI; açılış penceresinde ikisi de görünüyor, son boy hatırlanıyor.
+- [ ] "Bir daha gösterme" → sonraki açılışta kural maddeleri yok, boy seçici ve Başla/Vazgeç VAR.
+- [ ] Tur sürerken site güncellemesi sayfayı yeniden yüklemiyor (`setActivelyPlaying`).

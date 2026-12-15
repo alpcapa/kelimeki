@@ -1,5 +1,5 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
-import { KelimeAviButton } from "./HamleAviButton";
+import { HarfAgiButton, KelimeAviButton } from "./HamleAviButton";
 import { SetupModeCards, SubScreenTitle } from "./SetupModeCards";
 import { useCallback, useEffect, useState } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
@@ -258,6 +258,7 @@ interface SetupProps {
   onOpenHamleAvi: () => void;
   /** "Kelime Avı" (ROADMAP #54) — App kendi ekranını açar; oyun state'ine dokunmaz. */
   onOpenKelimeAvi: () => void;
+  onOpenHarfAgi: () => void;
   // "Oyun Tipi" seçimi (Yapay Zeka ile / Arkadaşınla) — App.tsx'te tutulur,
   // çünkü Canlı oyun tamamen ayrı bir veri kaynağından (Supabase) besleniyor;
   // Setup burada yalnızca seçiciyi gösterip görünümü değiştirir.
@@ -312,6 +313,7 @@ export function Setup({
   onReplayTutorial,
   onOpenHamleAvi,
   onOpenKelimeAvi,
+  onOpenHarfAgi,
 }: SetupProps) {
   const { user, profile, profileLoading, loading: authLoading } = useAuth();
   // (27 Eylül 2026: 1. koltuğun rütbe mührü koltuk listesiyle birlikte
@@ -709,6 +711,7 @@ export function Setup({
               liveBadge={liveActionCount + finishedUnseen.length}
             />
             <KelimeAviButton onOpen={onOpenKelimeAvi} />
+            <HarfAgiButton onOpen={onOpenHarfAgi} />
           </>
         ) : (
           <SubScreenTitle
