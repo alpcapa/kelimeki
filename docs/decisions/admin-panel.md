@@ -1834,3 +1834,13 @@ Admin → Büyüme → Kullanıcı, "Tanıtım Turu"nun altında, `PlatformTag k
 - **Ölçüm AÇIK ama Gizlilik metni GECİKMELİ (3 Kas 2026, kullanıcı kararı):** `HAMLE_AVI_SERVER_ENABLED = true` (`hamleAviApi.ts`); metin 1.1.6 ile web+port birlikte gelecek (bkz. product-backlog.md → "gizlilik GECİKMELİ"). Süre sabit değil: 1.1.6 yayına çıkana kadar.
 - **Doğrulama sınırı:** kartın görünümü preview'da admin olarak teyit edilmeli (yerelde admin oturumu yok, yalnızca tip kontrolü + RPC'nin SQL'de gerçek satırlarla denenmesi yapıldı).
 
+
+## Kelime Avı kartı — SUNUCU YARISI (15 Aralık 2026, ROADMAP #56)
+
+Hamle Avı kartının kalıbı (`hamle_avi_events` ↔ `admin_hamle_avi_stats`). **Canlıda:** migration `20261215085634_kelime_avi_events` (tablo + RLS: yalnızca `anon`/`authenticated` INSERT, okuma yok · RPC `admin_kelime_avi_stats(p_days, p_source)`, `is_admin()` kapılı, `proacl` = authenticated + service_role, anon YOK).
+
+- **Şema:** `anon_id`, `is_guest` (sunucu varsayılanı), `result` ∈ found/missed/left/**pass**, `guesses` 0..6, `seconds` 0..300, `streak_before`, `source` prod/preview, `platform`, `app_version`. **`user_id` ve cevap KELİMESİ yok** (kullanıcı kararı yok → sadece sonuç; kelime ölçümü istenirse ayrı karar).
+- **Pas (kullanıcı kararı, 15 Ara):** ölçülür ama seriyi bozmaz ve **bulma oranı paydasına girmez** — oran = found / (found+missed+left). `passes` ayrı kutu. `rounds` = pas hariç tur.
+- **Rekor sunucuda tutulmadığından (#54) "üye rekoru" kutuları YOK.**
+- **Test:** rollback'li DO bloğu — geçerli `pass`+`found` satırları girdi; `result='x'`, `'FOUND'` ve `guesses=7` check ile reddedildi.
+- **Kalan (aynı sırayla):** web istemcisi `logKelimeAviEvent` + gizlilik §6 (12) (`LegalContent.tsx` ↔ `legal_modals.dart` ↔ `legal_text_test.dart`) → port ikizi (taslak PR, Sonraki sürüm) → `KelimeAviCard` + `api.ts`/`database.types.ts` → `TESTING.md`/`testing-olcum.md`.
