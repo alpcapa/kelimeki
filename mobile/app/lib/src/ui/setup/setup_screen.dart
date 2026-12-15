@@ -54,6 +54,7 @@ import '../../storage/kelime_avi_store.dart';
 import '../../util/onboarding.dart';
 import '../tutorial/tutorial_game.dart';
 import '../hamle_avi/hamle_avi_screen.dart';
+import '../../data/harf_agi_api.dart';
 import '../../data/hamle_avi_api.dart';
 import '../../storage/hamle_avi_store.dart';
 import '../../game/local_game_repo.dart';
@@ -1146,6 +1147,10 @@ class _SetupScreenState extends State<SetupScreen>
       builder: (ctx) => HarfAgiScreen(
         words: widget.services.dictionary,
         store: HarfAgiStore(st.flags.prefs),
+        gateway: widget.services.supabase == null
+            ? null
+            : SupabaseHarfAgiGateway(widget.services.supabase!),
+        anonId: () => st.flags.anonId(),
         meanings: widget.services.meanings,
         auth: widget.services.auth,
         stats: widget.services.stats,

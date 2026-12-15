@@ -205,3 +205,15 @@ Sunucu 12 Ara'dan beri hazır (`20261212104835_funnel_kelime_avi.sql`). Kontrol:
 - [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on bir durumda" + (11) maddesi + "Son güncelleme: 12 Aralık 2026", web ile aynı.
 - [ ] **Admin:** Huni v2 → Kelime Avı sütunu ilgili platform satırında +1, yüzdesi Land'e göre.
 
+
+## 38. Harf Ağı sonuç ölçümü — `harf_agi_events` (15 Aralık 2026, ROADMAP #57, 1.2.0 treni)
+
+Sunucu 15 Ara'dan beri hazır (`20261215165236_harf_agi_events.sql`). Kontrol: `select platform, app_version, size, result, words, score, longest, total_words, seconds, new_record, source from harf_agi_events order by created_at desc limit 20;`
+
+- [ ] **Süre bitir (Android ve iOS ayrı):** tur sonu → `time`, `seconds` 300, doğru `platform`, `app_version` 1.2.0, `source = 'prod'` (mağaza paketinde; yerel/debug derlemede `preview`).
+- [ ] **BİTİR (onaylı):** `finish`; rekor kırdıysa `new_record = true`; `words`/`score` ekrandakiyle aynı, `total_words` tahtadaki çözüm sayısı.
+- [ ] **ÇIK:** kelime varken onay sonrası `left`, kelime yokken onaysız `left`; `new_record` false. DEVAM satır yazmaz.
+- [ ] **Açılış penceresinden VAZGEÇ → satır YOK.** Bir tur = en fazla BİR satır (sonuç ekranından çıkış ikinci satır doğurmaz).
+- [ ] **Üye:** girişliyken de yazılır (`is_guest = false`); tabloda hesap kimliği/kelime kolonu YOK.
+- [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on üç durumda" + (13) maddesi, web ile aynı.
+- [ ] **Admin:** Büyüme → Oyun → Harf Ağı kartı ilgili turlarla artar (`docs/testing-admin.md` §9.19).
