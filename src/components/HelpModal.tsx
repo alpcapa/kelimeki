@@ -298,8 +298,8 @@ export function DetailedRules() {
           <strong>+50 puan</strong> kazandırır. Becerebilirsen jokerlerini en sona taşa bırak,
           bonusu kap.{' '}
           Ancak, son turda rakip oyunu bitirir ve elinde joker kalırsa -10 puan (en yüksek harf
-          olan J kadar) puanından düşer. O nedenle, son taşa kadar joker saklamak risk almak
-          anlamına gelir.
+          olan J'nin puanı kadar) toplam puanından düşer. O nedenle, son taşa kadar joker
+          saklamak aynı zamanda risk almak demektir.
         </P>
       </Section>
 
