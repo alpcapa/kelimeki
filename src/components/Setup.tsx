@@ -1,5 +1,5 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
-import { HamleAviButton } from "./HamleAviButton";
+import { KelimeAviButton } from "./HamleAviButton";
 import { SetupModeCards, SubScreenTitle } from "./SetupModeCards";
 import { useCallback, useEffect, useState } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
@@ -704,10 +704,11 @@ export function Setup({
                   ? setGuestLiveSheet(true)
                   : onMainViewChange("live")
               }
+              onOpenHamleAvi={onOpenHamleAvi}
               localBadge={localSaveCount}
               liveBadge={liveActionCount + finishedUnseen.length}
             />
-            <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
+            <KelimeAviButton onOpen={onOpenKelimeAvi} />
           </>
         ) : (
           <SubScreenTitle
