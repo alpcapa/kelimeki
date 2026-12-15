@@ -296,7 +296,10 @@ export function DetailedRules() {
           Oyun sonunda elinde kalan son taş joker ise ve onu yerleştirerek bitersen{' '}
           <strong>+25 yıldız bonus</strong> puan kazanırsın. 2 joker taş ile bitiş ise{' '}
           <strong>+50 puan</strong> kazandırır. Becerebilirsen jokerlerini en sona taşa bırak,
-          bonusu kap.
+          bonusu kap.{' '}
+          Ancak, son turda rakip oyunu bitirir ve elinde joker kalırsa -10 puan (en yüksek harf
+          olan J kadar) puanlarından düşer. O nedenle, son taşa kadar joker saklamak risk almak
+          anlamına gelir.
         </P>
       </Section>
 
