@@ -88,3 +88,31 @@ export function KelimeAviButton({ onOpen }: { onOpen: () => void }) {
     </button>
   );
 }
+
+// Harf Ağı (15 Aralık 2026, ROADMAP #57): Kelime Avı'nın altında, aynı kart. "YENİ" balonu hepsinde
+// kalır (kullanıcı, 15 Ara 2026: "hepsinde kalsın şimdilik").
+export function HarfAgiButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      onClick={onOpen}
+      data-harf-agi-buton=""
+      className="relative w-full btn-raised-neutral bg-panel text-text border border-border min-h-[56px] rounded-md font-sans font-bold flex items-center justify-between px-4 active:scale-[0.97] transition-transform"
+    >
+      <span className="absolute -top-2 -right-1 bg-red text-white text-[9px] px-1.5 py-0.5 rounded-full tracking-[0.5px]">
+        YENİ
+      </span>
+      <span className="flex items-center gap-3">
+        <span className="w-7 flex justify-center text-[26px] leading-none" aria-hidden>
+          🔠
+        </span>
+        <span className="flex flex-col items-start leading-tight">
+          <span className="text-sm uppercase tracking-[0.5px]">Harf Ağı</span>
+          <span className="text-[10px] text-muted font-mono normal-case font-normal">
+            5 dakikada tahtadaki kelimeleri bul!
+          </span>
+        </span>
+      </span>
+      <TurnTriangle inline={false} />
+    </button>
+  );
+}

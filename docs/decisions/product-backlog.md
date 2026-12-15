@@ -780,7 +780,7 @@ Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıc�
 - **Yapılmadı (bilerek):** sunucu rekoru/sıralama, ölçüm, mobil port, HelpModal bölümü, gizlilik metni (sunucuya veri gitmediği için gerekmedi — sunucu kaydı eklenirse TermsModal/PrivacyModal GEREKİR).
 - **Elle kontrol (otomatik testi yok):** dokunmatikte klavye çift dokunuşla yakınlaşmıyor mu (`touch-manipulation`), küçük ekranda (320 px) 11 tuşlu satır sığıyor mu, süre dolunca "missed", ÇIK onayı (seri>0), servis çalışanı güncellemesi kelime sürerken yeniden yüklemiyor (`setActivelyPlaying`). Tarayıcıda (Playwright, 390×844) doğrulananlar: giriş → açılış → tahmin → sözlükte yok → fiziksel klavye → pas → 6 yanlış → "missed" → Sonraki (pas 2'ye döner) → kısa pencere.
 
-## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, kod YOK (15 Aralık 2026, ROADMAP #57)
+## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, WEB İLK SÜRÜM YAZILDI (15 Aralık 2026, ROADMAP #57)
 
 **Kullanıcı fikri (15 Ara 2026):** *"Hamle avı, kelime avı gibi yeni bir oyun fikrim var: Boggle. 4X4 ve 5X5 tahtada
 kelimeleri bulma. … Diğer oyunların benzer formatında olacak. 4x4 ve 5x5 seçmeli opsiyon. 5 dk süre. Rekor tutma.
@@ -815,9 +815,23 @@ diye tahta, kelime sayısı bir ARALIĞA düşene kadar yeniden çekilir (karar 
    kalır. Web PR #1056 (15 Ara 2026). Port ikizi (`setup_screen.dart`) sürüm trenine, ayrı taslak PR.
 9. **Bulunan kelimeler kutusu** (kullanıcı onayladı): oyunda sabit yükseklik (~3 satır), içinde kaydırma, yeni
    kelimede sona kayar; sonuçta kalan boşluğu doldurur, bulunan + kaçırılan içinde kaydırılır, her kelime linkli.
-10. **Kelimenin yanında puanı — ÖNERİ BEKLİYOR** (kullanıcı sordu): ajan önerisi `İNANÇ (2)`, puan soluk ve küçük,
-   oyunda ve sonuçta, kaçırılanlarda da.
+10. **Kelimenin yanında puanı parantezde** (kullanıcı onayladı): `İNANÇ (2)`, puan soluk ve küçük, oyunda ve
+   sonuçta, kaçırılanlarda da.
 
 **Bilinen tuzaklar:** sözlük yalnız madde başı ("evler" geçmez → kural metninde yaz) · I/İ ayrı taş (`trUpper`) ·
 Yardım bölümü port gelince (`help_text_parity_test.dart` web'in her `<Section>`ını portta arar) · sürükleme yeni
 dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tahtada `touch-action:none`).
+
+**UYGULAMA — WEB İLK SÜRÜM (15 Ara 2026, kullanıcı: *"web ekranına başla"*):**
+- Dosyalar: `utils/harfAgi.ts` (saf: puan, komşuluk/`extendPath`, sözlük ağacıyla `solveBoard`, `generateBoard`,
+  `judgeWord`, `missedWords`, rekor) · `utils/harfAgiStore.ts` (`kelimeki:harf-agi:v1`: boy başına rekor, son boy,
+  "bir daha gösterme") · `components/HarfAgi.tsx` · `HarfAgiButton` (`HamleAviButton.tsx`, Kelime Avı'nın altında).
+- **Ölçüm (`verify-harf-agi`, Node):** aralığa düşen tahta ortalama ~2 çekilişte bulunuyor (en çok 8), tahta başına
+  <1 ms (ağaç kurulumu ilk tahtada). Tarayıcıda ayrıca ölçülmedi; aynı kod.
+- **Sürükleme:** pointer olayları tahta kabında, taşlarda `onClick` YOK; hücreler arası `gap` yerine hücre dolgusu
+  (merkezler tam (sütun+0,5)/boy → isabet ve çizgi ölçümsüz); isabet = hücre merkezindeki %72 çaplı daire.
+- **Akış:** açılış penceresi (kısa hâlinde de boy seçici) → Başla'da tahta üretilir → 5:00 → süre/BİTİR (onaylı) →
+  sonuç satırı + YENİ TUR (açılışsız, aynı boy). ÇIK yalnız kelime bulunmuşsa onay sorar, turu saymaz.
+- **Yapılmadı (bilerek):** sunucu/ölçüm/`funnel_events`, mobil port, Yardım bölümü (`help_text_parity_test`
+  web'in her `<Section>`ını portta arar → port PR'ı ekler), fiziksel klavyeyle yazma, gizlilik metni (veri
+  sunucuya gitmiyor).
