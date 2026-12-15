@@ -370,3 +370,9 @@ birinde var). Kural: madde KAPANINCA gövde `roadmap-arsiv.md`'ye taşınır.
 `npm run` betik dökümünün ~50 satırı `docs/decisions/komutlar.md`'ye, "Doküman Boyutu Bütçesi" ve "Oturum Hijyeni" tam
 metinleri `doc-size-budget.md` / `session-hygiene.md`'ye taşındı; kökte her biri için kısa kural/özet + işaretçi kaldı.
 Oyun mekaniği, Çalışma İlkesi tablosu ve değişmezlere DOKUNULMADI (her turda gereken kurallar).
+
+**15 Aralık 2026 — `mobile/TESTING.md` (125 KB uyarı bandı → 100 KB):** `active` sınıfı. Kesme noktası içeriğin TÜRÜ:
+BİTMİŞ oyunun verisini okuyan dört bölüm (§4 kayıtlar/istatistik · §5 oyun geçmişi · §6 paylaşma · §7 son oynadıklarım;
+~26 KB) `mobile/docs/testing-oyun-kayitlari.md`'ye taşındı — aynı turda, aynı hazırlıkla koşuluyorlar. Dosyanın SONUNA
+dokunulmadı (açık taslak PR'lar #1052/#1058 oraya §42/§43 ekliyor; çakışma olmasın). Her bölümün yerinde yönlendirme
+satırı kaldı, hiçbir madde değişmedi.
