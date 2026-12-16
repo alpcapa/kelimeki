@@ -787,8 +787,8 @@ kelimeleri bulma. … Diğer oyunların benzer formatında olacak. 4x4 ve 5x5 se
 Kelime anlamı alanına bulunan kelimeler yanyana virgül ile yazılabilir (linkli tıklanınca anlamı açılır)."*
 Maketler ve akışlar: ajanın analiz sayfası (claude.ai artifact, "Harf Ağı — analiz ve maketler", sahibine özel).
 
-**Puan (kullanıcının verdiği tablo, orijinal oyunun tablosu):** 3 harf 1 (yalnız 4×4) · 4 harf 1 · 5 harf 2 ·
-6 harf 3 · 7 harf 5 · 8+ harf 11. **En kısa kelime: 4×4'te 3, 5×5'te 4 harf** (kullanıcı onayladı).
+**Puan (kullanıcının verdiği tablo; 8+ 11→10 yapıldı, 16 Ara 2026, kullanıcı kararı: orijinal oyunun tablosundan ayrışsın):** 3 harf 1 (yalnız 4×4) · 4 harf 1 · 5 harf 2 ·
+6 harf 3 · 7 harf 5 · 8+ harf 10. **En kısa kelime: 4×4'te 3, 5×5'te 4 harf** (kullanıcı onayladı).
 
 **Ölçüm (15 Ara 2026, ajan; tek seferlik simülasyon, repoya girmedi):** `words.ts` (63.857 uygun kelime) +
 `tiles.ts` torbası (jokersiz 98 taş, yerine konmadan çekiliş), her boyda 400 rastgele tahta. 4×4: tahta başına

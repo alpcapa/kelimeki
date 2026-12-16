@@ -73,7 +73,7 @@ npm run generate-demo-board-dart # karşılama tahtası → portun tanıtım ekr
 `npm run test` kritik yolu kontrol eder (uygulama açılıyor, oyun başlıyor, YZ
 oynuyor, SPA fallback çalışıyor) — kapsamlı bir paket değil. Canlı oyun,
 mesajlaşma, e-posta bildirimleri gibi iki gerçek oturum ve gerçek gelen kutusu
-gerektiren akışların elle koşulan kontrol listesi: [`TESTING.md`](TESTING.md) (admin paneli kontrolleri: [`docs/testing-admin.md`](docs/testing-admin.md)).
+gerektiren akışların elle koşulan kontrol listesi: [`TESTING.md`](TESTING.md) (admin paneli kontrolleri: [`docs/testing-admin.md`](docs/testing-admin.md), mesajlaşma: [`docs/testing-mesajlasma.md`](docs/testing-mesajlasma.md), k-lig: [`docs/testing-klig.md`](docs/testing-klig.md)).
 
 Flutter portunun kendi testleri `mobile/app`'te `flutter test` ile koşar
 (veri katmanı sahte uçlarla sınanır); gerçek Supabase/platform davranışının

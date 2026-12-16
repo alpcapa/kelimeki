@@ -69,7 +69,7 @@ export function Divider({ label, decorative = false }: { label: string; decorati
   return (
     <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
       <div className="flex-1 h-px bg-border" />
-      <span className="text-[10px] font-mono font-bold text-accent uppercase">{label}</span>
+      <span className="text-[11px] font-mono font-bold text-accent uppercase">{label}</span>
       <div className="flex-1 h-px bg-border" />
     </div>
   );

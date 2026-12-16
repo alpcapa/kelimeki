@@ -1385,7 +1385,7 @@ export function LiveGamesTab({
     // 3 Eylül 2026: bu rozet "yapacak iş" DEĞİL, HABER — bitişini görmediğin
     // oyunlar. İlk ikisinden farkı bu; yine de aynı görsel dille gösteriliyor
     // çünkü kullanıcının fark etmesini istediğimiz şey aynı.
-    { key: 'recent', label: 'Son Oynananlar', badge: newlyFinishedIds.length },
+    { key: 'recent', label: 'Bitenler', badge: newlyFinishedIds.length },
   ];
 
   // Davet/bekleme kartlarındaki TÜM insan koltuklarının puanları tek çekimde
