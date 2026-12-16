@@ -715,7 +715,7 @@ class _LiveGamesTabState extends State<LiveGamesTab>
           // 3 Eylül 2026: bu rozet "yapacak iş" DEĞİL, HABER — bitişini
           // görmediğin oyunlar. İlk ikisinden farkı bu; yine de aynı görsel
           // dille gösteriliyor çünkü fark ettirmek istediğimiz şey aynı.
-          _subTabBtn(LiveSubTab.recent, 'Son Oynananlar',
+          _subTabBtn(LiveSubTab.recent, 'Bitenler',
               badge: widget.newlyFinishedIds.length),
         ]),
         const SizedBox(height: 20),
@@ -1016,8 +1016,8 @@ class _LiveGamesTabState extends State<LiveGamesTab>
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Text(s,
             textAlign: TextAlign.center,
-            style: TextStyle(
-                fontFamily: 'SpaceMono', fontSize: 11, color: color)),
+            style:
+                TextStyle(fontFamily: 'SpaceMono', fontSize: 11, color: color)),
       );
 
   Widget _section(String title, List<Widget> children) => Column(

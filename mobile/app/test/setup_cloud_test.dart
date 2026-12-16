@@ -281,7 +281,7 @@ void main() {
         .ancestor(of: find.text(etiket), matching: find.byType(Stack))
         .first);
     final sekme1 = kutu('DEVAM EDENLER');
-    final sekme2 = kutu('SON OYNANANLAR');
+    final sekme2 = kutu('BİTENLER');
 
     // 1 Ekim 2026 (ROADMAP #41): web `PRIMARY_ACTION_BTN` — `min-h-[52px]
     // text-base`; eski "+ Yeni Yapay Zeka Oyunu Aç" 40'tı.
@@ -356,13 +356,13 @@ void main() {
     // Varsayılan: "Devam Edenler" seçili, o listenin satırı görünür,
     // "Son Oynananlar"ın içeriği (Son Oynadıklarım başlığı) HENÜZ yok.
     expect(find.text('DEVAM EDENLER'), findsOneWidget);
-    expect(find.text('SON OYNANANLAR'), findsOneWidget);
+    expect(find.text('BİTENLER'), findsOneWidget);
     expect(find.textContaining('SIRA SENDE'), findsOneWidget);
     expect(find.text('SON OYNADIKLARIM'), findsNothing);
 
     // "Son Oynananlar"a geç — biten oyunun kartı gelir, devam eden oyunun
     // satırı artık EKRANDA DEĞİL (eskiden ikisi aynı anda, alt alta duruyordu).
-    await tester.tap(find.text('SON OYNANANLAR'));
+    await tester.tap(find.text('BİTENLER'));
     await tester.pumpAndSettle();
     expect(find.text('SON OYNADIKLARIM'), findsOneWidget);
     expect(find.textContaining('SIRA SENDE'), findsNothing);
@@ -376,7 +376,7 @@ void main() {
     // "Arkadaşınla"ya geçip geri dönmek "Devam Edenler"e sıfırlamalı (web
     // `useEffect(() => setLocalSubTab('active'), [mainView])`) — önce
     // "Son Oynananlar"a geçip test ediyoruz.
-    await tester.tap(find.text('SON OYNANANLAR'));
+    await tester.tap(find.text('BİTENLER'));
     await tester.pumpAndSettle();
     expect(find.text('SON OYNADIKLARIM'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('setup-geri')));
