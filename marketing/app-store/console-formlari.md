@@ -606,7 +606,7 @@ Yeni: Kelime Avı! 5 harfli kelimeyi 6 hamlede bul. Hamle Avı'nda en iyi hamley
 
 **AS-BUILT (14 Ara 2026, 1.1.9 gönderimi; kullanıcı ASC'ye girdi — ekran görüntüsü yok). SON HÂL (aynı gün, kullanıcı sonradan güncelledi, 167/170): `Yeni: Kelime Avı! 5 harfli kelimeyi 6 hamlede bul. Hamle Avı'nda en iyi hamleyi yakala. Türkçe için sıfırdan tasarlanmış kelime oyunu. Ücretsiz, reklamsız, çevrimdışı.` (sonuna `, çevrimdışı` eklendi; promo metni sürüme bağlı değil, yayında da değiştirilebilir). İlk girilen hâl (155/170):** Önceki metin (1.1.6'dan sonrası; "çevrimdışı oynanır" içeriyordu): `Türkçe için sıfırdan tasarlanmış bir kelime oyunu. Kelime kur, bölgeni büyüt, rakibinin alanına girerken vergiyi göze al. Ücretsiz, reklamsız, çevrimdışı oynanır.`
 
-**1.2.0 için YENİ METİN (16 Ara 2026, kullanıcı: *"Kelime Avı ve Harf Ağı için güncelle, Hamle Avına gerek yok"*; 166/170) — kullanıcı ASC'ye girince AS-BUILT'e çevrilecek:**
+**1.2.0 için YENİ METİN (16 Ara 2026, kullanıcı: *"Kelime Avı ve Harf Ağı için güncelle, Hamle Avına gerek yok"*; 166/170) — **AS-BUILT: kullanıcı 16 Ara 2026'da ASC'ye girdi (1.2.0 gönderimiyle birlikte, ajanın metniyle aynı; ekran görüntüsü yok, kullanıcının sözü):**
 
 ```
 Yeni: Kelime Avı ve Harf Ağı! 5 harfli kelimeyi 6 hamlede bul, harf tahtasında 5 dakikada kelime topla. Türkçe için tasarlanmış oyun. Ücretsiz, reklamsız, çevrimdışı.
