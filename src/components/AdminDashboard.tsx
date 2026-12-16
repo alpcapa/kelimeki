@@ -1020,6 +1020,12 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         sonuçta bu %50 olurdu — birincilik ve ikincilik yüzdelerini toplayıp o değerle karşılaştır.
         <br />
         <br />
+        <b>Pencere (16 Aralık 2026):</b> varsayılan <b>Son 30 gün</b>; <b>Tümü</b> eski davranış.
+        Tüm zamanlar, YZ ayarı değiştiği için eski oyunlarla karışır (Kolay 2 Kasım'da
+        değişti: tümü %55 gösterirken sonrası %35 idi) — kadran kararı için 30 günü oku, ama
+        kutudaki oyun sayısına bak: Kolay'da 30 günde ~20 oyun gelir, yüzde çok oynar.
+        <br />
+        <br />
         <b>Düzen (7 Ekim 2026):</b> sabit 3 × 3 ızgara, sütunlar YZ seviyesi (Kolay · Normal · Zor).
         Üst satır 2 kişilik birincilik, ortadaki 4 kişilik birincilik, alttaki 4 kişilik ikincilik.
         O seviyede henüz oyun yoksa kutu <b>—</b> gösterir. Seviyesiz (eski) kayıtlar Normal'dir. Hedefler YZ'nin kazanma oranı olarak Kolay ~%30, Normal ~%51, Zor ~%70 —
@@ -2939,6 +2945,9 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
   const [gamePlayerCount, setGamePlayerCount] = useState<GameSubTab>('total');
   const [engagementTotals, setEngagementTotals] = useState<AdminEngagementTotals | null>(null);
   const [aiBalance, setAiBalance] = useState<AdminAiBalanceRow[] | null>(null);
+  // YZ Dengesi penceresi (16 Aralık 2026): varsayılan son 30 gün — Kolay'ın
+  // 2 Kasım ayar değişikliği tüm zamanların içinde eriyip sayıyı yanıltıyordu.
+  const [aiWindow, setAiWindow] = useState<'30' | 'all'>('30');
   const [memberSearch, setMemberSearch] = useState('');
   // "Yalnızca onaylanmamışlar" (16 Eylül 2026, ROADMAP #9). Varsayılan
   // KAPALI: normalde liste onaysızları da göstermeli, filtre bir teşhis
@@ -3034,12 +3043,6 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
     fetchAdminEngagementTotals()
       .then(setEngagementTotals)
       .catch((e) => setError(String(e)));
-    // YZ dengesi de retention/aktivasyon gibi periyot kontrollerine bağlı
-    // DEĞİL: tüm zamanların dağılımı, "son N gün" penceresiyle anlam
-    // değiştirmez (bugünkü hacimde günlük kırılım zaten gürültü olurdu).
-    fetchAdminAiBalance()
-      .then(setAiBalance)
-      .catch((e) => setError(String(e)));
     fetchAdminFriendTotals()
       .then(setFriendTotals)
       .catch((e) => setError(String(e)));
@@ -3053,6 +3056,25 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       .then(setActivation)
       .catch((e) => setError(String(e)));
   }, []);
+
+  // YZ dengesi üstteki periyot kontrollerine BAĞLI DEĞİL (günlük kırılım bu
+  // hacimde gürültü olurdu); kendi "Son 30 gün / Tümü" anahtarı var. Pencere
+  // değişince yeniden çekilir; eski yanıt geç gelirse yenisini ezmesin diye
+  // `iptal` bayrağı.
+  useEffect(() => {
+    let iptal = false;
+    setAiBalance(null);
+    fetchAdminAiBalance(aiWindow === '30' ? 30 : null)
+      .then((rows) => {
+        if (!iptal) setAiBalance(rows);
+      })
+      .catch((e) => {
+        if (!iptal) setError(String(e));
+      });
+    return () => {
+      iptal = true;
+    };
+  }, [aiWindow]);
 
   // Varsayılan tab: bekleyen iş varsa "Geri Bildirim" açık gelsin — panel
   // baştan beri "Büyüme" ile açılıyordu, yani okunmamış bir geri bildirim/
@@ -4601,14 +4623,33 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                   <div className="flex flex-col gap-2">
                     {/* CSV'si olmayan ikinci panel — `?` başlığın yanında. */}
                     <div className="flex items-center gap-2">
-                      <span className={sectionTitleCls}>YZ Dengesi</span>
+                      <span className={sectionTitleCls}>
+                        YZ Dengesi ({aiWindow === '30' ? 'Son 30 gün' : 'Tümü'})
+                      </span>
                       <InfoHint id="yz-dengesi" onOpen={setHint} />
+                      {(['30', 'all'] as const).map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => setAiWindow(w)}
+                          aria-pressed={aiWindow === w}
+                          className={`text-[10px] font-mono uppercase tracking-[0.5px] border rounded-md px-2 py-1 active:opacity-70 transition-colors ${
+                            aiWindow === w
+                              ? 'border-accent text-accent font-bold'
+                              : 'border-border text-muted'
+                          }`}
+                        >
+                          {w === '30' ? '30 gün' : 'Tümü'}
+                        </button>
+                      ))}
                     </div>
                     {aiBalance === null ? (
                       <div className="text-xs font-mono text-muted text-center py-4">Yükleniyor…</div>
                     ) : aiBalance.length === 0 ? (
                       <div className="text-xs font-mono text-muted text-center py-4">
-                        Henüz Yapay Zeka'ya karşı tamamlanmış oyun yok.
+                        {aiWindow === '30'
+                          ? "Son 30 günde Yapay Zeka'ya karşı tamamlanmış oyun yok."
+                          : "Henüz Yapay Zeka'ya karşı tamamlanmış oyun yok."}
                       </div>
                     ) : (
                       /* Sabit 3 sütun (Kolay · Normal · Zor), 3 satır — bkz.

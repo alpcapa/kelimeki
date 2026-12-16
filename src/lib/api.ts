@@ -2863,9 +2863,12 @@ export async function fetchAdminEngagementTotals(): Promise<AdminEngagementTotal
  * admin — Büyüme > Oyun). Teslim satırları hariç; ayrıntı ve okuma
  * referansı için bkz. `AdminAiBalanceRow`.
  */
-export async function fetchAdminAiBalance(): Promise<AdminAiBalanceRow[]> {
+export async function fetchAdminAiBalance(
+  days: number | null = null,
+): Promise<AdminAiBalanceRow[]> {
   if (!supabase) return [];
-  const { data, error } = await supabase.rpc('admin_ai_balance');
+  // `days` null → tüm zamanlar; sayı → son N gün (16 Aralık 2026, `p_days`).
+  const { data, error } = await supabase.rpc('admin_ai_balance', { p_days: days });
   if (error) {
     // Diğer admin fetcher'larıyla aynı sözleşme: hatayı YUTMA, panelin
     // .catch(setError) zincirine bırak.
