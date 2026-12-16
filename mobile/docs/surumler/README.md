@@ -76,6 +76,22 @@ git show --name-only --format='' <sha>
 #   iOS paketi    : aynılar, `android` yerine `ios`
 ```
 
+⚠ **CSV'ye elle yazarken virgül içeren hücreyi TIRNAKLA** (`"… (Play: YAYINDA, 16 Ara) …"`).
+Tırnaksız virgül satırı sessizce fazladan sütunlara böler; hiçbir araç hata
+vermez, yalnızca elektronik tabloda sütunlar kayar. 16 Aralık 2026'da 12 satırda
+bulundu (`degisiklikler.csv` 11, `surumler-android.csv` 1; biri aynı oturumda
+yeni eklenmişti) ve düzeltildi. **Her kayıt işleminden sonra her satırın alan
+sayısını başlıkla karşılaştır:**
+
+```bash
+python3 -c "
+import csv,glob
+for f in sorted(glob.glob('mobile/docs/surumler/*.csv')):
+    r=list(csv.reader(open(f,encoding='utf-8')))
+    print(f.split('/')[-1], 'başlık', len(r[0]), 'satır alanları', {len(x) for x in r})"
+# beklenen: her dosyada satır alanları = {başlık sayısı} (degisiklikler/gonderimler 7 · surumler-android 12 · surumler-ios 10)
+```
+
 Koşu numarası ↔ sha eşlemesi (bir build'in hangi commit'ten çıktığı)
 Actions'tan okunur: `mobile-build.yml` koşuları, `run_number` + `head_sha`.
 
