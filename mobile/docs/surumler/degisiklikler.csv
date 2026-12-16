@@ -123,3 +123,9 @@ Sürüm,sha,Tarih,Ne yapıldı,Kapsam,Android paketi,iOS paketi
 1.1.9,00b1aae,14.12.2026,kelime_avi ölçümü istemci + gizlilik (11) (#1042) — PR #1047,web + port,"1054 (Play: YAYINDA, 14 Ara)","1054 (App Store: YAYINDA, 14 Ara 21:57 TSİ)"
 1.1.9,00b1aae,14.12.2026,"Kelime Avı mobil port (#1040, ROADMAP #54) — PR #1047",web + port,"1054 (Play: YAYINDA, 14 Ara)","1054 (App Store: YAYINDA, 14 Ara 21:57 TSİ)"
 1.1.9,00b1aae,14.12.2026,Setup ana sayfa yeniden tasarımı mobil ikizi + YZ seviye metinleri (ROADMAP #55) — PR #1047,web + port,"1054 (Play: YAYINDA, 14 Ara)","1054 (App Store: YAYINDA, 14 Ara 21:57 TSİ)"
+1.2.0,8db2ca9,16.12.2026,Harf Ağı mobil portu + Hamle Avı 'Kelimeki oyna'ya (#57) — PR #1058,web + port,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
+1.2.0,8db2ca9,16.12.2026,"Harf Ağı sonuç ölçümü (harf_agi_events, admin kartı, Gizlilik §6 (13)) — PR #1077 (#1062 + #1063)",web + port + sunucu,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
+1.2.0,8db2ca9,16.12.2026,Kelime Avı sonuç ölçümü + admin kartları (#56) — PR #1055,web + port,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
+1.2.0,8db2ca9,16.12.2026,"Setup alt ekran başlığı tek satır, ← Geri dokunma, ana sayfa başlık rengi — PR #1052",port,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
+1.2.0,8db2ca9,16.12.2026,Yardım: rafta kalan joker −10 uyarısı — PR #1061,web + port,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
+1.2.0,8db2ca9,16.12.2026,Alt sekme 'Son Oynananlar' → 'Bitenler'; Zorluk butonu yazısı 12; arkadaş listesi alttan hizalı; Hamle Avı 'YENİ' etiketi kalktı; ana sayfa ayırıcı başlıkları 11 — PR #1076,port,1081 (Play: gönderim bekliyor),1081 (TestFlight'a yüklendi 16 Ara 11:35 UTC)
