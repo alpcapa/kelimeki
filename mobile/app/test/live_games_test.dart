@@ -1251,6 +1251,53 @@ void main() {
       return (gw: gw, created: created, cancelled: cancelled);
     }
 
+    for (final size in const [Size(375, 667), Size(390, 844)]) {
+      testWidgets(
+          'boş koltuğa basınca liste ALTTAN hizalanır, DAVET GÖNDER görüşte kalır ($size)',
+          (tester) async {
+        await setPhoneViewSize(tester, size);
+        final fgw = FakeFriendsGateway(currentUserId: 'me')
+          ..friendsRows = [
+            for (var i = 0; i < 40; i++)
+              {'friend_id': 'f$i', 'name': 'Arkadas$i', 'avatar_url': null},
+          ];
+        await tester.pumpWidget(MaterialApp(
+          theme: kelimekiTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: Column(children: [
+                // Gerçek Setup'ta formun ALTINDA footer/boşluk var; kaydırma
+                // payı olmayan bir sayfada hizalama farkı ölçülemez.
+                LiveGameCreateForm(
+                  auth: AuthService.fake(user: fakeUser('me')),
+                  friends: FriendsRepo(fgw),
+                  onlineGames: OnlineGamesRepo(FakeOnlineGamesGateway()),
+                  onCancel: () {},
+                  onCreated: () {},
+                ),
+                const SizedBox(height: 900),
+              ]),
+            ),
+          ),
+        ));
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('koltuk-bos-0')));
+        await tester.pumpAndSettle();
+        final davet = tester.getRect(find.text('DAVET GÖNDER'));
+        final list = tester.getRect(find.byKey(const ValueKey('friend-f0')));
+        // ignore: avoid_print
+        print(
+            '[ÖLÇÜM] $size davet=${davet.top.round()}..${davet.bottom.round()}'
+            ' ilkSatır=${list.top.round()} görünür=0..${size.height.round()}');
+        expect(davet.top, greaterThanOrEqualTo(0),
+            reason: 'DAVET GÖNDER ekranın üstünden taşmamalı');
+        expect(davet.bottom, lessThanOrEqualTo(size.height));
+        expect(list.top, lessThan(size.height), reason: 'liste de görünür');
+      });
+    }
+
     testWidgets('2 oyunculu: tekli seçim + doğrudan gönderim + sentTo ekranı',
         (tester) async {
       // GA4 hunisi (Faz 3): form açılışı → oyun kuruluşu. Terk noktası
