@@ -467,7 +467,7 @@ notu). Daha eskisi burada görünmez.
 - **Merge öncesi uyarı verildi** (*"mobil derlemeyi tetikler → `mobile-latest` ezilir, TestFlight'a build gider"*); kullanıcı kesimi onayladı.
 - **#1058'in CI'ı** #1071 (Harf Ağı 8+ puanı 11→10, web) `main`'e girmeden koşmuştu → parite testi kırmızıydı; `main` dala karıştırılınca yeşile döndü.
 - **iOS "imzasız" işi macOS kuyruğunda 20+ dk bekledi** (her `main` merge'i kendi mobil derlemesini sıraya koyuyor, `cancel-in-progress` yalnız sonuncuyu bırakıyor); #1061 sonrası kalan PR'lar bu yüzden iOS işi bitmeden, Android + analiz + parite + tam test yeşilken merge edildi — **gerçek iOS derlemesi `main` koşusunda**.
-- **Merge'in etkisi:** ⚠ **ÖLÇÜLMEDİ** — son `main` koşusu (`8db2ca9`) bu notun yazıldığı anda sırada/koşuyordu. TestFlight build numarası = koşu numarası (kuraldan). Sonuç okununca bu satır ve CSV'ler güncellenmeli.
+- **Merge'in etkisi (ölçüldü, 16 Ara):** `main` koşusu **#1081** (`8db2ca9`). Android APK · Analiz + testler · Web Pages **yeşil**; `mobile-latest` ezildi (`.aab`/`.apk` 11:06 UTC, simülatör zip'i 11:31 UTC). ⚠ **iOS işi ilk denemede HİÇ runner almadı** (adım yok, `runner_name` boş; macOS kuyruğunda 15 dk bekleyip iptal → koşu `failure`, TestFlight'a build GİTMEDİ). `rerun-failed-jobs` ile 2. deneme **11:25:18-11:35:21 UTC başarılı**, "TestFlight'a yükle (imzalı .ipa)" adımı **başarılı**. Build/versionCode = koşu numarası **1081** (kuraldan). **Henüz doğrulanmadı:** ASC'de build'in görünmesi, `.aab`nin manifesti. Web `kelimeki.com` sha'sı bu oturumdan okunamadı (403); Vercel dağıtım kaydı: sağlandı. CSV'ler güncellendi.
 
 ## 1.1.9 — KESİM (14 Aralık 2026)
 
