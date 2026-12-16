@@ -54,9 +54,14 @@ class SetupDivider extends StatelessWidget {
         const Expanded(child: Divider(height: 1, color: kBorder)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
+          // Kalın + Kelimeki mavisi (14 Aralık 2026, kullanıcı isteği; web `Divider`
+          // `font-bold text-accent`). Yalnızca ana sayfanın iki başlığı kullanır.
           child: Text(label,
               style: const TextStyle(
-                  fontFamily: 'SpaceMono', fontSize: 10, color: kMuted)),
+                  fontFamily: 'SpaceMono',
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: kAccent)),
         ),
         const Expanded(child: Divider(height: 1, color: kBorder)),
       ],
@@ -71,36 +76,64 @@ class SetupSubScreenTitle extends StatelessWidget {
   final String label;
   const SetupSubScreenTitle({super.key, required this.label});
 
+  /// Başlığın iki yanında kalması gereken asgari çizgi genişliği.
+  static const double _minRule = 24;
+  static const double _gap = 12;
+
   @override
   Widget build(BuildContext context) => Semantics(
         header: true,
-        child: Row(
-          children: [
-            const Expanded(child: Divider(height: 1, color: kBorder)),
-            Flexible(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(label,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontFamily: 'SpaceGrotesk',
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        height: 1.25,
-                        letterSpacing: 0.5,
-                        color: kText)),
+        // ⚠ Metin `Flexible` DEĞİL: `Row`da `Flexible(flex: 1)` iki `Expanded`
+        // çizgiyle EŞİT pay (1/3 genişlik) alır ve "YAPAY ZEKAYA KARŞI" iPhone'da
+        // 3, iPad'de 2 satıra kırılırdı (14 Ara 2026, 1.1.9 cihaz bildirimi).
+        // Web'deki flex öğesi gibi DOĞAL genişliğinde durur; yalnızca satıra
+        // sığmayacak kadar uzunsa çizgilere `_minRule` bırakıp o zaman kırılır.
+        child: LayoutBuilder(
+          builder: (context, c) => Row(
+            children: [
+              const Expanded(child: Divider(height: 1, color: kBorder)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _gap),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxWidth: (c.maxWidth - 2 * (_minRule + _gap))
+                          .clamp(0.0, double.infinity)),
+                  child: Text(label,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: 'SpaceGrotesk',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          height: 1.25,
+                          letterSpacing: 0.5,
+                          color: kText)),
+                ),
               ),
-            ),
-            const Expanded(child: Divider(height: 1, color: kBorder)),
-          ],
+              const Expanded(child: Divider(height: 1, color: kBorder)),
+            ],
+          ),
         ),
       );
 }
 
+/// "← Geri" etiketinin logonun altında kapladığı dikey bant (boşluk + yazı).
+/// Etiket artık dokunma kutusunun İÇİNDE durduğundan logo birimi bu kadar
+/// uzar; çağıran (`setup_screen.dart`) aynı miktarı altındaki boşluktan ve
+/// yanındaki hesap düğmesinin altından kısarak düzeni BİREBİR korur.
+const double kSetupBackExtra = kBackGap + kBackFontSize;
+
 /// Setup üst satırındaki logo — web `SetupLogo`. Ana sayfada düz logo; alt
 /// ekranlarda (`onBack != null`) logo bir DÜĞME olur ve altında tahtadaki
-/// "← Çıkış" ile AYNI biçimde "← Geri" yazar (AKIŞ DIŞI, satır yüksekliğini
-/// değiştirmez). `GameHeader` bilerek DEĞİŞTİRİLMEDİ (`layout_parity_test`).
+/// "← Çıkış" ile AYNI biçimde "← Geri" yazar. `GameHeader` bilerek
+/// DEĞİŞTİRİLMEDİ (`layout_parity_test`).
+///
+/// ⚠ **Etiket dokunma kutusunun İÇİNDE olmak zorunda** (14 Ara 2026, 1.1.9
+/// cihaz bildirimi: *"Android'de geri üstüne tıklayınca çalışmıyor, sadece
+/// logo üstüne tıklayınca çalışıyor"*). Flutter'da bir kutunun DIŞINA taşan
+/// çocuk dokunuş ALMAZ (`GameHeader`ın "← Geri"sinin 24 Ağustos 2026
+/// geçmişiyle aynı hata). Web'de etiket `<button>`un DOM çocuğu olduğundan
+/// taşsa da tıklanır; Dart'ta eşi yok. Bu yüzden logo birimi etiketin
+/// bandı kadar (`kSetupBackExtra`) UZUYOR ve düzen dengesi çağıranda.
 class SetupLogo extends StatelessWidget {
   final double height;
   final VoidCallback? onBack;
@@ -112,30 +145,35 @@ class SetupLogo extends StatelessWidget {
     return TapTarget(
       key: const ValueKey('setup-geri'),
       onTap: onBack,
-      alignment: Alignment.centerLeft,
+      alignment: Alignment.topLeft,
+      // Asgari 48 yükseklik birimi (height + 14 ≈ 48-57) olduğundan
+      // zaten karşılanıyor; zorlanırsa düzen kayar.
+      minHeight: 0,
       child: Semantics(
         button: true,
         label: 'Ana sayfaya dön',
         excludeSemantics: true,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            LogoMark(height: height),
-            Positioned(
-              left: 0,
-              top: height + kBackGap,
-              child: const Text(
-                '← Geri',
-                softWrap: false,
-                style: TextStyle(
-                  fontFamily: 'SpaceMono',
-                  fontSize: kBackFontSize,
-                  height: 1,
-                  color: kText,
+        child: SizedBox(
+          height: height + kSetupBackExtra,
+          child: Stack(
+            children: [
+              LogoMark(height: height),
+              Positioned(
+                left: 0,
+                top: height + kBackGap,
+                child: const Text(
+                  '← Geri',
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'SpaceMono',
+                    fontSize: kBackFontSize,
+                    height: 1,
+                    color: kText,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
