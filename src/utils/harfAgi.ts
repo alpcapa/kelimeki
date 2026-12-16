@@ -33,10 +33,10 @@ export const HARF_AGI_WORD_RANGE: Readonly<Record<BoardSize, readonly [number, n
 /** Sonuç ekranında gösterilen kaçırılan kelime sayısı (en uzunlar). */
 export const HARF_AGI_MISSED_SHOWN = 10;
 
-/** Puan tablosu (kullanıcının verdiği tablo): 3→1 · 4→1 · 5→2 · 6→3 · 7→5 · 8+→11. Kısa kelime 0. */
+/** Puan tablosu (kullanıcının verdiği tablo): 3→1 · 4→1 · 5→2 · 6→3 · 7→5 · 8+→10. Kısa kelime 0. */
 export function wordPoints(length: number, size: BoardSize): number {
   if (length < HARF_AGI_MIN_LEN[size]) return 0;
-  if (length >= 8) return 11;
+  if (length >= 8) return 10;
   return ({ 3: 1, 4: 1, 5: 2, 6: 3, 7: 5 } as Record<number, number>)[length] ?? 0;
 }
 
