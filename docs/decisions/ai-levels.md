@@ -318,6 +318,8 @@ kelime kuruyor, 6+ görülmedi — ayar sahada doğru çalışıyor. **Hedef net
 2026'da (hatırlatma kurulu); yalnızca 1.1.5'ten SONRAKİ oyunlar sayılır,
 kişi içi farkla birlikte.
 
+**16 Aralık 2026 okuması (kullanıcı: *"insan kazanma %51 gözüküyor, biraz düzeldi ama hâlâ zor, Normal ile aynı gibi"*).** Hedef insan ~%65. Paneldeki %51 TÜM ZAMANLARIN karışımı (2 Kas öncesi 103 oyun %55 + sonrası). Yalnızca **şu anki ayar (`created_at >= 2 Kas`, 2 kişilik yerel, teslim yok): 34 oyun / 7 kişi → insan %35 (12/34; Wilson GA ≈ %21–52)** — Normal %45 (172 oyun), Zor %35 (514). Yani yön aynı (Kolay yeterince kolay DEĞİL) ama sayı panelden de kötü. ⚠ Örnek zayıf: 17 oyun tek kişiden (4 galibiyet), o kişinin Normal oyunu yok → kişi içi fark okunamıyor; son hafta (7 Ara) 22 oyun %32. Motor tasarlandığı gibi: `simulate-ai-levels --n 8 --harf 5 --oyun 100 --tohum 7` → Top8/5harf Normal'e karşı %13 (GA %8–21) — sim ile saha arasındaki boşluk "Kolay'ı seçen oyuncu zaten zayıf/karma" ve YZ'nin Normal'e karşı değil insana karşı oynaması. Sıradaki kadran (tablo yukarıda): tavan 5 → 4 harf (sim %3). Karar kullanıcıda.
+
 **Plan (ROADMAP #23 Faz 5, açık):** `admin_ai_balance` seviye kırılımı iki
 hafta; hedef Kolay ~%30 · Normal ~%51 · Zor ~%70 YZ kazanma. Sapma varsa
 **kadran ayarlanır, motor yeniden yazılmaz:**
