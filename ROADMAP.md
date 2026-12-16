@@ -250,6 +250,8 @@ derleme sha'sını `main`'in başıyla karşılaştır.
 
 - ✅ **[KESİLDİ 14 Ara 2026 — #1047 içinde, yukarıya bak; aşağısı tarihsel]** **1.1.9'a binecek (7 Ara 2026, taslak PR #1019, **1.1.9 kesim tarihi BELİRSİZ** — kullanıcı, 8 Ara 2026: *"Biriken düzeltme/geliştirmelere göre bakacağız. Şu anda kesin bir tarih yok."*) — Hamle Avı: bilinemeyen bulmacada doğru hamle SİLİK taşlarla + "Bir daha gösterme" işaretliyken oyun kendiliğinden başlamaz (kullanıcı):** web `Board.hintTiles` + `HamleAvi` (`introCompact`), port `board_widget.dart` `hintTiles` + `hamle_avi_screen.dart` (Parça 267). Doğru hamle artık taslak taş olarak YERLEŞTİRİLMİYOR (rafı/tahtayı kirletmiyor, dokunulamaz). `appVersion` + `pubspec` 1.1.9'a yükseltildi (Apple 1.1.8'i onayladı, o numaraya build alınmaz). Cihazda: `mobile/TESTING.md` §35.
 
+- **1.2.0'a binecek (16 Ara 2026, taslak PR, kesim 21 Ara):** Setup mobil — Zorluk butonlarının (Kolay/Normal/Zor) yazısı 11 → 12 (`setup_screen.dart` `_zorlukBtn`; web ikizi aynı gün `main`'de, `Setup.tsx` `text-[12px]`).
+
 `main` ile mağazadaki paket bilerek ayrışabilir; bu bölüm o farkı görünür
 tutuyor, çünkü fark tam da unutulmaya müsait yerde duruyor — `main` yeşil,
 web canlı, CI derlemesi hazır, ama Play'e giden hiçbir otomatik yol YOK
