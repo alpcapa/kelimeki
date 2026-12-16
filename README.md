@@ -271,6 +271,7 @@ src/
     ├── supabase.ts        # Supabase istemcisi
     ├── api.ts             # saveGame, fetchLeaderboard, auth, fetchMeaning
     ├── kelimeAviApi.ts    # Kelime Avı tur sonucu ölçümü (kelime_avi_events; anonim, cevap kelimesi yok)
+    ├── harfAgiApi.ts      # Harf Ağı tur sonucu ölçümü (harf_agi_events; anonim, bulunan kelimeler yok)
     ├── pwa.ts             # PWA/service worker yardımcıları
     └── database.types.ts  # şema tipleri
 

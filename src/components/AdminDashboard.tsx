@@ -22,6 +22,7 @@ import {
   fetchAdminTutorialFunnel,
   fetchAdminHamleAviStats,
   fetchAdminKelimeAviStats,
+  fetchAdminHarfAgiStats,
   fetchAdminDeviceBreakdown,
   fetchAdminDeviceModelBreakdown,
   fetchAdminDeviceModelOsBreakdown,
@@ -63,6 +64,7 @@ import type {
   AdminTutorialFunnelRow,
   AdminHamleAviStats,
   AdminKelimeAviStats,
+  AdminHarfAgiStats,
   AdminAppVersionRow,
   AdminPushVersionRow,
   AdminDeviceBreakdownRow,
@@ -289,6 +291,12 @@ const KELIME_AVI_SERIES: ChartSeriesDef[] = [
   { key: 'rounds', label: 'Tur', color: '#2a78d6' },
   { key: 'players', label: 'Kişi (cihaz)', color: '#D97706' },
   { key: 'found', label: 'Bulunan', color: '#008300' },
+];
+
+const HARF_AGI_SERIES: ChartSeriesDef[] = [
+  { key: 'rounds', label: 'Tur', color: '#2a78d6' },
+  { key: 'players', label: 'Kişi (cihaz)', color: '#D97706' },
+  { key: 'completed', label: 'Tamamlanan', color: '#008300' },
 ];
 
 const ACTIVE_PLAYER_SERIES: ChartSeriesDef[] = [
@@ -562,6 +570,25 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         <br />
         ⚠ Ölçüm 3 Kasım 2026'dan itibaren birikir; geçmiş veri yok. Kart Oyun sekmesinin dönem
         seçicisini izler (kombolar — kaynak/kapsam/oyuncu sayısı — bu karta UYGULANMAZ).
+      </>
+    ),
+  },
+  'harf-agi': {
+    title: 'Harf Ağı',
+    body: (
+      <>
+        <b>Harf Ağı</b> harf tahtasında kelime bulma modunun tur sonuçları (ROADMAP #57). Olay tablosu{' '}
+        <b>ANONİM</b>: hesap kimliği, bulunan kelimeler ve tahta harfleri yok, yalnızca cihazın rastgele
+        kodu ve sayılar; yalnızca <b>kelimeki.com</b> ve mağaza uygulamaları sayılır (preview/yerel
+        denemeler hariç). <b>Oynayan kişi</b> = BENZERSİZ CİHAZ. <b>Tamamlanan</b> = süresi dolan +
+        BİTİR ile bitirilen tur; <b>çıktı</b> (tur sürerken çıkış) puan sayılmadığından ortalamalara{' '}
+        <b>girmez</b>. <b>Doluluk</b> = bulunan kelime / tahtadaki toplam kelime. 4×4 ve 5×5 ayrı
+        sayılır. Rekor sunucuda tutulmaz; <b>rekor kıran</b> tur sayısı cihaz rekoruna göredir.
+        Kart Oyun sekmesinin dönem seçicisini izler (kombolar bu karta UYGULANMAZ).
+        <br />
+        <br />
+        ⚠ Ölçüm 15 Aralık 2026'da sunucuya eklendi; istemciler (web + port) gizlilik maddesiyle
+        (§6 (13)) birlikte yayınlanınca veri akmaya başlar. Port 1.2.0 trenindedir.
       </>
     ),
   },
@@ -2137,6 +2164,97 @@ function KelimeAviCard({
   );
 }
 
+/**
+ * Harf Ağı kutuları (ROADMAP #57, 15 Aralık 2026): Kelime Avı kartının kardeşi. Sözleşme ve sayım
+ * kuralları: `AdminHarfAgiStats`. `undefined` = yükleniyor, `null` = Supabase yok/veri yok.
+ */
+function HarfAgiCard({
+  stats,
+  infoHint,
+}: {
+  stats: AdminHarfAgiStats | null | undefined;
+  infoHint?: ReactNode;
+}) {
+  if (stats === undefined || stats === null) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {infoHint && <div className="self-end">{infoHint}</div>}
+        <div className="text-xs font-mono text-muted text-center py-6">
+          {stats === undefined ? 'Yükleniyor…' : 'Veri yok.'}
+        </div>
+      </div>
+    );
+  }
+  const pct = (n: number, d: number) => (d > 0 ? `%${Math.round((n / d) * 100)}` : '—');
+  const num = (n: number | null | undefined, digits = 1) =>
+    n === null || n === undefined ? '—' : n.toLocaleString('tr-TR', { maximumFractionDigits: digits });
+  const perPlayer = stats.players > 0 ? stats.rounds / stats.players : null;
+  const boxes: { label: string; value: string; sub?: string }[] = [
+    {
+      label: 'Oynayan kişi',
+      value: num(stats.players, 0),
+      sub: `üye ${num(stats.players_members, 0)} · misafir ${num(stats.players_guests, 0)}`,
+    },
+    {
+      label: 'Toplam tur',
+      value: num(stats.rounds, 0),
+      sub: `4×4 ${num(stats.rounds_4, 0)} · 5×5 ${num(stats.rounds_5, 0)}`,
+    },
+    { label: 'Kişi başı tur', value: num(perPlayer), sub: 'ortalama' },
+    {
+      label: 'Tamamlanan',
+      value: pct(stats.completed, stats.rounds),
+      sub: `süre ${num(stats.by_time, 0)} · bitir ${num(stats.by_finish, 0)} · çıktı ${num(stats.left, 0)}`,
+    },
+    { label: 'Ort. kelime', value: num(stats.avg_words), sub: 'tamamlananlarda' },
+    {
+      label: 'Ort. puan',
+      value: num(stats.avg_score),
+      sub: `4×4 ${num(stats.avg_score_4)} · 5×5 ${num(stats.avg_score_5)} · en yüksek ${num(stats.max_score, 0)}`,
+    },
+    {
+      label: 'Doluluk',
+      value: stats.avg_fill === null ? '—' : `%${Math.round(stats.avg_fill * 100)}`,
+      sub: `bulunan / tahtadaki kelime · ort. en uzun ${num(stats.avg_longest)} harf`,
+    },
+    {
+      label: 'Rekor kıran',
+      value: num(stats.new_records, 0),
+      sub: `ort. süre ${stats.avg_seconds === null ? '—' : `${num(stats.avg_seconds, 0)} sn`}`,
+    },
+  ];
+  const daily = fillDailyGaps(stats.daily, { players: 0, rounds: 0, completed: 0 }, istanbulToday());
+  return (
+    <div className="flex flex-col gap-2" data-admin-harf-agi="">
+      {infoHint && <div className="self-end">{infoHint}</div>}
+      <div className="grid grid-cols-2 min-[580px]:grid-cols-4 gap-2">
+        {boxes.map((b) => (
+          <div
+            key={b.label}
+            className="btn-raised-neutral bg-bg border border-border rounded-md py-3 px-1 text-center"
+          >
+            <div className="font-mono text-xl font-bold text-text">{b.value}</div>
+            <div className="text-[8px] uppercase tracking-[1px] text-muted font-mono mt-0.5">{b.label}</div>
+            {b.sub && <div className="text-[8px] font-mono text-muted mt-0.5">{b.sub}</div>}
+          </div>
+        ))}
+      </div>
+      {daily.length === 0 ? (
+        <div className="text-xs font-mono text-muted text-center py-3">Bu aralıkta tur yok.</div>
+      ) : (
+        <GrowthChart
+          data={daily}
+          granularity="day"
+          series={HARF_AGI_SERIES}
+          defaultActiveKeys={['rounds', 'players']}
+          controls={<span className={sectionTitleCls}>Günlük — tur / kişi</span>}
+          csvBaseName="kelimeki-harf-agi"
+        />
+      )}
+    </div>
+  );
+}
+
 function TutorialFunnelTable({
   rows,
   infoHint,
@@ -3029,6 +3147,7 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
   const [tutorialFunnel, setTutorialFunnel] = useState<AdminTutorialFunnelRow[] | null>(null);
   const [hamleAvi, setHamleAvi] = useState<AdminHamleAviStats | null | undefined>(undefined);
   const [kelimeAvi, setKelimeAvi] = useState<AdminKelimeAviStats | null | undefined>(undefined);
+  const [harfAgi, setHarfAgi] = useState<AdminHarfAgiStats | null | undefined>(undefined);
   const [deviceBreakdown, setDeviceBreakdown] = useState<AdminDeviceBreakdownRow[] | null>(null);
   const [deviceModels, setDeviceModels] = useState<AdminDeviceModelRow[] | null>(null);
   const [osVersions, setOsVersions] = useState<AdminOsVersionRow[] | null>(null);
@@ -3294,6 +3413,14 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
     const days = gamePeriod * GRANULARITY_TO_DAYS[gameGranularity];
     fetchAdminKelimeAviStats(days)
       .then(setKelimeAvi)
+      .catch((e) => setError(String(e)));
+  }, [gamePeriod, gameGranularity]);
+
+  // Harf Ağı kartı (ROADMAP #57): Kelime Avı ile AYNI kural — yalnızca dönem seçiciyi izler.
+  useEffect(() => {
+    const days = gamePeriod * GRANULARITY_TO_DAYS[gameGranularity];
+    fetchAdminHarfAgiStats(days)
+      .then(setHarfAgi)
       .catch((e) => setError(String(e)));
   }, [gamePeriod, gameGranularity]);
 
@@ -4813,6 +4940,15 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                     <KelimeAviCard
                       stats={kelimeAvi}
                       infoHint={<InfoHint id="kelime-avi" onOpen={setHint} />}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <span className={sectionTitleCls}>
+                      Harf Ağı (Son {gamePeriod} {PERIOD_UNIT_LABEL[gameGranularity]})
+                    </span>
+                    <HarfAgiCard
+                      stats={harfAgi}
+                      infoHint={<InfoHint id="harf-agi" onOpen={setHint} />}
                     />
                   </div>
                 </>

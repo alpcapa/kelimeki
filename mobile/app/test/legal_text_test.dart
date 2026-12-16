@@ -108,13 +108,17 @@ void main() {
           'açıktır',
       'oyuncuların birbiriyle arkadaş olması gerekmez',
       'Dilediğiniz kişiyi sessize alabilir ya da şikayet edebilirsiniz',
-      // Gizlilik: anonim kod ON İKİ durumda gider (15 Aralık 2026, ROADMAP #56 —
+      // Gizlilik: anonim kod ON ÜÇ durumda gider (15 Aralık 2026, ROADMAP #57 —
+      // `harf_agi_events`; öncesinde on iki: ROADMAP #56 —
       // `kelime_avi_events`; öncesinde on bir: 12 Aralık, ROADMAP #54 —
       // `funnel_events` `kelime_avi`; öncesinde on: 11 Aralık, ROADMAP #52 —
       // `funnel_events` `move_5`; öncesinde dokuz: 3 Kasım, ROADMAP #48 Hamle
       // Avı; sekiz: 18 Ekim, ROADMAP #47). Sayı ve (8)/(9)/(10) cümleleri iki
       // tarafta da bulunmalı; sayı tek tarafta kalırsa metin yalan olur.
-      'Bu kod on iki durumda sunucuya iletilir',
+      'Bu kod on üç durumda sunucuya iletilir',
+      "(13) Harf Ağı'nda bir tur bittiğinde (süre dolduğunda ya da Bitir'e "
+          "bastığınızda) ya da tur sürerken çıktığınızda",
+      'bulduğunuz kelimeler ve tahtadaki harfler kaydedilmez',
       "(12) Kelime Avı'nda bir kelimeyi bulduğunuzda, bulamadığınızda "
           '(altı hamle ya da süre dolduğunda), kelimeyi pas geçtiğinizde ya da '
           'tur sürerken çıktığınızda',
@@ -139,7 +143,7 @@ void main() {
       '(8) Siteyi (web) girişsiz (misafir) ziyaret ederken',
       'reklamdan gelenlerin kaçının mağazaya gittiğini kişileri tanımadan '
           'sayabiliyoruz',
-      'Bu on iki kaydın hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA '
+      'Bu on üç kaydın hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA '
           'YER ALMAZ',
       // Gizlilik §2 etiket maddesi (#46-1, 13 Ekim 2026)
       'Android\'de bu etiket, siteden Google Play\'e geçtiğinizde Play\'in '

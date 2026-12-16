@@ -236,7 +236,7 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
             veya pazarlama amaçlı herhangi bir çerez ya da izleme teknolojisi kullanılmamaktadır.
             Kaç benzersiz ziyaretçimiz olduğunu, hangi cihaz/işletim sistemlerinden geldiğimizi
             ve kaç kişinin oyuna başladığını anlayabilmek için cihazınızda rastgele, kimliğinizle
-            hiçbir şekilde ilişkilendirilmeyen anonim bir kod üretilir. Bu kod on iki durumda
+            hiçbir şekilde ilişkilendirilmeyen anonim bir kod üretilir. Bu kod on üç durumda
             sunucuya iletilir: (1) HER ziyarette — oturum açık olsun olmasın — işletim sistemi
             tipiyle (iOS/Android/masaüstü) ve, tarayıcınızdan elde edilebiliyorsa, işletim
             sistemi sürümü/cihaz modeliyle birlikte (bu ikisi bazı tarayıcı ve cihazlarda hiç
@@ -293,7 +293,15 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
             uygulamadan geliyorsa uygulama sürümü anonim kodla birlikte kaydedilir; hesap
             kimliğiniz yazılmaz ve kelimenin kendisi kaydedilmez. Böylece Kelime Avı'nın ne
             kadar zor olduğunu kişileri tanımadan ölçebiliyoruz.
-            Bu on iki kaydın
+            (13) Harf Ağı'nda bir tur bittiğinde (süre dolduğunda ya da Bitir'e bastığınızda)
+            ya da tur sürerken çıktığınızda: tahta boyutu (4×4 / 5×5), sonucu (süre doldu /
+            bitirildi / çıktı), bulduğunuz kelime sayısı, puanınız, en uzun kelimenizin harf
+            sayısı, tahtadaki toplam kelime sayısı, geçen süre, rekor kırıp kırmadığınız,
+            girişli olup olmadığınız, platform (web/iOS/Android) ve uygulamadan geliyorsa
+            uygulama sürümü anonim kodla birlikte kaydedilir; hesap kimliğiniz yazılmaz,
+            bulduğunuz kelimeler ve tahtadaki harfler kaydedilmez. Böylece Harf Ağı'nın ne
+            kadar zor olduğunu kişileri tanımadan ölçebiliyoruz.
+            Bu on üç kaydın
             hiçbirinde anonim kod ile hesap kimliğiniz BİR ARADA YER ALMAZ: girişli
             olsanız bile bu veriler hiçbir üçüncü tarafla paylaşılmaz ve hesabınızla asla
             eşleştirilmez. Yazı tipleri de dahil tüm statik

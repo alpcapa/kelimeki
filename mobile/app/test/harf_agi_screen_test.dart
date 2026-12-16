@@ -13,6 +13,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/data/harf_agi_api.dart';
 import 'package:kelimeki/src/storage/harf_agi_store.dart';
 import 'package:kelimeki/src/ui/harf_agi/harf_agi_screen.dart';
 import 'package:kelimeki/src/ui/theme.dart';
@@ -39,10 +40,40 @@ const _abaca = [8, 12, 9, 14, 10]; // A B A C A
 const _bab = [12, 9, 13]; // B A B — sözlükte yok
 const _ab = [8, 12]; // kısa
 
+/// Ölçüm olaylarını toplayan sahte uç (ROADMAP #57).
+class _FakeGateway implements HarfAgiGateway {
+  final events = <Map<String, Object?>>[];
+  @override
+  Future<void> logEvent({
+    required String? anonId,
+    required int size,
+    required String result,
+    required int words,
+    required int score,
+    required int longest,
+    required int totalWords,
+    required int seconds,
+    required bool newRecord,
+  }) async {
+    events.add({
+      'anon': anonId,
+      'size': size,
+      'result': result,
+      'words': words,
+      'score': score,
+      'longest': longest,
+      'total': totalWords,
+      'seconds': seconds,
+      'record': newRecord,
+    });
+  }
+}
+
 Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(
     WidgetTester tester,
     {bool introHidden = false,
     String? stored,
+    HarfAgiGateway? gateway,
     Size size = const Size(390, 844)}) async {
   await setPhoneViewSize(tester, size);
   SharedPreferences.setMockInitialValues({
@@ -60,6 +91,8 @@ Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(
       words: Future.value(SetWordSource(_sozluk)),
       store: store,
       rng: _ZeroRng(),
+      gateway: gateway,
+      anonId: gateway == null ? null : () async => 'anon-1',
       onExit: () => exited = true,
     ),
   ));
@@ -274,6 +307,107 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
     await tester.pump();
     expect(h.exited(), isTrue);
+  });
+
+  group('ölçüm (#57): tur başına EN FAZLA BİR satır, kimlik/kelime yok', () {
+    Future<void> akit(WidgetTester tester) async {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
+
+    testWidgets('BİTİR → finish (puan/kelime/rekor/toplam çözüm)',
+        (tester) async {
+      final gw = _FakeGateway();
+      await pumpScreen(tester, introHidden: true, gateway: gw);
+      await basla(tester);
+      await surukle(tester, _aba);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+      await tester.pump();
+      expect(gw.events, isEmpty, reason: 'onay penceresi açıkken satır YOK');
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+      await tester.pump();
+      await akit(tester);
+      expect(gw.events, hasLength(1));
+      final e = gw.events.single;
+      expect(e['result'], 'finish');
+      expect(e['size'], 4);
+      expect(e['words'], 1);
+      expect(e['score'], 1);
+      expect(e['longest'], 3);
+      expect(e['total'], 2, reason: 'sözlükten tahtada çıkan: aba + abaca');
+      expect(e['record'], isTrue);
+      expect(e['anon'], 'anon-1');
+      // Sonuç ekranından çıkış ikinci satır DOĞURMAZ.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+      await tester.pump();
+      await akit(tester);
+      expect(gw.events, hasLength(1));
+    });
+
+    testWidgets('süre biter → time, seconds 300, kelime yok → rekor değil',
+        (tester) async {
+      final gw = _FakeGateway();
+      await pumpScreen(tester, introHidden: true, gateway: gw);
+      await basla(tester);
+      await tester.pump(const Duration(seconds: 305));
+      await tester.pump(const Duration(milliseconds: 300));
+      await akit(tester);
+      expect(gw.events, hasLength(1));
+      expect(gw.events.single['result'], 'time');
+      expect(gw.events.single['seconds'], 300);
+      expect(gw.events.single['words'], 0);
+      expect(gw.events.single['record'], isFalse);
+    });
+
+    testWidgets(
+        'kelime varken onaylı ÇIK → left, rekor DEĞİL; DEVAM satır yazmaz',
+        (tester) async {
+      final gw = _FakeGateway();
+      final h = await pumpScreen(tester, introHidden: true, gateway: gw);
+      await basla(tester);
+      await surukle(tester, _aba);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+      await tester.pump();
+      await tester.tap(find.text('DEVAM'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await akit(tester);
+      expect(gw.events, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+      await tester.pump();
+      await tester.tap(find.text('ÇIK'));
+      await tester.pump();
+      await akit(tester);
+      expect(h.exited(), isTrue);
+      expect(gw.events, hasLength(1));
+      expect(gw.events.single['result'], 'left');
+      expect(gw.events.single['words'], 1);
+      expect(gw.events.single['record'], isFalse);
+    });
+
+    testWidgets('kelime yokken onaysız ÇIK → left', (tester) async {
+      final gw = _FakeGateway();
+      await pumpScreen(tester, introHidden: true, gateway: gw);
+      await basla(tester);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-cik')));
+      await tester.pump();
+      await akit(tester);
+      expect(gw.events, hasLength(1));
+      expect(gw.events.single['result'], 'left');
+    });
+
+    testWidgets('tanıtımdan VAZGEÇ → satır YOK (tur başlamadı)',
+        (tester) async {
+      final gw = _FakeGateway();
+      final h = await pumpScreen(tester, gateway: gw);
+      await tester.tap(find.text('VAZGEÇ'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await akit(tester);
+      expect(h.exited(), isTrue);
+      expect(gw.events, isEmpty);
+    });
   });
 
   for (final s in const [Size(375, 667), Size(375, 812), Size(820, 1180)]) {

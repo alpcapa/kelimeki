@@ -1706,3 +1706,32 @@ export interface AdminKelimeAviStats {
   max_streak: number;
   daily: { day: string; players: number; rounds: number; found: number }[];
 }
+
+/**
+ * `admin_harf_agi_stats(p_days, p_source)` — Harf Ağı kartı (ROADMAP #57, 15 Aralık 2026).
+ * `harf_agi_events`ten (ANONİM: `user_id`, bulunan kelimeler ve tahta harfleri YOK; yalnızca `source='prod'`).
+ * `players` BENZERSİZ CİHAZ. `rounds` TÜM turlar; `completed` = süre doldu + BİTİR; `left` (çıkış) ortalamalara
+ * GİRMEZ (puan sayılmadı). `avg_fill` = bulunan / tahtadaki toplam kelime (0..1).
+ */
+export interface AdminHarfAgiStats {
+  players: number;
+  players_members: number;
+  players_guests: number;
+  rounds: number;
+  rounds_4: number;
+  rounds_5: number;
+  completed: number;
+  by_time: number;
+  by_finish: number;
+  left: number;
+  new_records: number;
+  avg_words: number | null;
+  avg_score: number | null;
+  avg_score_4: number | null;
+  avg_score_5: number | null;
+  avg_fill: number | null;
+  avg_longest: number | null;
+  avg_seconds: number | null;
+  max_score: number;
+  daily: { day: string; players: number; rounds: number; completed: number }[];
+}

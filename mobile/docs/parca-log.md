@@ -25,6 +25,18 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 274 — Harf Ağı sonuç ölçümü: port ikizi (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
+
+**Ne:** Web'in `harf_agi_events` ölçümünün (PR #1062: sunucu CANLIDA, `harfAgiApi.ts`, admin kartı, Gizlilik §6 (13)) Dart ikizi. `data/harf_agi_api.dart` (`HarfAgiGateway` + `SupabaseHarfAgiGateway` + saf `harfAgiEventRow`), `HarfAgiScreen`e `gateway`/`anonId` (null → ölçüm yok), `setup_screen._openHarfAgi` bağlar. Kelime Avı (`kelime_avi_api.dart`) kalıbı.
+
+**Kurallar (web ile AYNI):** tur başına EN FAZLA BİR satır (`_loggedRound`, her turda sıfırlanır) · süre doldu → `time` (seconds 300) · BİTİR onayı → `finish` · tur sürerken ÇIKIŞ → `left` (kelime varken onay sonrası; yokken onaysız; `new_record` hep false) · tanıtım/sonuç ekranından çıkış satır YAZMAZ · onay penceresi açıkken süre akmadığından `seconds` `_remainingMs`ten hesaplanır. Hesap kimliği, bulunan kelimeler ve harfler YAZILMAZ.
+
+**Kapılar:** `harf_agi_parity_test` web `harfAgiApi.ts`in insert sütunlarını + sunucu tavanlarını (2000/20000/25/5000/300) + sonuç adlarını kilitler; `harf_agi_screen_test` 5 yeni ölçüm testi (finish/time/left ×2/vazgeç). Gizlilik metni ayrı PR'da (#1062, web+port birlikte).
+
+**Bağımlılık / yığın:** Bu PR #1058'e (Harf Ağı portu) dayanır; `src/lib/harfAgiApi.ts` parite testi okuduğu için #1062'den TEK dosya olarak buraya da kopyalandı (aynı içerik, merge'de çakışmaz). ⚠ Sıra: #1062 ve bu PR AYNI sürümde (1.2.0) çıkmalı — web yazıp port yazmazsa ya da tersi, Gizlilik metni yarım doğru olur.
+
+**Doğrulama sınırı:** testler sahte uçla; gerçek `harf_agi_events` satırı cihazda doğrulanır (`mobile/docs/testing-olcum.md` §38).
+
 ## Parça 271 — Harf Ağı mobil portu + Hamle Avı "Kelimeki oyna"ya taşındı (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
 
 **Ne:** Web'in Harf Ağı'nın (#1057, `kelimeki.com`'da) Dart portu ve aynı gün web'de yapılan ana sayfa düzeninin (#1056: Hamle Avı "Arkadaşınla Canlı"nın ALTINA, mini oyun ayırıcısının ÜSTÜNE) ikizi. Yeni dosyalar: `util/harf_agi.dart` (≈ `harfAgi.ts`: puan tablosu, komşuluk/yol, trie çözücü, aralıklı tahta üretici, kaçırılanlar, rekor sırası), `storage/harf_agi_store.dart` (≈ `harfAgiStore.ts`, anahtar `harf_agi_v1`, JSON biçimi web ile aynı), `ui/harf_agi/harf_agi_screen.dart` (≈ `HarfAgi.tsx`), `test/harf_agi_parity_test.dart`, `test/harf_agi_screen_test.dart`. Setup: `setupModeCards(hamleAvi:)` yuvası (Hamle Avı artık kartların içinde), `_HamleAviButonu` → `_MiniOyunlar` (Kelime Avı + Harf Ağı), `_AviGirisi.hamleAvi`. Yardım: "Harf Ağı" bölümü web `HelpModal.tsx` + port `help_modal.dart` AYNI PR'da (`help_text_parity_test` bölüm başlıklarını kilitler); Kelime Avı paragrafındaki *"Hamle Avı'nın altındaki"* bayatladığı için iki tarafta *"mini oyunlar arasındaki"* oldu.
