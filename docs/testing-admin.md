@@ -269,6 +269,12 @@ gerekenler.
       kayıt var demektir — Faz 3'ten önce bu bir hata. Faz 3 canlıya
       çıkınca Kolay'da biten ilk oyun "2 Kişilik · Kolay — İnsan Birincilik"
       kutusunu AÇMALI, Normal kutusunun sayıları DEĞİŞMEMELİ.
+- [ ] **YZ Dengesi penceresi: "30 gün / Tümü" anahtarı (16 Aralık 2026,
+      `admin_ai_balance(p_days)`).** Açılışta başlık **"YZ Dengesi (Son 30 gün)"**
+      ve "30 gün" düğmesi seçili. "Tümü"ne bas → başlık "(Tümü)", kutular
+      yeniden yüklenir ve sayılar BÜYÜR (Kolay'da tümü ≥ 30 gün). 30 günde o
+      seviyede oyun yoksa kutu **—**. Düğmeye art arda hızlı basınca son seçilen
+      pencerenin sayıları kalmalı (eski yanıt yenisini ezmemeli).
 - [ ] **2 kişilikte İKİNCİLİK kutusu OLMAMALI.** Orada rank=2 kaybetmenin
       kendisi (canlıda ölçüldü: ikincilik sayısı = kayıp sayısı) ve k-lig
       puanı getirmiyor — kutu çıkıyorsa filtre atlanmış demektir.
