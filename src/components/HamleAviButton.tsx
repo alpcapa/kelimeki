@@ -15,9 +15,8 @@ import { TurnTriangle } from "./LiveGamesTab";
 // 15 Aralık 2026 (kullanıcı, ROADMAP #57): Hamle Avı "Kelimeki oyna" bölümüne, "Arkadaşınla Canlı"
 // kartının ALTINA taşındı — *"o kelimeki oyun formatında, diğerleri farklı"*. Bu yüzden iki düğme
 // ayrı bileşen: `HamleAviButton` `SetupModeCards` içinde, `KelimeAviButton` mini oyun ayırıcısının altında.
-// 🎯 simgesi kullanıcı onaylı. İkon kabı `SetupModeCards`taki emoji kabıyla AYNI (`w-7` + ~26 px): küçükken başlıklar hizasızdı (12 Ara 2026). "YENİ" balonu HEP görünür (kullanıcı, 3 Kasım 2026:
-// "Şimdi hep kalsın") — önce bir kez açılınca kalkıyordu, kaldırıldı; ileride süreli/
-// kullanıma bağlı bir kural istenirse karar kaydı product-backlog.md'de.
+// 🎯 simgesi kullanıcı onaylı. İkon kabı `SetupModeCards`taki emoji kabıyla AYNI (`w-7` + ~26 px): küçükken başlıklar hizasızdı (12 Ara 2026). "YENİ" balonu 16 Aralık 2026'da KALDIRILDI (kullanıcı) — 3 Kasım'dan
+// beri hep görünüyordu; Kelime Avı'nın balonu duruyor. Port ikizi: `_HamleAviButonu` (`hamle-avi-yeni` anahtarı gitti).
 export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
   // Bulmaca bankası (~700 KB) lazy parça: giriş anında inmeye başlarsa tahta, ekran açıldıktan sonra
   // bir süre BOŞ görünüyordu (kullanıcı, 7 Aralık 2026). Düğme ekrana gelince boşta ısıtılır; aynı
@@ -38,12 +37,6 @@ export function HamleAviButton({ onOpen }: { onOpen: () => void }) {
       data-hamle-avi-buton=""
       className="relative w-full btn-raised-neutral bg-panel text-text border border-border min-h-[56px] rounded-md font-sans font-bold flex items-center justify-between px-4 active:scale-[0.97] transition-transform"
     >
-      <span
-        className="absolute -top-2 -right-1 bg-red text-white text-[9px] px-1.5 py-0.5 rounded-full tracking-[0.5px]"
-        data-hamle-avi-yeni=""
-      >
-        YENİ
-      </span>
       <span className="flex items-center gap-3">
         <span className="w-7 flex justify-center text-[26px] leading-none" aria-hidden>
           🎯
