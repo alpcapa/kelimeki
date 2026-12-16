@@ -205,3 +205,16 @@ Sunucu 12 Ara'dan beri hazır (`20261212104835_funnel_kelime_avi.sql`). Kontrol:
 - [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on bir durumda" + (11) maddesi + "Son güncelleme: 12 Aralık 2026", web ile aynı.
 - [ ] **Admin:** Huni v2 → Kelime Avı sütunu ilgili platform satırında +1, yüzdesi Land'e göre.
 
+## 38. `kelime_avi_events` — Kelime Avı tur sonuçları (15 Aralık 2026, ROADMAP #56, 1.2.0 treni)
+
+Sunucu 15 Ara'dan beri hazır. Kontrol (yalnızca sayımlar; tabloda kimlik yok): `select platform, app_version, result, guesses, seconds, streak_before, is_guest from kelime_avi_events order by created_at desc limit 20;`
+
+- [ ] **Bulundu:** bir kelimeyi bul → `found`, `guesses` = bulduğun hamle, `streak_before` = bulmadan ÖNCEKİ seri, doğru `platform` + `app_version` 1.2.0.
+- [ ] **Bulunamadı:** 6 yanlış → `missed` (guesses 6); süreyi bitir → `missed`, `seconds` 300.
+- [ ] **Pas:** pas geç → `pass` (seri bozulmaz); kelime değişir, sonraki sonuç AYRI satır.
+- [ ] **Çıkış:** seri yokken ÇIK → `left` (onaysız); seri varken ÇIK + onay → `left`; DEVAM → satır YOK.
+- [ ] **Tek satır:** bir tur = en fazla BİR satır (bulunca ÇIK ikinci satır doğurmaz); tanıtımdan Vazgeç satır YOK.
+- [ ] **Üye/misafir:** girişliyken `is_guest = false`, misafirken `true`; tabloda `user_id`/kelime kolonu YOK.
+- [ ] **Release/debug:** debug derleme `source = 'preview'` yazar ve admin kartı SAYMAZ; yalnızca release `prod`.
+- [ ] **Gizlilik metni:** Ayarlar → Gizlilik'te "on iki durumda" + (12) + "Son güncelleme: 15 Aralık 2026", web ile aynı.
+- [ ] **Admin:** Büyüme → Oyun → Kelime Avı kartı bu satırları sayar.

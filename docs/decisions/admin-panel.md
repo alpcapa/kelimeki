@@ -1820,7 +1820,7 @@ yok, yalnızca grup etiketi.
 
 ## Hamle Avı kartı (3 Kasım 2026, ROADMAP #48)
 
-Admin → Büyüme → Kullanıcı, "Tanıtım Turu"nun altında, `PlatformTag kind="web"` ile (uygulama portu 3 Kasım 2026'da yazıldı, 1.1.6 ile gelir — `platform=ios/android` olayları o zaman düşer; kart etiketi o PR/sürümde gözden geçirilmeli). Kullanıcı isteği: *"kaç kişi oynamış, toplam oyun, ortalama oyun sayısı, win ratio vb. kutular"*; seçimler: **üye + misafir ANONİM**, kutular = oynayan kişi + toplam oyun · bulma oranı · süre ve seri · günlük trend.
+**KONUM (15 Aralık 2026, kullanıcı isteği): Admin → Büyüme → OYUN sekmesinde** (öncesinde Kullanıcı'da "Tanıtım Turu"nun altındaydı); `PlatformTag kind="web"` etiketi KALDIRILDI (port da `hamle_avi_events`e yazıyor). Kart Oyun sekmesinin DÖNEM seçicisini izler (`gamePeriod × gameGranularity`); kaynak/kapsam/oyuncu sayısı kombolarına uygulanmaz. Kullanıcı isteği (özgün, 3 Kasım): Kullanıcı isteği: *"kaç kişi oynamış, toplam oyun, ortalama oyun sayısı, win ratio vb. kutular"*; seçimler: **üye + misafir ANONİM**, kutular = oynayan kişi + toplam oyun · bulma oranı · süre ve seri · günlük trend.
 
 **Yer değişti (15 Aralık 2026, kullanıcı isteği: *"Admin'deki hamle avı datalarını Oyun tabı altına alalım"*):** kart artık Büyüme → **Oyun**'da, "YZ Dengesi"nin altında. Dönemini Oyun alt sekmesinin dönem/granülerlik seçiminden alır (ayrı `useEffect`, bağımlılık `[gamePeriod, gameGranularity]`); Kapsam / Kişi sayısı / Kaynak süzgeçleri BİLEREK uygulanmaz — olay tablosu anonim, kişi sayısı ve kayıt kaynağı yok. Yukarıdaki "Büyüme → Kullanıcı" yeri tarihsel.
 
@@ -1836,3 +1836,15 @@ Admin → Büyüme → Kullanıcı, "Tanıtım Turu"nun altında, `PlatformTag k
 - **Ölçüm AÇIK ama Gizlilik metni GECİKMELİ (3 Kas 2026, kullanıcı kararı):** `HAMLE_AVI_SERVER_ENABLED = true` (`hamleAviApi.ts`); metin 1.1.6 ile web+port birlikte gelecek (bkz. product-backlog.md → "gizlilik GECİKMELİ"). Süre sabit değil: 1.1.6 yayına çıkana kadar.
 - **Doğrulama sınırı:** kartın görünümü preview'da admin olarak teyit edilmeli (yerelde admin oturumu yok, yalnızca tip kontrolü + RPC'nin SQL'de gerçek satırlarla denenmesi yapıldı).
 
+
+## Kelime Avı kartı — SUNUCU YARISI (15 Aralık 2026, ROADMAP #56)
+
+Hamle Avı kartının kalıbı (`hamle_avi_events` ↔ `admin_hamle_avi_stats`). **Canlıda:** migration `20261215085634_kelime_avi_events` (tablo + RLS: yalnızca `anon`/`authenticated` INSERT, okuma yok · RPC `admin_kelime_avi_stats(p_days, p_source)`, `is_admin()` kapılı, `proacl` = authenticated + service_role, anon YOK).
+
+- **Şema:** `anon_id`, `is_guest` (sunucu varsayılanı), `result` ∈ found/missed/left/**pass**, `guesses` 0..6, `seconds` 0..300, `streak_before`, `source` prod/preview, `platform`, `app_version`. **`user_id` ve cevap KELİMESİ yok** (kullanıcı kararı yok → sadece sonuç; kelime ölçümü istenirse ayrı karar).
+- **Pas (kullanıcı kararı, 15 Ara):** ölçülür ama seriyi bozmaz ve **bulma oranı paydasına girmez** — oran = found / (found+missed+left). `passes` ayrı kutu. `rounds` = pas hariç tur.
+- **Rekor sunucuda tutulmadığından (#54) "üye rekoru" kutuları YOK.**
+- **Test:** rollback'li DO bloğu — geçerli `pass`+`found` satırları girdi; `result='x'`, `'FOUND'` ve `guesses=7` check ile reddedildi.
+- **Kalan (aynı sırayla):** web istemcisi `logKelimeAviEvent` + gizlilik §6 (12) (`LegalContent.tsx` ↔ `legal_modals.dart` ↔ `legal_text_test.dart`) → port ikizi (taslak PR, Sonraki sürüm) → `KelimeAviCard` + `api.ts`/`database.types.ts` → `TESTING.md`/`testing-olcum.md`.
+
+**Admin kartı (15 Aralık 2026, kullanıcı isteği: Hamle Avı + Kelime Avı Oyun sekmesinde):** `KelimeAviCard` (`AdminDashboard.tsx`) ← `fetchAdminKelimeAviStats` (`api.ts`) ← `AdminKelimeAviStats` (`database.types.ts`); Hamle Avı'nın hemen altında. Sekiz kutu: oynayan kişi · toplam tur (pas hariç) · kişi başı tur · bulma oranı · ort. tahmin · ort. bulma süresi · ort. seri · pas. Bulma oranı = found / rounds (pas paydada YOK). Üye rekoru kutuları yok (sunucuda rekor tutulmuyor). Elle koşulan liste: `docs/testing-admin.md` §9.18.

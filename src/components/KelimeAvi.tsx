@@ -43,6 +43,7 @@ import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
 import { funnelKelimeAvi } from '../utils/funnelEvents';
+import { logKelimeAviEvent, type KelimeAviResult } from '../lib/kelimeAviApi';
 
 type Phase = 'loading' | 'intro' | 'play' | 'found' | 'missed';
 
@@ -99,6 +100,15 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
   const endsAt = useRef(0);
   const recentRef = useRef<string[]>(loadKelimeAvi().recent);
   const noteTimer = useRef<number | undefined>(undefined);
+  // Ölçüm (#56): her tur için TEK sonuç olayı. Bayrak yeni kelimede (`loadNext`) ve başlatmada sıfırlanır.
+  const loggedRound = useRef(false);
+  const logRound = (result: KelimeAviResult, guessCount: number, seconds: number, streakBefore: number) => {
+    if (loggedRound.current) return;
+    loggedRound.current = true;
+    void logKelimeAviEvent(result, guessCount, seconds, streakBefore);
+  };
+  /** Duraklatılmış (onay penceresi açık) turda `remaining` durur; akarken `endsAt` kesindir. */
+  const elapsedSeconds = () => KELIME_AVI_SECONDS - Math.max(0, remaining) / 1000;
 
   // Sözlük hazır olana kadar bekle (ana pakette değil, ayrı parça).
   useEffect(() => {
@@ -126,6 +136,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
       setKeyStates({});
       setNote(null);
       setRemaining(KELIME_AVI_SECONDS * 1000);
+      loggedRound.current = false;
       if (skipIntro) {
         endsAt.current = Date.now() + KELIME_AVI_SECONDS * 1000;
         setPhase('play');
@@ -177,6 +188,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
     (found: boolean, guessCount: number) => {
       if (found) {
         const elapsed = KELIME_AVI_SECONDS - Math.max(0, endsAt.current - Date.now()) / 1000;
+        logRound('found', guessCount, elapsed, run.streak);
         const nextRun = onFound(run, guessCount, elapsed);
         const nextBest = bestAfter(best, nextRun);
         setRun(nextRun);
@@ -184,6 +196,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         saveKelimeAvi({ best: nextBest });
         setPhase('found');
       } else {
+        logRound('missed', guessCount, KELIME_AVI_SECONDS - Math.max(0, endsAt.current - Date.now()) / 1000, run.streak);
         setRun(onMissed());
         setPhase('missed');
       }
@@ -265,14 +278,18 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
       setLeaveOpen(true);
       return;
     }
+    // Seri yokken onaysız çıkış: tur sürüyorsa 'left' (intro/sonuç ekranından çıkış ölçülmez).
+    if (phase === 'play') logRound('left', guesses.length, elapsedSeconds(), run.streak);
     onExit();
   };
   const confirmLeave = () => {
     // Çıkış seriyi sıfırlar; rekor zaten cihazda.
+    logRound('left', guesses.length, elapsedSeconds(), run.streak);
     setRun(onMissed());
     onExit();
   };
   const confirmPass = () => {
+    logRound('pass', guesses.length, elapsedSeconds(), run.streak);
     setRun((r) => onPass(r));
     setPassOpen(false);
     loadNext(true);
@@ -281,6 +298,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
   const startPlaying = () => {
     if (dontShow) saveKelimeAvi({ introHidden: true });
     endsAt.current = Date.now() + KELIME_AVI_SECONDS * 1000;
+    loggedRound.current = false;
     setPhase('play');
     // Huni v2 `kelime_avi` (gizlilik (11)): cihaz başına ilk başlatma.
     funnelKelimeAvi();
