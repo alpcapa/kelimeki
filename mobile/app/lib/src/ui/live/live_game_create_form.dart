@@ -395,13 +395,15 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
     if (r == FriendRelation.accepted) _reloadFriends();
   }
 
+  /// Liste kutusunun ALTI ekranın altına oturur (web `block: 'end'`;
+  /// 16 Ara 2026: üstte hizalayınca "Davet Gönder / Vazgeç" görüşten çıkıyordu).
   void _scrollToList() {
     final ctx = _listeKey.currentContext;
     if (ctx == null) return;
     Scrollable.ensureVisible(ctx,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
-        alignment: 0.02);
+        alignment: 0.98);
   }
 
   @override
