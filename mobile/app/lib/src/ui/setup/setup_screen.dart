@@ -2214,13 +2214,14 @@ class _MiniOyunlar extends StatelessWidget {
 
 /// Hamle Avı / Kelime Avı / Harf Ağı giriş düğmesi (web `HamleAviButton.tsx`in
 /// üç düğmesi aynı sınıfları paylaşıyor): panel zemin, solda emoji + iki satır,
-/// sağda oynat üçgeni, sağ üstte "YENİ" balonu.
+/// sağda oynat üçgeni, sağ üstte "YENİ" balonu (`badgeKey` verilmişse;
+/// Hamle Avı'nda 16 Aralık 2026'da kaldırıldı).
 class _AviGirisi extends StatelessWidget {
   final String emoji;
   final String title;
   final String subtitle;
   final String buttonKey;
-  final String badgeKey;
+  final String? badgeKey;
   final String arrowKey;
   final VoidCallback onOpen;
   const _AviGirisi({
@@ -2228,7 +2229,7 @@ class _AviGirisi extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.buttonKey,
-    required this.badgeKey,
+    this.badgeKey,
     required this.arrowKey,
     required this.onOpen,
   });
@@ -2241,7 +2242,6 @@ class _AviGirisi extends StatelessWidget {
         title: 'HAMLE AVI',
         subtitle: '3 dakikada en iyi hamleyi bul!',
         buttonKey: 'hamle-avi-buton',
-        badgeKey: 'hamle-avi-yeni',
         arrowKey: 'hamle-avi-ok',
         onOpen: onOpen,
       );
@@ -2307,24 +2307,25 @@ class _AviGirisi extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: -8,
-          right: -4,
-          child: IgnorePointer(
-            child: Container(
-              key: ValueKey(badgeKey),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                  color: kRed, borderRadius: BorderRadius.circular(99)),
-              child: const Text('YENİ',
-                  style: TextStyle(
-                      fontFamily: 'SpaceGrotesk',
-                      fontSize: 9,
-                      letterSpacing: 0.5,
-                      color: Colors.white)),
+        if (badgeKey != null)
+          Positioned(
+            top: -8,
+            right: -4,
+            child: IgnorePointer(
+              child: Container(
+                key: ValueKey(badgeKey!),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                    color: kRed, borderRadius: BorderRadius.circular(99)),
+                child: const Text('YENİ',
+                    style: TextStyle(
+                        fontFamily: 'SpaceGrotesk',
+                        fontSize: 9,
+                        letterSpacing: 0.5,
+                        color: Colors.white)),
+              ),
             ),
           ),
-        ),
       ],
     );
   }
