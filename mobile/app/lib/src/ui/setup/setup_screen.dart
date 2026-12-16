@@ -1922,8 +1922,8 @@ class _SetupScreenState extends State<SetupScreen>
     );
   }
 
-  /// Zorluk seçici butonu — `_localSubTabBtn` ile AYNI kutu/punto/gölge
-  /// (rozetsiz); iki yer birlikte değişir. Web ikizi `Setup.tsx` ZORLUK
+  /// Zorluk seçici butonu — `_localSubTabBtn` ile AYNI kutu/gölge
+  /// (rozetsiz); TEK FARK punto: burada 12 (web `text-[12px]`), sekmede 11. Web ikizi `Setup.tsx` ZORLUK
   /// radyogrubu (`LiveGamesTab` alt-sekme sınıfı).
   Widget _zorlukBtn(AiLevel lv) {
     final active = _level == lv;
@@ -1944,7 +1944,7 @@ class _SetupScreenState extends State<SetupScreen>
             trUpper(aiLevelLabel[lv]!),
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               height: 1.5,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
