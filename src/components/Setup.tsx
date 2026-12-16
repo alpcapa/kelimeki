@@ -896,7 +896,9 @@ export function Setup({
               sekmesinin alt-sekme pilleri (`LiveGamesTab` → Devam Edenler /
               Oyun Davetleri / Son Oynananlar: `py-2.5 text-[11px]
               tracking-[0.5px]`) — kullanıcı kararı (6 Eylül 2026 gece);
-              sınıf dizesi oradakiyle BİREBİR, biri değişirse öteki de.
+              sınıf dizesi oradakiyle BİREBİR — TEK FARK punto: Zorluk
+              butonları 12px (16 Ara 2026, kullanıcı: "1 font büyütelim");
+              alt-sekme pilleri 11px kaldı. Port `_zorlukBtn` aynı.
               Terminoloji TEK: "Zorluk: Kolay · Normal · Zor" (23.4). Seviye
               oyun BAŞINDA kilitlenir; 4 kişilikte üç YZ'ye birden uygulanır.
               Üç buton da `flex-1` (Zor Faz 5'le, 7 Eylül 2026'da girdi;
@@ -913,7 +915,7 @@ export function Setup({
                     aria-checked={level === lv}
                     onClick={() => setLevel(lv)}
                     className={[
-                      "relative flex-1 py-2.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[0.5px] border transition-transform active:scale-[0.97] flex items-center justify-center",
+                      "relative flex-1 py-2.5 rounded-md font-sans text-[12px] font-bold uppercase tracking-[0.5px] border transition-transform active:scale-[0.97] flex items-center justify-center",
                       level === lv
                         ? "btn-raised bg-accent text-white border-accent"
                         : "btn-raised-neutral bg-panel text-text border-border",
