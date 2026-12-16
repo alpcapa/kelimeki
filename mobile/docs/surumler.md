@@ -469,6 +469,16 @@ notu). Daha eskisi burada görünmez.
 - **iOS "imzasız" işi macOS kuyruğunda 20+ dk bekledi** (her `main` merge'i kendi mobil derlemesini sıraya koyuyor, `cancel-in-progress` yalnız sonuncuyu bırakıyor); #1061 sonrası kalan PR'lar bu yüzden iOS işi bitmeden, Android + analiz + parite + tam test yeşilken merge edildi — **gerçek iOS derlemesi `main` koşusunda**.
 - **Merge'in etkisi (ölçüldü, 16 Ara):** `main` koşusu **#1081** (`8db2ca9`). Android APK · Analiz + testler · Web Pages **yeşil**; `mobile-latest` ezildi (`.aab`/`.apk` 11:06 UTC, simülatör zip'i 11:31 UTC). ⚠ **iOS işi ilk denemede HİÇ runner almadı** (adım yok, `runner_name` boş; macOS kuyruğunda 15 dk bekleyip iptal → koşu `failure`, TestFlight'a build GİTMEDİ). `rerun-failed-jobs` ile 2. deneme **11:25:18-11:35:21 UTC başarılı**, "TestFlight'a yükle (imzalı .ipa)" adımı **başarılı**. Build/versionCode = koşu numarası **1081** (kuraldan). **Doğrulandı (16 Ara 14:45 TSİ, kullanıcı ekran görüntüleri):** TestFlight'a GELDİ, iPad + iPhone'da açıldı, teşhis satırı `Derleme 8db2ca9 · 16.12 11:25 · Sürüm 1.2.0` (sha eşleşiyor). **Bilinen hata (iOS/iPad, acil DEĞİL, sonraki sürüm):** Setup alt ekranında "← Geri" iPad'de alttan kesik, iPhone'da sorunsuz (ROADMAP). **Henüz doğrulanmadı:** `.aab`nin manifesti. **iOS gönderimi kullanıcıda** (promosyon metni: `marketing/app-store/console-formlari.md`). Web `kelimeki.com` sha'sı bu oturumdan okunamadı (403); Vercel dağıtım kaydı: sağlandı. CSV'ler güncellendi.
 
+- **What's New / Play sürüm notu TASLAĞI (`tr-TR`, 360/500, iki mağazada AYNI metin; 16 Ara 2026, kullanıcı istedi — girildiğini bildirince AS-BUILT'e çevrilecek):**
+```
+• Yeni mini oyun: Harf Ağı! 4×4 ya da 5×5 harf tahtasında komşu harfleri birleştirip 5 dakikada olabildiğince çok kelime bul.
+• Hamle Avı artık ana sayfada "Kelimeki oyna" bölümünde.
+• "Son Oynananlar" sekmesi "Bitenler" oldu.
+• "← Geri" yazısına dokunarak da ana sayfaya dönebilirsin.
+• Yardım'a rafta kalan joker kuralı eklendi.
+• Küçük görünüm düzeltmeleri.
+```
+
 ## 1.1.9 — KESİM (14 Aralık 2026)
 
 **Kesim:** `00b1aae` (PR **#1047**, squash) — #1019 (Hamle Avı port ikizi) · #1034 (`move_5` istemci) · #1042 (`kelime_avi` istemci + gizlilik (11)) · #1040 (Kelime Avı mobil port) · Setup ana sayfa mobil ikizi (#55) · YZ seviye metinleri tek dalda. `appVersion`/`pubspec` **1.1.9+1** (1.1.8 Apple'da onaylı olduğundan numara yükseltildi). Dört kaynak PR "#1047 içinde" notuyla kapatıldı.
