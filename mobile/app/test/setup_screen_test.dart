@@ -1072,7 +1072,8 @@ void main() {
       expect(find.byKey(const ValueKey('kelime-avi-yeni')), findsOneWidget);
       expect(find.text('HAMLE AVI'), findsOneWidget);
       expect(find.text('3 dakikada en iyi hamleyi bul!'), findsOneWidget);
-      expect(find.byKey(const ValueKey('hamle-avi-yeni')), findsOneWidget);
+      // Hamle Avı'nda "YENİ" balonu YOK (16 Aralık 2026); Kelime Avı'nda duruyor.
+      expect(find.byKey(const ValueKey('hamle-avi-yeni')), findsNothing);
       // Eski "KİME KARŞI" sekme başlığı ve "YA DA BİR OYUN KUR" ayırıcısı YOK.
       expect(find.text('KİME KARŞI'), findsNothing);
       expect(find.text('YA DA BİR OYUN KUR'), findsNothing);
