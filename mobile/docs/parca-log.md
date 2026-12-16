@@ -25,6 +25,10 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 271 — Ana sayfa ayırıcı başlıkları 10 → 11 (16 Aralık 2026, kullanıcı, taslak PR — sonraki sürüm treni)
+
+**Ne:** Web ikizi #1074 (`SetupModeCards.tsx` `Divider`). `setup_mode_cards.dart` → `SetupDivider` `fontSize: 10 → 11` ("KELİMEKİ OYNA" ve "YA DA BİR MİNİ OYUN DENE"). `setup_mode_cards_parity_test`, `setup_screen_test`, `text_scale_test`, `tap_target_test`, `layout_parity_test`: 81 test geçti.
+
 ## Parça 269 — Setup ana sayfa yeniden tasarımı: mobil port + YZ seviye metinleri (12 Aralık 2026, ROADMAP #55, taslak PR — 1.1.9 treni)
 
 **Ne:** Web'in dört kartlı ana sayfası (#1045/#1046, `kelimeki.com`'da) `setup_screen.dart`'a taşındı. `_MainView {home, local, live}` eski `_liveView` bool'unun yerini aldı; ana sayfa HEP açılır (girişte otomatik Arkadaş açılışı + `AwayTracker` Setup'tan çıkarıldı; `decideInitialMainView` ve golden'ı `online_games_api.dart`'ta DURUYOR, Setup artık çağırmıyor). Yeni dosyalar: `ui/setup/setup_mode_cards.dart` (`KIcon`, `SetupDivider`, `SetupSubScreenTitle`, `SetupLogo` + "← Geri", `setupModeCards`), `ui/setup/k_icon_data.dart` (web `KIcon.tsx`'ten ELLE senkron path), `test/setup_mode_cards_parity_test.dart` (başlık/ipucu/ayırıcı/geri/KIcon geometrisi web kaynağından okunur), `test/support/setup_nav.dart` (`acYapayZeka`/`acArkadas`/`anaSayfayaDon`). Misafir "Arkadaşınla Canlı" → `showGuestLiveSheet`, düğme **"Şimdi değil"**, giriş tamamlanırsa Arkadaş ekranı. **YZ seviye hitapları** (web `aiLevel.ts` ile AYNI PR'da): Kolay "Karşımda o kadar zor…", Normal "Ortalama bir oyuncuyum…", Zor "İyi oyuncuyum, genelde kazanırım…".

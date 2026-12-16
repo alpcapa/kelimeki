@@ -56,7 +56,7 @@ class SetupDivider extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Text(label,
               style: const TextStyle(
-                  fontFamily: 'SpaceMono', fontSize: 10, color: kMuted)),
+                  fontFamily: 'SpaceMono', fontSize: 11, color: kMuted)),
         ),
         const Expanded(child: Divider(height: 1, color: kBorder)),
       ],
