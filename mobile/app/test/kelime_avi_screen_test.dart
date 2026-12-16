@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/data/kelime_avi_api.dart';
 import 'package:kelimeki/src/storage/kelime_avi_store.dart';
 import 'package:kelimeki/src/ui/kelime_avi/kelime_avi_screen.dart';
 import 'package:kelimeki/src/ui/theme.dart';
@@ -29,10 +30,32 @@ class _ZeroRng implements Random {
 // Havuz sırası = cevap sırası: kalem, sonra (kalem "yakıldığından") kitap …
 const _sozluk = ['kalem', 'kitap', 'masal', 'araba', 'çiçek', 'ev', 'okul'];
 
+/// Ölçüm olaylarını toplayan sahte uç (ROADMAP #56).
+class _FakeGateway implements KelimeAviGateway {
+  final events = <Map<String, Object?>>[];
+  @override
+  Future<void> logEvent({
+    required String? anonId,
+    required String result,
+    required int guesses,
+    required int seconds,
+    required int streakBefore,
+  }) async {
+    events.add({
+      'anon': anonId,
+      'result': result,
+      'guesses': guesses,
+      'seconds': seconds,
+      'before': streakBefore,
+    });
+  }
+}
+
 Future<({bool Function() exited, KelimeAviStore store})> pumpScreen(
     WidgetTester tester,
     {bool introHidden = false,
-    int bestStreak = 0}) async {
+    int bestStreak = 0,
+    KelimeAviGateway? gateway}) async {
   await setPhoneViewSize(tester, const Size(390, 844));
   SharedPreferences.setMockInitialValues({
     if (introHidden || bestStreak > 0)
@@ -49,6 +72,8 @@ Future<({bool Function() exited, KelimeAviStore store})> pumpScreen(
       words: Future.value(SetWordSource(_sozluk)),
       store: store,
       rng: _ZeroRng(),
+      gateway: gateway,
+      anonId: gateway == null ? null : () async => 'anon-1',
       onExit: () => exited = true,
     ),
   ));
@@ -254,6 +279,94 @@ void main() {
     await tester.pump();
     expect(find.text('Çıkmak istiyor musun?'), findsNothing);
     expect(h.exited(), isTrue);
+  });
+
+  // ── Sonuç ölçümü (ROADMAP #56): her tur için TEK olay ─────────────────────
+  Future<void> bosalt(WidgetTester tester) => tester
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+
+  testWidgets('ölçüm: bulunca found (hamle sayısı + önceki seri), tek olay',
+      (tester) async {
+    final g = _FakeGateway();
+    await pumpScreen(tester, introHidden: true, gateway: g);
+    await basla(tester);
+    await yaz(tester, 'KİTAP');
+    await gonder(tester);
+    await yaz(tester, 'KALEM');
+    await gonder(tester);
+    await bosalt(tester);
+    expect(g.events.length, 1);
+    expect(g.events.single['result'], 'found');
+    expect(g.events.single['guesses'], 2);
+    expect(g.events.single['before'], 0);
+    expect(g.events.single['anon'], 'anon-1');
+  });
+
+  testWidgets('ölçüm: 6 yanlış → missed; süre bitince missed 300 sn',
+      (tester) async {
+    final g = _FakeGateway();
+    await pumpScreen(tester, introHidden: true, gateway: g);
+    await basla(tester);
+    for (var i = 0; i < 6; i++) {
+      await yaz(tester, 'KİTAP');
+      await gonder(tester);
+    }
+    await bosalt(tester);
+    expect(g.events.map((e) => e['result']), ['missed']);
+    expect(g.events.single['guesses'], 6);
+  });
+
+  testWidgets('ölçüm: süre bitince missed, 300 sn', (tester) async {
+    final g2 = _FakeGateway();
+    await pumpScreen(tester, introHidden: true, gateway: g2);
+    await basla(tester);
+    await tester.pump(const Duration(seconds: 305));
+    await tester.pump(const Duration(milliseconds: 300));
+    await bosalt(tester);
+    expect(g2.events.map((e) => e['result']), ['missed']);
+    expect(g2.events.single['seconds'], 300);
+  });
+
+  testWidgets(
+      'ölçüm: pas → pass (seri bozulmaz, kelime değişir, sonra found ayrı olay)',
+      (tester) async {
+    final g = _FakeGateway();
+    await pumpScreen(tester, introHidden: true, gateway: g);
+    await basla(tester);
+    await tester.tap(find.byKey(const ValueKey('kelime-avi-pas')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('PAS').last);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await bosalt(tester);
+    expect(g.events.map((e) => e['result']), ['pass']);
+    await yaz(tester, 'KİTAP');
+    await gonder(tester);
+    await bosalt(tester);
+    expect(g.events.map((e) => e['result']), ['pass', 'found']);
+  });
+
+  testWidgets(
+      'ölçüm: ÇIK → left (serisizken onaysız, seri varken onayla); intro çıkışı ölçülmez',
+      (tester) async {
+    final g = _FakeGateway();
+    await pumpScreen(tester, introHidden: true, gateway: g);
+    await basla(tester);
+    await tester.tap(find.byKey(const ValueKey('kelime-avi-cik')));
+    await tester.pump();
+    await bosalt(tester);
+    expect(g.events.map((e) => e['result']), ['left']);
+  });
+
+  testWidgets('ölçüm: tanıtımdan VAZGEÇ → olay YOK', (tester) async {
+    final g2 = _FakeGateway();
+    await pumpScreen(tester, gateway: g2);
+    // Tanıtımdan VAZGEÇ: tur başlamadı → olay yok.
+    await tester.tap(find.text('VAZGEÇ'));
+    await tester.pump();
+    await bosalt(tester);
+    expect(g2.events, isEmpty);
   });
 
   testWidgets('dar ekran (320 pt) + büyük yazı: taşma YOK, 29 tuş görünür',

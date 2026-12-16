@@ -1391,6 +1391,19 @@ Otomatik kapsam: `npm run verify-hamle-avi` (mantık + banka tazeliği + **gör�
 - [ ] `/gizlilik/` sayfası ve uygulama içi Gizlilik penceresi §2: "çözdüğünüz bulmaca sayısı" cümlesi, tarih 27 Kasım 2026.
 - [ ] Eski önbellekli sayfa (1.1.7-öncesi JS) Hamle Avı'nı hâlâ açabilir, rekor kaydı çalışır (eski 2 argümanlı RPC imzası).
 
+## 13. Kelime Avı sonuç ölçümü — web (15 Aralık 2026, ROADMAP #56, 1.2.0 treni)
+
+Sunucu canlı (`20261215085634_kelime_avi_events.sql`); istemci + Gizlilik §6 (12) mobil porta bağlı olduğundan kesim gününde birlikte yayınlanır. Kontrol: `select result, guesses, seconds, streak_before, source, platform from kelime_avi_events order by created_at desc limit 20;`
+
+- [ ] kelimeki.com'da bir kelimeyi bul → `found` (guesses = hamle, `streak_before` = önceki seri, `source = 'prod'`, `platform = 'web'`).
+- [ ] 6 yanlış / süre bitişi → `missed`; süre bitişinde `seconds` 300.
+- [ ] Pas → `pass`; sonraki sonuç AYRI satır, pas bulma oranına girmez.
+- [ ] ÇIK: serisizken onaysız `left`; seri varken onayla `left`, DEVAM satır doğurmaz; tanıtımdan Vazgeç satır YOK.
+- [ ] Bir tur = en fazla BİR satır (bulduktan sonra çıkış ikinci satır doğurmaz).
+- [ ] Preview adresinde `source = 'preview'`; admin kartı saymaz.
+- [ ] `/gizlilik/` ve uygulama içi Gizlilik: "on iki durumda", (12) maddesi, "Son güncelleme: 15 Aralık 2026".
+- [ ] Admin → Büyüme → **Oyun**: Hamle Avı ve Kelime Avı kartları (bkz. `docs/testing-admin.md` §9.17/§9.18).
+
 ## Harf Ağı (15 Aralık 2026, ROADMAP #57 — web)
 
 Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `smoke.spec.ts` "Harf Ağı"

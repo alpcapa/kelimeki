@@ -270,6 +270,7 @@ src/
 └── lib/
     ├── supabase.ts        # Supabase istemcisi
     ├── api.ts             # saveGame, fetchLeaderboard, auth, fetchMeaning
+    ├── kelimeAviApi.ts    # Kelime Avı tur sonucu ölçümü (kelime_avi_events; anonim, cevap kelimesi yok)
     ├── pwa.ts             # PWA/service worker yardımcıları
     └── database.types.ts  # şema tipleri
 

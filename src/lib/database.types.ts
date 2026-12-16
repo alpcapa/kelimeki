@@ -1682,3 +1682,27 @@ export interface AdminHamleAviStats {
   avg_seen_members: number | null;
   daily: { day: string; players: number; plays: number; found: number }[];
 }
+
+/**
+ * `admin_kelime_avi_stats(p_days, p_source)` — Kelime Avı kartı (ROADMAP #56, 15 Aralık 2026).
+ * `kelime_avi_events`ten (ANONİM: `user_id` ve cevap kelimesi YOK; yalnızca `source='prod'`).
+ * `players` BENZERSİZ CİHAZ. `rounds` PAS HARİÇ tur; bulma oranı = found / (found+missed+left),
+ * `passes` ayrı (pas seriyi bozmaz, sonuç sayılmaz).
+ */
+export interface AdminKelimeAviStats {
+  players: number;
+  players_members: number;
+  players_guests: number;
+  rounds: number;
+  found: number;
+  missed: number;
+  left: number;
+  passes: number;
+  /** Bulunanların ortalama tahmin sayısı — hiç bulunan yoksa null. */
+  avg_guesses_found: number | null;
+  avg_seconds_found: number | null;
+  /** Seri BOZULURKEN (missed/left) ortalama seri — null: hiç bozulan yok. */
+  avg_streak_lost: number | null;
+  max_streak: number;
+  daily: { day: string; players: number; rounds: number; found: number }[];
+}

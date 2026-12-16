@@ -24,6 +24,7 @@ import '../../data/chat_api.dart';
 import '../../data/feedback_api.dart';
 import '../../data/friends_api.dart';
 import '../../data/funnel_api.dart';
+import '../../data/kelime_avi_api.dart';
 import '../../data/games_api.dart';
 import '../../data/meaning_entry.dart';
 import '../../data/meaning_store.dart';
@@ -60,6 +61,10 @@ class KelimeAviScreen extends StatefulWidget {
   final ChatRepo? chat;
   final Random? rng;
 
+  /// Sonuç ölçümü (#56). `null` (Supabase yok/test) → ölçüm yok.
+  final KelimeAviGateway? gateway;
+  final Future<String?> Function()? anonId;
+
   const KelimeAviScreen({
     super.key,
     required this.words,
@@ -73,6 +78,8 @@ class KelimeAviScreen extends StatefulWidget {
     this.friends,
     this.chat,
     this.rng,
+    this.gateway,
+    this.anonId,
   });
 
   @override
@@ -108,6 +115,8 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
   Timer? _noteTimer;
   bool _alive = true;
   int _meaningToken = 0;
+  // Ölçüm (#56): her tur için TEK sonuç olayı; yeni kelimede ve başlatmada sıfırlanır.
+  bool _loggedRound = false;
 
   bool get _done =>
       _phase == KelimeAviPhase.found || _phase == KelimeAviPhase.missed;
@@ -157,6 +166,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     _remainingMs = kKelimeAviSeconds * 1000;
     _meaningToken++;
     _meaning = (data: null, loading: false);
+    _loggedRound = false;
     if (skipIntro) {
       _setPhase(KelimeAviPhase.play);
     } else {
@@ -199,11 +209,39 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     }
   }
 
+  /// Turun sonucunu BİR KEZ ölç (web `logRound` ikizi). [seconds] geçen süre (sn).
+  void _logRound(String result, int guessCount, int seconds, int streakBefore) {
+    if (_loggedRound) return;
+    _loggedRound = true;
+    final g = widget.gateway;
+    final anon = widget.anonId;
+    if (g == null || anon == null) return;
+    unawaited(() async {
+      try {
+        await g.logEvent(
+          anonId: await anon(),
+          result: result,
+          guesses: guessCount,
+          seconds: seconds,
+          streakBefore: streakBefore,
+        );
+      } catch (_) {}
+    }());
+  }
+
+  /// Süre AKARKEN (`_endsAt` kesin) geçen saniye; durmuşken [_pausedElapsed].
+  int get _liveElapsed => (kKelimeAviSeconds -
+          max(0, _endsAt.difference(clock.now()).inMilliseconds) / 1000)
+      .round();
+  int get _pausedElapsed =>
+      (kKelimeAviSeconds - max(0, _remainingMs) / 1000).round();
+
   /// Kelime bitti: bulundu mu bulunamadı mı — seri/rekor güncellenir, cihaza yazılır.
   void _finish(bool found, int guessCount) {
     if (found) {
       final left = max(0, _endsAt.difference(clock.now()).inMilliseconds);
       final elapsed = kKelimeAviSeconds - left / 1000;
+      _logRound('found', guessCount, elapsed.round(), _run.streak);
       final nextRun = kelimeAviOnFound(_run, guessCount, elapsed);
       final nextBest = kelimeAviBestAfter(_best, nextRun);
       _run = nextRun;
@@ -211,6 +249,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       unawaited(widget.store.save(best: nextBest));
       _setPhase(KelimeAviPhase.found);
     } else {
+      _logRound('missed', guessCount, _liveElapsed, _run.streak);
       _run = kelimeAviOnMissed();
       _setPhase(KelimeAviPhase.missed);
     }
@@ -301,6 +340,10 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       await _confirmLeave();
       return;
     }
+    // Seri yokken onaysız çıkış: tur sürüyorsa 'left' (intro/sonuç çıkışı ölçülmez).
+    if (_phase == KelimeAviPhase.play) {
+      _logRound('left', _guesses.length, _liveElapsed, _run.streak);
+    }
     widget.onExit();
   }
 
@@ -332,6 +375,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     if (!_alive) return;
     if (leave == true) {
       // Çıkış seriyi sıfırlar; rekor zaten cihazda.
+      _logRound('left', _guesses.length, _pausedElapsed, _run.streak);
       _run = kelimeAviOnMissed();
       widget.onExit();
       return;
@@ -369,6 +413,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     if (!_alive) return;
     _passOpen = false;
     if (pass == true) {
+      _logRound('pass', _guesses.length, _pausedElapsed, _run.streak);
       _run = kelimeAviOnPass(_run);
       _loadNext(true);
       return;
@@ -463,6 +508,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
     if (!_alive || _phase != KelimeAviPhase.intro) return;
     if (start == true) {
       _remainingMs = kKelimeAviSeconds * 1000;
+      _loggedRound = false;
       _setPhase(KelimeAviPhase.play);
       // Huni v2 `kelime_avi` (gizlilik (11)): cihaz başına ilk başlatma —
       // web `startPlaying` ikizi. Ölçüm düşse de oyun etkilenmez.

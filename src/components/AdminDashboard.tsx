@@ -21,6 +21,7 @@ import {
   fetchAdminWebJourney,
   fetchAdminTutorialFunnel,
   fetchAdminHamleAviStats,
+  fetchAdminKelimeAviStats,
   fetchAdminDeviceBreakdown,
   fetchAdminDeviceModelBreakdown,
   fetchAdminDeviceModelOsBreakdown,
@@ -61,6 +62,7 @@ import type {
   AdminWebJourneyRow,
   AdminTutorialFunnelRow,
   AdminHamleAviStats,
+  AdminKelimeAviStats,
   AdminAppVersionRow,
   AdminPushVersionRow,
   AdminDeviceBreakdownRow,
@@ -279,6 +281,12 @@ const DURATION_CARDS: {
 // `kişi` = benzersiz CİHAZ (anon_id), insan değil — bkz. `admin_hamle_avi_stats`.
 const HAMLE_AVI_SERIES: ChartSeriesDef[] = [
   { key: 'plays', label: 'Oyun', color: '#2a78d6' },
+  { key: 'players', label: 'Kişi (cihaz)', color: '#D97706' },
+  { key: 'found', label: 'Bulunan', color: '#008300' },
+];
+
+const KELIME_AVI_SERIES: ChartSeriesDef[] = [
+  { key: 'rounds', label: 'Tur', color: '#2a78d6' },
   { key: 'players', label: 'Kişi (cihaz)', color: '#D97706' },
   { key: 'found', label: 'Bulunan', color: '#008300' },
 ];
@@ -552,12 +560,28 @@ const HINTS: Record<string, { title: string; body: ReactNode }> = {
         BAĞIMSIZDIR (tüm zamanlar).
         <br />
         <br />
-        ⚠ Ölçüm 3 Kasım 2026'dan itibaren birikir; geçmiş veri yok. Web yarısı yayındayken uygulama
-        (iOS/Android) henüz Hamle Avı'na sahip değil.
+        ⚠ Ölçüm 3 Kasım 2026'dan itibaren birikir; geçmiş veri yok. Kart Oyun sekmesinin dönem
+        seçicisini izler (kombolar — kaynak/kapsam/oyuncu sayısı — bu karta UYGULANMAZ).
+      </>
+    ),
+  },
+  'kelime-avi': {
+    title: 'Kelime Avı',
+    body: (
+      <>
+        <b>Kelime Avı</b> kelime bulmaca modunun tur sonuçları (ROADMAP #56). Olay tablosu{' '}
+        <b>ANONİM</b>: hesap kimliği ve cevap kelimesi yok, yalnızca cihazın rastgele kodu;
+        yalnızca <b>kelimeki.com</b> ve mağaza uygulamaları sayılır (preview/yerel denemeler
+        hariç). <b>Oynayan kişi</b> = BENZERSİZ CİHAZ. <b>Bulma oranı</b> = bulunan / (bulundu +
+        bulamadı + çıktı); <b>pas</b> seriyi bozmaz ve oranın paydasına <b>girmez</b>, ayrı kutuda
+        sayılır. <b>Ort. seri</b> = seri BOZULURKEN (bulamadı/çıktı) ulaşılan seri. Sunucuda
+        rekor tutulmadığından üye rekoru kutusu yok. Kart Oyun sekmesinin dönem seçicisini
+        izler (kombolar bu karta UYGULANMAZ).
         <br />
         <br />
-        Kart <b>Oyun</b> alt sekmesinde ve yalnızca <b>dönem</b> seçimini izler; Kapsam / Kişi
-        sayısı / Kaynak süzgeçleri bu karta uygulanmaz.
+        ⚠ Ölçüm 15 Aralık 2026'da sunucuya eklendi; istemciler (web + port) 1.2.0 trenindeki
+        gizlilik maddesiyle (§6 (12)) birlikte yayınlanınca veri akmaya başlar. İlk ölçüm yalnızca
+        cihaz başına BAŞLATMA sayan Huni v2 <b>Kelime Avı</b> sütunundadır.
       </>
     ),
   },
@@ -2029,6 +2053,90 @@ function HamleAviCard({
   );
 }
 
+/**
+ * Kelime Avı kutuları (ROADMAP #56, 15 Aralık 2026): Hamle Avı kartının kardeşi. Sözleşme ve sayım
+ * kuralları: `AdminKelimeAviStats`. `undefined` = yükleniyor, `null` = Supabase yok/veri yok.
+ */
+function KelimeAviCard({
+  stats,
+  infoHint,
+}: {
+  stats: AdminKelimeAviStats | null | undefined;
+  infoHint?: ReactNode;
+}) {
+  if (stats === undefined || stats === null) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {infoHint && <div className="self-end">{infoHint}</div>}
+        <div className="text-xs font-mono text-muted text-center py-6">
+          {stats === undefined ? 'Yükleniyor…' : 'Veri yok.'}
+        </div>
+      </div>
+    );
+  }
+  const pct = (n: number, d: number) => (d > 0 ? `%${Math.round((n / d) * 100)}` : '—');
+  const num = (n: number | null | undefined, digits = 1) =>
+    n === null || n === undefined ? '—' : n.toLocaleString('tr-TR', { maximumFractionDigits: digits });
+  const perPlayer = stats.players > 0 ? stats.rounds / stats.players : null;
+  // Bulma oranı paydası PASSIZ: pas seriyi bozmaz, sonuç sayılmaz (sunucu `rounds` da pas hariç).
+  const boxes: { label: string; value: string; sub?: string }[] = [
+    {
+      label: 'Oynayan kişi',
+      value: num(stats.players, 0),
+      sub: `üye ${num(stats.players_members, 0)} · misafir ${num(stats.players_guests, 0)}`,
+    },
+    { label: 'Toplam tur', value: num(stats.rounds, 0), sub: 'pas hariç' },
+    { label: 'Kişi başı tur', value: num(perPlayer), sub: 'ortalama' },
+    {
+      label: 'Bulma oranı',
+      value: pct(stats.found, stats.rounds),
+      sub: `bulundu ${num(stats.found, 0)} · bulamadı ${num(stats.missed, 0)} · çıktı ${num(stats.left, 0)}`,
+    },
+    { label: 'Ort. tahmin', value: num(stats.avg_guesses_found, 2), sub: 'bulunanlarda' },
+    { label: 'Ort. bulma süresi', value: stats.avg_seconds_found === null ? '—' : `${num(stats.avg_seconds_found)} sn` },
+    {
+      label: 'Ort. seri',
+      value: num(stats.avg_streak_lost),
+      sub: `bozulurken · en yüksek seri ${num(stats.max_streak, 0)}`,
+    },
+    {
+      label: 'Pas',
+      value: num(stats.passes, 0),
+      sub: `tur başına ${stats.rounds > 0 ? num(stats.passes / stats.rounds, 2) : '—'}`,
+    },
+  ];
+  const daily = fillDailyGaps(stats.daily, { players: 0, rounds: 0, found: 0 }, istanbulToday());
+  return (
+    <div className="flex flex-col gap-2" data-admin-kelime-avi="">
+      {infoHint && <div className="self-end">{infoHint}</div>}
+      <div className="grid grid-cols-2 min-[580px]:grid-cols-4 gap-2">
+        {boxes.map((b) => (
+          <div
+            key={b.label}
+            className="btn-raised-neutral bg-bg border border-border rounded-md py-3 px-1 text-center"
+          >
+            <div className="font-mono text-xl font-bold text-text">{b.value}</div>
+            <div className="text-[8px] uppercase tracking-[1px] text-muted font-mono mt-0.5">{b.label}</div>
+            {b.sub && <div className="text-[8px] font-mono text-muted mt-0.5">{b.sub}</div>}
+          </div>
+        ))}
+      </div>
+      {daily.length === 0 ? (
+        <div className="text-xs font-mono text-muted text-center py-3">Bu aralıkta tur yok.</div>
+      ) : (
+        <GrowthChart
+          data={daily}
+          granularity="day"
+          series={KELIME_AVI_SERIES}
+          defaultActiveKeys={['rounds', 'players']}
+          controls={<span className={sectionTitleCls}>Günlük — tur / kişi</span>}
+          csvBaseName="kelimeki-kelime-avi"
+        />
+      )}
+    </div>
+  );
+}
+
 function TutorialFunnelTable({
   rows,
   infoHint,
@@ -2920,6 +3028,7 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
   const [journeyEntry, setJourneyEntry] = useState<string>('landing');
   const [tutorialFunnel, setTutorialFunnel] = useState<AdminTutorialFunnelRow[] | null>(null);
   const [hamleAvi, setHamleAvi] = useState<AdminHamleAviStats | null | undefined>(undefined);
+  const [kelimeAvi, setKelimeAvi] = useState<AdminKelimeAviStats | null | undefined>(undefined);
   const [deviceBreakdown, setDeviceBreakdown] = useState<AdminDeviceBreakdownRow[] | null>(null);
   const [deviceModels, setDeviceModels] = useState<AdminDeviceModelRow[] | null>(null);
   const [osVersions, setOsVersions] = useState<AdminOsVersionRow[] | null>(null);
@@ -3178,6 +3287,15 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
       .then(setDurationSummary)
       .catch((e) => setError(String(e)));
   }, [gamePeriod, gameGranularity, gameScope, gamePlayerCount, gameSource]);
+
+  // Kelime Avı kartı Oyun sekmesinde (Hamle Avı'nın kendi effect'i yukarıda — #1054) (15 Aralık 2026, kullanıcı isteği) ve yalnızca
+  // dönem seçiciyi izler: kombolar (kaynak/kapsam/oyuncu sayısı) bu modlara uygulanmaz.
+  useEffect(() => {
+    const days = gamePeriod * GRANULARITY_TO_DAYS[gameGranularity];
+    fetchAdminKelimeAviStats(days)
+      .then(setKelimeAvi)
+      .catch((e) => setError(String(e)));
+  }, [gamePeriod, gameGranularity]);
 
   // "Aktif Saatler" AYRI bir effect'te ve bağımlılık dizisi BOŞ — grafik
   // üstteki kombolara bilerek bağlı değil (18 Eylül 2026, kullanıcı kararı:
@@ -4682,11 +4800,19 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                   <div className="flex flex-col gap-2">
                     <span className={sectionTitleCls}>
                       Hamle Avı (Son {gamePeriod} {PERIOD_UNIT_LABEL[gameGranularity]})
-                      <PlatformTag kind="web" />
                     </span>
                     <HamleAviCard
                       stats={hamleAvi}
                       infoHint={<InfoHint id="hamle-avi" onOpen={setHint} />}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <span className={sectionTitleCls}>
+                      Kelime Avı (Son {gamePeriod} {PERIOD_UNIT_LABEL[gameGranularity]})
+                    </span>
+                    <KelimeAviCard
+                      stats={kelimeAvi}
+                      infoHint={<InfoHint id="kelime-avi" onOpen={setHint} />}
                     />
                   </div>
                 </>

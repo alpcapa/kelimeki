@@ -1122,6 +1122,20 @@ void main() {
     }
   });
 
+  // 15 Aralık 2026 (kullanıcı cihazda yakaladı): web `-mt-4` (#1046) portta yoktu —
+  // iki footer satırının merkezleri web'de 32 px, portta 48 idi.
+  testWidgets(
+      'footer: "Paylaş · Yardım" satırı web gibi 16 px yukarı biner (merkezler 32 px)',
+      (tester) async {
+    await setPhoneViewSize(tester, const Size(420, 950));
+    await pumpSetup(tester, services());
+    await tester.scrollUntilVisible(find.text('Kullanım Koşulları'), 200,
+        scrollable: find.byType(Scrollable).first);
+    final ust = tester.getCenter(find.text('Gizlilik Politikası')).dy;
+    final alt = tester.getCenter(find.text('Paylaş')).dy;
+    expect(alt - ust, closeTo(32, 1.5));
+  });
+
   // 19 Ağustos 2026 (kullanıcı isteği): "Paylaş" artık GİRİŞTEN BAĞIMSIZ —
   // web `Setup.tsx` de onu `user &&` koşuluna bağlamıyor. Yani misafir de
   // girişli de AYNI üç maddeli footer'ı görüyor.

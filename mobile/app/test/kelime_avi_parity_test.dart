@@ -8,6 +8,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/data/kelime_avi_api.dart';
 import 'package:kelimeki/src/storage/kelime_avi_store.dart';
 import 'package:kelimeki/src/util/kelime_avi.dart';
 import 'package:kelimeki_core/kelimeki_core.dart';
@@ -274,5 +275,37 @@ void main() {
       expect(l.best.seconds, 12);
       expect(l.recent, ['a', 'b']);
     });
+  });
+
+  test(
+      'ölçüm satırı (#56): sütunlar web `logKelimeAviEvent` ile AYNI + sunucu kısıtları',
+      () {
+    final api = readRepoFile('src/lib/kelimeAviApi.ts');
+    final block = pick(
+        api,
+        RegExp(r"from\('kelime_avi_events'\)\.insert\(\{([\s\S]*?)\}\)"),
+        'kelime_avi_events insert');
+    final webKeys = {
+      for (final m
+          in RegExp(r'^\s*(\w+)\s*[:,]', multiLine: true).allMatches(block))
+        m.group(1)!
+    };
+    final row = kelimeAviEventRow(
+        anonId: 'a', result: 'found', guesses: 3, seconds: 5, streakBefore: 0);
+    expect(row.keys.toSet(), webKeys);
+    // Sunucu kısıtları: guesses 0..6, seconds 0..300, streak_before 0..5000.
+    final big = kelimeAviEventRow(
+        anonId: null,
+        result: 'missed',
+        guesses: 99,
+        seconds: 9999,
+        streakBefore: 99999);
+    expect(big['guesses'], 6);
+    expect(big['seconds'], 300);
+    expect(big['streak_before'], kKelimeAviMaxStreak);
+    // Web tavanı ile aynı sayı.
+    expect(api, contains('Math.min(5000'));
+    expect(api, contains('Math.min(300'));
+    expect(api, contains('Math.min(6'));
   });
 }
