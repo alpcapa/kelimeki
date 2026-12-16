@@ -460,6 +460,15 @@ buradaki satır sayısı bilerek tutmuyor.
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
 
+## 1.2.0 — KESİM (16 Aralık 2026 — 21 Ara'dan ERKENE ALINDI, kullanıcı: *"21'ini beklemeden hemen göndermek istiyorum"*)
+
+**Kesim:** `appVersion`/`pubspec` **1.2.0+1** (1.1.9 iki mağazada yayında → numara yükseltildi; #1052 dalında). Dört PR ayrı squash, kalanlar iki entegrasyon PR'ında: **#1052** (`09bc765`, Setup başlık tek satır + sürüm) · **#1055** (`52beb04`, Kelime Avı sonuç ölçümü + admin kartları) · **#1058** (`68faacb`, Harf Ağı portu + Hamle Avı "Kelimeki oyna"ya) · **#1061** (`79be478`, Yardım: rafta kalan joker −10) · **#1076** (`8557c9e`: #1065 Bitenler sekmesi · #1068 Zorluk 12 · #1070 arkadaş listesi alttan hizalı · #1073 Hamle Avı "YENİ" etiketi kalktı · #1075 ayırıcı başlıklar 11) · **#1077** (`8db2ca9`: #1062 + #1063 Harf Ağı sonuç ölçümü, sunucu istemcisi + admin kartı + port ikizi + Gizlilik §6 (13) birlikte). Kaynak PR'lar (#1065 #1068 #1070 #1073 #1075 #1062 #1063) "içinde" notuyla kapatıldı.
+- **Neden entegrasyon PR'ı:** her squash bir sonrakinin ROADMAP satırıyla çakışıyordu (#1047 emsali); #1062/#1063 yığılı olduğundan #1055/#1058 squash'larıyla çakıştı → yalnız kendi commit'leri (`27ffb42`, `bbf4f43`) güncel `main`'e cherry-pick edildi.
+- **Merge öncesi uyarı verildi** (*"mobil derlemeyi tetikler → `mobile-latest` ezilir, TestFlight'a build gider"*); kullanıcı kesimi onayladı.
+- **#1058'in CI'ı** #1071 (Harf Ağı 8+ puanı 11→10, web) `main`'e girmeden koşmuştu → parite testi kırmızıydı; `main` dala karıştırılınca yeşile döndü.
+- **iOS "imzasız" işi macOS kuyruğunda 20+ dk bekledi** (her `main` merge'i kendi mobil derlemesini sıraya koyuyor, `cancel-in-progress` yalnız sonuncuyu bırakıyor); #1061 sonrası kalan PR'lar bu yüzden iOS işi bitmeden, Android + analiz + parite + tam test yeşilken merge edildi — **gerçek iOS derlemesi `main` koşusunda**.
+- **Merge'in etkisi:** ⚠ **ÖLÇÜLMEDİ** — son `main` koşusu (`8db2ca9`) bu notun yazıldığı anda sırada/koşuyordu. TestFlight build numarası = koşu numarası (kuraldan). Sonuç okununca bu satır ve CSV'ler güncellenmeli.
+
 ## 1.1.9 — KESİM (14 Aralık 2026)
 
 **Kesim:** `00b1aae` (PR **#1047**, squash) — #1019 (Hamle Avı port ikizi) · #1034 (`move_5` istemci) · #1042 (`kelime_avi` istemci + gizlilik (11)) · #1040 (Kelime Avı mobil port) · Setup ana sayfa mobil ikizi (#55) · YZ seviye metinleri tek dalda. `appVersion`/`pubspec` **1.1.9+1** (1.1.8 Apple'da onaylı olduğundan numara yükseltildi). Dört kaynak PR "#1047 içinde" notuyla kapatıldı.
