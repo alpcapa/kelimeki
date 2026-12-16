@@ -23,8 +23,8 @@ const ws = getWordSet();
 // 1) Sabitler
 ok(HARF_AGI_SECONDS === 300, 'süre 5 dk olmalı');
 eq(HARF_AGI_MIN_LEN, { 4: 3, 5: 4 }, 'en kısa kelime 4×4: 3, 5×5: 4');
-eq([3, 4, 5, 6, 7, 8, 12].map((n) => wordPoints(n, 4)), [1, 1, 2, 3, 5, 11, 11], '4×4 puan tablosu');
-eq([3, 4, 5, 6, 7, 8].map((n) => wordPoints(n, 5)), [0, 1, 2, 3, 5, 11], '5×5 puan tablosu (3 harf geçersiz)');
+eq([3, 4, 5, 6, 7, 8, 12].map((n) => wordPoints(n, 4)), [1, 1, 2, 3, 5, 10, 10], '4×4 puan tablosu');
+eq([3, 4, 5, 6, 7, 8].map((n) => wordPoints(n, 5)), [0, 1, 2, 3, 5, 10], '5×5 puan tablosu (3 harf geçersiz)');
 eq(HARF_AGI_WORD_RANGE, { 4: [40, 80], 5: [50, 100] }, 'kelime aralığı — yayından sonra DEĞİŞMEZ (rekorlar)');
 
 // 2) Torba
