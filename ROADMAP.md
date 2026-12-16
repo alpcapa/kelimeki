@@ -311,6 +311,8 @@ bildirim (bkz. "Sayaç" bölümü).
    kolay bir hata. Kullanıcı kuralı: *"apk ile test edip sorunsuz olduğundan
    emin olmadan aab yapılmayacak"* — APK turu geçmeden `.aab` yüklenmez.
 
+
+- **1.2.0'a binecek (16 Ara 2026, taslak PR, kesim 21 Ara):** Canlı oyun formu — "Aşağıdan bir arkadaşını seç"e basınca arkadaş listesi kutusunun ALTI ekranın altına oturur (`live_game_create_form.dart` `_scrollToList` alignment 0.02 → 0.98), "Davet Gönder / Vazgeç" görüşte kalır. Web ikizi aynı gün (`LiveGameCreateForm.tsx` `block: 'end'`).
 ## Güvenlik geçişi — açık kalan maddeler (5 Eylül 2026)
 
 Play Store öncesi kapsamlı incelemenin ilk geçişi. **Kapatılan madde
