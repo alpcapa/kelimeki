@@ -59,7 +59,7 @@ class SetupDivider extends StatelessWidget {
           child: Text(label,
               style: const TextStyle(
                   fontFamily: 'SpaceMono',
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: kAccent)),
         ),
