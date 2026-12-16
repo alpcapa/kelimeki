@@ -530,7 +530,7 @@ export function LiveGameCreateForm({
                 // Görünen yazı 4 kişide kısa ("Boş", 2 Ekim 2026 — dar kartta
                 // "Boş koltuk" kesiliyordu); ekran okuyucu tam adı duyar.
                 aria-label={yatay ? undefined : `Boş koltuk ${koltuk + 1}`}
-                onClick={() => listeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onClick={() => listeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })}
                 className={`${bosCls} text-left active:scale-[0.98] transition-transform`}
               >
                 {govde}
@@ -569,7 +569,11 @@ export function LiveGameCreateForm({
         {error && <p className="text-xs text-red font-mono text-center" style={{ margin: 0 }}>{error}</p>}
       </div>
 
-      <div ref={listeRef} className="flex flex-col gap-2 scroll-mt-3">
+      {/* "Boş koltuk"a basınca liste kutusunun ALTI ekranın altına oturur
+          (block: 'end', 16 Ara 2026, kullanıcı: üstte hizalayınca "Davet
+          Gönder/Vazgeç" görüşten çıkıyor, kişi yukarı kaydırmak zorunda
+          kalıyordu). Port ikizi `_scrollToList` alignment 0.98. */}
+      <div ref={listeRef} className="flex flex-col gap-2 scroll-mb-3">
         {/* Başlığın sağında dönüşümlü bağlantı — Arkadaşlar penceresiyle aynı
             (27 Eylül 2026, kullanıcı isteği). Bağlantı başlıkla AYNI tipografi
             (10px mono, büyük harf, aralıklı) ama mavi + kalın (2 Ekim 2026,
