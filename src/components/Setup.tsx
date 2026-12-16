@@ -1,5 +1,5 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
-import { HamleAviButton } from "./HamleAviButton";
+import { HarfAgiButton, KelimeAviButton } from "./HamleAviButton";
 import { SetupModeCards, SubScreenTitle } from "./SetupModeCards";
 import { useCallback, useEffect, useState } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
@@ -258,6 +258,7 @@ interface SetupProps {
   onOpenHamleAvi: () => void;
   /** "Kelime Avı" (ROADMAP #54) — App kendi ekranını açar; oyun state'ine dokunmaz. */
   onOpenKelimeAvi: () => void;
+  onOpenHarfAgi: () => void;
   // "Oyun Tipi" seçimi (Yapay Zeka ile / Arkadaşınla) — App.tsx'te tutulur,
   // çünkü Canlı oyun tamamen ayrı bir veri kaynağından (Supabase) besleniyor;
   // Setup burada yalnızca seçiciyi gösterip görünümü değiştirir.
@@ -312,6 +313,7 @@ export function Setup({
   onReplayTutorial,
   onOpenHamleAvi,
   onOpenKelimeAvi,
+  onOpenHarfAgi,
 }: SetupProps) {
   const { user, profile, profileLoading, loading: authLoading } = useAuth();
   // (27 Eylül 2026: 1. koltuğun rütbe mührü koltuk listesiyle birlikte
@@ -704,10 +706,12 @@ export function Setup({
                   ? setGuestLiveSheet(true)
                   : onMainViewChange("live")
               }
+              onOpenHamleAvi={onOpenHamleAvi}
               localBadge={localSaveCount}
               liveBadge={liveActionCount + finishedUnseen.length}
             />
-            <HamleAviButton onOpen={onOpenHamleAvi} onOpenKelimeAvi={onOpenKelimeAvi} />
+            <KelimeAviButton onOpen={onOpenKelimeAvi} />
+            <HarfAgiButton onOpen={onOpenHarfAgi} />
           </>
         ) : (
           <SubScreenTitle
@@ -771,7 +775,7 @@ export function Setup({
                   label: "Devam Edenler",
                   badge: cloudSaves?.length ?? 0,
                 },
-                { key: "recent" as const, label: "Son Oynananlar", badge: 0 },
+                { key: "recent" as const, label: "Bitenler", badge: 0 },
               ].map((tab) => (
                 <button
                   key={tab.key}
@@ -892,7 +896,9 @@ export function Setup({
               sekmesinin alt-sekme pilleri (`LiveGamesTab` → Devam Edenler /
               Oyun Davetleri / Son Oynananlar: `py-2.5 text-[11px]
               tracking-[0.5px]`) — kullanıcı kararı (6 Eylül 2026 gece);
-              sınıf dizesi oradakiyle BİREBİR, biri değişirse öteki de.
+              sınıf dizesi oradakiyle BİREBİR — TEK FARK punto: Zorluk
+              butonları 12px (16 Ara 2026, kullanıcı: "1 font büyütelim");
+              alt-sekme pilleri 11px kaldı. Port `_zorlukBtn` aynı.
               Terminoloji TEK: "Zorluk: Kolay · Normal · Zor" (23.4). Seviye
               oyun BAŞINDA kilitlenir; 4 kişilikte üç YZ'ye birden uygulanır.
               Üç buton da `flex-1` (Zor Faz 5'le, 7 Eylül 2026'da girdi;
@@ -909,7 +915,7 @@ export function Setup({
                     aria-checked={level === lv}
                     onClick={() => setLevel(lv)}
                     className={[
-                      "relative flex-1 py-2.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[0.5px] border transition-transform active:scale-[0.97] flex items-center justify-center",
+                      "relative flex-1 py-2.5 rounded-md font-sans text-[12px] font-bold uppercase tracking-[0.5px] border transition-transform active:scale-[0.97] flex items-center justify-center",
                       level === lv
                         ? "btn-raised bg-accent text-white border-accent"
                         : "btn-raised-neutral bg-panel text-text border-border",

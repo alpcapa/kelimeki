@@ -1,5 +1,6 @@
 import { CountBadge } from "./CountBadge";
 import { TurnTriangle } from "./LiveGamesTab";
+import { HamleAviButton } from "./HamleAviButton";
 
 // Kelimeki — Setup ANA SAYFASININ iki asıl oyun kartı (12 Aralık 2026).
 //
@@ -8,7 +9,8 @@ import { TurnTriangle } from "./LiveGamesTab";
 // (kullanıcı). Karar: iki sekme, mini oyunlarla AYNI kart biçimine geçti; kart
 // kendi ekranını açar (`Setup`: `mainView` "local" | "live"). Ana sayfa yalnızca
 // dört karttan oluşur; asıl oyunlar ÜSTTE, mini oyunlar "Ya da bir mini oyun
-// dene" ayırıcısının altında.
+// dene" ayırıcısının altında. 15 Aralık 2026: Hamle Avı "Kelimeki oyna" bölümüne
+// (Arkadaş kartının altına) geçti; ayırıcının altında Kelime Avı kaldı.
 //
 // Başlıklar kullanıcı onaylı: "Yapay Zekaya Karşı" · "Arkadaşınla Canlı"
 // (12 Aralık 2026 ikinci tur; önce "…Karşı Oyna" idi, kısaltıldı). Kart gövdesi `HamleAviButton`
@@ -58,11 +60,16 @@ function ModeCard({
 }
 
 // Ortalı metin + iki yanında çizgi (flex-1 h-px). `decorative` = yalnızca ayırıcı, okunmaz.
+// Kelimeki mavisi + kalın (`accent` = LOGO_COLOR #2563EB): ana sayfanın iki başlığı (14 Aralık 2026,
+// kullanıcı isteği). Başka çağıranı YOK (`BeyinLigiList` kendi yerel `Divider`ını taşıyor).
+// ⚠ İki çağrının JSX biçimi (etiket ilk, ardından kapanış) BİLEREK değişmiyor: mobil
+// `setup_mode_cards_parity_test` etiketleri kaynaktan regex ile ayrıştırıyor — araya özellik
+// eklemek ya da bu yoruma o kalıbı yazmak testi (web CI `parite`) düşürür.
 export function Divider({ label, decorative = false }: { label: string; decorative?: boolean }) {
   return (
     <div className="flex items-center gap-2" aria-hidden={decorative || undefined}>
       <div className="flex-1 h-px bg-border" />
-      <span className="text-[10px] font-mono text-muted uppercase">{label}</span>
+      <span className="text-[11px] font-mono font-bold text-accent uppercase">{label}</span>
       <div className="flex-1 h-px bg-border" />
     </div>
   );
@@ -87,11 +94,13 @@ export function SubScreenTitle({ label }: { label: string }) {
 export function SetupModeCards({
   onOpenLocal,
   onOpenLive,
+  onOpenHamleAvi,
   localBadge,
   liveBadge,
 }: {
   onOpenLocal: () => void;
   onOpenLive: () => void;
+  onOpenHamleAvi: () => void;
   localBadge: number;
   liveBadge: number;
 }) {
@@ -117,6 +126,9 @@ export function SetupModeCards({
         onClick={onOpenLive}
         testId="arkadas"
       />
+      {/* Hamle Avı Kelimeki'nin kendi tahtasında oynandığı için asıl oyunlarla aynı bölümde
+          (15 Aralık 2026, kullanıcı; ROADMAP #57). */}
+      <HamleAviButton onOpen={onOpenHamleAvi} />
       <Divider label="Ya da bir mini oyun dene" decorative />
     </>
   );

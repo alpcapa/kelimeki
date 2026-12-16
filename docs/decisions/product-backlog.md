@@ -779,3 +779,63 @@ Yukarıdaki "Zorluk seriye bağlı / seviye 1-5 / ajan seviye verir / kullanıc�
 - **Giriş metni/pas/Yardım (11 Ara 2026):** giriş cümlesi "5 dakikada ve 6 hamlede kelimeyi bul." (kalın değil); madde listesinde "Mavi" mavi+kalın, "Turuncu" turuncu+kalın; pas onayı yalnızca "Kalan pas hakkın: n". **Yardım:** Kelime Avı açıklaması AYRI `<Section>` DEĞİL, "Hamle Avı" bölümünün içinde iki paragraf — çünkü `help_text_parity_test.dart` web'deki her `<Section title>`ı portta arar ve port henüz Kelime Avı'na sahip değil. Port yazılınca ayrı "Kelime Avı" bölümü açılıp `help_modal.dart` aynı PR'da güncellenmeli. **✅ 12 Ara 2026: yapıldı** — port PR'ı web'de de ayrı `<Section title="Kelime Avı">` açtı, `help_modal.dart` aynı bölümü taşıyor (`help_text_parity_test` başlığı kilitliyor).
 - **Yapılmadı (bilerek):** sunucu rekoru/sıralama, ölçüm, mobil port, HelpModal bölümü, gizlilik metni (sunucuya veri gitmediği için gerekmedi — sunucu kaydı eklenirse TermsModal/PrivacyModal GEREKİR).
 - **Elle kontrol (otomatik testi yok):** dokunmatikte klavye çift dokunuşla yakınlaşmıyor mu (`touch-manipulation`), küçük ekranda (320 px) 11 tuşlu satır sığıyor mu, süre dolunca "missed", ÇIK onayı (seri>0), servis çalışanı güncellemesi kelime sürerken yeniden yüklemiyor (`setActivelyPlaying`). Tarayıcıda (Playwright, 390×844) doğrulananlar: giriş → açılış → tahmin → sözlükte yok → fiziksel klavye → pas → 6 yanlış → "missed" → Sonraki (pas 2'ye döner) → kısa pencere.
+
+## Harf tahtasında kelime bulma (Boggle tarzı) — üçüncü mini oyun — KARARLAR VERİLDİ, WEB İLK SÜRÜM YAZILDI (15 Aralık 2026, ROADMAP #57)
+
+**Kullanıcı fikri (15 Ara 2026):** *"Hamle avı, kelime avı gibi yeni bir oyun fikrim var: Boggle. 4X4 ve 5X5 tahtada
+kelimeleri bulma. … Diğer oyunların benzer formatında olacak. 4x4 ve 5x5 seçmeli opsiyon. 5 dk süre. Rekor tutma.
+Kelime anlamı alanına bulunan kelimeler yanyana virgül ile yazılabilir (linkli tıklanınca anlamı açılır)."*
+Maketler ve akışlar: ajanın analiz sayfası (claude.ai artifact, "Harf Ağı — analiz ve maketler", sahibine özel).
+
+**Puan (kullanıcının verdiği tablo; 8+ 11→10 yapıldı, 16 Ara 2026, kullanıcı kararı: orijinal oyunun tablosundan ayrışsın):** 3 harf 1 (yalnız 4×4) · 4 harf 1 · 5 harf 2 ·
+6 harf 3 · 7 harf 5 · 8+ harf 10. **En kısa kelime: 4×4'te 3, 5×5'te 4 harf** (kullanıcı onayladı).
+
+**Ölçüm (15 Ara 2026, ajan; tek seferlik simülasyon, repoya girmedi):** `words.ts` (63.857 uygun kelime) +
+`tiles.ts` torbası (jokersiz 98 taş, yerine konmadan çekiliş), her boyda 400 rastgele tahta. 4×4: tahta başına
+kelime p10 19 · ortanca 46 · p90 93, tahta tavan puanı ortanca 57. 5×5 (4+ harf): p10 18 · ortanca 60 · p90 122,
+tavan puanı ortanca 93. 15 kelimenin altında kalan tahta ~%6-7. → Tahtalar arası fark büyük; rekor şansa dönmesin
+diye tahta, kelime sayısı bir ARALIĞA düşene kadar yeniden çekilir (karar 5, açık).
+
+**Fikri mülkiyet:** "Boggle" Hasbro markası → uygulamada ve mağaza metninde GEÇMEZ (Wordle dersi); kural korunmuyor.
+
+**Kararlar (15 Ara 2026, kullanıcı):**
+1. **Ad: "Harf Ağı" 🔠** (kullanıcı onayladı). "Kelime Bulmaca" soruldu ve elendi: "Kelime Bulmaca"
+   Kelimeki'nin KENDİ SEO tanımında geçiyor (`Setup.tsx` ve `Landing.tsx` `<h1>`: *"Ücretsiz Online Türkçe
+   Stratejik Kelime Bulmaca Oyunu"*) ve Türkçede çengel bulmacayı çağrıştırıyor.
+2. **Rekor:** puan → eşitlikte kelime sayısı → o da eşitse en uzun kelime. Her tahta boyunun rekoru AYRI.
+3. **Sonuçta kaçırılan kelimeler:** en uzun 10 tanesi, soluk ve linkli.
+4. **BİTİR düğmesi var:** turu bitirir, puan sayılır, rekora girer. ÇIK onay sorar, turu SAYMAZ.
+5. **Tahta kelime aralığı: 4×4 40–80, 5×5 50–100** (kullanıcı onayladı). Tahta, kelime sayısı aralığa düşene
+   kadar tarayıcıda yeniden çekilir; amaç rekorun şansa dönmemesi. Yayından önce DONDURULUR, sonradan değişirse
+   eski rekorlar karşılaştırılamaz.
+6. **"YENİ" balonu:** şimdilik tüm mini oyun kutularında kalır.
+7. **Önce web** (Kelime Avı gibi yalnızca cihazda, sunucu/ölçüm YOK), mobil port sonra.
+8. **Hamle Avı ana sayfada "Kelimeki oyna" bölümüne, "Arkadaşınla Canlı" kartının ALTINA taşınır** (kullanıcı:
+   *"o kelimeki oyun formatında, diğerleri farklı"*). "Ya da bir mini oyun dene" altında Kelime Avı + yeni oyun
+   kalır. Web PR #1056 (15 Ara 2026). Port ikizi (`setup_screen.dart`) sürüm trenine, ayrı taslak PR.
+9. **Bulunan kelimeler kutusu** (kullanıcı onayladı): oyunda sabit yükseklik (~3 satır), içinde kaydırma, yeni
+   kelimede sona kayar; sonuçta kalan boşluğu doldurur, bulunan + kaçırılan içinde kaydırılır, her kelime linkli.
+10. **Kelimenin yanında puanı parantezde** (kullanıcı onayladı): `İNANÇ (2)`, puan soluk ve küçük, oyunda ve
+   sonuçta, kaçırılanlarda da.
+
+**Bilinen tuzaklar:** sözlük yalnız madde başı ("evler" geçmez → kural metninde yaz) · I/İ ayrı taş (`trUpper`) ·
+Yardım bölümü port gelince (`help_text_parity_test.dart` web'in her `<Section>`ını portta arar) · sürükleme yeni
+dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tahtada `touch-action:none`).
+
+**UYGULAMA — WEB İLK SÜRÜM (15 Ara 2026, kullanıcı: *"web ekranına başla"*):**
+- Dosyalar: `utils/harfAgi.ts` (saf: puan, komşuluk/`extendPath`, sözlük ağacıyla `solveBoard`, `generateBoard`,
+  `judgeWord`, `missedWords`, rekor) · `utils/harfAgiStore.ts` (`kelimeki:harf-agi:v1`: boy başına rekor, son boy,
+  "bir daha gösterme") · `components/HarfAgi.tsx` · `HarfAgiButton` (`HamleAviButton.tsx`, Kelime Avı'nın altında).
+- **Ölçüm (`verify-harf-agi`, Node):** aralığa düşen tahta ortalama ~2 çekilişte bulunuyor (en çok 8), tahta başına
+  <1 ms (ağaç kurulumu ilk tahtada). Tarayıcıda ayrıca ölçülmedi; aynı kod.
+- **Sürükleme:** pointer olayları tahta kabında, taşlarda `onClick` YOK; hücreler arası `gap` yerine hücre dolgusu
+  (merkezler tam (sütun+0,5)/boy → isabet ve çizgi ölçümsüz); isabet = hücre merkezindeki %72 çaplı daire.
+- **Akış:** açılış penceresi (kısa hâlinde de boy seçici) → Başla'da tahta üretilir → 5:00 → süre/BİTİR (onaylı) →
+  sonuç satırı + YENİ TUR (açılışsız, aynı boy). ÇIK yalnız kelime bulunmuşsa onay sorar, turu saymaz.
+- **Yapılmadı (bilerek):** sunucu/ölçüm/`funnel_events`, mobil port, Yardım bölümü (`help_text_parity_test`
+  web'in her `<Section>`ını portta arar → port PR'ı ekler), fiziksel klavyeyle yazma, gizlilik metni (veri
+  sunucuya gitmiyor).
+- **Port kararı (15 Ara 2026, kullanıcı):** *"Eğer web ok olursa mobili 1.2.0'a dahil ederiz. 21.12.26 Pazartesi
+  muhtemelen."* → Harf Ağı port ikizi + Yardım bölümü (web `<Section>` ile AYNI PR) + Hamle Avı ana sayfa
+  taşınmasının port ikizi, `[Sonraki sürüm]` taslak PR olarak 1.2.0 trenine. Koşul: web cihaz testleri (TESTING.md
+  → "Harf Ağı") sorunsuz.

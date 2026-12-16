@@ -549,6 +549,7 @@ Bütçeyi `npm run check-doc-size` ölçüyor, sınıra gelince yeni cilt açıl
 | Cihaz testi — push bildirimleri + derin bağlantılar + **güncelleme** (çoğu Play imzalı derleme ister) | `mobile/docs/testing-bildirimler.md` |
 | Cihaz testi — ölçüm/telemetri: sunucuya düşen satırlar (`client_errors`, huniler, `device_visits`; §14·18·32·33) | `mobile/docs/testing-olcum.md` |
 | Cihaz testi — k-lig ödül & rütbe sistemi (§13) | `mobile/docs/testing-klig.md` |
+| Cihaz testi — biten oyunlar: kayıtlar/istatistik, oyun geçmişi, paylaşma, son oynadıklarım (§4-7) | `mobile/docs/testing-oyun-kayitlari.md` |
 | Deploy doğrulaması — tarihli post-mortem'ler (dal hijyeni, "koşu yok" filtresi, PR #267, sınıf 2 risk kütüğü) **+ 31 Ağustos 2026'da buradan taşınan gerekçeler: 15/29 Ağustos deploy vakaları, güncelleme modelinin 1.0.1 ölçümü ve 1.0.0 süpürmesi, yazı boyutu envanteri** | `mobile/docs/deploy-verification.md` |
 | Sonraya bırakılan mobil işler (karar verildi, henüz yapılmadı — KGP uyarısı, iOS borçları) | `mobile/docs/sonraya-birakilanlar.md` |
 

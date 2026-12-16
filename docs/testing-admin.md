@@ -269,6 +269,12 @@ gerekenler.
       kayıt var demektir — Faz 3'ten önce bu bir hata. Faz 3 canlıya
       çıkınca Kolay'da biten ilk oyun "2 Kişilik · Kolay — İnsan Birincilik"
       kutusunu AÇMALI, Normal kutusunun sayıları DEĞİŞMEMELİ.
+- [ ] **YZ Dengesi penceresi: "30 gün / Tümü" anahtarı (16 Aralık 2026,
+      `admin_ai_balance(p_days)`).** Açılışta başlık **"YZ Dengesi (Son 30 gün)"**
+      ve "30 gün" düğmesi seçili. "Tümü"ne bas → başlık "(Tümü)", kutular
+      yeniden yüklenir ve sayılar BÜYÜR (Kolay'da tümü ≥ 30 gün). 30 günde o
+      seviyede oyun yoksa kutu **—**. Düğmeye art arda hızlı basınca son seçilen
+      pencerenin sayıları kalmalı (eski yanıt yenisini ezmemeli).
 - [ ] **2 kişilikte İKİNCİLİK kutusu OLMAMALI.** Orada rank=2 kaybetmenin
       kendisi (canlıda ölçüldü: ikincilik sayısı = kayıp sayısı) ve k-lig
       puanı getirmiyor — kutu çıkıyorsa filtre atlanmış demektir.
@@ -922,7 +928,8 @@ Ayrıntı: `docs/decisions/admin-panel.md` → "Hamle Avı kartı".
 
 ⚠ **Ölçüm AÇIK, Gizlilik metni 1.1.6 YAYINA ÇIKANA kadar GECİKMELİ** (3 Kasım 2026, kullanıcı kararı): tüm maddeler bugün koşulabilir; ölçüm bugünden itibaren birikir.
 
-- [ ] **Kart Büyüme → Kullanıcı'da, "Tanıtım Turu"nun altında; başlıkta "web" etiketi ve "?" ipucu var.**
+- [ ] **Kart Büyüme → Oyun'da, en altta ("YZ Dengesi"nin altında); başlıkta "web" etiketi ve "?" ipucu var.** (15 Ara 2026'ya kadar Kullanıcı alt sekmesindeydi.)
+- [ ] **Yalnızca dönem seçimini izler:** Oyun alt sekmesinde Günlük/Haftalık ve "Son N" değişince başlık ve kutular değişir; Kapsam / Kişi sayısı / Kaynak süzgeçleri kartı DEĞİŞTİRMEZ.
 - [ ] **Kutular dolu:** Oynayan kişi (altında üye · misafir), Toplam oyun, Kişi başı oyun, Bulma oranı (altında bulundu · süre bitti · çıktı), Ort. bulma süresi, Ort. seri (altında en yüksek seri), Rekorlu üye, Üye başına görülen. Veri yoksa "—".
 - [ ] **Preview/yerel denemeler SAYILMAZ:** preview adresinde birkaç bulmaca oyna → kutular DEĞİŞMEZ; kelimeki.com'da oyna → değişir (yalnızca bu).
 - [ ] **Olaylar:** bir bulmaca bul → "bulundu" +1; süre bitir → "süre bitti" +1; bulmaca sürerken ÇIK → "çıktı" +1; süre bitip review'dan ÇIK ikinci olay DOĞURMAZ.
