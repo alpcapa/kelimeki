@@ -602,7 +602,10 @@ class _DetailedRules extends StatelessWidget {
           _P('Oyun sonunda elinde kalan son taş joker ise ve onu yerleştirerek '
               'bitersen **+25 yıldız bonus** puan kazanırsın. 2 joker taş ile '
               'bitiş ise **+50 puan** kazandırır. Becerebilirsen jokerlerini '
-              'en sona taşa bırak, bonusu kap.'),
+              'en sona taşa bırak, bonusu kap. Ancak, son turda rakip oyunu bitirir '
+              've elinde joker kalırsa -10 puan (en yüksek harf olan J\'nin '
+              'puanı kadar) toplam puanından düşer. O nedenle, son taşa kadar '
+              'joker saklamak aynı zamanda risk almak demektir.'),
         ],
       ),
       const _Section(
@@ -622,11 +625,6 @@ class _DetailedRules extends StatelessWidget {
               'harf kutusunda taş kalan oyuncuların puanından o taşların '
               'toplam değeri düşülür. Ancak bu puanlar bitiren oyuncuya '
               'eklenmez.'),
-          _P('Elinde kalan joker en değerli harf gibi sayılır: oyun '
-              'bittiğinde harf kutusunda joker kalmışsa puanından 10 puan '
-              '(J harfinin değeri) düşülür. Jokeri sona saklamak bonus '
-              'getirebilir, ama oyunu rakip senden önce bitirirse bedelini '
-              'ödersin.'),
           _P('Tüm oyuncular arka arkaya 2 tur boyunca pas geçerse de oyun '
               'sona erer. Bu durumda da tüm oyuncuların puanından elinde '
               'kalan taşların değeri düşer. En yüksek puana sahip oyuncu '

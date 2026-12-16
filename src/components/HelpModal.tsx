@@ -296,7 +296,10 @@ export function DetailedRules() {
           Oyun sonunda elinde kalan son taş joker ise ve onu yerleştirerek bitersen{' '}
           <strong>+25 yıldız bonus</strong> puan kazanırsın. 2 joker taş ile bitiş ise{' '}
           <strong>+50 puan</strong> kazandırır. Becerebilirsen jokerlerini en sona taşa bırak,
-          bonusu kap.
+          bonusu kap.{' '}
+          Ancak, son turda rakip oyunu bitirir ve elinde joker kalırsa -10 puan (en yüksek harf
+          olan J'nin puanı kadar) toplam puanından düşer. O nedenle, son taşa kadar joker
+          saklamak aynı zamanda risk almak demektir.
         </P>
       </Section>
 
@@ -314,12 +317,6 @@ export function DetailedRules() {
           kalmadığında oyun biter. Oyun bittiğinde harf kutusunda taş kalan oyuncuların
           puanından o taşların toplam değeri düşülür. Ancak bu puanlar bitiren oyuncuya
           eklenmez.
-        </P>
-        <P>
-          <strong>Elinde kalan joker en değerli harf gibi sayılır:</strong> oyun bittiğinde
-          harf kutusunda joker kalmışsa puanından <strong>10 puan</strong> (J harfinin değeri)
-          düşülür. Jokeri sona saklamak bonus getirebilir, ama oyunu rakip senden önce
-          bitirirse bedelini ödersin.
         </P>
         <P>
           Tüm oyuncular arka arkaya 2 tur boyunca pas geçerse de oyun sona erer. Bu durumda da
