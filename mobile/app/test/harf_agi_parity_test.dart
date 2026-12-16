@@ -62,7 +62,7 @@ void main() {
           kHarfAgiMissedShown);
     });
 
-    test('puan tablosu (web tablo nesnesi + 8+ = 11)', () {
+    test('puan tablosu (web tablo nesnesi + 8+ = 10)', () {
       final table = pick(
           ts,
           RegExp(r'\(\{ (3: \d+, 4: \d+, 5: \d+, 6: \d+, 7: \d+) \}'),
@@ -72,11 +72,11 @@ void main() {
             int.parse(m.group(2)!),
             reason: '${m.group(1)} harf');
       }
-      expect(ts, contains('if (length >= 8) return 11;'));
+      expect(ts, contains('if (length >= 8) return 10;'));
       expect([3, 4, 5, 6, 7, 8, 12].map((n) => harfAgiWordPoints(n, 4)),
-          [1, 1, 2, 3, 5, 11, 11]);
+          [1, 1, 2, 3, 5, 10, 10]);
       expect([3, 4, 5, 6, 7, 8].map((n) => harfAgiWordPoints(n, 5)),
-          [0, 1, 2, 3, 5, 11]);
+          [0, 1, 2, 3, 5, 10]);
     });
 
     test('torba: jokersiz 98 taş, I ve İ ayrı', () {
@@ -200,7 +200,7 @@ void main() {
       expect(tsx, contains("En kısa kelime 4×4'te"));
       expect(tsx, contains('Uzun kelime çok puan: 8+ harf'));
       expect(pts[2],
-          "En kısa kelime 4×4'te 3, 5×5'te 4 harf. Uzun kelime çok puan: 8+ harf 11 puan.");
+          "En kısa kelime 4×4'te 3, 5×5'te 4 harf. Uzun kelime çok puan: 8+ harf 10 puan.");
       expect(tsx, contains('dakikada tahtadaki kelimeleri bul!'));
     });
 

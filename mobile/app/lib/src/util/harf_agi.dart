@@ -40,10 +40,10 @@ List<String> harfAgiIntroPoints(int size) => [
 
 int _len(String w) => w.runes.length;
 
-/// Puan tablosu: 3→1 · 4→1 · 5→2 · 6→3 · 7→5 · 8+→11. Kısa kelime 0.
+/// Puan tablosu: 3→1 · 4→1 · 5→2 · 6→3 · 7→5 · 8+→10. Kısa kelime 0.
 int harfAgiWordPoints(int length, int size) {
   if (length < kHarfAgiMinLen[size]!) return 0;
-  if (length >= 8) return 11;
+  if (length >= 8) return 10;
   return const {3: 1, 4: 1, 5: 2, 6: 3, 7: 5}[length] ?? 0;
 }
 
