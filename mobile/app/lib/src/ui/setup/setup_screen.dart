@@ -48,6 +48,8 @@ import '../friends/friends_modal.dart' show showFriendInfoDialog;
 import '../../game/game_controller.dart';
 import '../../storage/app_storage.dart' show AppStorage;
 import '../../storage/flags_store.dart';
+import '../harf_agi/harf_agi_screen.dart';
+import '../../storage/harf_agi_store.dart';
 import '../kelime_avi/kelime_avi_screen.dart';
 import '../../storage/kelime_avi_store.dart';
 import '../../util/onboarding.dart';
@@ -1131,6 +1133,36 @@ class _SetupScreenState extends State<SetupScreen>
     ));
   }
 
+  /// Harf Ağı'nı kendi rotasında açar (web `App.tsx` `harfAgiOpen`, ROADMAP
+  /// #57). Kelime Avı ile aynı yalıtım: kayıt/k-lig/istatistik/huni
+  /// ÇALIŞMAZ; rekor yalnızca cihazda. Depo açılamazsa ekran açılmaz.
+  Future<void> _openHarfAgi() async {
+    final storage = widget.services.storage;
+    if (storage == null) return;
+    final AppStorage st;
+    try {
+      st = await storage;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(
+      settings: const RouteSettings(name: 'harf-agi'),
+      builder: (ctx) => HarfAgiScreen(
+        words: widget.services.dictionary,
+        store: HarfAgiStore(st.flags.prefs),
+        meanings: widget.services.meanings,
+        auth: widget.services.auth,
+        stats: widget.services.stats,
+        games: widget.services.games,
+        feedback: widget.services.feedback,
+        friends: widget.services.friends,
+        chat: widget.services.chat,
+        onExit: () => Navigator.of(ctx).pop(),
+      ),
+    ));
+  }
+
   Future<void> _openHamleAvi() async {
     final storage = widget.services.storage;
     if (storage == null) return;
@@ -1413,11 +1445,12 @@ class _SetupScreenState extends State<SetupScreen>
                             localBadge: _localSaveCount,
                             liveBadge:
                                 _liveActionCount + _finishedUnseen.length,
+                            hamleAvi: _AviGirisi.hamleAvi(_openHamleAvi),
                           ),
                           const SizedBox(height: 20),
-                          _HamleAviButonu(
-                              onOpen: _openHamleAvi,
-                              onOpenKelimeAvi: _openKelimeAvi),
+                          _MiniOyunlar(
+                              onOpenKelimeAvi: _openKelimeAvi,
+                              onOpenHarfAgi: _openHarfAgi),
                         ] else ...[
                           SetupSubScreenTitle(
                               label: _mainView == _MainView.live
@@ -2139,33 +2172,22 @@ class _SetupScreenState extends State<SetupScreen>
   }
 }
 
-/// Setup'taki "Hamle Avı" girişi — web `HamleAviButton.tsx` ikizi (3 Kasım
-/// 2026). Kendi geniş satırı: Zorluk seçicisinin yanında dururken Kolay/
-/// Normal/Zor'a bağlıymış gibi okunuyordu (Hamle Avı'nda rakip yok). "YENİ"
-/// balonu HEP görünür (kullanıcı, 3 Kasım 2026: "Şimdi hep kalsın").
-/// (12 Aralık 2026: "Ya da bir mini oyun dene" ayırıcısı artık `setup_mode_cards.dart`ta.)
-class _HamleAviButonu extends StatelessWidget {
-  final VoidCallback onOpen;
+/// Ana sayfadaki mini oyunlar — "Ya da bir mini oyun dene" ayırıcısının
+/// altında Kelime Avı + Harf Ağı (web `Setup.tsx` → `KelimeAviButton` +
+/// `HarfAgiButton`, kabın `gap-5`i = 20). Hamle Avı 15 Aralık 2026'dan beri
+/// "Kelimeki oyna" bölümünde (`setupModeCards(hamleAvi:)`). "YENİ" balonu
+/// HEPSİNDE kalır (kullanıcı, 15 Ara 2026: "hepsinde kalsın şimdilik").
+class _MiniOyunlar extends StatelessWidget {
   final VoidCallback onOpenKelimeAvi;
-  const _HamleAviButonu({required this.onOpen, required this.onOpenKelimeAvi});
+  final VoidCallback onOpenHarfAgi;
+  const _MiniOyunlar(
+      {required this.onOpenKelimeAvi, required this.onOpenHarfAgi});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _AviGirisi(
-          emoji: '🎯',
-          title: 'HAMLE AVI',
-          subtitle: '3 dakikada en iyi hamleyi bul!',
-          buttonKey: 'hamle-avi-buton',
-          badgeKey: 'hamle-avi-yeni',
-          arrowKey: 'hamle-avi-ok',
-          onOpen: onOpen,
-        ),
-        // Kelime Avı (12 Aralık 2026, ROADMAP #54): kardeş mod, Hamle Avı'nın
-        // hemen altında; web `HamleAviButton`ın iki düğmesi aynı `gap-5`te (20).
-        const SizedBox(height: 20),
         _AviGirisi(
           emoji: '🔎',
           title: 'KELİME AVI',
@@ -2175,13 +2197,23 @@ class _HamleAviButonu extends StatelessWidget {
           arrowKey: 'kelime-avi-ok',
           onOpen: onOpenKelimeAvi,
         ),
+        const SizedBox(height: 20),
+        _AviGirisi(
+          emoji: '🔠',
+          title: 'HARF AĞI',
+          subtitle: '5 dakikada tahtadaki kelimeleri bul!',
+          buttonKey: 'harf-agi-buton',
+          badgeKey: 'harf-agi-yeni',
+          arrowKey: 'harf-agi-ok',
+          onOpen: onOpenHarfAgi,
+        ),
       ],
     );
   }
 }
 
-/// Hamle Avı / Kelime Avı giriş düğmesi (web `HamleAviButton.tsx`in iki
-/// düğmesi aynı sınıfları paylaşıyor): panel zemin, solda emoji + iki satır,
+/// Hamle Avı / Kelime Avı / Harf Ağı giriş düğmesi (web `HamleAviButton.tsx`in
+/// üç düğmesi aynı sınıfları paylaşıyor): panel zemin, solda emoji + iki satır,
 /// sağda oynat üçgeni, sağ üstte "YENİ" balonu.
 class _AviGirisi extends StatelessWidget {
   final String emoji;
@@ -2200,6 +2232,19 @@ class _AviGirisi extends StatelessWidget {
     required this.arrowKey,
     required this.onOpen,
   });
+
+  /// Setup'taki "Hamle Avı" girişi — web `HamleAviButton` (3 Kasım 2026;
+  /// 15 Aralık 2026'dan beri "Kelimeki oyna" bölümünde, Arkadaş kartının
+  /// altında). 🎯 kullanıcı onaylı.
+  static Widget hamleAvi(VoidCallback onOpen) => _AviGirisi(
+        emoji: '🎯',
+        title: 'HAMLE AVI',
+        subtitle: '3 dakikada en iyi hamleyi bul!',
+        buttonKey: 'hamle-avi-buton',
+        badgeKey: 'hamle-avi-yeni',
+        arrowKey: 'hamle-avi-ok',
+        onOpen: onOpen,
+      );
 
   @override
   Widget build(BuildContext context) {

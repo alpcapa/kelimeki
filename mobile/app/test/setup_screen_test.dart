@@ -1042,12 +1042,13 @@ void main() {
 
   // Web `Setup.tsx` ana sayfa (12 Aralık 2026, ROADMAP #55): DÖRT kart, kabın
   // `gap-5`iyle (20 px) alt alta — "Kelimeki oyna" ayırıcısı → Yapay Zeka →
-  // Arkadaş → "Ya da bir mini oyun dene" → Hamle Avı. Hem misafirde hem
-  // girişlide aynı; Hamle Avı YALNIZCA ana sayfada, "YENİ" balonu hep görünür.
+  // Arkadaş → Hamle Avı → "Ya da bir mini oyun dene" → Kelime Avı → Harf Ağı
+  // (15 Ara 2026). Hem misafirde hem girişlide aynı; mini oyunlar YALNIZCA ana
+  // sayfada, "YENİ" balonu hepsinde görünür.
   for (final girisli in [false, true]) {
     testWidgets(
         'ana sayfa (${girisli ? "girişli" : "misafir"}): dört kart 20 px '
-        'aralıkla, Hamle Avı ayırıcının altında, YENİ balonu görünür',
+        'aralıkla, Hamle Avı Arkadaş\'ın altında, YENİ balonu görünür',
         (tester) async {
       await setPhoneViewSize(tester, const Size(420, 900));
       await pumpSetup(
@@ -1083,10 +1084,18 @@ void main() {
       expect(hamle.height, greaterThanOrEqualTo(56 - 0.01));
       expect(yz.top - baslik.bottom, closeTo(20, 2));
       expect(arkadas.top - yz.bottom, closeTo(20, 2));
-      expect(mini.top - arkadas.bottom, closeTo(20, 2));
-      expect(hamle.top - mini.bottom, closeTo(20, 2));
-      expect(kelime.top - hamle.bottom, closeTo(20, 2));
+      // 15 Aralık 2026 (ROADMAP #57): Hamle Avı "Kelimeki oyna" bölümünde,
+      // Arkadaş kartının ALTINDA; ayırıcının altında Kelime Avı + Harf Ağı.
+      final harf = tester.getRect(find.byKey(const ValueKey('harf-agi-buton')));
+      expect(find.text('HARF AĞI'), findsOneWidget);
+      expect(find.text('5 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
+      expect(find.byKey(const ValueKey('harf-agi-yeni')), findsOneWidget);
+      expect(hamle.top - arkadas.bottom, closeTo(20, 2));
+      expect(mini.top - hamle.bottom, closeTo(20, 2));
+      expect(kelime.top - mini.bottom, closeTo(20, 2));
+      expect(harf.top - kelime.bottom, closeTo(20, 2));
       expect(kelime.height, greaterThanOrEqualTo(56 - 0.01));
+      expect(harf.height, greaterThanOrEqualTo(56 - 0.01));
     });
   }
 

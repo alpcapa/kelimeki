@@ -5,8 +5,8 @@
 // Neden: Hamle Avı + Kelime Avı eklenince ana sayfa doldu ve asıl Kelimeki
 // oyunlarını aşağı itti (kullanıcı). Yapay Zeka / Arkadaş "sekmeleri" mini
 // oyunlarla AYNI kart biçimine geçti; kart kendi ekranını açar. Ana sayfa
-// yalnızca dört kart: üstte iki asıl oyun, "Ya da bir mini oyun dene"
-// ayırıcısının altında Hamle Avı + Kelime Avı.
+// üstte iki asıl oyun + Hamle Avı ("Kelimeki oyna", 15 Ara 2026'dan beri), "Ya
+// da bir mini oyun dene" ayırıcısının altında Kelime Avı + Harf Ağı.
 //
 // Metinler web'le BİREBİR (`setup_mode_cards_parity_test.dart` web kaynağını
 // okur). Kart gövdesi `_AviGirisi`/`HamleAviButton` ile AYNI biçim (panel
@@ -188,6 +188,7 @@ List<Widget> setupModeCards({
   required VoidCallback onOpenLive,
   required int localBadge,
   required int liveBadge,
+  required Widget hamleAvi,
 }) =>
     [
       const SetupDivider(label: kDividerPlay),
@@ -209,6 +210,11 @@ List<Widget> setupModeCards({
         badge: liveBadge,
         onTap: onOpenLive,
       ),
+      // Hamle Avı "Kelimeki oyna" bölümünde, Arkadaş kartının ALTINDA (web
+      // `SetupModeCards` → `<HamleAviButton />`, 15 Ara 2026, kullanıcı: "o
+      // kelimeki oyun formatında, diğerleri farklı").
+      const SizedBox(height: 20),
+      hamleAvi,
       const SizedBox(height: 20),
       const SetupDivider(label: kDividerMini, decorative: true),
     ];
@@ -263,7 +269,8 @@ class _ModeCard extends StatelessWidget {
                   width: 28,
                   child: ExcludeSemantics(
                     child: Center(
-                        child: Text(icon, style: const TextStyle(fontSize: 26))),
+                        child:
+                            Text(icon, style: const TextStyle(fontSize: 26))),
                   ),
                 ),
                 const SizedBox(width: 12),

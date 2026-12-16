@@ -283,12 +283,20 @@ mobile/
                              # — web KelimeAvi.tsx portu; Hamle Avı ile AYNI yalıtım
                              # (motor/sunucu yok, rekor yalnız cihazda). Sanal 29 harfli
                              # klavye (sistem klavyesi açılmaz) + iPad fiziksel klavyesi.
-                             # Açan yer setup_screen (`_HamleAviButonu` içindeki ikinci
-                             # `_AviGirisi`).
+                             # Açan yer setup_screen (`_MiniOyunlar`; 15 Ara 2026'ya
+                             # kadar `_HamleAviButonu` içindeki ikinci `_AviGirisi`).
       util/kelime_avi.dart   # saf mantık (web kelimeAvi.ts ikizi: boyama, klavye
                              # renkleri, rekor sırası, seri/pas). ⚠ enum SIRASI ok/near/no
                              # rank'in TERSİ — `_rank` kullan, `index` değil
       storage/kelime_avi_store.dart # cihaz deposu (rekor/son cevaplar/tanıtım tercihi)
+      ui/harf_agi/           # "Harf Ağı" (ROADMAP #57, 15 Aralık 2026): harf_agi_screen —
+                             # web HarfAgi.tsx portu; Kelime Avı ile AYNI yalıtım. Sayfa
+                             # KAYMAZ (sürükleme `Listener`la, dış kaydırıcıyla jest yarışı
+                             # olmasın); kaydırılan tek şey kelime kutusu. Açan yer
+                             # setup_screen (`_MiniOyunlar`).
+      util/harf_agi.dart     # saf mantık (web harfAgi.ts ikizi: puan tablosu, yol, trie
+                             # çözücü, aralıklı tahta üretici, rekor sırası)
+      storage/harf_agi_store.dart # cihaz deposu (boy başına rekor/son boy/tanıtım tercihi)
       ui/tutorial/           # ilk OYUNDA açılan "oynayarak öğren" tanıtımı
                              # (Onboarding Faz 4, 7 Eylül 2026): tutorial_script
                              # (senaryo — web tutorialScript.ts ikizi, parite

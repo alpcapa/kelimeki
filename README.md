@@ -318,6 +318,8 @@ mobile/                    # Flutter (iOS+Android) portu — ayrıntı: mobile/C
     │                      # ile kilitli, senaryo Dart motorunda oynatılıyor
     ├── lib/src/ui/kelime_avi/ # "Kelime Avı" (web KelimeAvi.tsx ikizi) + util/kelime_avi.dart + storage/kelime_avi_store.dart;
     │                      # kurallar/metinler web kaynağına karşı kilitli (test/kelime_avi_parity_test)
+    ├── lib/src/ui/harf_agi/ # "Harf Ağı" (web HarfAgi.tsx ikizi) + util/harf_agi.dart + storage/harf_agi_store.dart;
+    │                      # sabitler/metinler/örnek tahtalar web kaynağına karşı kilitli (test/harf_agi_parity_test)
     ├── lib/src/ui/hamle_avi/ # "Hamle Avı" (3 dk, en iyi hamleyi bul) — web HamleAvi.tsx ikizi;
     │                      # banka assets/hamle_avi/bank.json web dosyasının BAYT-EŞİT kopyası
     │                      # (test/hamle_avi_parity_test kilitler), çözücü Dart motorunda

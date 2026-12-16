@@ -1416,3 +1416,20 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **"← Geri" YAZISINA** dokunmak ana sayfaya döner (yalnızca logoya değil) — Android + iOS. Kök neden: etiket dokunma kutusunun dışına taşıyordu (`SetupLogo`); düzeltme logo birimini `kSetupBackExtra` kadar uzatıp altındaki boşluktan düşüyor. Kilit: `test/setup_logo_back_test.dart` (eski kodda 2 test düşüyor).
 - [ ] Ana sayfada "KELİMEKİ OYNA" ve "YA DA BİR MİNİ OYUN DENE" başlıkları kalın + Kelimeki mavisi (web ana sayfasıyla aynı; web 14 Ara 2026'da #1053 ile yayında).
 - [ ] Alt ekranda logo, avatar ve başlığın yerleri düzeltmeden ÖNCEKİYLE aynı (kayma yok): logo/avatar aynı hizada, başlık eski yüksekliğinde.
+
+## 43. Harf Ağı + Hamle Avı'nın yeni yeri (15 Aralık 2026, ROADMAP #57 — `[Sonraki sürüm]` taslak PR, Parça 271)
+
+`flutter test` ekranı sahte sözlükle ve sentetik jestle sınıyor; cihazda gerçek sözlük + gerçek parmak + anlam deposu gerekir. (§42 #1052'nin.)
+
+- [ ] **Ana sayfa:** "KELİMEKİ OYNA" → Yapay Zeka → Arkadaş → 🎯 HAMLE AVI → "YA DA BİR MİNİ OYUN DENE" → 🔎 KELİME AVI → 🔠 HARF AĞI; aralar 20 px, üç mini oyunda da "YENİ" balonu. Web (390 px) ile aynı sıra.
+- [ ] **Tanıtım:** 5 madde + 4×4/5×5 seçici ("Rekor —" ya da sayı) + "Bir daha gösterme"; işaretliyse sonraki açılışta madde YOK ama boy seçici VAR, oyun kendiliğinden başlamaz. Seçilen boy sonraki açılışta hatırlanır.
+- [ ] **Sürükleme:** komşu harfler (çapraz dahil) parmakla birleşir, seçili taşlar mavi + turuncu çizgi; bir önceki taşa geri dönünce son harf düşer; çapraz geçişte yandaki taş YANLIŞLIKLA seçilmez. Sürüklerken sayfa kaymaz/yakınlaşmaz.
+- [ ] **Mesajlar:** bulunca "KELİME +N puan" (mavi), tekrar "Zaten buldun", kısa "En az 3/4 harf", sözlükte yoksa "Sözlükte yok" + taşlar kısa süre kırmızı.
+- [ ] **Kelime kutusu:** oyunda sabit yükseklik, yeni kelimede sona kayar, kelimelerin yanında soluk "(puan)".
+- [ ] **BİTİR:** onay penceresi (süre DURUR) → "Tur bitti! N kelime · P puan", rekorsa "YENİ REKOR"; kutu kalan alanı doldurur; bulunanlara ve "Kaçırdıkların · en uzunlar"a (10) dokununca anlam penceresi. YENİ TUR › aynı boyda yeni tahta.
+- [ ] **Süre:** son 30 sn kırmızı; dolunca "Süre doldu!". Uygulamayı arka plana atıp dönünce süre duvar saatiyle akmış olur.
+- [ ] **Çıkış:** kelime varken ÇIK/logo/geri → "Çıkmak istiyor musun?" (tur sayılmaz, rekor korunur); kelime yokken doğrudan çıkar.
+- [ ] **Rekor:** boy başına ayrı; kapat-aç sonrası korunur; daha kötü tur rekoru ezmez.
+- [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
+- [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
+- [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
