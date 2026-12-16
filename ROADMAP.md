@@ -250,9 +250,14 @@ derleme sha'sını `main`'in başıyla karşılaştır.
 
 - **1.2.0'a binecek (15 Ara 2026, taslak PR, kesim Pazartesi): Kelime Avı sonuç ölçümü — port yarısı (ROADMAP #56).** `data/kelime_avi_api.dart` (`KelimeAviGateway` + `kelimeAviEventRow`) + `kelime_avi_screen.dart` çağrıları (found/missed/left/pass) + Gizlilik §6 (12) (`legal_modals.dart`, `legal_text_test.dart`; "on iki durumda", son güncelleme 15 Aralık 2026). Web yarısı AYNI dalda (`kelimeAviApi.ts` + `LegalContent.tsx`) — metin web↔port aynı olmak zorunda, ayrı yayınlanamaz. Sunucu 15 Ara'dan beri canlı (`20261215085634_kelime_avi_events.sql`). Not: #1052 ([Sonraki sürüm], Setup başlığı/Geri/ana sayfa başlık rengi) de aynı trende biner.
 
+- **Sonraki sürüme binecek (15 Ara 2026, taslak PR — kesim 21 Ara):** alt sekme "Son Oynananlar" → **"Bitenler"** (YZ + Arkadaşınla; `live_games_tab.dart`, `setup_screen.dart`). Web yarısı `claude/eager-sagan-1llg8s`te, hemen gider; port yarısı `claude/bitenler-sekme-port`, MERGE EDİLMEZ.
+- **Hamle Avı düğmesinden "YENİ" balonu kalktı (16 Ara 2026, kullanıcı; taslak PR — sonraki sürüm treni).** Web yarısı #1072 (`main`'e girer girmez canlı); mobil: `setup_screen.dart` `_AviGirisi.badgeKey` nullable + `setup_screen_test`. Kelime Avı'nın balonu durur. Cihaz kontrolü gerekmez. `mobile/docs/parca-log.md` → Parça 272.
+- **Ana sayfa ayırıcı başlıkları ("Kelimeki oyna", "Ya da bir mini oyun dene") 10 → 11 (16 Ara 2026, kullanıcı; taslak PR — sonraki sürüm treni).** Web yarısı #1074; mobil: `setup_mode_cards.dart` `SetupDivider`. Cihaz kontrolü gerekmez. `mobile/docs/parca-log.md` → Parça 273.
+
 - ✅ **[KESİLDİ 14 Ara 2026 — #1047 içinde, yukarıya bak; aşağısı tarihsel]** **1.1.9'a binecek (7 Ara 2026, taslak PR #1019, **1.1.9 kesim tarihi BELİRSİZ** — kullanıcı, 8 Ara 2026: *"Biriken düzeltme/geliştirmelere göre bakacağız. Şu anda kesin bir tarih yok."*) — Hamle Avı: bilinemeyen bulmacada doğru hamle SİLİK taşlarla + "Bir daha gösterme" işaretliyken oyun kendiliğinden başlamaz (kullanıcı):** web `Board.hintTiles` + `HamleAvi` (`introCompact`), port `board_widget.dart` `hintTiles` + `hamle_avi_screen.dart` (Parça 267). Doğru hamle artık taslak taş olarak YERLEŞTİRİLMİYOR (rafı/tahtayı kirletmiyor, dokunulamaz). `appVersion` + `pubspec` 1.1.9'a yükseltildi (Apple 1.1.8'i onayladı, o numaraya build alınmaz). Cihazda: `mobile/TESTING.md` §35.
 
 - **1.2.0'a binecek (15 Ara 2026, taslak PR `[Sonraki sürüm]`, kesim muhtemelen Pazartesi 21 Ara): Harf Ağı mobil portu + Hamle Avı "Kelimeki oyna" bölümüne (ROADMAP #57, Parça 271).** `util/harf_agi.dart` + `storage/harf_agi_store.dart` + `ui/harf_agi/harf_agi_screen.dart`; Setup'ta `setupModeCards(hamleAvi:)` + `_MiniOyunlar` (Kelime Avı + Harf Ağı); Yardım "Harf Ağı" bölümü web `HelpModal.tsx` + port `help_modal.dart` AYNI PR'da (web yarısı da bu PR'la gider). **Koşullu:** kullanıcı kararı — web sahada sorunsuzsa. #1052 ve #1055 ile `setup_screen.dart`'ta çakışma beklenir (Parça 271 → "Birleşme notu"). Cihazda: `mobile/TESTING.md` §43.
+- **1.2.0'a binecek (16 Ara 2026, taslak PR, kesim 21 Ara):** Setup mobil — Zorluk butonlarının (Kolay/Normal/Zor) yazısı 11 → 12 (`setup_screen.dart` `_zorlukBtn`; web ikizi aynı gün `main`'de, `Setup.tsx` `text-[12px]`).
 
 `main` ile mağazadaki paket bilerek ayrışabilir; bu bölüm o farkı görünür
 tutuyor, çünkü fark tam da unutulmaya müsait yerde duruyor — `main` yeşil,
@@ -309,6 +314,8 @@ bildirim (bkz. "Sayaç" bölümü).
    kolay bir hata. Kullanıcı kuralı: *"apk ile test edip sorunsuz olduğundan
    emin olmadan aab yapılmayacak"* — APK turu geçmeden `.aab` yüklenmez.
 
+
+- **1.2.0'a binecek (16 Ara 2026, taslak PR, kesim 21 Ara):** Canlı oyun formu — "Aşağıdan bir arkadaşını seç"e basınca arkadaş listesi kutusunun ALTI ekranın altına oturur (`live_game_create_form.dart` `_scrollToList` alignment 0.02 → 0.98), "Davet Gönder / Vazgeç" görüşte kalır. Web ikizi aynı gün (`LiveGameCreateForm.tsx` `block: 'end'`).
 ## Güvenlik geçişi — açık kalan maddeler (5 Eylül 2026)
 
 Play Store öncesi kapsamlı incelemenin ilk geçişi. **Kapatılan madde

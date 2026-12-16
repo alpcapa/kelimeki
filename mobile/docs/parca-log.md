@@ -49,6 +49,14 @@
 
 **Ne:** Web `kelimeAviApi.ts`in portu. `data/kelime_avi_api.dart`: `KelimeAviGateway` (`logEvent`), `SupabaseKelimeAviGateway` (hata yutar), saf `kelimeAviEventRow` (sütunlar web ile AYNI; `guesses` 0..6 · `seconds` 0..300 · `streak_before` 0..5000 kıskaçları sunucu CHECK'iyle eş). `kelime_avi_screen.dart`: tur başına TEK olay (`_loggedRound`, `_loadNext`/başlatmada sıfırlanır) — `found`/`missed` (`_finish`), `left` (seri varken onaylı `_confirmLeave`, serisizken `_handleExit`; intro/sonuç çıkışı ÖLÇÜLMEZ), `pass` (`_confirmPass`). Seri değeri güncellemeden ÖNCE alınır. `setup_screen.dart` gateway + `st.flags.anonId()` geçirir (Hamle Avı deseni). Gizlilik §6 (12) `legal_modals.dart`.
 **Kapılar:** `kelime_avi_parity_test` (insert sütunları web kaynağından + kıskaçlar) · `kelime_avi_screen_test` (5 ölçüm testi) · `legal_text_test` ((12) + "on iki"). **Bilinçli:** cevap kelimesi ve hesap kimliği yazılmaz; pas bulma oranına girmez (sunucu RPC'si). **Doğrulama sınırı:** gerçek Supabase'e yazma yalnızca cihazda (`testing-olcum.md` §38).
+## Parça 272 — Hamle Avı düğmesinden "YENİ" balonu kaldırıldı (16 Aralık 2026, kullanıcı, taslak PR — sonraki sürüm treni)
+
+**Ne:** Web ikizi #1072 (`HamleAviButton.tsx`). `setup_screen.dart` → `_AviGirisi.badgeKey` artık `String?`; Hamle Avı çağrısı vermiyor, Kelime Avı'nın balonu duruyor. `setup_screen_test` → `hamle-avi-yeni` artık `findsNothing`.
+**Ders:** `badgeKey` nullable olunca `ValueKey(badgeKey)` `ValueKey<String?>` üretir ve testteki `ValueKey<String>('kelime-avi-yeni')` ile EŞLEŞMEZ — Kelime Avı balonu da "kayboldu" gibi göründü; `ValueKey(badgeKey!)` ile düzeldi. Anahtar türü dinamikse test bulamaz.
+**Doğrulama:** `flutter test` setup_screen/tap_target/layout_parity 70 test geçti; `dart analyze` temiz. Cihaz kontrolü gerekmiyor (yalnız bir öğe kalktı).
+## Parça 273 — Ana sayfa ayırıcı başlıkları 10 → 11 (16 Aralık 2026, kullanıcı, taslak PR — sonraki sürüm treni)
+
+**Ne:** Web ikizi #1074 (`SetupModeCards.tsx` `Divider`). `setup_mode_cards.dart` → `SetupDivider` `fontSize: 10 → 11` ("KELİMEKİ OYNA" ve "YA DA BİR MİNİ OYUN DENE"). `setup_mode_cards_parity_test`, `setup_screen_test`, `text_scale_test`, `tap_target_test`, `layout_parity_test`: 81 test geçti.
 
 ## Parça 269 — Setup ana sayfa yeniden tasarımı: mobil port + YZ seviye metinleri (12 Aralık 2026, ROADMAP #55, taslak PR — 1.1.9 treni)
 
