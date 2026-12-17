@@ -69,9 +69,9 @@ export interface Player {
 
 /**
  * YZ zorluk seviyesi (ROADMAP #23). Normal = bugünkü motor (en yüksek puanlı
- * hamle, N=1); Kolay = aynı motor, en iyi N=4 hamleden rastgele biri (Faz 0
- * ölçtü, `AI_LEVEL_TOP_N`); Zor = Faz 5'in yeni motoru (o güne kadar
- * Normal'le aynı oynar). Tanım motor katmanında (burada) çünkü Edge kopyası
+ * hamle, N=1); Kolay = aynı dar arama, havuz 2-5 harf + en iyi N=8 hamleden
+ * rastgele biri (20 Ekim 2026; `AI_LEVEL_TOP_N`/`AI_LEVEL_SEARCH`); Zor = GENİŞ
+ * arama, havuz 2-8 (Faz 5, 7 Eylül 2026). Tanım motor katmanında (burada) çünkü Edge kopyası
  * ve Dart portu da aynı üçlüyü taşıyor; `src/lib/database.types.ts` buradan
  * yeniden dışa aktarır (sunucudaki `games.ai_level` aynı üç değer).
  */
