@@ -97,11 +97,17 @@ const FROZEN = {
 //                               çalışırken tek bir madde aranır.
 //   • mobile/docs/parca-log*  — parça günlüğü; dosyanın kendi başlığı baştan
 //                               sona okumayı açıkça YASAKLIYOR.
+//   • mobile/docs/surumler-arsiv.md — kapanmış sürüm bölümleri (17 Aralık
+//                               2026'da surumler.md'den ayrıldı); atıfla aranır.
 // TESTING* dosyaları BİLEREK dışarıda: onlar baştan sona koşulan kontrol
 // listeleri, yani gerçekten okunuyorlar → `active` kalırlar.
 function isReference(rel) {
   if (/TESTING/i.test(rel) || /\btesting-/.test(rel)) return false;
-  return rel.startsWith('docs/decisions/') || /^mobile\/docs\/parca-log/.test(rel);
+  return (
+    rel.startsWith('docs/decisions/') ||
+    /^mobile\/docs\/parca-log/.test(rel) ||
+    rel === 'mobile/docs/surumler-arsiv.md'
+  );
 }
 
 function walk(dir, out = []) {
