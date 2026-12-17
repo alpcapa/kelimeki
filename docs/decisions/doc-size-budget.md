@@ -20,7 +20,7 @@ dosyasını ölçüp üç sınıfa ayırır — çünkü maliyetleri farklı:
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
 | **active** | BAŞTAN SONA okunur ve büyümeye devam eder: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
-| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 260 KB / **400 KB** (15 Eyl 2026'da 200/300'den yükseltildi — aşağı bkz.) |
+| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (15 Eyl 2026'da 200/300 → 260/400; 17 Ara 2026'da uyarı 260 → 350 — aşağı bkz.) |
 | **frozen** | Dondurulmuş arşiv; okuması opt-in, tek kural BÜYÜMEMESİ | kendi tavanı |
 
 **Sınır aşılınca ne yapılır** (betik zaten yazdırıyor):
@@ -31,9 +31,12 @@ dosyasını ölçüp üç sınıfa ayırır — çünkü maliyetleri farklı:
   TÜRÜ olsun (tek oturum ↔ iki oturum, normal kullanıcı ↔ admin — örnek:
   `TESTING.md` → `docs/testing-admin.md`).
 - **reference** → **önce BÖLME.** Bu dosyalar grep'leniyor, baştan sona
-  okunmuyor; bölmek çoğu zaman baytı yer değiştirmekten ibaret. Sırayla:
-  (1) bayat/aşılmış anlatıyı buda, (2) hâlâ büyükse bir **cilt** dondur
-  (`FROZEN` listesi, örnek `mobile/docs/parca-log*.md`).
+  okunmuyor; bölmek çoğu zaman baytı yer değiştirmekten ibaret. Uyarı
+  (350 KB) yandığında bir **cilt** dondur (`FROZEN` listesi, örnek
+  `mobile/docs/parca-log*.md`). **Budama yalnızca ÖLÇÜLDÜYSE:** uyarı satırı,
+  dosyada başka bir `.md`'de birebir geçen satırların toplamını kendisi
+  yazar; ≥ 10 KB ise önce onu buda, değilse budanacak şey YOK — göstermelik
+  budama yapma.
 - **frozen** → arşive yazılmış demektir; girişi AKTİF cilde taşı.
 
 ⚠ **Bölme refleksi yalnızca baştan sona OKUNAN dosyalar için** — bir dosya
@@ -62,7 +65,19 @@ içindeki `# ...` başlık sayılmaz) — grep seni en yakın başlıktan sonrak
 parçaya bırakır, o başlık hangi seviyede olursa olsun. **Ders, yeni bir ölçü
 eklerken: ölçünün kestiği şey ile reçetenin değiştirdiği şey AYNI olmalı;**
 değilse kontrol bir iş emri değil sabit bir gürültü üretir ve gürültü
-okunmaz. Bandın 260/400'e çıkarılması, ilk (yalnızca `##` kesen) sürümün
+okunmaz.
+
+⚠ **17 Aralık 2026 — `reference` uyarısı 260 → 350 KB** (kullanıcı: *"1
+kb'lik budama ne demek ya?? Bu tarz işleri gerektiğinde yapmak lazım."*).
+260'taki uyarı gerçek bir maliyeti göstermiyordu (okunan şey bölüm ve o ayrı
+ölçülüyor) ama "bir sonraki dokunuşta buda/dondur" diyerek iş üretiyordu:
+`roadmap-arsiv.md` 278 KB'ta "budandı" ve budama ~1 KB çıktı, çünkü dosyanın
+hiçbir satırı başka bir yerde geçmiyordu. Bu sınıfta tek gerçek olay 400'e
+çarpmak (CI düşer); uyarı artık ona ~50 KB kala yanıyor — haftada ~20 KB
+büyüyen en hızlı dosyada bile 2-3 haftalık pay. Budama tahmini de kalktı:
+betik ikinci kopyayı kendisi ölçüyor (`BUDAMA_ANLAMLI` = 10 KB).
+
+Bandın 260/400'e çıkarılması, ilk (yalnızca `##` kesen) sürümün
 sekiz dosyalık gürültü duvarına dönüşmesi ve düzeltmenin ölçümleri: bölme
 günlüğü.
 
