@@ -537,7 +537,7 @@ birebir): *"Ipad olmazsa olmaz. Bu oyunun en iyi oynandığı yer orası."*
 `TARGETED_DEVICE_FAMILY = "1,2"` kalıyor. ✅ Manzara düzeni 10 Eylül
 2026'da karara bağlandı — **değişmiyor**, kenar/alt boşluğu bilinçli kabul
 (Apple'ın yazılı kuralı okundu: 2.4.1'de letterboxing yasağı yok).
-Kayıt: `docs/decisions/roadmap-arsiv.md` → §25.
+Kayıt: `docs/decisions/roadmap-arsiv-cilt-2.md` → §25.
 
 ✅ **Adım sırası kararı DOĞRULANDI.** TestFlight adımı bilerek Appetize'dan
 SONRA konmuştu (*"yeni ve doğrulanmamış bir adım, çalışan bir adımı asla
@@ -833,7 +833,7 @@ programmatic changes to interface orientation."` Çoklu göreve açık bir iPad
 uygulamasında `setPreferredOrientations` iki yönde de geçersiz. **Kareler
 için sonucu şu: bu hattan yalnızca PORTRE kare alınabilir** — Apple zaten
 iPad seti için portre istiyor, yani vitrin etkilenmiyor. Kayıt:
-`docs/decisions/roadmap-arsiv.md` → §25.
+`docs/decisions/roadmap-arsiv-cilt-2.md` → §25.
 
 **2. İLK takılma gözlendi (koşu #7).** `iphone-6.9` işi "Kareleri üret"
 adımında **~6 saat** asılı kaldı ve GitHub'ın iş tavanına takıldı; koşu

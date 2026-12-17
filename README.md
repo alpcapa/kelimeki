@@ -280,7 +280,7 @@ src/
 docs/decisions/            # karar kayıtları: tarihli "neden böyle" anlatıları, grep'lenir (dizin: CLAUDE.md → "Karar Kayıtları")
 ├── komutlar.md            # ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü (README'deki liste kısaltma)
 ├── roadmap-acik-ayrintilar.md  # ROADMAP.md'deki açık maddelerin uzun tasarım gövdeleri
-└── roadmap-arsiv.md       # kapanmış ROADMAP maddeleri · product-backlog.md: sonraya bırakılan fikirler (Kelime Avı dahil)
+└── roadmap-arsiv.md       # kapanmış ROADMAP maddeleri (aktif cilt; -cilt-1/-cilt-2 dondurulmuş) · product-backlog.md: sonraya bırakılan fikirler (Kelime Avı dahil)
 
 marketing/                 # reklam/tanıtım + mağaza çıktıları — üretilmiş görsel/metin;
                            # uygulamaya girmez (node scripts/sponsored-post/build.mjs)

@@ -1106,7 +1106,7 @@ koşulmalı; ikincisi olmadan birincisi yanlış güven verir.**
 birebir: *"Ipad olmazsa olmaz. Bu oyunun en iyi oynandığı yer orası."*
 
 ✅ **DÜZEN KARARI VERİLDİ (9 Eylül 2026) — mevcut düzen kalıyor**
-(`docs/decisions/roadmap-arsiv.md` → §25). Kullanıcı, sözleri birebir: *"Eğer Apple açısından
+(`docs/decisions/roadmap-arsiv-cilt-2.md` → §25). Kullanıcı, sözleri birebir: *"Eğer Apple açısından
 sıkıntı yoksa bazı ekran tiplerinde alt kısımda boşluk kalması ok. Sonuçta
 her ekran tipine göre ekran design etmek çok maliyetli bir iş olur ve riskli
 olur."* Apple tarafı ölçüldü: 2.4.1'de letterboxing/"ekranı tam kullan"
@@ -1143,7 +1143,7 @@ döndürülemiyor, sebebi iOS'un kendi hatası — `UISceneErrorDomain Code=101
 "The current windowing mode does not allow for programmatic changes to
 interface orientation."` Yani çoklu göreve açık bir iPad uygulamasında
 `setPreferredOrientations` iki yönde de geçersiz. **Cihazda gerçek dönüşü
-görebilecek tek yer SENSİN** (kayıt: `docs/decisions/roadmap-arsiv.md` → §25).
+görebilecek tek yer SENSİN** (kayıt: `docs/decisions/roadmap-arsiv-cilt-2.md` → §25).
 
 ⬜ **KAPI (10 Eylül 2026): derleme henüz hiçbir cihazda YOK.** `1.0.9 (616)`
 App Store Connect'te *"Ready to Submit"* duruyor ama `INTERNAL TESTING`

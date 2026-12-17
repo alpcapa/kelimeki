@@ -655,7 +655,7 @@ kabul edildi bildirimi yok.
 ## 1.1.2 (831) — ✅ İKİ MAĞAZADA YAYINDA (2 Eki 2026)
 
 **İçerik:** 1 Eki kesiminin 17 PR'ı + #41 tasarım portunun tamamı (#739-#744)
-+ 826 cihaz turunun bulguları (#746). Liste: `docs/decisions/roadmap-arsiv.md` → "Yedinci
++ 826 cihaz turunun bulguları (#746). Liste: `docs/decisions/roadmap-arsiv-cilt-2.md` → "Yedinci
 taşıma" (ROADMAP'ten 2 Eki'de taşındı). Paket: koşu **#831**, `05f1c1f`; `.aab` `mobile-latest`te
 (yükleme 20:16 UTC, koşu #831'in içinde — ölçüldü).
 
