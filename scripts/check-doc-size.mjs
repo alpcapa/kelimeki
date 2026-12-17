@@ -85,6 +85,10 @@ const FROZEN = {
   // 25 Eylül 2026: ROADMAP arşivi 258 KB'a (reference uyarısına ~2 KB)
   // gelince İçindekiler'in altındaki gövde (27 Ağustos – 12 Eylül) donduruldu.
   'docs/decisions/roadmap-arsiv-cilt-1.md': 210 * KB,
+  // 17 Aralık 2026: arşiv 278 KB'a (reference uyarısı 260) çıkınca başlık
+  // bloğu ile İçindekiler arasındaki gövde (24 Eylül – 24 Kasım taşımaları)
+  // donduruldu (budanacak şey yoktu: hiçbir satır başka bir .md'de yok).
+  'docs/decisions/roadmap-arsiv-cilt-2.md': 190 * KB,
 };
 
 // Yalnızca GREP'lenen başvuru dokümanları. Kural DOSYA ADINA değil, dosyanın

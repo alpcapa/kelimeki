@@ -389,3 +389,16 @@ başlığıyla, satırları ve başlıkları değişmeden taşındı (betikle do
 maddeleri (#1085, #1092, W6 eşiği) listeleyen kısa bir işaretçi bölüm kaldı; aynı dokunuşta 4. parçanın raporu (~10 KB)
 eklendi. `TESTING.md`'deki üç "Kayıt:" atfı arşive çevrildi. ⚠ Arşiv bununla kendi `reference` uyarı bandına girdi
 (245 → 278 KB / 260 KB): bir sonraki dokunuşta önce bayat anlatı budanmalı, hâlâ büyükse bir cilt dondurulmalı.
+
+**17 Aralık 2026 — `docs/decisions/roadmap-arsiv.md`: cilt 2 donduruldu (278 → 96 KB):** `reference` sınıfı. Tarifin
+ilk adımı (budama) ÖLÇÜLDÜ ve boş çıktı: dosyanın hiçbir satırı başka bir `.md`'de birebir geçmiyor, her bölüm kaydın tek
+kopyası — budamak ancak yeniden yazmak olurdu (atıfları kırar). Bir ilk denemede başlıktaki bayat uyarılar silinip "~1 KB
+budama" diye sunuldu; göstermelik olduğu için geri alındı (kullanıcı: *"1 kb'lik budama ne demek ya?? Bu tarz işleri
+gerektiğinde yapmak lazım"*). ⚠ Okuma maliyeti de yoktu (en büyük bölüm 33 KB < 40); cildin tek gerekçesi büyüme hızı
+(25 Eyl 56 → 2 Eki 128 → 26 Kas 206 → 17 Ara 278 KB, ~20 KB/hafta → 400 KB sınırına 5-7 hafta). Kesme cilt 1'in aynası:
+başlık bloğu ile İçindekiler ARASINDAKİ 24 Eylül – 24 Kasım taşımalarının gövdeleri satırı değişmeden
+`roadmap-arsiv-cilt-2.md`'ye (185 KB, `FROZEN` tavanı 190 KB); başlık + İçindekiler + Aralık taşımaları aktif ciltte
+(betikle doğrulandı: değişen tek şey İçindekiler'in üç satırlık giriş notu). Taşınan bölümlere giden `.md` atıfları
+(ROADMAP 7, `mobile/TESTING.md` 2, `app-store-gecmis.md` 2, `surumler.md` 1) cilt 2'ye çevrildi; kod/iş akışındaki iki
+"§25" atfı (`ipad_layout_test.dart`, `ios-screenshots.yml`) BİLEREK bırakıldı — dokunmak mobil derlemeyi/iş akışını
+tetiklerdi; `grep … roadmap-arsiv*.md` reçetesi onları da buluyor.

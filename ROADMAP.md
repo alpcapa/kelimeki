@@ -107,13 +107,13 @@ Bu tablo bir İNDEKS: yalnızca AÇIK maddeler, gövdeleri aşağıda (ya da
 belirtilen dosyada). Bir madde kapanınca satırı buradan, gövdesi de
 arşive gider. Önceki sürüm (2 Eylül 2026; 1.0.4-1.0.6 turları, Play
 sayacı, Console kovaları — hepsi kapanmıştı):
-`docs/decisions/roadmap-arsiv.md` → "Kalan işlerin tamamı — tek bakışta
+`docs/decisions/roadmap-arsiv-cilt-2.md` → "Kalan işlerin tamamı — tek bakışta
 (2 Eylül 2026 sürümü)".
 **Durum (2 Ekim 2026):** **1.1.2 (831) = `05f1c1f` İKİ MAĞAZADA YAYINDA** (Play 2 Eki
 00:56 TSİ, App Store 2 Eki akşamı — `mobile/docs/surumler.md` → "1.1.2 (831)").
 Tren HER PAZARTESİ, sonraki kesim **12 Ekim 2026** = 1.1.3 ("SÜRÜM TRENİ"); o güne
 kadar mobil işler taslak PR. 2 Ekim'de kapanıp arşive taşınanlar: #25, #34, #35
-(`docs/decisions/roadmap-arsiv.md` → "Yedinci taşıma"); 1 Ekim'dekiler: #37, #38,
+(`docs/decisions/roadmap-arsiv-cilt-2.md` → "Yedinci taşıma"); 1 Ekim'dekiler: #37, #38,
 #41 ("Altıncı taşıma").
 
 | Kova | # | Ne | Durum |
@@ -199,7 +199,7 @@ o da kimliğe geçmeli, (b) onunla aynı kırılganlığı taşır.
 
 ## Dondurulmuş port PR'ları — merge turu ✅ TAMAMLANDI (25 Eylül 2026)
 
-✅ **1.1.1 İKİ MAĞAZADA YAYINDA (26 Eylül 2026) → ARŞİVDE** (`docs/decisions/roadmap-arsiv.md`,
+✅ **1.1.1 İKİ MAĞAZADA YAYINDA (26 Eylül 2026) → ARŞİVDE** (`docs/decisions/roadmap-arsiv-cilt-2.md`,
 aynı başlık; tur kararları ve "Tur sonu TEST PLANI" dahil).
 
 ## Sürüm sıralaması, force update ve davetliler (27 Ağustos 2026)
@@ -222,17 +222,17 @@ acil bir fren gerekirse eşiği yükseltmek YETER.
 
 ### Sayaç — nerede okunur, 14. gün ne zaman
 
-✅ **KAPANDI 10 Eylül 2026 → ARŞİVDE** (`docs/decisions/roadmap-arsiv.md`,
+✅ **KAPANDI 10 Eylül 2026 → ARŞİVDE** (`docs/decisions/roadmap-arsiv-cilt-2.md`,
 aynı başlık; 24 Eylül 2026'da taşındı). Sayacın yeri, tester sayısının
 nereden okunacağı ve kartın "12" tavanı orada.
 
 ## 1.1.3 ve 1.1.4 trenleri — ✅ İKİ MAĞAZADA YAYINDA → ARŞİVDE
 
-1.1.3 (875) 11 Ekim 2026'da, 1.1.4 (933) Play 23 / App Store 24 Ekim 2026'da yayına girdi (`mobile/docs/surumler.md`). Tren tabloları, kesim kayıtları ve "Rastgele Oyuncu (#804/#805) — üç açık karar KAPANDI" bölümü `docs/decisions/roadmap-arsiv.md`'de, başlıkları değişmeden ("Dokuzuncu taşıma", 16 Kasım 2026).
+1.1.3 (875) 11 Ekim 2026'da, 1.1.4 (933) Play 23 / App Store 24 Ekim 2026'da yayına girdi (`mobile/docs/surumler.md`). Tren tabloları, kesim kayıtları ve "Rastgele Oyuncu (#804/#805) — üç açık karar KAPANDI" bölümü `docs/decisions/roadmap-arsiv-cilt-2.md`'de, başlıkları değişmeden ("Dokuzuncu taşıma", 16 Kasım 2026).
 
 ## Sıradaki sürüme binecekler — `main`'de var, MAĞAZADA yok
 
-⚠ **DURUM (2 Ekim 2026): 1.1.2 (831) İKİ MAĞAZADA YAYINDA** — Play 2 Eki 00:56 TSİ, App Store 2 Eki akşamı (kullanıcı: *"Apple released"*). Mağazadaki paket = `05f1c1f` (koşu #831). Sıradaki sürüm **1.1.3**, kesim **Pazartesi 12 Ekim** (yukarıdaki "1.1.3 treni" tablosu); mobil işler taslak PR olarak bekler. 1.1.2'nin içerik tablosu, kesim kaydı ve gönderim kararları arşivde: `docs/decisions/roadmap-arsiv.md` → "Yedinci taşıma". Kayıt: `surumler.md` → "1.1.2 (831)".
+⚠ **DURUM (2 Ekim 2026): 1.1.2 (831) İKİ MAĞAZADA YAYINDA** — Play 2 Eki 00:56 TSİ, App Store 2 Eki akşamı (kullanıcı: *"Apple released"*). Mağazadaki paket = `05f1c1f` (koşu #831). Sıradaki sürüm **1.1.3**, kesim **Pazartesi 12 Ekim** (yukarıdaki "1.1.3 treni" tablosu); mobil işler taslak PR olarak bekler. 1.1.2'nin içerik tablosu, kesim kaydı ve gönderim kararları arşivde: `docs/decisions/roadmap-arsiv-cilt-2.md` → "Yedinci taşıma". Kayıt: `surumler.md` → "1.1.2 (831)".
 
 **Yarım oyun hatırlatması (#731) — kök neden DÜZELTİLDİ (1.1.4), ölçüm OKUNDU (8 Ara 2026), izin isteme yeri KARARI BEKLİYOR** (eski başlık: *"1.1.2'den açık kalan tek saha kontrolü"*; aşağıdaki metin tarihçedir): yarım oyun hatırlatması (#731) cihazda HENÜZ GÖRÜLMEDİ (6 Eki: kullanıcıda gelmedi — izin/sürüm/ayar tamam, uygulamayı 19:00'dan önce yeniden açmış olabilir → bu iptal eder, hata DEĞİL; test geçersiz sayıldı, TESTING.md §34 "Bildirim düşüyor" maddesi uygulamayı hiç açmadan yeniden koşulacak) — **8 Eki 2026: ikinci deneme de GELMEDİ** (iPhone, girişsiz YZ oyunu, 8-10 hamle, "← Geri", uygulama kaydırılıp kapatıldı, bir daha AÇILMADI; bu kez iptal açıklaması YOK). Kodda üç aday: (1) iOS'ta izin `denied` ise kart HATIRLAT dese de `requestPermission()` sessizce no-op → `izinVar` false → hiçbir şey kurulmaz (#757 "Bildirimler kapalı" kartı henüz `main`'de DEĞİL); (2) kurma, route pop'unun ARDINDAN async çalışıyor (`host.end()` → izin kartı → `oyundanAyrildi`) — "Geri"den hemen sonra kaydırıp kapatmak kurmadan önce süreci öldürebilir; (3) zaman: ayrılıştan ≥12 sa sonraki İLK 19:00. Cihaz bilgisi (izin durumu · kart çıktı mı · ayrılış saati) kullanıcıdan bekleniyor. **8 Eki: bildirim ayarı AÇIKTI (kullanıcı) → aday 1 büyük ölçüde elendi.** Üçüncü deneme: oyun ekranındayken uygulamadan çıkış (gerçek kullanıcı yolu, `onHide`), ardından kapatma; beklenen **9 Eki 19:00** — **⚠ 9 Eki: üçüncü deneme GEÇERSİZ** (kullanıcı ayrıldıktan sonra oyuna tekrar girip oynadı → sayaç sıfırlandı, hata DEĞİL; bildirim gelmedi çünkü gelmemesi gerekiyordu). **Dördüncü deneme:** 9 Eki ~10:40'ta oyundan çıkıldı, uygulama bir daha AÇILMAYACAK (Odaklanma kapalı); bugünün 19:00'ı ≥12 sa kuralını sağlamıyor (~8 sa) → beklenen **10 Eki 19:00**, 19:30'a kadar gelmezse sorun var sayılır — **⚠ 12 Eki: dördüncü deneme de GELMEDİ (kullanıcı: *"Görmedim"*) → geçerli koşullarda iki başarısızlık (8 Eki + 10 Eki), artık HATA sayılır; kök neden araştırılacak (aday 2: kurma route pop'unun ardından async, ve iOS'ta zamanlanmış yerel bildirimin gerçekten kurulduğu hiç doğrulanmadı)** — **✅ 12 Eki: KÖK NEDEN BULUNDU** (kullanıcı: dört denemenin hepsi *"aynı oyun"*): "aynı oyun bir kez hatırlatılır" kuralı "saat geçtiyse gösterildi" sayıyordu → ilk denemenin saatinden sonra uygulamayı açmak o oyunu kalıcı kilitledi, sonraki denemelerde hiçbir şey KURULMADI. Düzeltme taslak PR (1.1.4 treni, Parça 241) — ilk bildirim 3 Ekim 19:00 bekleniyor (`mobile/TESTING.md` §34). **Etki ölçümü (3 Eki, kullanıcı kararı): telemetri EKLENMEYECEK** — `reminder_set`/`reminder_open` funnel olayları önerildi, *"gerek yok"*. Etki yalnızca vekille izlenir: `game_finishes` mobil `multi_session` + TSİ 19-22 bitişleri (taban ~0-1/gün, atfa yetmez).
 
@@ -498,7 +498,7 @@ birebir üretiyor. Açıklanamayan sapma: **0**. Ayrıntı:
 İkisi de "ölçüldü, risk düşük, bilinçli olarak kabul edildi" diye kapandı;
 tam ölçümler (tablo hacimleri, hangi RPC'nin `count(distinct)` kullandığı,
 üç cron fonksiyonunun atomik iddia koruması) **arşivde**, başlıkları AYNEN:
-`docs/decisions/roadmap-arsiv.md` → *"19. `anon` için sınırsız telemetri
+`docs/decisions/roadmap-arsiv-cilt-2.md` → *"19. `anon` için sınırsız telemetri
 yazımı"* · *"20. `CRON_SECRET` fail-open"*.
 
 ⚠ Kabul kararının iki koşulu orada yazılı ve bu geçiş bir daha açılırsa
