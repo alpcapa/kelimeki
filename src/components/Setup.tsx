@@ -578,7 +578,11 @@ export function Setup({
     seenTutorial: hasSeenTutorial(),
     seenLegacyQuickStart: hasSeenQuickStart(),
     hasPlayed: user ? (cloudSaves?.length ?? 0) > 0 : savedGame !== null,
-    accountCreatedAt: profile?.created_at ?? null,
+    // Hesap yaşı önce profilden, okunamadıysa OTURUMDAN (HA2-B2, 17 Ara 2026): profil sorgusu hata
+    // dönünce `profile` null kalıyor, buton e-posta önekiyle açılıyor ve tanıtımdan ESKİ bir hesap
+    // yeni cihazda "misafir" sayılıp tanıtıma sokuluyordu — kapının "varsayılan GÖSTERME" kuralı.
+    // `User.created_at` her oturumda dolu; port (`setup_screen.dart` `_ilkOyunMu`) zaten bunu okuyor.
+    accountCreatedAt: profile?.created_at ?? user?.created_at ?? null,
   });
   const level: AiLevel = chosenLevel ?? defaultAiLevel(isFirstGame, !user);
 
