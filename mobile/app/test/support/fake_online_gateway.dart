@@ -419,6 +419,10 @@ class FakeChatGateway implements ChatGateway {
   Object? reportFailWith;
   Object? withdrawFailWith;
 
+  /// Doluysa `withdrawReports` tamamlanana kadar bekler — pencere istek
+  /// sürerken kapatılınca ne olduğunu sınamak için (HA2-M2).
+  Completer<void>? withdrawGate;
+
   /// subscribe'ın verdiği geri çağrı — testler "sunucudan yeni mesaj geldi"
   /// senaryosunu bununla sürer.
   void Function(Map<String, Object?> row)? insertListener;
@@ -537,6 +541,7 @@ class FakeChatGateway implements ChatGateway {
 
   @override
   Future<void> withdrawReports(String targetUserId) async {
+    await withdrawGate?.future;
     final f = withdrawFailWith;
     if (f != null) throw f;
     withdrawnCalls.add(targetUserId);

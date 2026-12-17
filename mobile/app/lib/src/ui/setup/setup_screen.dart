@@ -266,6 +266,9 @@ class _SetupScreenState extends State<SetupScreen>
   // verir; referansa bakmak "bir kez"lik sıfırlamaları saatlik tekrara
   // çevirirdi. Mount'ta mevcut id ile başlar (mount yolu dokunulmaz).
   String? _lastUserId;
+  // Son bildirimdeki `profileLoading` — yalnız true → false geçişi senkron
+  // tetikler (bkz. `_onAuthEvent`, HA2-M1).
+  bool _lastProfileLoading = false;
 
   // Davet linki işleme kilidi + girişsiz önizlemenin tek seferlik bayrağı.
   bool _processingInvites = false;
@@ -295,6 +298,7 @@ class _SetupScreenState extends State<SetupScreen>
   void initState() {
     super.initState();
     _lastUserId = widget.services.auth.user?.id;
+    _lastProfileLoading = widget.services.auth.profileLoading;
     _lastAuthUserIdForLiveViewReset =
         _lastUserId; // React'in mount-anı effect'i
     widget.services.auth.addListener(_onAuthEvent);
@@ -680,7 +684,8 @@ class _SetupScreenState extends State<SetupScreen>
       }
     }
 
-    if (id != _lastUserId) {
+    final idDegisti = id != _lastUserId;
+    if (idDegisti) {
       // Çıkış ya da hesap değişimi: önceki hesabın listesi/form durumu
       // yeni hesaba sızmasın (web mainView/cloudSaves sıfırlama dersleri).
       _lastUserId = id;
@@ -693,9 +698,17 @@ class _SetupScreenState extends State<SetupScreen>
         });
       }
     }
-    // Aynı hesapta tekrarlanan bildirimlerde yeniden çekim zararsız (web
-    // dersi: fazladan fetch zararsız, ref sıfırlamak zararlı) — profil
-    // yüklenince de burası tetiklenip bekleyen migrasyonu tamamlar.
+    // Ağa çıkan senkron YALNIZCA iki geçişte koşar — web'in iki bağımlılığı:
+    // hesap değişimi (`user?.id`) ve profilin yüklenmesi (`profileLoading`
+    // true → false; misafir migrasyonu `accountName`i bekliyor, `App.tsx`
+    // `[user?.id, profileLoading]`). HA2-M1 (17 Aralık 2026): `AuthService`
+    // aynı hesapta da bildirim yayınlıyor (saatlik `tokenRefreshed`,
+    // `refreshProfile`); burası her birinde bulut listesini + Canlı rozetini
+    // yeniden çekiyordu (ölçüldü: bildirim başına +1 liste isteği).
+    final profilYuklendi =
+        _lastProfileLoading && !widget.services.auth.profileLoading;
+    _lastProfileLoading = widget.services.auth.profileLoading;
+    if (!idDegisti && !profilYuklendi) return;
     unawaited(_syncCloud());
     // Giriş gerçekleşince kuyrukta bekleyen davet token'ları işlenir
     // (web'in `useEffect([user])` + takePendingInviteToken karşılığı).

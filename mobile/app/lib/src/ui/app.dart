@@ -314,6 +314,18 @@ class _HomeGateState extends State<_HomeGate> with WidgetsBindingObserver {
     ));
   }
 
+  /// Auth dinleyicisinin push yolu — YALNIZCA hesap değişince (giriş/çıkış/
+  /// hesap değişimi) hizalar. HA2-M1 (17 Aralık 2026): `AuthService` aynı
+  /// hesapta da bildirim yayınlıyor (saatlik `tokenRefreshed`, profil
+  /// yüklenmesi, `refreshProfile`); doğrudan `_pushHizala`ya bağlıyken her
+  /// birinde `register_push_token` upsert'i gidiyordu. Öne dönüş çağrısı
+  /// (`didChangeAppLifecycleState`) koşulsuz kalır — izin uygulamanın
+  /// DIŞINDA değişiyor, orada hizalamak şart.
+  void _pushAuthDegisti() {
+    if (widget.services.auth.user?.id == _sonPushUserId) return;
+    _pushHizala();
+  }
+
   /// Oyun linki işleme kilidi — aynı dokunuş iki dinleyiciden (inbox +
   /// auth) art arda tetiklenirse ikinci `load()` ilkinin üstüne binmesin.
   bool _oyunAcilisiSuruyor = false;
@@ -442,7 +454,7 @@ class _HomeGateState extends State<_HomeGate> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    widget.services.auth.removeListener(_pushHizala);
+    widget.services.auth.removeListener(_pushAuthDegisti);
     widget.services.auth.removeListener(_oyunLinkiniIsle);
     widget.services.gameLinks?.removeListener(_oyunLinkiniIsle);
     super.dispose();
@@ -453,7 +465,7 @@ class _HomeGateState extends State<_HomeGate> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     // Oturum değişimi (giriş/çıkış/hesap değiştirme) + ilk açılış.
-    widget.services.auth.addListener(_pushHizala);
+    widget.services.auth.addListener(_pushAuthDegisti);
     // Girişsizken bekletilen oyun linki, giriş gelince işlensin.
     widget.services.auth.addListener(_oyunLinkiniIsle);
     widget.services.gameLinks?.addListener(_oyunLinkiniIsle);

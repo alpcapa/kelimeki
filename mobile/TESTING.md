@@ -1433,3 +1433,13 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
+
+## 45. Hata avı 2. tur 4. parça düzeltmeleri (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 276)
+
+Kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça". Hepsi yalnız port; web ikizi yok.
+
+- [ ] **Girişte senkron hâlâ koşuyor (M1).** Misafirken YZ oyununa 2+ hamle oyna → Setup'a dön → giriş yap: oyun "Devam Eden Oyunlar"da girişli hesabın satırı olarak görünür (misafir migrasyonu profil yüklenince koşar), Canlı rozeti doğru sayıyı gösterir.
+- [ ] **Token yenilemesinde sessizlik (M1, isteğe bağlı).** Girişli, Setup açık, uygulama 1+ saat önde (ya da arka plan → öne): Supabase API günlüğünde aynı cihazdan saatlik `local_game_saves` / `register_push_token` tekrarı GÖRÜLMEZ; öne dönüşte `register_push_token` yine gider.
+- [ ] **Sohbet penceresi gönderim sürerken kapatılır (M2).** Zayıf ağ (ya da uçak modu) → Canlı oyunda Mesajlaşma → mesaj yaz → Gönder → yanıt gelmeden pencereyi kapat (dışına dokun / geri): uygulama çökmez, `client_errors`'a yeni satır düşmez. Aynısı Sohbet Ayarları → şikâyeti geri çek → onay → hemen kapat.
+- [ ] **Çıkışsız hesap değişiminde push (M3, iki hesap).** A ile girişliyken B hesabına şifre sıfırlama e-postası iste, bağlantıya cihazda dokun (oturum B'ye geçer, yeni şifre belirle). Sonra A'nın bir Canlı oyununda rakip hamle yapsın: bildirim bu cihaza GELMEZ; B'nin oyununda gelir. (`push_tokens`: cihazın satırı `user_id = B`.)
+
