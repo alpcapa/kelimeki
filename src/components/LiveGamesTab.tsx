@@ -967,6 +967,11 @@ export function LiveGamesTab({
         ? await Promise.all([fetchOnlineGameTurns(activeIds), fetchOnlineGameGlances(activeIds)])
         : [{}, {}];
     if (cancelledRef?.current) return;
+    // ⚠ Sıra kapısı HER `await`'ten sonra (HA2-W4, 17 Ara 2026): yalnız ilk
+    // `await`'te bakılıyordu; bayat bir yüklemenin sıra/süre haritası daha
+    // yeni yüklemenin listesinin üstüne düşebiliyor, `onActionCount` da kart
+    // rozetine eski sayıyı yazıyordu.
+    if (seq !== loadSeqRef.current) return;
     // Liste geldi ama sıra/son tarih gelmediyse SON BİLİNENİ koru: boş
     // haritayla ezmek "sıra sende"yi sessizce "sıra rakipte"ye çevirirdi
     // (`turns[g.id] === mySlotIndex(g)` false kalır) — kullanıcıya yanlış bir
@@ -1013,6 +1018,7 @@ export function LiveGamesTab({
       fetchOnlineGameGlances(activeIds2),
     ]);
     if (cancelledRef?.current) return;
+    if (seq !== loadSeqRef.current) return;
     if (turnMap2 === null || glanceMap2 === null) {
       setLoadFailed(true);
       scheduleAutoRetry();

@@ -200,7 +200,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   userRef.current = user;
   const refreshProfile = useCallback(async () => {
     const u = userRef.current;
-    if (u) setProfile(await fetchMyProfile(u.id));
+    if (!u) return;
+    const p = await fetchMyProfile(u.id);
+    // `null` = okunamadı (ağ) — son bilineni KORU: profili `null`a çevirmek
+    // ad/avatarı bir sonraki yüklemeye kadar sildirirdi. Arada hesap
+    // değiştiyse eski hesabın profilini yeninin üstüne yazma.
+    if (p && userRef.current?.id === u.id) setProfile(p);
   }, []);
   const clearPasswordRecovery = useCallback(() => setPasswordRecovery(false), []);
 

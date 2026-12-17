@@ -518,6 +518,12 @@ export function Setup({
     const onVisibility = () => {
       if (document.visibilityState === "visible") onForeground();
     };
+    // ⚠ Bu satır 12 Aralık 2026'da (#1045, `awayReturn` sökülürken) yanlışlıkla
+    // silinmiş, temizlemedeki `removeEventListener` kalmıştı: telefonda arka
+    // plandan dönünce kart rozetleri tazelenmiyordu, ikon rozeti
+    // (`useAppIconBadge`) tazeleniyordu — zincir ayrışıyordu (HA2-W3). iOS'ta
+    // uygulama değiştirip dönmek `focus` üretmeyebiliyor; güvenilir olay bu.
+    document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("focus", onForeground);
     window.addEventListener("online", onForeground);
     return () => {
