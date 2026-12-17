@@ -374,7 +374,18 @@ Claude GitHub App'ine "Read and write access to actions" verdi; aynı gece
 **204** döndü (koşu 36786438571, başarılı). Yani ajan HER `workflow_dispatch`i
 (dal temizliği, `ios-screenshots.yml`…) artık kendisi başlatabilir. Öncesi:
 4 Eylül'de üç kapı da kapalıydı, 10 Eylül'de dispatch 403 ölçülmüştü.
-Hâlâ geçerli olanlar: GitHub MCP'de ref silen araç yok; `git push --delete`
-yeniden denenmedi. Dal temizliğinde sıra aynı: önce `dry_run` AÇIK, listeyi
-kullanıcıya göster, onay gelince KAPALI ile tekrar — silme geri alınamaz,
-dispatch yetkisi onay adımını KALDIRMAZ.
+Hâlâ geçerli olanlar: GitHub MCP'de ref silen araç yok. Dal temizliğinde
+sıra aynı: önce `dry_run` AÇIK, listeyi kullanıcıya göster, onay gelince
+KAPALI ile tekrar — silme geri alınamaz, dispatch yetkisi onay adımını
+KALDIRMAZ.
+
+⚠ **17 Aralık 2026 — oturumun KENDİ silme yolları ölçüldü, ikisi de 403:**
+`gh api -X DELETE …/git/refs/heads/<dal>` → *"Write access to this GitHub API
+path is not permitted through this proxy"*; `git push origin --delete <dal>`
+→ `HTTP 403`. Yani tek dalı silmenin de tek yolu bu iş akışı. ⚠ **İş akışı
+tek dal SEÇMEZ:** açık PR'ı olmayan, korumasız, `keep`te olmayan HER dalı
+siler. Bu yüzden `dry_run` listesi atlanmaz; listede yalnızca silinmesi
+istenen dal(lar) görünmüyorsa ötekiler `keep`e yazılır. (O gün #1086'nın dalı
+böyle silindi: liste tek dal çıktı, koşu 50127836810.) Liste koşu
+ÖZETİNE yazılıyor, job log'una değil — REST'ten okunamıyorsa aynı hesap
+dallar − açık PR head'leri − `main` olarak yapılabilir.

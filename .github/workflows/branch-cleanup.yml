@@ -16,15 +16,18 @@
 # Pratik sonucu: merge'den sonra o dala BİR DAHA PUSH ETME — push silinmiş
 # dalı diriltir. Sonraki iş origin/main'den YENİ bir dalda başlar.
 #
-# ⚠ TETİKLEYEN İNSAN OLMAK ZORUNDA — ajan bu workflow'u ÇALIŞTIRAMAZ
-# (4 Eylül 2026'da ölçüldü): `POST /actions/workflows/branch-cleanup.yml/
-# dispatches` → **403 Resource not accessible by integration**. GitHub App'in
-# `actions: write` yetkisi yok, yani ref silme 403'ünün yanında dispatch de
-# kapalı. O gün bir oturum "workflow'u ben tetikleyebiliyorum" diye söz verdi
-# ve deneyince yanıldığı çıktı; bu satır o vaadin tekrarını önlemek için var.
-# Doğrusu kullanıcıya şu adımı vermek: Actions → "Dal temizliği" →
-# Run workflow → (önce dry_run AÇIK) → listeyi doğrula → dry_run KAPALI ile
-# tekrarla.
+# ⚠ AJAN DA TETİKLEYEBİLİR (1 Ekim 2026'dan beri): kullanıcı GitHub App'e
+# "Read and write access to actions" verdi; dispatch 204 dönüyor (son ölçüm
+# 17 Aralık 2026, koşu 50127836810). Bu satır 4 Eylül 2026'dan o güne kadar
+# "ajan ÇALIŞTIRAMAZ (403 Resource not accessible by integration)" diyordu —
+# o gün doğruydu, yetki sonradan açıldı. Oturumun KENDİ ref silme yolları ise
+# hâlâ 403 (`gh api -X DELETE …/git/refs/…` ve `git push --delete`, 17 Aralık
+# 2026'da ölçüldü), yani dal silmenin tek yolu bu dosya.
+# SIRA DEĞİŞMEDİ — dispatch yetkisi onay adımını kaldırmaz: önce dry_run
+# AÇIK → listeyi kullanıcıya göster → onay gelince dry_run KAPALI ile tekrar.
+# ⚠ Tek dal SEÇİLEMEZ: açık PR'ı olmayan HER dal silinir; listede istenmeyen
+# dal varsa `keep`e yaz. Ayrıntı: docs/decisions/supabase-ops.md →
+# "Dal silme yetkisi".
 #
 # GÜVENLİK: varsayılan DRY RUN. Gerçekten silmek için dry_run'ı false yap.
 # Şunlara hiçbir koşulda dokunmaz: varsayılan dal (main), keep listesindeki
