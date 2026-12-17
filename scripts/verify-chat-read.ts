@@ -6,7 +6,7 @@
 // `verify-away-return`ün aynı deseni (esbuild + node).
 //
 // Koşum: npm run verify-chat-read
-import { decideChatRead, laterOf } from '../src/utils/chatRead';
+import { CHAT_READ_SERVER_SINCE, decideChatRead, laterOf } from '../src/utils/chatRead';
 
 let failures = 0;
 function check(name: string, cond: boolean, detail = ''): void {
@@ -118,6 +118,38 @@ console.log('chatRead — okundu kararı');
 {
   const d = decideChatRead({ serverAt: undefined, localAt: '2026-09-23T07:00:00Z', rows: null, myUserId: ME, nowIso: NOW });
   check('mesajlar okunamadı + cihaz damgası → yine hiçbir yazma yok', d.pushToServer === null && d.writeLocal === null);
+}
+
+// 10 — HA2-W6 (17 Ara 2026): eşikten SONRA kurulmuş, hiç açılmamış oyun.
+// Sunucu KESİN boş + cihaz boş = oyun hiç açılmadı → rakibin mesajları
+// OKUNMAMIŞ. Eski tohum burada 0 diyordu (oyuncu ilk hamlesinden önce gelen
+// mesajı hiç görmüyordu; canlıda 720 çiftin 23'ünde ölçüldü).
+const NEW_GAME = '2026-12-01T10:00:00.000Z';
+{
+  const d = decideChatRead({ serverAt: null, localAt: null, rows, myUserId: ME, nowIso: NOW, gameCreatedAt: NEW_GAME });
+  check('yeni oyun, hiç açılmamış → yabancı mesajların hepsi okunmamış', d.unread === 3, `unread=${d.unread}`);
+  check('yeni oyun, hiç açılmamış → cihaza tohum YAZILMAZ', d.writeLocal === null);
+  check('yeni oyun, hiç açılmamış → sunucuya tohum YAZILMAZ', d.pushToServer === null);
+}
+// 11 — eşiğin kendisi dahil (>=); bir ms öncesi eski kurala düşer.
+{
+  const d = decideChatRead({ serverAt: null, localAt: null, rows, myUserId: ME, nowIso: NOW, gameCreatedAt: CHAT_READ_SERVER_SINCE });
+  check('eşik anında kurulan oyun yeni kurala girer', d.unread === 3, `unread=${d.unread}`);
+  const e = decideChatRead({ serverAt: null, localAt: null, rows, myUserId: ME, nowIso: NOW, gameCreatedAt: '2026-10-01T23:59:59.999Z' });
+  check('eşikten önce kurulan oyun → eski tohum (0)', e.unread === 0 && e.writeLocal !== null, `unread=${e.unread}`);
+}
+// 12 — yeni oyun ama sunucu BİLİNMİYOR (istek düştü): başka cihazda okunmuş
+// olabilir → yeni kural uygulanmaz, vaka 5'in güvenli tohumu kalır.
+{
+  const d = decideChatRead({ serverAt: undefined, localAt: null, rows, myUserId: ME, nowIso: NOW, gameCreatedAt: NEW_GAME });
+  check('yeni oyun + sunucu bilinmiyor → eski güvenli tohum', d.unread === 0 && d.pushToServer === null && d.writeLocal !== null, `unread=${d.unread}`);
+}
+// 13 — yeni oyun ama bir damga VAR → normal yol; eşik hiçbir şeyi değiştirmez.
+{
+  const d = decideChatRead({ serverAt: null, localAt: '2026-09-23T07:00:00.000000+00:00', rows, myUserId: ME, nowIso: NOW, gameCreatedAt: NEW_GAME });
+  check('yeni oyun + cihaz damgası → 1 okunmamış (normal yol)', d.unread === 1, `unread=${d.unread}`);
+  const e = decideChatRead({ serverAt: null, localAt: null, rows: [], myUserId: ME, nowIso: NOW, gameCreatedAt: NEW_GAME });
+  check('yeni oyun + mesaj yok → 0, yazma yok', e.unread === 0 && e.writeLocal === null && e.pushToServer === null);
 }
 
 if (failures > 0) {

@@ -14,7 +14,9 @@
 //
 // PORT İKİZİ: `mobile/app/lib/src/util/chat_read.dart` (ROADMAP #34) —
 // `chat_read_test.dart` aşağıdaki doğrulayıcının vakalarını birebir koşar;
-// karar değişirse ikisi AYNI PR'da.
+// karar değişirse ikisi AYNI TURDA (web hemen, port yarısı sürüm treniyle —
+// kök CLAUDE.md "Mobil sürüm TRENİ"; port testi web kaynağını OKUMUYOR, yani
+// ara dönemde CI düşmez, yalnız iki platform birkaç gün farklı davranır).
 //
 // Karar burada, bileşende DEĞİL — `npm run verify-chat-read` bunu sınıyor.
 
@@ -43,7 +45,26 @@ export interface ChatReadInput {
   myUserId: string;
   /** Tohum için "şimdi" — testte sabitlenebilsin diye dışarıdan. */
   nowIso: string;
+  /**
+   * Oyunun kuruluş anı (`online_games.created_at`). Verilmezse eski davranış
+   * (tohum). Bkz. `CHAT_READ_SERVER_SINCE`.
+   */
+  gameCreatedAt?: string | null;
 }
+
+/**
+ * İki istemcinin de okundu damgasını SUNUCUYA yazdığı ilk gün (HA2-W6, 17 Ara
+ * 2026). Web 23 Eylül 2026'dan, port 1 Ekim 2026'dan (#649, 1.1.2) beri
+ * yazıyor; ikisinin büyüğü + bir gün pay.
+ *
+ * Bu tarihten SONRA kurulan bir oyunda "sunucuda da cihazda da damga yok"
+ * yalnızca tek bir şey demek: oyun HİÇ açılmadı. O zaman aradaki yabancı
+ * mesajların HEPSİ okunmamıştır — eski tohum kuralı (hepsini okunmuş say)
+ * tam da 23 Eylül'de kapatılan şikâyeti ("üstünde numara yoktu ama içeride 2
+ * yeni mesaj vardı") yeni oyunlarda yaşatıyordu. Daha ESKİ oyunlarda tohum
+ * kalır: orada damgasızlık "özellik yokken okundu" olabilir.
+ */
+export const CHAT_READ_SERVER_SINCE = '2026-10-02T00:00:00Z';
 
 export interface ChatReadDecision {
   /**
@@ -77,9 +98,21 @@ export function latestMessageAt(rows: readonly ChatReadRow[]): string | null {
 }
 
 export function decideChatRead(input: ChatReadInput): ChatReadDecision {
-  const { serverAt, localAt, rows, myUserId, nowIso } = input;
+  const { serverAt, localAt, rows, myUserId, nowIso, gameCreatedAt } = input;
   if (rows === null) return { unread: null, writeLocal: null, pushToServer: null };
   const known = laterOf(serverAt ?? null, localAt);
+
+  // Hiç açılmamış YENİ oyun: sunucu KESİN boş (`null`; bilinmiyorsa değil —
+  // başka cihazda okunmuş olabilir) ve oyun eşikten sonra kurulmuş → yabancı
+  // mesajların hepsi okunmamış. Damga YAZILMAZ: henüz hiçbir şey okunmadı,
+  // sohbet açılınca normal yol yazar.
+  if (known === null && serverAt === null && gameCreatedAt && ms(gameCreatedAt) >= ms(CHAT_READ_SERVER_SINCE)) {
+    return {
+      unread: rows.filter((r) => r.sender_user_id !== myUserId).length,
+      writeLocal: null,
+      pushToServer: null,
+    };
+  }
 
   // Hiçbir yerde damga yok → oyunu hiç açmamış sayılmaz, ÖZELLİK yeni
   // devreye girmiş sayılır: mevcut geçmiş okunmuş kabul edilir (eski

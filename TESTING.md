@@ -1442,3 +1442,11 @@ Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
 - [ ] **Kart rozeti arka plandan dönüşte (HA2-W3).** Telefonda girişli ana sayfayı aç → uygulamayı/sekmeyi arka plana al → başka hesaptan bir Canlı davet gönder (ya da sırayı bu hesaba geçir) → dön: "Arkadaşınla Canlı" kartının rozeti sayfa yenilemeden gelmeli, uygulama ikonundaki rozetle AYNI sayı olmalı.
 - [ ] **Canlı ekranın onay pencereleri klavyede (HA2-W5).** Masaüstünde Canlı oyunda: vergili hamle → OYNA ("Sınır İhlali!"), PAS ("Pas Geçiyorsun!"), biten oyunda "Tekrar Oyna", ilk açılışta mesajlaşma tanıtımı, yeni mesaj penceresi. Her birinde açılınca odak pencerenin içinde, Tab dışarı kaçmıyor, kapanınca odak geri dönüyor. Esc: Sınır İhlali/Pas/yeni mesaj/Tekrar Oyna (onay, engel, hata aşaması) KAPATIR; Tekrar Oyna "Gönderiliyor…"/"gönderildi" aşamasında ve mesajlaşma tanıtımında KAPATMAZ.
 - [ ] **Arkadaş araması (HA2-W8).** "Ara & Ekle"de hızlıca yaz/sil (her adımda ~0,5 sn bekleyerek): liste her zaman kutudaki SON metnin sonuçlarını göstermeli. "Tüm Üyeler" aşağı kaydırılınca sayfalar tek tek gelmeli, aynı kişi iki kez listelenmemeli.
+
+## Hata avı 2. tur — 3. parça düzeltmeleri — Canlı ekran (17 Aralık 2026, PR #1090)
+
+Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W1 · W2 · W6). Port yarısı sürüm treniyle ayrı gelir; aradaki günlerde mobil eski davranışta.
+
+- [ ] **Açılmamış YENİ oyunda mesaj noktası (HA2-W6).** A, B'yi Canlı'ya davet etsin; B kabul etsin ama oyunu AÇMASIN; A sohbete iki mesaj yazsın → B oyunu web'de ilk kez açsın: Mesajlaşma düğmesinde **2** görünmeli. Sohbeti açıp kapatınca 0; sayfayı yenileyince yine 0. (Eski bir oyunu — 2 Ekim 2026 öncesi — ilk kez açmak hâlâ 0 gösterir, bilinçli.)
+- [ ] **Taş değiştirmeden sonra mod kapanıyor (HA2-W2).** Canlı oyunda DEĞİŞTİR → taş seç → onayla: sıra rakibe geçince ekranda "Değiştireceğin taşları seç" kalmamalı, raf normal görünmeli. (Yarış dar; özellikle rakip YZ ise birkaç kez dene.)
+- [ ] **Üst üste senkron (HA2-W1).** Telefonda Canlı oyunu aç → arka plana al → rakip oynasın → hemen öne dön (ön plan senkronu + Realtime aynı anda): rakibin hamlesi tahtada kalmalı, bir an görünüp geri GİTMEMELİ; sıra göstergesi geri dönmemeli.
