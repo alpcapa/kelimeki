@@ -64,7 +64,13 @@ export function PasskeySection() {
       const ok = await registerPasskey();
       if (!ok) return; // kullanıcı vazgeçti
       setInfo('Passkey eklendi. Artık şifresiz giriş yapabilirsin.');
-      setItems(await listPasskeys());
+      // Liste tazelenemezse bu bir EKLEME hatası değil: "eklendi" yanında
+      // "tamamlanamadı" yazmasın — eski liste kalır, bir sonraki açılış tazeler.
+      try {
+        setItems(await listPasskeys());
+      } catch {
+        /* sessiz */
+      }
     } catch (err) {
       hata(err);
     } finally {

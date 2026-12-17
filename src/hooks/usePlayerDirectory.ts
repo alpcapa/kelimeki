@@ -38,13 +38,21 @@ export function usePlayerDirectory(query: string, listOpen: boolean) {
       return;
     }
     setSearching(true);
+    // ⚠ Zamanlayıcıyı iptal etmek YETMEZ (HA2-W8, 17 Ara 2026): 350 ms dolup
+    // istek uçtuktan sonra metin değişirse eski istek yine döner ve — yenisinden
+    // geç dönerse — kutudaki metne ait OLMAYAN sonuçları yazardı.
+    let iptal = false;
     const t = setTimeout(() => {
       void searchUsersForFriend(aranan).then((r) => {
+        if (iptal) return;
         setResults(r);
         setSearching(false);
       });
     }, 350);
-    return () => clearTimeout(t);
+    return () => {
+      iptal = true;
+      clearTimeout(t);
+    };
   }, [aranan]);
 
   useEffect(() => {
@@ -55,16 +63,19 @@ export function usePlayerDirectory(query: string, listOpen: boolean) {
     });
   }, [listOpen, allUsers]);
 
+  // Kilit bir ref'te: ağ çağrısı eskiden bir `setLoadingMore` GÜNCELLEYİCİSİNİN
+  // içinden yapılıyordu — güncelleyici saf olmalı, StrictMode onu iki kez koşar
+  // ve aynı sayfa iki kez istenirdi.
+  const loadingMoreRef = useRef(false);
   const loadMore = useCallback(() => {
-    if (allUsers === null) return;
-    setLoadingMore((already) => {
-      if (already) return already;
-      void listUsersForFriend(allUsers.length, PAGE_SIZE).then((page) => {
-        setAllUsers((cur) => [...(cur ?? []), ...page].sort((a, b) => trCompare(a.name, b.name)));
-        setHasMore(page.length === PAGE_SIZE);
-        setLoadingMore(false);
-      });
-      return true;
+    if (allUsers === null || loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    void listUsersForFriend(allUsers.length, PAGE_SIZE).then((page) => {
+      setAllUsers((cur) => [...(cur ?? []), ...page].sort((a, b) => trCompare(a.name, b.name)));
+      setHasMore(page.length === PAGE_SIZE);
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
     });
   }, [allUsers]);
 

@@ -15,6 +15,7 @@
 // eder (bkz. CLAUDE.md "Canlı Oyun — Faz 3.6", checkOnlineGameTurnTimeout
 // aşağıdaki refresh() döngüsünden çağrılır).
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useModalA11y } from '../hooks/useModalA11y';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { Board } from './Board';
 import { Rack } from './Rack';
@@ -470,6 +471,27 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
   const [newMessagePopup, setNewMessagePopup] = useState<OnlineGameMessageRow | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  // Satır içi onay pencereleri `Modal.tsx`'i kullanmıyor ama aynı odak hapsi /
+  // Escape / odağın geri dönüşü davranışını paylaşmalı — `App.tsx`'teki
+  // eşleri (Sınır İhlali, Pas) bunu baştan beri taşıyordu, buradakiler
+  // taşımıyordu (HA2-W5, 17 Ara 2026). ⚠ Erken `return`ün ÜSTÜNDE
+  // (verify-hook-order). `onClose` her render'da tazelenen bir ref'ten
+  // okunduğundan aşağıda tanımlı `closeMessagePopup`a başvurmak güvenli.
+  const invasionConfirmRef = useModalA11y(!!invasionConfirm, () => setInvasionConfirm(null));
+  const passConfirmRef = useModalA11y(showPassConfirm, () => setShowPassConfirm(false));
+  // Gönderilirken ve "gönderildi" ekranında Escape KAPATMAZ: orada çıkış
+  // düğmeleri oyundan da çıkıyor (`onBack`), pencereyi sessizce kapatmak
+  // farklı bir sonuç olurdu.
+  const rematchRef = useModalA11y(
+    !!rematch && !showBlockedSettings,
+    () => setRematch(null),
+    rematch?.phase !== 'busy' && rematch?.phase !== 'sent',
+  );
+  // Tanıtımın tek çıkışı "Devam" (görüldü işaretler + sohbeti açar) —
+  // Escape onu atlatmasın.
+  const chatIntroRef = useModalA11y(showChatIntro, undefined, false);
+  const newMessagePopupRef = useModalA11y(!!newMessagePopup, () => closeMessagePopup());
+
   // Oyun İçi Mesajlaşma — Faz 2 (sessize alma / raporlama).
   const [showChatSettings, setShowChatSettings] = useState(false);
   // Doluysa Ayarlar paneli doğrudan bu kişinin detayıyla açılır — sohbetteki
@@ -881,9 +903,10 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
   // sunucuya GÖNDERİM yapan eylemler hâlâ yalnızca `canAct` (gerçek sırası)
   // ile açılıyor, ama taş yerleştirme/geri alma/karıştırma gibi salt yerel
   // düzenleme eylemleri oyun bitmediği ve katılımcı olduğu sürece her zaman
-  // serbest. Rakip oynayıp sıra değiştiğinde (`SYNC_ONLINE_STATE`'in
-  // `turnAdvanced` dalı, gameReducer.ts) yerel deneme taşları otomatik
-  // rafa döner ve `canAct` (dolayısıyla "Oyna") yeniden hesaplanır.
+  // serbest. Rakip oynayıp sıra değiştiğinde `canAct` (dolayısıyla "Oyna")
+  // yeniden hesaplanır; deneme taşları 5 Kasım 2026'dan beri KORUNUR, yalnız
+  // bir hücresine taş oturursa ya da taşları rafta bulunamazsa rafa döner
+  // (`SYNC_ONLINE_STATE` + `utils/liveDraft.ts`).
   const canEdit = loaded && !state.isGameOver && !!me;
   // Sıra bir YZ koltuğundaysa hamle sunucuda (play-ai-turn Edge Function,
   // kelime listesini önbelleğe almadıysa birkaç saniye sürebilir) hesaplanıyor
@@ -1868,7 +1891,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
 
       {invasionConfirm && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none">
+          <div
+            ref={invasionConfirmRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sınır ihlali onayı"
+            tabIndex={-1}
+            className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none"
+          >
             <p className="text-base font-bold text-text font-sans">Sınır İhlali!</p>
             <p className="text-sm text-text font-sans leading-relaxed">
               Bu hamleden kazanacağın <strong className="text-green">{invasionConfirm.score}</strong> puanın{' '}
@@ -1904,7 +1934,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
 
       {showPassConfirm && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none">
+          <div
+            ref={passConfirmRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Pas geçme onayı"
+            tabIndex={-1}
+            className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none"
+          >
             <p className="text-base font-bold text-text font-sans">Pas Geçiyorsun!</p>
             <p className="text-sm text-text font-sans leading-relaxed">
               Pas geçmek istediğinden emin misin? Sıran diğer oyuncuya geçer.
@@ -1932,7 +1969,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
 
       {rematch && !showBlockedSettings && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none">
+          <div
+            ref={rematchRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tekrar oyna"
+            tabIndex={-1}
+            className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none"
+          >
             <p className="text-base font-bold text-text font-sans">Tekrar Oyna</p>
             {rematch.phase === 'checking' ? (
               <>
@@ -2050,7 +2094,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
 
       {showChatIntro && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none">
+          <div
+            ref={chatIntroRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Oyun içi mesajlaşma tanıtımı"
+            tabIndex={-1}
+            className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none"
+          >
             <p className="text-base font-bold text-text font-sans">Oyun içi mesajlaşmaya hoşgeldiniz!</p>
             <p className="text-sm text-text font-sans leading-relaxed">
               Buradan gruba mesaj atabilirsiniz. Mesaj herkesin ekranında popup şeklinde gözükür. Haydi, ilk mesajını gönder!
@@ -2072,7 +2123,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
 
       {newMessagePopup && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] px-6 pb-6 pt-12 flex flex-col gap-4 outline-none relative">
+          <div
+            ref={newMessagePopupRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Yeni mesaj"
+            tabIndex={-1}
+            className="w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] px-6 pb-6 pt-12 flex flex-col gap-4 outline-none relative"
+          >
             <button
               onClick={() => closeMessagePopup()}
               aria-label="Kapat"
