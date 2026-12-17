@@ -114,6 +114,10 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
   const boardRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  // Kelimeyi çizen TEK parmak (HA2-B3, 17 Ara 2026): öteki işaretçiler yok sayılır. Öncesinde ikinci
+  // parmak tahtaya değince yol sıfırlanıyor, iki parmağın hareketi aynı yola karışıyor ve hangisi
+  // kalkarsa kelime gönderiliyordu. Port ikizi `harf_agi_screen.dart` `_pointer`.
+  const pointerRef = useRef<number | null>(null);
   // Sürükleme sırasında güncel yol (pointer olayları render'ı beklemeden okur).
   const pathRef = useRef<number[]>([]);
   const foundRef = useRef<string[]>([]);
@@ -266,16 +270,17 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
   const canPlay = phase === 'play' && !leaveOpen && !finishOpen;
 
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!canPlay) return;
+    if (!canPlay || dragging.current) return;
     const c = cellAt(e.clientX, e.clientY);
     if (c < 0) return;
     dragging.current = true;
+    pointerRef.current = e.pointerId;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     pathRef.current = [c];
     setPath([c]);
   };
   const onMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
+    if (!dragging.current || e.pointerId !== pointerRef.current) return;
     const c = cellAt(e.clientX, e.clientY);
     if (c < 0) return;
     const next = extendPath(pathRef.current, c, size);
@@ -284,9 +289,10 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
       setPath(next);
     }
   };
-  const onUp = () => {
-    if (!dragging.current) return;
+  const onUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!dragging.current || e.pointerId !== pointerRef.current) return;
     dragging.current = false;
+    pointerRef.current = null;
     const p = pathRef.current;
     pathRef.current = [];
     setPath([]);
