@@ -603,6 +603,18 @@ Kapsam: `06f7123..origin/main` (cb06110) — `mobile/app/lib/src/ui` + servis ka
 
 **Karma (web + port) bulgu YOK** — üçü de yalnız port; migration/Edge gerektiren yok. **Karar (17 Ara, kullanıcı): hepsi düzeltildi**, taslak PR #1094 `[Sonraki sürüm]` (Parça 276); kesimde #1092 ile birlikte gider.
 
+## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — **3 DÜŞÜK bulgu, düzeltmeler PR'da**
+
+**Durum (17 Ara 2026, kullanıcı onayladı: üçü de düzeltilir):** web yarısı (B1 + B2 + B3 web) **#1101** — `main`'de ve CANLIDA (17 Ara, `a559561`); port yarısı (B3 port + Hamle Avı `_zoom.dispose()`) taslak **#1102** `[Sonraki sürüm]`, 21 Ara treni (Parça 277). İkisi `main`'e girince bu bölüm `roadmap-arsiv.md`'ye taşınır.
+
+> **Gövde `docs/decisions/roadmap-acik-ayrintilar.md`'de (boyut bütçesi).** Aynı başlıkla orada ara: kapsam, ölçümler, tekrar üretme adımları, küçük notlar, elenenler.
+
+- **HA2-B1 · web:** Kelime Avı süre dolunca `guesses` bayat (hep 0) → #1101.
+- **HA2-B2 · web:** profil okunamazsa tanıtım kapısı hesap yaşını kaybediyor (eski hesap tanıtım görür) → #1101.
+- **HA2-B3 · web + port:** Harf Ağı'nda ikinci parmak yolu bozuyor / kelimeyi erken gönderiyor → #1101 + #1102.
+
+Küçük notlar ve elenenler (Kelime Avı/Harf Ağı rekoru cihaz kapsamlı → #54'ün sunucu adımı açılırsa önce W7 deseniyle sahip alanı) ayrıntılar dosyasında.
+
 ## İncelemenin KAPANMIŞ geçişleri → arşivde
 
 2. geçişin (**hata avı**), 3. geçişin (**performans**) ve 4. geçişin

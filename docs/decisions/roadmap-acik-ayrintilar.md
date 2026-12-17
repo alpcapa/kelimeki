@@ -821,3 +821,130 @@ Yarım gün (testler + doküman senkronu dahil). Hiçbir şeye bağımlı değil
 onay geldiği gün oturulup bitirilir. ⚠ Bu tahmin bir SÖZ değil: bu dosyanın
 kendi dersi, eski #7'nin *"tek satır"* sanılıp ölçünce no-op çıkmasıydı.
 
+
+## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — tam rapor
+
+> **Durum:** düzeltmeler #1101 (web) ve #1102 (port, taslak) PR'larında. Önce/sonra kanıtı PR açıklamalarında: B1 `guesses` 0 → 3; B2 profil 500 dönerken eski hesaba tanıtım açılıyor → açılmıyor; B3 ikinci parmak yolu `[15]`e çeviriyordu → `[0,1]` korunuyor.
+
+> `ROADMAP.md`'deki aynı başlıklı bölümün gövdesi (boyut bütçesi: ROADMAP 117,5 KB, `active` uyarısı 120 KB).
+> Madde kapanınca `roadmap-arsiv.md`'ye taşınır.
+
+Kapsam: 4. parçanın "kapsam dışı" bıraktığı üç alan, `origin/main` (03ee203). (A) bulmaca modları — Hamle Avı ·
+Kelime Avı · Harf Ağı (port `ui/{hamle_avi,kelime_avi,harf_agi}/` + `util/` + `storage/*_store.dart` +
+`data/*_api.dart` ↔ web `HamleAvi/KelimeAvi/HarfAgi.tsx` + `utils/*` + `lib/*Api.ts`); (B) tanıtım + karşılama
+(`ui/tutorial/*`, `ui/intro/*`, `util/onboarding.dart` ↔ `TutorialGame.tsx`, `utils/tutorialScript.ts`,
+`utils/onboarding.ts`, `Setup.tsx`in kapı çağrısı); (C) tahta/raf/sürükleme (`game_screen` ↔ `online_game_screen`
+↔ `tutorial_game` ↔ `hamle_avi_screen`, `board_zoom.dart`, `App.tsx` ↔ `OnlineGameScreen.tsx` ↔ `HamleAvi.tsx`).
+Yalnız inceleme; kod değişmedi. Canlıya yalnız `SELECT` + bir `begin…rollback` (aşağıda). W7'nin Hamle Avı port
+yarısı #1092'de — yeniden yazılmadı.
+
+**Ölçümler:** `dart analyze lib` 0 hata / 0 uyarı (yalnız 4. parçadaki `account_settings_modal.dart:324` stil notu
++ `material.dart` kullanımdan kalkma bilgileri) · `flutter test` (Flutter 3.50.3) **1.437 test, hepsi geçti** ·
+`npm run lint` temiz · `npm run test` KOŞULMADI (bulguların hiçbiri duman testinin yolunda değil, kod değişmedi).
+Canlı (yalnız okuma): `kelime_avi_events` 69 satır / `harf_agi_events` 33 satır, **hepsi mobil** (16-17 Ara);
+`hamle_avi_events` tüm zamanlarda web 34 · android 2.398 · iOS 49. Web satırının sunucuda reddedilmediği
+`begin; set local role anon; insert …; rollback` ile iki tabloda sınandı (ikisi de kabul etti, geri alındı) — yani
+web satırı yokluğu bir arıza değil, web'deki az trafik.
+
+### Bulgular
+
+- **HA2-B1 · DÜŞÜK (web · telemetri doğruluğu) — Kelime Avı'nda süre dolunca yazılan `missed` olayının `guesses`
+  alanı BAYAT.** `src/components/KelimeAvi.tsx:211-226`: geri sayım effect'i yalnız `[running]`a bağlı
+  (`eslint-disable`), aralık geri çağrısı `finish(false, guesses.length)` diyor — `guesses` effect'in kurulduğu
+  andaki değer. Tahmin girmek `running`i değiştirmediğinden effect yeniden kurulmaz. Sonuç: süre dolan turda
+  `guesses` = süre başladığı (ya da çıkış/pas penceresinin son kapandığı) andaki sayı, pratikte hep **0**.
+  **Tekrar üretme:** Kelime Avı → BAŞLA → 2-3 geçerli tahmin gir → süreyi bitir (`page.clock` ya da 5 dk bekle) →
+  `kelime_avi_events` satırında `guesses = 0`. **Kardeş ekranlar bu dersi zaten almış:** `HarfAgi.tsx:209`
+  ("Bulunanlar ref'ten okunur: geri sayım aralığı bu fonksiyonu tur başında yakalıyor") ve Hamle Avı'nın
+  `logResult`u ref kullanıyor; Kelime Avı'da ref'e geçilmemiş. **Port doğru** (`kelime_avi_screen.dart:201`
+  `_finish(false, _guesses.length)` canlı alanı okuyor). **Etki:** admin kartı `avg_guesses_found`ı yalnız `found`
+  satırlarından hesaplıyor (`20261215085634_kelime_avi_events.sql:74`) → bugün kart bozulmuyor; bozuk olan ham
+  `missed` satırı (süre dolan turda kaç tahmin yapıldı sorusu). Bugün canlıda web satırı 0, yani bozuk satır da 0.
+  **Öneri:** `guessesRef` (HarfAgi'deki `foundRef` deseni) ya da `finish(false, guessesRef.current.length)`.
+  **Port ikizi: gerekmez.**
+- **HA2-B2 · DÜŞÜK (web · tanıtım kapısının 4. sinyali) — girişli kullanıcıda profil okunamazsa hesap yaşı
+  sinyali DÜŞÜYOR, kapı onu misafir sanıyor.** `src/components/Setup.tsx:577-582`:
+  `accountCreatedAt: profile?.created_at ?? null`. `fetchMyProfile` sorgu hatasında `null` döner
+  (`api.ts:1211-1213`), `profileLoading` false olur, `accountName` e-posta önekine düşer (`Setup.tsx:326-337`) →
+  OYUNU BAŞLAT açılır; o anda `cloudSaves` de gelmemişse (`null` → `hasPlayed` false) ve cihaz bayrakları boşsa
+  (yeni cihaz / temizlenmiş tarayıcı) **tanıtımdan ESKİ bir hesap tanıtıma sokulur** — kapının yazılı varsayılanı
+  ("GÖSTERME tarafında", kök `CLAUDE.md` → "İlk Oyun") deliniyor. Aynı `isFirstGame` zorluk varsayılanını da
+  besliyor (`defaultAiLevel`). Yükleme penceresi KAPALI (buton `accountPending`le kilitli); açık kalan yol yalnız
+  profil okumasının HATA dönmesi. **Port doğru:** `setup_screen.dart:1043` `user?.createdAt` — oturumun kendisinden,
+  ağa bağlı değil. **Tekrar üretme:** tanıtımdan önce açılmış bir hesapla, temiz bir tarayıcıda giriş yap; devtools'ta
+  `profiles` isteğini engelle; OYUNU BAŞLAT → tanıtım açılır (beklenen: açılmaz). **Öneri:**
+  `profile?.created_at ?? user?.created_at ?? null` (Supabase `User.created_at` her oturumda dolu; port ile aynı
+  kaynak). `verify-tutorial-script` kapıyı saf fonksiyonda sınıyor, çağıranın sinyal seçimini görmüyor.
+  **Port ikizi: gerekmez.**
+- **HA2-B3 · DÜŞÜK (web + port · Harf Ağı jesti) — çoklu dokunuş kelimeyi bozuyor; işaretçi kimliği
+  süzülmüyor.** Web `HarfAgi.tsx:268-293`: `onDown` sürükleme sürerken de çalışıyor (`dragging` kontrolü yok) —
+  ikinci parmak tahtaya değince yol `[yeni hücre]`ye SIFIRLANIR; `onMove`/`onUp` `pointerId` bakmadığından iki
+  parmağın hareketi aynı yola karışır, herhangi birinin kalkması kelimeyi gönderir. Port
+  `harf_agi_screen.dart:270-293` `_onDown`u `_dragging` ile koruyor (sıfırlama yok) ama `onPointerMove`/`Up`
+  (`:728-731`) yine işaretçi süzmüyor: ikinci parmağın komşu hücreye kayması yola eklenir, ikinci parmağın
+  kalkması kelimeyi erken gönderir. **Tekrar üretme:** iPad/telefonda bir parmakla kelime çizerken ikinci parmağı
+  tahtaya koy-kaldır. **Saha:** ölçülebilir iz yok (olay tablosu jest tutmuyor); bugün teorik. **Öneri:** iki
+  tarafta da ilk işaretçinin kimliğini sakla, ötekileri yok say (web `e.pointerId`, port `PointerEvent.pointer`);
+  web `onDown`a `if (dragging.current) return;`. **İkisi birlikte** — aynı PR'da web + port ikizi (port yarısı
+  `[Sonraki sürüm]` treni).
+
+### Küçük notlar (bulgu sayılmadı)
+
+- *Hamle Avı port `BoardZoomController` dispose edilmiyor* — `hamle_avi_screen.dart:184` kuruluyor,
+  `dispose()` (`:218-226`) onu atlıyor; `game_screen.dart:332` ve `online_game_screen.dart:521` dispose ediyor.
+  Zamanlayıcı/abonelik tutmayan bir `ChangeNotifier`, dinleyicisi `BoardWidget` ile birlikte sökülüyor → sızıntı
+  değil, tutarlılık. Bir sonraki dokunuşta tek satır.
+- *Kelime Avı / Harf Ağı rekoru hesaba bağlı DEĞİL (web + port, bilinçli tasarım)* — iki depo da "yalnızca cihazda"
+  (`kelimeAviStore.ts`, `harfAgiStore.ts`, port ikizleri); aynı cihazda A çıkıp B girince B, A'nın rekorunu kendi
+  rekoru gibi görür. Sunucuya hiçbir şey gitmediğinden (olaylar anonim, `anon_id` cihazın) veri bozulmuyor. ⚠
+  **Gelecek kapı:** ROADMAP #54'ün "sıralama/sunucu kaydı" adımı açılırsa W7'nin dersi aynen geçerli — cihaz deposu
+  SUNUCUYA birleştirilmeden önce sahip alanı (`claimHamleAviFor` deseni) eklenmeli, yoksa A'nın rekoru B'nin
+  satırına geri alınamaz biçimde yazılır.
+- *Hamle Avı `_logged` / `loggedRef` oturum ömürlü küme* (web + port aynı) — banka tükenip çözülmemiş bir bulmaca
+  AYNI oturumda yeniden gelirse ikinci denemenin sonucu yazılmaz. 1.000 pozisyonluk bankada pratikte erişilmez;
+  parite tam.
+
+### Elenenler (okundu ya da ölçüldü, bulgu DEĞİL)
+
+- *(A1) Gün sınırı / UTC ↔ yerel:* üç modun hiçbiri GÜNLÜK değil — Hamle Avı banka + oturum serisi, Kelime Avı
+  oturum serisi, Harf Ağı tur başına rekor. Bulmaca kodunda tarih hesabı yok (port `DateTime.now()` yalnız
+  `startedAt` gösterimi, `util/hamle_avi.dart`). İstanbul günü yalnız admin grafiğinde (`dailySeries.ts`).
+- *(A2) Puan/kural paritesi:* Harf Ağı 8+ → **10** iki tarafta (`harfAgi.ts` `wordPoints` ↔ `harf_agi.dart`
+  `harfAgiWordPoints`), tanıtım maddesi sayıyı ikisinde de fonksiyondan türetiyor (#1071 porta inmiş). En kısa
+  kelime, kelime aralığı, süreler, Kelime Avı pas/son-50/klavye, Hamle Avı `pickNext`/`isCorrect`/`mergeSeen`
+  birebir; parite testleri web kaynağını okuyor.
+- *(A3) Olay çift/eksik yazımı:* her ekranda tek-sefer bayrağı (`_loggedRound`/`_logged` ↔ ref) yeni tur/kelimede
+  sıfırlanıyor; süre dolması ile son tahmin aynı karede yarışsa da bayrak tek satır bırakıyor. Çıkış yolları
+  (logo, Android geri `PopScope`, onaylı çıkış) iki tarafta aynı olayı yazıyor; intro/sonuç ekranından çıkış iki
+  tarafta da ölçülmüyor (bilinçli). Çevrimdışı: olay atılır, kuyruk YOK (iki tarafta da "telemetri akışı bozmaz") —
+  eksik satır kabul edilmiş. Hesap değişimi: olaylar hesap kimliği taşımıyor (`anon_id` + sunucu `is_guest`).
+  Sütun sınırları (`clamp`) ↔ canlı `check` kısıtları birebir (canlıdan okundu).
+- *(A4) Depo hesap kapsamı:* Hamle Avı → W7 (#1092). Kelime Avı/Harf Ağı → yukarıdaki not (tasarım).
+- *(A5) Türkçe harf + sözlük:* web `trUpper`/`trLower` ↔ port aynı yardımcılar; port sözlüğü `words_tr.txt`
+  (`generate-golden-vectors` üretir, web `WORD_LIST`in aynısı), `SetWordSource.contains` `trLower` uyguluyor.
+  Harf Ağı ağacı iki tarafta 3-25 harf, uzunluk ölçüsü BMP'de eş (`.length` ↔ `runes`).
+- *(B) Dört değişmez:* (1) motora dokunmama — `src/game/` ve `kelimeki_core`'da tanıtıma özgü alan/action yok;
+  tanıtım yalnız `PLACE_TILE`/`PLAY`/`RECALL_CELL`/`SELECT_TILE` (port `PlaceTileAction`/`PlayAction`/
+  `RecallCellAction`/`SelectTileAction`). (2) "oyun değil" — tanıtım kendi reducer'ı/`GameController`ı ile
+  koşuyor, yalnız `logTutorial` (`tutorial_events`) yazıyor; kayıt/bulut/`logGameStart`/k-lig çağrısı yok.
+  (3) kapı — `shouldShowTutorial` iki tarafta aynı dört sinyal, okunamayan tarihte GÖSTERMEZ; "görüldü" işareti
+  açılışta + gerçek oyun başlarken + Canlı oyun açılırken iki tarafta da konuyor. (Tek delik HA2-B2, web çağıranında.)
+  (4) port ikizi — `tutorial_parity_test`/`tutorial_script_test` yeşil. Tanıtımın `_bekle` zamanlayıcıları
+  `dispose`ta iptal, her `await` sonrası `_alive` kapısı var.
+- *(B) Karşılama:* `intro_screen.dart` ↔ `Landing.tsx` metin + kesit verisi `intro_screen_test` ile kilitli;
+  derin okunmadı (statik).
+- *(C) Negatif indeks:* `.players[`/`indexWhere` taraması — canlı ekranın `_mySlot` kullanımlarının hepsi
+  `_mySlot >= 0` ya da `< 0` erken dönüşüyle korunuyor (`online_game_screen.dart:271,293,572,995`); yerel ekranın
+  `_rackIndex`i `indexWhere` -1'e düşerse `current`a dönüyor; tanıtım `indexWhere` -1'de tanıtımı kapatıyor;
+  `move_history_modal` `myIndex` alt sınırı korunuyor. Temiz.
+- *(C) AnimationController/Ticker:* `online_game_screen` `_pulse` dispose ediliyor (ve `late final` tuzağı yorumla
+  kilitli); bulmaca ekranlarının `Timer`ları `dispose`ta iptal.
+- *(C) Çift dokunuş tek dokunuşu GECİKTİRMİYOR:* `board_zoom.dart` `onDoubleTap` kullanmıyor; ilk dokunuş işini
+  anında yapıyor, ikincisi `tryCompletePair` ile yutuluyor. Dört ekranın (yerel/Canlı/Hamle Avı + tanıtım zoom'suz)
+  çağrı sözleşmesi aynı: boş kare → `registerPairableTap`, taşa/rafa dokunuş → `markUnpairableTap`, taslak taşa
+  dokunuş önce `_registerZoomTap`.
+- *(C) Joker düzenleme yolu:* üç port ekranında aynı (`editing: true` → `SetWildLetterAction` / `RecallCellAction`);
+  web'de `App.tsx` ↔ `OnlineGameScreen.tsx` `swallowNextClick` + `pendingWild.editing` birebir, `HamleAvi.tsx`
+  her işaretçi yolunda yutuyor.
+
+**Karma (web + port) bulgu:** yalnız HA2-B3. Migration/Edge gerektiren yok.
