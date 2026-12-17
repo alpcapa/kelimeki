@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
   // YZ'ninse profil sorgusu hiç gerekmiyor.
   const { data: lastMove } = await db
     .from('online_game_moves')
-    .select('player_user_id')
+    .select('player_user_id, action')
     .eq('online_game_id', gameId)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -129,9 +129,18 @@ Deno.serve(async (req: Request) => {
   // SENDE" diliyle aynı aileden. `link`i 1.0.3+ istemciler okuyup tahtayı
   // doğrudan açıyor (Faz 3); eski istemcide dokunuş yalnızca uygulamayı
   // açar — sözleşme `_shared/push.ts` başlığında.
+  // Son "hamle" bir `surrender` satırıysa sıra bir HAMLEYLE değil süre
+  // aşımıyla el değiştirdi: `check_turn_timeout` (tek `surrender` yazan yol)
+  // 4 kişilik oyunda süresi dolan oyuncuyu çekip sırayı ilerletiyor ve
+  // tetikleyici buraya düşüyor. Eskiden metin "X hamlesini yaptı" diyordu
+  // (hata avı 2. tur HA2-S2, 17 Aralık 2026; canlıda 5 vaka). 2 kişilikte
+  // süre aşımı oyunu bitirir, tetikleyici `is_game_over`da çıkar.
+  const verb = lastMove?.action === 'surrender'
+    ? 'süre aşımıyla oyundan çekildi'
+    : 'hamlesini yaptı';
   const pushed = await sendPushToUser(db, targetId, {
     title: 'Sıra sende!',
-    body: `${actorName} hamlesini yaptı — ${game.player_count} kişilik oyunda sıra sende.`,
+    body: `${actorName} ${verb} — ${game.player_count} kişilik oyunda sıra sende.`,
     link: `kelimeki://oyun/${gameId}`,
     // Aynı oyunun yeni "sıra sende"si eskisinin YERİNE geçsin (bkz.
     // `_shared/push.ts` → `PushMessage.tag`). Bu bildirim hamle
