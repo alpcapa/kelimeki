@@ -1433,3 +1433,11 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
+
+## 46. Hata avı 2. tur 5. parça — port yarısı (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 277)
+
+`flutter test` ikinci parmağı sentetik jestle sınıyor; gerçek çoklu dokunuş cihazda denenmeli. Web ikizi #1101.
+
+- [ ] **Harf Ağı, iki parmak:** bir parmakla kelime çizerken ikinci parmak tahtaya değip sürünse de yol BOZULMAZ; ikinci parmak kalkınca kelime GÖNDERİLMEZ; ilk parmak kalkınca kelime normal değerlendirilir.
+- [ ] **Harf Ağı, tek parmak:** sürükleme, geri dönüş ve mesajlar §43'teki gibi, değişiklik yok.
+- [ ] **Hamle Avı:** bulmacaya girip çıkmak (birkaç kez, tahta yakınlaştırılmışken de) hata ya da takılma üretmiyor.
