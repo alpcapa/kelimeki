@@ -98,6 +98,11 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
   const [dontShow, setDontShow] = useState(false);
   const [introCompact, setIntroCompact] = useState(false);
   const endsAt = useRef(0);
+  // Geri sayım aralığı `[running]`a bağlı ve kurulduğu andaki `guesses`ı yakalıyor; tahmin girmek
+  // `running`i değiştirmediğinden süre dolunca yazılan `missed` olayı bayat sayıyı (pratikte 0)
+  // taşıyordu (HA2-B1, 17 Ara 2026). Sayı ref'ten okunur — `HarfAgi.tsx`in `foundRef` deseni.
+  const guessesRef = useRef<Guess[]>(guesses);
+  guessesRef.current = guesses;
   const recentRef = useRef<string[]>(loadKelimeAvi().recent);
   const noteTimer = useRef<number | undefined>(undefined);
   // Ölçüm (#56): her tur için TEK sonuç olayı. Bayrak yeni kelimede (`loadNext`) ve başlatmada sıfırlanır.
@@ -216,7 +221,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
       if (left <= 0) {
         window.clearInterval(id);
         setRemaining(0);
-        finish(false, guesses.length);
+        finish(false, guessesRef.current.length);
       } else {
         setRemaining(left);
       }
