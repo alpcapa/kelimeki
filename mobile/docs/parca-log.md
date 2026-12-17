@@ -25,7 +25,7 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
-## Parça 276 — Hata avı 2. tur 4. parça düzeltmeleri: HA2-M1 · M2 · M3 (17 Aralık 2026, taslak PR `[Sonraki sürüm]` — 1.2.1 treni)
+## Parça 276 — Hata avı 2. tur 4. parça düzeltmeleri: HA2-M1 · M2 · M3 (17 Aralık 2026, taslak PR #1094 `[Sonraki sürüm]` — 1.2.1 treni)
 
 **Ne:** Mobil port UI incelemesinin (kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça") üç düşük bulgusu. Üçü de YALNIZ port; web ikizi yok (M1'de web zaten doğru, M2 React'te no-op, M3 web push kullanmıyor).
 

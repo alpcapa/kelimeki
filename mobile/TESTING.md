@@ -1434,7 +1434,7 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
 
-## 45. Hata avı 2. tur 4. parça düzeltmeleri (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 276)
+## 45. Hata avı 2. tur 4. parça düzeltmeleri (17 Aralık 2026, `[Sonraki sürüm]` taslak PR #1094, Parça 276)
 
 Kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça". Hepsi yalnız port; web ikizi yok.
 
