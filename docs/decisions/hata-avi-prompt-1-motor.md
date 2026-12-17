@@ -23,6 +23,8 @@ Yöntem:
 2. Sonra elle oku. Aranacaklar: dört kopya arasında kural ayrışması (joker −10 rackEndTotal, taş değiştirme üst sınırı maxSwapCount, bölge iletken hücre kuralı, vergi formülü, YZ seviyeleri/top-N), trUpper/trLower/trCompare yerine native toUpperCase/localeCompare kullanımı, döngü sırası bağımlı eşit-puan davranışı, reducer değişmezleri, ölü/erişilemez şubeler.
 3. Her bulguyu YAZMADAN önce ölç (test, replay, sorgu ya da küçük bir script ile). 5 Eylül dersi: bulgular ölçünce büyüdü ya da küçüldü, ilk sıralama tersine döndü.
 
+Her bulguyu bulur bulmaz ROADMAP.md'ye yaz, rapor sonunu bekleme (oturum kotası yarıda dolabilir; yazılmayan bulgu kaybolur).
+
 Çıktı: Her bulgu için dosya:satır, ölçülmüş ciddiyet (kritik/orta/düşük/yanlış pozitif elendi), tekrar üretme adımı, önerilen düzeltme. Raporu ROADMAP.md'ye tarihli bir bölüm olarak yaz ve kaydet (oturumlar birbirini görmüyor, ortak hafıza repo). Düzeltme kararını bana bırak; veri kaskadına ya da web+port+DB'yi birlikte değiştiren bir düzeltme çıkarsa bunu ayrıca işaretle.
 
 Kurallar: Bu depodaki CLAUDE.md kurallarına uy. Merge etme, PR #1081'e dokunma. Sorun çıkmazsa "temiz" de, uydurma bulgu üretme. Bitince kısa devir notu ver (en fazla 5-6 madde): dal, açık PR, bulgu sayısı, sıradaki parça.
