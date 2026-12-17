@@ -39,7 +39,7 @@ import {
   type HamleAviPosition,
   type StreakState,
 } from '../utils/hamleAvi';
-import { loadHamleAvi, mergeWithServer, saveHamleAvi } from '../utils/hamleAviStore';
+import { claimHamleAviFor, loadHamleAvi, mergeWithServer, saveHamleAvi } from '../utils/hamleAviStore';
 import { fetchHamleAvi, logHamleAviEvent, reportHamleAvi } from '../lib/hamleAviApi';
 import { fetchMeaning } from '../lib/api';
 import type { WordMeaning } from '../lib/database.types';
@@ -87,6 +87,10 @@ const fmt = (ms: number) => {
 };
 
 export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
+  // Cihaz deposu bu oturuma bağlanır — aşağıdaki ilk okumalardan (`streak`, `seenRef`) ÖNCE. Tembel
+  // başlatıcı yalnız ilk render'da koşar; idempotent (StrictMode'un çift çağrısı zararsız). Açıkken
+  // hesap değişirse veri effect'inde yeniden bağlanır. Bkz. `claimHamleAviFor` (HA2-W7).
+  useState(() => claimHamleAviFor(userId));
   const [state, dispatch] = useReducer(gameReducer, undefined, () =>
     positionToState(EMPTY_POSITION, playerName),
   );
@@ -134,6 +138,11 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
   // ── Veri: sözlük + banka (lazy chunk) + sunucu eşitlemesi ────────────────
   useEffect(() => {
     let iptal = false;
+    if (claimHamleAviFor(userId)) {
+      const fresh = loadHamleAvi();
+      seenRef.current = new Set(fresh.seen);
+      setStreak({ streak: 0, best: fresh.best });
+    }
     (async () => {
       let loaded;
       try {
