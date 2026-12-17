@@ -12,7 +12,7 @@
 // hamle yapınca bildirim ÜRETMEZDİ — Faz 4'ün "SÜRÜM GEREKTİRMEZ" vaadi
 // ancak sunucu tetiklemesiyle tutuyor.
 //
-// Auth: verify_jwt KAPALI (pg_net JWT taşımıyor — cron fonksiyonlarıyla
+// Auth: verify_jwt KAPALI + `CRON_SECRET` kapısı (aşağıda; 17 Ara 2026) (pg_net JWT taşımıyor — cron fonksiyonlarıyla
 // aynı sınıf; bkz. kök CLAUDE.md "Edge Function deploy", sayım bu
 // fonksiyonla YEDİ → SEKİZ oldu). ⚠ Bu yüzden HEDEF GÖVDEDEN ALINMAZ:
 // dışarıdan elle çağrılabilen bir fonksiyona `target_user_id` geçirmek,
@@ -29,6 +29,7 @@ import { sendPushToUser } from '../_shared/push.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const CRON_SECRET = Deno.env.get('CRON_SECRET');
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -43,6 +44,13 @@ Deno.serve(async (req: Request) => {
   }
   if (req.method !== 'POST') {
     return jsonResponse({ error: 'Method not allowed' }, 405);
+  }
+  // Kapı (17 Aralık 2026): çağıran yalnızca DB tetikleyicileri
+  // (`_notify_your_turn`, `_notify_game_started`) → `Authorization: Bearer
+  // <vault cron_secret>`. FAIL-CLOSED: sır tanımsızsa da 401 (cron
+  // fonksiyonlarındaki `if (CRON_SECRET && …)` fail-open desenini KOPYALAMA).
+  if (!CRON_SECRET || req.headers.get('Authorization') !== `Bearer ${CRON_SECRET}`) {
+    return jsonResponse({ error: 'Yetkisiz.' }, 401);
   }
 
   let body: { online_game_id?: string; started?: boolean };
