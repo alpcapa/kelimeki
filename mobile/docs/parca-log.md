@@ -25,7 +25,7 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
-## Parça 275 — Hata avı 2. tur 3. parça: port yarıları (W1 · W2 · W6 · W7) (17 Aralık 2026, taslak PR — 1.2.1 treni)
+## Parça 275 — Hata avı 2. tur 3. parça: port yarıları (W1 · W2 · W6 · W7) (17 Aralık 2026, taslak PR #1092 — 1.2.1 treni)
 
 **Ne:** Web arayüzü hata avının (kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 3. parça") web+port bulgularının Dart ikizi. Web yarıları ayrı PR'larda (#1090, #1091).
 
