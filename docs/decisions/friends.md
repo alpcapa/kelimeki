@@ -8,6 +8,18 @@
 > `live-game.md` (Canlı oyun Faz 2-3.6, sunucu tarafı), `online-game-screen.md`
 > (`OnlineGameScreen.tsx` — canlı oyun ekranının UI kararları).
 
+## Arama Türkçe harf kuralıyla (17 Aralık 2026, `search_users_for_friend_tr_case`)
+
+Hata avı 2. tur HA2-S1: arama `ilike` kullanıyordu, veritabanı `en_US.UTF-8`
+— `lower('İ')` iki karakter (`i` + birleşik nokta), `lower('I')` = `i`. Sonuç:
+takma adında büyük İ/I olan herkes (canlıda 6/6) küçük harfle aranınca
+bulunamıyordu (`İrem` ↔ `irem`, `IŞIK` ↔ `ışık`). Artık iki taraf da
+`public.tr_lower` ile küçültülüp `like` ile karşılaştırılıyor (takma ad
+benzersizliğiyle aynı yardımcı) ve sorgudaki `\`/`%`/`_` kaçırılıyor.
+Ölçüm: kendi küçük harfli adıyla bulunan profil 154/160 → 160/160. İmza aynı,
+`proacl` aynı (authenticated + service_role). ⚠ **Yeni bir isim araması
+yazarken `ilike` KULLANMA** — `tr_lower(col) like '%' || tr_lower(q) || '%'`.
+
 ## Arama soyadı da tarıyor (2 Ekim 2026, `search_users_for_friend_last_name`)
 
 Kayıt formunda ad/soyad isteğe bağlı oldu ve altına *"Aramalarda bulunmayı

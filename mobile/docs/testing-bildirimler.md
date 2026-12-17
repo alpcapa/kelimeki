@@ -403,6 +403,10 @@ her istemcinin hamlesi bildirim üretir; yalnızca DOKUNUNCA tahtaya gitme
 
 - [ ] **Rakip hamle yapınca** (sen uygulamada DEĞİLKEN): **"Sıra sende!"** /
       *"{isim} hamlesini yaptı — {n} kişilik oyunda sıra sende."*
+- [ ] **4 kişilikte bir insanın süresi dolunca** (`check_turn_timeout` onu
+      çeker, sıra sonraki insana geçer) metin *"{isim} süre aşımıyla oyundan
+      çekildi — 4 kişilik oyunda sıra sende."* olmalı — "hamlesini yaptı"
+      DEĞİL (17 Aralık 2026, hata avı HA2-S2).
 - [ ] **YZ'li Canlı oyunda YZ oynayınca da** gelmeli (isim "Yapay Zeka") —
       tetikleyici `submit_move`un YZ dalını da görüyor. ⚠ **YALNIZCA 4
       KİŞİLİKTE denenebilir:** `create_online_game` 2 kişilik Canlı oyunda
