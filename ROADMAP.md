@@ -580,6 +580,16 @@ Kapsam: `06f7123..origin/main` (abefa68), motor dosyaları — `src/game/*` + `s
 
 **Kapsam dışı bırakılan / sonraki parçaya devredilen:** `OnlineGameScreen`'in koltuğa sabitleyen sarmalayıcısı (`:240-245`, taslak taşların `owner`ı) → 3. parça (web UI). Bulmaca motorları (`hamleAvi`/`kelimeAvi`/`harfAgi`) listede yoktu, okunmadı. Gölge sayacında `teslim_var` kapsaması ince (121 hamle) — bulgu değil, not.
 
+## Hata avı 2. tur — 2. parça: SQL ve SUNUCU (17 Ara 2026) — **SÜRÜYOR**
+
+Kapsam: `06f7123..origin/main` (70fe52b) — 111 migration + `_game/` dışındaki Edge Function'lar. İnceleme CANLI gövde üzerinden (`pg_get_functiondef`), yalnızca okuma ve `begin … rollback`; canlıya hiçbir şey yazılmadı. 1. parçanın ölçtükleri (kural paritesi, joker −10, `maxSwapCount`, `league_points_for`, gölge aynası) ve 16 Ara code review'unun kayıtları (advisor uyarıları, `anon`a açık üç `admin_*`, telemetri tablolarının `with check (true)`'su, CRON_SECRET, kimlik alanı tetikleyicileri) YENİDEN yazılmadı.
+
+**Envanter (temiz):** `list_migrations` ↔ repo **321 = 321**, sürüm+ad listesinin md5'i birebir. `verify_jwt:false` canlıda tam SEKİZ fonksiyon, kök `CLAUDE.md` listesiyle birebir. Son 30 saatte `net._http_response` (görünen ~6 saat) **0 × 401** — bugünkü `notify-your-turn` fail-closed geçişinden sonra onu çağıran iki SQL yolu (`_notify_your_turn`, `_notify_game_started`) Vault başlığını taşıyor.
+
+**Bulgular:**
+
+- **HA2-S1 · ORTA (Türkçe) — arkadaş aramada İ/I/ı: küçük harfle yazan kişi büyük İ/I'lı takma adı BULAMIYOR.** Canlı `search_users_for_friend` (son tanım `20261002093109_search_users_for_friend_last_name.sql`; desen 26 Tem'den beri) `display_name/first_name/last_name ilike '%' || p_query || '%'` kullanıyor; veritabanı `en_US.UTF-8`, yani `ilike` Türkçe değil. *Ölçüldü:* `'İlker' ilike '%ilk%'` → **false** (`lower('İ')` iki karakter: `i` + birleşik nokta), `'IŞIK' ilike '%ışık%'` → **false**, `'Işıl' ilike '%ışıl%'` → **false**. Canlıda takma adında büyük İ/I olan **6 profilin 6'sı** kendi takma adının küçük harfli (`tr_lower`) hâliyle hiçbir alandan bulunamıyor (160 profil; herhangi bir ad alanı sayılırsa 8). *Tekrar üretme:* takma adı `İrem` olan bir hesap → başka hesaptan "Ara & Ekle"ye `irem` yaz → sonuç yok. *Öneri:* dört koşulu `public.tr_lower(col) like '%' || public.tr_lower(trim(p_query)) || '%'` yap (aynı veritabanında `tr_lower` zaten var, `check_nickname_available`/`nickname_status` onu kullanıyor) ve `%`/`_`'yi kaçır. **Yalnız SQL, imza/dönüş tipi değişmez** → web/port/kurulu sürümler etkilenmez. Veri kaskadı yok.
+
 ## İncelemenin KAPANMIŞ geçişleri → arşivde
 
 2. geçişin (**hata avı**), 3. geçişin (**performans**) ve 4. geçişin
