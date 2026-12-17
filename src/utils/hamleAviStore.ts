@@ -18,9 +18,17 @@ export interface HamleAviLocal {
   solved: number[];
   /** Tanıtım penceresinde "Bir daha gösterme" işaretlendi. */
   introHidden: boolean;
+  /**
+   * İlerlemenin (best/seen/solved) SAHİBİ: hesap kimliği ya da `'guest'`; `undefined` = sahip alanından
+   * önce yazılmış (eski) depo. Bkz. `claimHamleAviFor` (HA2-W7, 17 Ara 2026).
+   */
+  owner?: string;
 }
 
 const EMPTY: HamleAviLocal = { best: 0, seen: [], solved: [], introHidden: false };
+
+/** Misafirin sahip etiketi — hesap kimlikleri UUID olduğundan çakışmaz. */
+export const HAMLE_AVI_GUEST = 'guest';
 
 export function loadHamleAvi(): HamleAviLocal {
   try {
@@ -32,6 +40,7 @@ export function loadHamleAvi(): HamleAviLocal {
       seen: Array.isArray(j.seen) ? j.seen.filter((n) => Number.isInteger(n)) : [],
       solved: Array.isArray(j.solved) ? j.solved.filter((n) => Number.isInteger(n)) : [],
       introHidden: !!j.introHidden,
+      ...(typeof j.owner === 'string' && j.owner ? { owner: j.owner } : {}),
     };
   } catch {
     return { ...EMPTY };
@@ -56,4 +65,35 @@ export function mergeWithServer(server: { best: number; seen: number[]; solved: 
     seen: mergeSeen(l.seen, server.seen),
     solved: mergeSeen(l.solved, server.solved),
   });
+}
+
+/**
+ * Cihazdaki ilerlemeyi o anki oturuma bağlar — ekran ilk okumadan ÖNCE çağrılır (HA2-W7, 17 Ara 2026).
+ *
+ * Neden: depo hesaba bağlı değildi; aynı cihazda A'dan çıkıp B ile girince A'nın rekoru/görülen/çözülen
+ * kümesi açılışta `mergeWithServer` → `reportHamleAvi` ile B'nin SUNUCU satırına birleşiyordu. Sunucu
+ * yalnız İLERİ gittiğinden (`greatest` + küme birleşimi) bu GERİ ALINAMAZ; k-lig Hamle Avı sekmesi
+ * (ROADMAP #51, birincil ölçüt `best_streak`) açılınca sıralamayı bozar.
+ *
+ * Kural:
+ * - Sahip aynı → dokunma.
+ * - Sahipsiz (eski depo) ya da misafir deposu + girişli hesap → hesap BİR KEZ sahiplenir, veri korunur
+ *   (misafirin tek kaynağı cihaz; giriş yapınca ilerlemesi hesabına geçmeli — eski davranış).
+ * - Başka bir hesabın deposu (ya da hesap deposu + misafir) → ilerleme SIFIRLANIR. Kaybolan bir şey yok:
+ *   o hesabın ilerlemesi zaten sunucusunda, geri girince `mergeWithServer` getirir.
+ * - Tanıtım tercihi (`introHidden`) cihaza ait, hiçbir durumda silinmez.
+ *
+ * Dönüş: ilerleme sıfırlandıysa `true` (ekran bellekteki değerleri de tazelemeli).
+ */
+export function claimHamleAviFor(userId: string | null | undefined): boolean {
+  const want = userId || HAMLE_AVI_GUEST;
+  const l = loadHamleAvi();
+  if (l.owner === want) return false;
+  const claimable = l.owner === undefined || (l.owner === HAMLE_AVI_GUEST && want !== HAMLE_AVI_GUEST);
+  if (claimable) {
+    saveHamleAvi({ owner: want });
+    return false;
+  }
+  saveHamleAvi({ best: 0, seen: [], solved: [], owner: want });
+  return true;
 }

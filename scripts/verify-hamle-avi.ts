@@ -16,9 +16,45 @@ import {
 } from '../src/utils/hamleAvi';
 import { solve, replayDelta } from './lib/hamle-avi-solver';
 import { findBestNetMove } from '../src/utils/hamleAviSolve';
+import { HAMLE_AVI_GUEST, claimHamleAviFor, loadHamleAvi, mergeWithServer, saveHamleAvi } from '../src/utils/hamleAviStore';
 
 let fail = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fail++; console.log('✗ ' + m); } };
+
+// 4) Cihaz deposunun SAHİBİ (HA2-W7, 17 Ara 2026): başka hesabın ilerlemesi yeni hesaba birleşmez.
+{
+  const mem = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => mem.get(k) ?? null,
+    setItem: (k: string, v: string) => void mem.set(k, v),
+    removeItem: (k: string) => void mem.delete(k),
+  };
+  const A = '11111111-1111-1111-1111-111111111111';
+  const B = '22222222-2222-2222-2222-222222222222';
+  // Eski (sahipsiz) depo: ilk giren hesap sahiplenir, veri korunur.
+  saveHamleAvi({ best: 5, seen: [1, 2, 3], solved: [2], introHidden: true });
+  ok(claimHamleAviFor(A) === false, 'sahipsiz depo: sıfırlama olmamalı');
+  ok(loadHamleAvi().owner === A && loadHamleAvi().best === 5, 'sahipsiz depo A tarafından sahiplenilmeli, rekor korunmalı');
+  ok(claimHamleAviFor(A) === false && loadHamleAvi().seen.length === 3, 'aynı sahip: dokunulmamalı');
+  // A'nın deposu + B girişi → sıfırlanır; tanıtım tercihi kalır; sunucudaki B birleşir.
+  ok(claimHamleAviFor(B) === true, 'başka hesap: sıfırlama bildirilmeli');
+  const b = loadHamleAvi();
+  ok(b.owner === B && b.best === 0 && b.seen.length === 0 && b.solved.length === 0, "A'nın ilerlemesi B'ye geçmemeli");
+  ok(b.introHidden === true, 'tanıtım tercihi cihaza ait, korunmalı');
+  const m = mergeWithServer({ best: 2, seen: [9], solved: [] });
+  ok(m.owner === B && m.best === 2 && m.seen.join() === '9', 'sunucu birleşimi sahibi korumalı');
+  // Hesap deposu + misafir → sıfırlanır (B'nin verisi misafire kalmaz).
+  ok(claimHamleAviFor(null) === true && loadHamleAvi().owner === HAMLE_AVI_GUEST && loadHamleAvi().best === 0, 'hesap deposu misafire geçmemeli');
+  // Misafir ilerlemesi + giriş → hesap BİR KEZ sahiplenir.
+  saveHamleAvi({ best: 4, seen: [7] });
+  ok(claimHamleAviFor(A) === false && loadHamleAvi().owner === A && loadHamleAvi().best === 4, 'misafir ilerlemesi girişte hesaba geçmeli');
+  ok(claimHamleAviFor(B) === true && loadHamleAvi().best === 0, 'A sahiplendikten sonra B alamamalı');
+  // Misafir → misafir: sahipsiz depo misafirce sahiplenilir.
+  mem.clear();
+  saveHamleAvi({ best: 3, seen: [1] });
+  ok(claimHamleAviFor(undefined) === false && loadHamleAvi().owner === HAMLE_AVI_GUEST && loadHamleAvi().best === 3, 'sahipsiz depo misafirce sahiplenilmeli');
+  (globalThis as { localStorage?: unknown }).localStorage = undefined;
+}
 
 const bank: HamleAviPosition[] = JSON.parse(readFileSync(resolve(process.cwd(), 'src/data/hamleAviBank.json'), 'utf8'));
 ok(bank.length > 0, 'banka boş');

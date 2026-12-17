@@ -1435,6 +1435,15 @@ Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, res
 - [ ] `/gizlilik/` ve uygulama içi Gizlilik: "on üç durumda", (13) maddesi.
 - [ ] Admin → Büyüme → **Oyun**: Harf Ağı kartı (bkz. `docs/testing-admin.md` §9.19).
 
+## Hata avı 2. tur — 3. parça: Hamle Avı deposunun sahibi — web (17 Aralık 2026, HA2-W7)
+
+Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W7). Port yarısı sürüm treniyle ayrı gelir. Sunucu kontrolü (yalnız SELECT): `select user_id, best_streak, cardinality(seen_ids), cardinality(solved_ids) from hamle_avi_stats where user_id in ('<A>','<B>');`
+
+- [ ] **Hesap değişince ilerleme geçmiyor.** A hesabıyla Hamle Avı'nda rekor kır (ör. seri 3) → çıkış yap → başka bir B hesabıyla gir → Hamle Avı'nı aç: rekor B'nin KENDİ rekoru (yeni hesapsa 0), A'nın çözdüğü bulmacalar B'de "görülmüş" değil. Sunucuda B'nin `best_streak`i A'nınkine çıkmamış olmalı.
+- [ ] **Geri dönüş kayıpsız.** B'den çık → A ile gir → Hamle Avı: A'nın rekoru sunucudan geri gelir.
+- [ ] **Misafir → giriş.** Çıkış yapmış cihazda (misafir) Hamle Avı'nda seri yap → yeni bir hesapla gir → Hamle Avı: misafir rekoru hesaba geçmiş olmalı (eski davranış korunur).
+- [ ] **Tanıtım tercihi.** "Bir daha gösterme" işaretli cihazda hesap değiştirince tanıtım metni yine çıkmaz.
+
 ## Hata avı 2. tur — 3. parça düzeltmeleri — web (17 Aralık 2026, PR #1089)
 
 Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
