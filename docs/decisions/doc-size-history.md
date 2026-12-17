@@ -382,3 +382,10 @@ içinde bütün bir tur olan iki özellik dışarı — §3 oyun içi mesajlaşm
 k-lig (~20 KB) `docs/testing-klig.md`'ye (mobil ikizi 27 Eylül'de aynı gerekçeyle `mobile/docs/testing-klig.md`'ye gitmişti).
 Dosyanın SONUNA dokunulmadı (açık #1055 oraya §13 ekliyor). Her bölümün yerinde yönlendirme satırı kaldı, madde değişmedi
 (betikle doğrulandı: orijinalin her satırı üç dosyadan birinde).
+
+**17 Aralık 2026 — `ROADMAP.md` (137 KB uyarı bandı → 116 KB):** `active` sınıfı. Hata avı 2. turunun 1-3. parça bölümleri
+(~30 KB; 2. parça KAPANDI, 1. ve 3. parçanın web yarıları `main`'de) `docs/decisions/roadmap-arsiv.md`'ye "Onuncu taşıma"
+başlığıyla, satırları ve başlıkları değişmeden taşındı (betikle doğrulandı: taşınan her satır arşivde). Yerinde, açık kalan
+maddeleri (#1085, #1092, W6 eşiği) listeleyen kısa bir işaretçi bölüm kaldı; aynı dokunuşta 4. parçanın raporu (~10 KB)
+eklendi. `TESTING.md`'deki üç "Kayıt:" atfı arşive çevrildi. ⚠ Arşiv bununla kendi `reference` uyarı bandına girdi
+(245 → 278 KB / 260 KB): bir sonraki dokunuşta önce bayat anlatı budanmalı, hâlâ büyükse bir cilt dondurulmalı.
