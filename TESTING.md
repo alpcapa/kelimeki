@@ -1437,7 +1437,7 @@ Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, res
 
 ## Hata avı 2. tur — 3. parça: Hamle Avı deposunun sahibi — web (17 Aralık 2026, HA2-W7)
 
-Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W7). Port yarısı sürüm treniyle ayrı gelir. Sunucu kontrolü (yalnız SELECT): `select user_id, best_streak, cardinality(seen_ids), cardinality(solved_ids) from hamle_avi_stats where user_id in ('<A>','<B>');`
+Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça" (HA2-W7). Port yarısı sürüm treniyle ayrı gelir. Sunucu kontrolü (yalnız SELECT): `select user_id, best_streak, cardinality(seen_ids), cardinality(solved_ids) from hamle_avi_stats where user_id in ('<A>','<B>');`
 
 - [ ] **Hesap değişince ilerleme geçmiyor.** A hesabıyla Hamle Avı'nda rekor kır (ör. seri 3) → çıkış yap → başka bir B hesabıyla gir → Hamle Avı'nı aç: rekor B'nin KENDİ rekoru (yeni hesapsa 0), A'nın çözdüğü bulmacalar B'de "görülmüş" değil. Sunucuda B'nin `best_streak`i A'nınkine çıkmamış olmalı.
 - [ ] **Geri dönüş kayıpsız.** B'den çık → A ile gir → Hamle Avı: A'nın rekoru sunucudan geri gelir.
@@ -1446,7 +1446,7 @@ Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W7). Port yarıs�
 
 ## Hata avı 2. tur — 3. parça düzeltmeleri — web (17 Aralık 2026, PR #1089)
 
-Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
+Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
 
 - [ ] **Kart rozeti arka plandan dönüşte (HA2-W3).** Telefonda girişli ana sayfayı aç → uygulamayı/sekmeyi arka plana al → başka hesaptan bir Canlı davet gönder (ya da sırayı bu hesaba geçir) → dön: "Arkadaşınla Canlı" kartının rozeti sayfa yenilemeden gelmeli, uygulama ikonundaki rozetle AYNI sayı olmalı.
 - [ ] **Canlı ekranın onay pencereleri klavyede (HA2-W5).** Masaüstünde Canlı oyunda: vergili hamle → OYNA ("Sınır İhlali!"), PAS ("Pas Geçiyorsun!"), biten oyunda "Tekrar Oyna", ilk açılışta mesajlaşma tanıtımı, yeni mesaj penceresi. Her birinde açılınca odak pencerenin içinde, Tab dışarı kaçmıyor, kapanınca odak geri dönüyor. Esc: Sınır İhlali/Pas/yeni mesaj/Tekrar Oyna (onay, engel, hata aşaması) KAPATIR; Tekrar Oyna "Gönderiliyor…"/"gönderildi" aşamasında ve mesajlaşma tanıtımında KAPATMAZ.
@@ -1454,7 +1454,7 @@ Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
 
 ## Hata avı 2. tur — 3. parça düzeltmeleri — Canlı ekran (17 Aralık 2026, PR #1090)
 
-Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W1 · W2 · W6). Port yarısı sürüm treniyle ayrı gelir; aradaki günlerde mobil eski davranışta.
+Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça" (HA2-W1 · W2 · W6). Port yarısı sürüm treniyle ayrı gelir; aradaki günlerde mobil eski davranışta.
 
 - [ ] **Açılmamış YENİ oyunda mesaj noktası (HA2-W6).** A, B'yi Canlı'ya davet etsin; B kabul etsin ama oyunu AÇMASIN; A sohbete iki mesaj yazsın → B oyunu web'de ilk kez açsın: Mesajlaşma düğmesinde **2** görünmeli. Sohbeti açıp kapatınca 0; sayfayı yenileyince yine 0. (Eski bir oyunu — 2 Ekim 2026 öncesi — ilk kez açmak hâlâ 0 gösterir, bilinçli.)
 - [ ] **Taş değiştirmeden sonra mod kapanıyor (HA2-W2).** Canlı oyunda DEĞİŞTİR → taş seç → onayla: sıra rakibe geçince ekranda "Değiştireceğin taşları seç" kalmamalı, raf normal görünmeli. (Yarış dar; özellikle rakip YZ ise birkaç kez dene.)
