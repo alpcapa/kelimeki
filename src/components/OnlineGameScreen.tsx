@@ -165,6 +165,9 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   });
 }
 
+/** Motorun action'ları + yalnız bu ekranın sarmalayıcısının bildiği bir tane (bkz. `onlineGameReducerRef`). */
+type ScreenAction = Action | { type: 'EXIT_SWAP_MODE' };
+
 type DragSource =
   | { kind: 'rack'; index: number; tile: TileModel }
   | { kind: 'placed'; r: number; c: number; tile: TileModel };
@@ -237,7 +240,19 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
   // action'ları için anlamlı, `current`'ı asıl değiştiren hiçbir action
   // burada bu yoldan geçmiyor. Ref üzerinden okunuyor ki `useReducer`'a
   // geçilen fonksiyon referansı hep sabit kalsın.
-  const onlineGameReducerRef = useRef((state: GameState, action: Action): GameState => {
+  //
+  // `EXIT_SWAP_MODE` (HA2-W2, 17 Ara 2026) motorun DEĞİL bu ekranın
+  // action'ı: başarılı bir değiştirmeden sonra mod bir "aç/kapa" ile
+  // kapatılıyordu; RPC dönmeden araya giren bir senkron modu zaten
+  // kapattıysa toggle onu rakibin sırasında YENİDEN açıyordu. Kararın
+  // reducer'da (GÜNCEL state üzerinde) verilmesi şart — `stateRef`'ten
+  // okumak aynı yarışı taşır (ref render sonrası tazeleniyor). Motorun
+  // dört kopyasına yeni action eklememek için burada, sarmalayıcıda.
+  const onlineGameReducerRef = useRef((state: GameState, action: ScreenAction): GameState => {
+    if (action.type === 'EXIT_SWAP_MODE') {
+      if (!state.swapMode) return state;
+      action = { type: 'TOGGLE_SWAP_MODE' };
+    }
     const idx = mySlotIndexRef.current;
     if (action.type === 'SYNC_ONLINE_STATE' || idx < 0 || state.current === idx) {
       return gameReducer(state, action);
@@ -633,7 +648,17 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
         void refresh();
       }, AUTO_RETRY_STEPS_MS[step]);
     };
+    // HA2-W1 (17 Ara 2026): üst üste binen refresh'ler (Realtime olayı +
+    // focus + gönderim sonrası senkron) SIRASIZ dönebiliyor; geç dönen ESKİ
+    // bir yanıt, ondan sonra başlamış ve çoktan uygulanmış YENİ bir yanıtın
+    // üstüne yazıp tahtayı/rafı bir hamle geri götürüyordu (bir sonraki
+    // olaya kadar). Kural: başlama sırası numarası, uygulanmış en büyük
+    // numaradan küçük olan yanıt hiçbir şeye dokunmaz — YZ/zaman aşımı
+    // tetiklemesi de dahil. Port ikizi `_refresh` (online_game_screen.dart).
+    let refreshSeq = 0;
+    let appliedSeq = 0;
     const refresh = async () => {
+      const mySeq = ++refreshSeq;
       // Üç çağrının HEPSİ bu try'ın içinde olmak ZORUNDA: `getMyOnlineRack`
       // hatada `throw` ediyor (`fetchOnlineGameState`/`fetchOnlineGameMoves`
       // ise null/[] dönüyor). İlk sürümde yalnızca "null döndü" dalı ele
@@ -672,6 +697,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
         publicState = null;
       }
       if (cancelled) return;
+      if (mySeq < appliedSeq) return;
       if (!publicState) {
         // Sunucuya ulaşılamadı. Zaten yüklenmiş bir ekran varsa ona
         // DOKUNMUYORUZ (bayat veri, hiç veriden iyidir); yüklenmemişse
@@ -692,6 +718,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
       ) {
         setDraftNote('Rakibin hamlesi taslağınla çakıştı, taşların rafa döndü.');
       }
+      appliedSeq = mySeq;
       dispatch({ type: 'SYNC_ONLINE_STATE', publicState, myRack, mySlotIndex, savedDraft });
       setMoveRows(rows);
       loadedRef.current = true;
@@ -822,6 +849,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
       const d = decideChatRead({
         serverAt,
         localAt: getChatLastReadAt(game.id),
+        gameCreatedAt: game.created_at,
         rows,
         myUserId,
         nowIso: new Date().toISOString(),
@@ -1593,7 +1621,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
         moveId: moveIdFor(`exchange|${state.turnCount}|${letters.join('')}`),
       });
       clearMoveId();
-      dispatch({ type: 'TOGGLE_SWAP_MODE' });
+      dispatch({ type: 'EXIT_SWAP_MODE' });
       await syncAfterSubmit();
     } catch (err) {
       setSubmitError(
