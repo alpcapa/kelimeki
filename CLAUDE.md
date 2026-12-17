@@ -375,12 +375,12 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
 | **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
-| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 260 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
+| **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
 **Kurallar:** uyarı bandındaki dosyayı bir sonraki dokunuşta böl · kesme noktası boyut değil İÇERİĞİN TÜRÜ (kural ↔ anlatı,
-normal kullanıcı ↔ admin) · satır DEĞİŞTİRME, başlık/numara koru, yerinde işaretçi bırak · `reference` dosyayı önce BÖLME
-(bayat anlatıyı buda, sonra cilt dondur) · bölmeden önce "bunu baştan sona okuyan var mı?" diye sor · `auto` aşılırsa tarihli
+normal kullanıcı ↔ admin) · satır DEĞİŞTİRME, başlık/numara koru, yerinde işaretçi bırak · `reference` dosyayı BÖLME, uyarıda
+cilt dondur — budama yalnızca betiğin ölçtüğü ikinci kopya ≥ 10 KB ise (göstermelik budama YOK) · bölmeden önce "bunu baştan sona okuyan var mı?" diye sor · `auto` aşılırsa tarihli
 anlatıları `docs/decisions/*.md`'ye taşı, burada yalnız HER YERDE geçerli kural kalsın · 0 baytlık/tabanın altına düşen dosya da arıza.
 **Tam metin (gerekçeler, ikinci ölçü, alt sınır):** `docs/decisions/doc-size-budget.md` · bölme günlüğü: `docs/decisions/doc-size-history.md`.
 

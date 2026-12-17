@@ -414,3 +414,12 @@ dondurulmuş ciltlerdeki (`roadmap-arsiv-cilt-1/2`) `surumler.md → "1.1.x"` at
 oradan arşive yönlendiriyor. Düzeltilebilen 17 atıf (ROADMAP, aktif arşiv, iki `console-formlari.md`, `mobile/CLAUDE.md`,
 `testing-1-1-1-turu.md`, `roadmap-acik-ayrintilar.md`) arşive çevrildi. Betikle doğrulandı: orijinalin her satırı iki
 dosyadan birinde.
+
+**17 Aralık 2026 — kural: `reference` uyarısı 260 → 350 KB + budama ölçüsü:** aynı günün iki işinden çıkan ders
+(yukarıdaki `roadmap-arsiv.md` girişi). 260'taki uyarı grep'lenen dosyalarda gerçek bir maliyeti göstermiyordu ama "buda ya
+da dondur" iş emri veriyordu; `parca-log.md` de 277 KB'la aynı banttaydı ve aynı göstermelik turu tetikleyecekti. Değişen:
+(1) uyarı 400 KB sınırına ~50 KB kala yanıyor (`parca-log.md` uyarıdan çıktı, ~73 KB payı var); (2) uyarı satırı, dosyada
+başka bir `.md`'de birebir geçen satırların toplamını yazıyor ve ≥ 10 KB değilse doğrudan "cilt dondur" diyor. İki yön de
+denendi: eşik geçici 200'e çekilince `parca-log.md` ve `admin-panel.md` için "ikinci kopya yok (0 KB)", `admin-panel.md`'nin
+60 KB'lık bir kopyası repoya geçici konunca "59 KB var → önce onu buda" yazdı. `doc-size-budget.md` ve kök `CLAUDE.md`'nin
+bütçe tablosu/kuralları güncellendi.

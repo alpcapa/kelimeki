@@ -65,7 +65,18 @@ const BUTCE = {
   // sınırı yükseltmek kontrolü süse çevirir. Karşılığında aşağıdaki BÖLÜM
   // ölçüsü eklendi: asıl riski (grep'in seni 100 KB'lık tek bir bloğun
   // içine düşürmesi) ilk kez o ölçüyor.
-  reference: { uyar: 260 * KB, sinir: 400 * KB },
+  //
+  // ⚠ 17 Aralık 2026 — UYARI 260 → 350 KB (sınır aynı: 400). Kullanıcı:
+  // *"1 kb'lik budama ne demek ya?? Bu tarz işleri gerektiğinde yapmak
+  // lazım."* 260'taki uyarı GERÇEK bir maliyeti işaret etmiyordu (okunan şey
+  // bölüm, o da ayrıca ölçülüyor) ama "bir sonraki dokunuşta buda/dondur"
+  // diyerek iş üretiyordu: `roadmap-arsiv.md` 278 KB'ta "budandı" ve budama
+  // ~1 KB çıktı — dosyada başka bir yerde geçen TEK satır yoktu. Bu sınıfta
+  // tek gerçek olay 400'e ÇARPMAK (CI düşer); uyarı artık ona ~50 KB kala,
+  // yani bir cildi sakin bir günde dondurmaya yetecek kadar önce yanıyor.
+  // Budama da artık TAHMİN değil: uyarıdaki dosya için betik, başka bir
+  // .md'de birebir geçen satırların toplamını kendisi ölçüp yazıyor.
+  reference: { uyar: 350 * KB, sinir: 400 * KB },
 };
 
 // Her turda bağlama yüklenen dosyalar.
@@ -235,12 +246,36 @@ for (const r of rows.slice(0, 12)) {
   );
 }
 
+// ── Budama ölçüsü (17 Aralık 2026) ────────────────────────────────────────
+// `reference` uyarısında "önce buda" tarifi bir TAHMİNE dayanıyordu ve bir
+// kez boşa koşuldu (bkz. BUTCE.reference). Ölçülebilir tek budama adayı,
+// repoda BAŞKA bir .md'de de birebir geçen satırdır (ikinci kopya). Kısa
+// satırlar (≤ 40 karakter: başlık süsü, boş satır, tablo ayıracı) sayılmaz.
+// Eşiğin altındaysa budanacak şey YOK demektir → doğrudan cilt dondur.
+const BUDAMA_ANLAMLI = 10 * KB;
+function ikinciKopyaBayt(r, tumu) {
+  const baska = new Set();
+  for (const o of tumu) {
+    if (o.rel === r.rel) continue;
+    for (const s of readFileSync(join(ROOT, o.rel), 'utf8').split('\n')) baska.add(s);
+  }
+  let b = 0;
+  for (const s of readFileSync(join(ROOT, r.rel), 'utf8').split('\n')) {
+    if (s.length > 40 && baska.has(s)) b += Buffer.byteLength(s, 'utf8') + 1;
+  }
+  return b;
+}
+
 if (uyarilar.length) {
   console.log('\nUYARI — sınıra yaklaşıyor:');
   for (const r of uyarilar) {
-    const ne = r.sinif === 'reference'
-      ? 'bayat anlatıyı buda ya da cilt dondur'
-      : 'bir sonraki dokunuşta böl';
+    let ne = 'bir sonraki dokunuşta böl';
+    if (r.sinif === 'reference') {
+      const kopya = ikinciKopyaBayt(r, rows);
+      ne = kopya >= BUDAMA_ANLAMLI
+        ? `başka .md'lerde birebir geçen ${kb(kopya)} var → önce onu buda, sonra gerekirse cilt dondur`
+        : `budanacak ikinci kopya yok (${kb(kopya)}) → cilt dondur (FROZEN listesi)`;
+    }
     console.log(`  • ${r.rel} — ${kb(r.size)} / ${kb(r.sinir)} [${r.sinif}] → ${ne}`);
   }
 }
@@ -293,8 +328,8 @@ if (dusenler.length) {
     } else if (r.sinif === 'reference') {
       console.log(
         '    Bu dosya grep\'leniyor, baştan sona okunmuyor — yani bölmek çoğu\n' +
-          '    zaman baytı yer değiştirmekten ibaret. ÖNCE bayat/aşılmış\n' +
-          '    anlatıyı buda; hâlâ büyükse bir CİLT dondur (FROZEN listesi).\n' +
+          '    zaman baytı yer değiştirmekten ibaret. Bir CİLT dondur (FROZEN\n' +
+          '    listesi); budamayı yalnızca uyarı satırı ikinci kopya ölçtüyse yap.\n' +
           '    docs/decisions/ zaten 22 dosya — yeni dosya açmadan önce\n' +
           '    kök CLAUDE.md\'deki indeks tablosunun büyüme bedelini hesaba kat.',
       );
