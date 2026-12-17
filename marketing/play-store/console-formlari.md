@@ -870,7 +870,7 @@ geçerli). Pratik sonuçları:
 |---|---|
 | Mağaza rozetleri (`ROADMAP.md` §26) açıldı mı? | **HAYIR.** Tetikleyici yayınlanmış bir production sürümü; onay e-postası değil |
 | Kapalı test kapanıyor mu? | **Hayır**, kapatılması da gerekmiyor. E-postanın kendi uyarısı: *"We recommend testing your app extensively before publishing your app to production"* |
-| Sıradaki paket (665) nereye? | **Karar işi** — kapalı test ↔ production. `mobile/docs/surumler.md` → "1.1.0 (665)" |
+| Sıradaki paket (665) nereye? | **Karar işi** — kapalı test ↔ production. `mobile/docs/surumler-arsiv.md` → "1.1.0 (665)" |
 | Production sürümü anında mı yayınlanır? | Hayır, kendi incelemesi var. Kapalı test incelemeleri bu hesapta 10-34 dk sürdü; **production incelemesinin süresi bu depoda ÖLÇÜLMEDİ** — kapalı testin süresini ona uyarlama |
 
 ---
@@ -941,7 +941,7 @@ Play App Signing'e **yeniden kaydolunmaz** — 25 Ağustos'ta kaydolundu
 |---|---|
 | **Vitrini ÖLÇ** | `curl -sI 'https://play.google.com/store/apps/details?id=com.kelimeki.kelimeki'` — 404 bitmişse vitrin canlı. Bu, `ROADMAP.md` §26'nın (mağaza rozetleri) Android yarısının GERÇEK tetikleyicisi; onay e-postası değil. ⚠ **Bu ölçümü AJAN YAPAMAZ** (13 Eyl 2026'da denendi): oturumun ağ politikası `play.google.com`'a `CONNECT` 403 veriyor. Siteye özel — aynı anda `kelimeki.com` 200 dönüyor, yani web derleme kimliği ölçümü ("Deploy Doğrulaması") çalışmaya devam ediyor. **Play vitrinine yalnızca kullanıcı bakabilir** |
 | **Kapalı test** | Kapatmaya gerek yok. Bir kullanıcı hem testere hem production'a uygunsa Play en yüksek `versionCode`u sunar — yani 665 production'a çıkınca testerlar da onu alır |
-| **Sürüm senkronu** | `mobile/docs/surumler.md` → "1.1.0 (665)" bölümü YAYINDA'ya çekilir, 659 pasife |
+| **Sürüm senkronu** | `mobile/docs/surumler-arsiv.md` → "1.1.0 (665)" bölümü YAYINDA'ya çekilir, 659 pasife |
 
 ### 🔴 "Play'de arayınca ÇIKIYOR" vitrin açıldı DEMEK DEĞİL (13 Eylül 2026, ölçüldü)
 

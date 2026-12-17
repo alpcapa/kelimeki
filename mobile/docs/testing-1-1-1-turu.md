@@ -84,7 +84,7 @@ KONTROL EDİP DOĞRULAMA YAPIN."* (web #644 hemen; port sonraki trende).
 ## F. iPhone — TestFlight 1.1.1, YALNIZCA duman turu (#557)
 
 ✅ **25 Eylül: ilk üç madde kullanıcı tarafından OK** — ardından App Store
-incelemesine gönderildi (`mobile/docs/surumler.md` → "1.1.1").
+incelemesine gönderildi (`mobile/docs/surumler-arsiv.md` → "1.1.1").
 
 - [x] TestFlight'tan 1.1.1'i kur; Setup'ta `Derleme 8c1828f`.
 - [x] Açılıyor, bir YZ oyunu başlıyor, robot avatarı ortalı (§29.1-29.2).
@@ -107,5 +107,5 @@ satırları.
 
 ## Tur sonu
 
-Hepsi ✅ → `mobile/docs/surumler.md` → "1.1.1" ikinci kutusu işaretlenir;
+Hepsi ✅ → `mobile/docs/surumler-arsiv.md` → "1.1.1" ikinci kutusu işaretlenir;
 Play'e `.aab` + ASC'de 1.1.1 kaydı ~27-28 Eylül (kullanıcı kararı).

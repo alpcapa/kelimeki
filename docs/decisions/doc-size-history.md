@@ -402,3 +402,15 @@ başlık bloğu ile İçindekiler ARASINDAKİ 24 Eylül – 24 Kasım taşımala
 (ROADMAP 7, `mobile/TESTING.md` 2, `app-store-gecmis.md` 2, `surumler.md` 1) cilt 2'ye çevrildi; kod/iş akışındaki iki
 "§25" atfı (`ipad_layout_test.dart`, `ios-screenshots.yml`) BİLEREK bırakıldı — dokunmak mobil derlemeyi/iş akışını
 tetiklerdi; `grep … roadmap-arsiv*.md` reçetesi onları da buluyor.
+
+**17 Aralık 2026 — `mobile/docs/surumler.md` (147 KB uyarı bandı → 44 KB):** `active` sınıfı ve GERÇEKTEN baştan sona
+okunuyor (her Pazartesi kesiminde). Kesme noktası içeriğin TÜRÜ: yaşayan kısım (kurallar · `versionCode` · Kütük tablosu ·
+gönderim geçmişi · açık/son sürüm bölümleri 1.2.0 ve 1.1.9 · "Bir sürüm yüklendiğinde" · inceleme süresi) kaldı; kapanmış
+kısım (~106 KB) satırları ve başlıkları değişmeden YENİ `mobile/docs/surumler-arsiv.md`'ye gitti: SÜRÜM SENKRONU'nun iki
+tarihli alt bölümü (665 dondurması, 16 Eylül'ün "ONAY BEKLİYOR" diyen bayat merge planı), 1.1.8 → 1.0.6 sürüm bölümleri,
+"Ne yapıldı — sürüm sürüm" (1.1.0'dan beri güncellenmiyordu). Arşiv `reference` sınıfına alındı (`isReference`), çünkü
+atıfla aranıyor. Her taşınan yerde işaretçi kaldı; sürüm bölümlerinin işaretçisi taşınan başlıkları TEK TEK listeliyor —
+dondurulmuş ciltlerdeki (`roadmap-arsiv-cilt-1/2`) `surumler.md → "1.1.x"` atıfları düzeltilemediği için grep onları
+oradan arşive yönlendiriyor. Düzeltilebilen 17 atıf (ROADMAP, aktif arşiv, iki `console-formlari.md`, `mobile/CLAUDE.md`,
+`testing-1-1-1-turu.md`, `roadmap-acik-ayrintilar.md`) arşive çevrildi. Betikle doğrulandı: orijinalin her satırı iki
+dosyadan birinde.

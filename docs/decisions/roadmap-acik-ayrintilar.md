@@ -8,7 +8,7 @@
 ## 0. FAZ B — Google Play yayını — ✅ **KAPANDI: PLAY PRODUCTION'DA YAYINDA** (24 Eylül 2026)
 
 `1.1.0 (665)` Play production gönderimi #19 ile 24 Eylül 2026'da yayına
-girdi (künye: `mobile/docs/surumler.md` → "1.1.0 (665)"). Bölümün tamamı
+girdi (künye: `mobile/docs/surumler-arsiv.md` → "1.1.0 (665)"). Bölümün tamamı
 (0.A sayacı başlatan minimum · 0.B 14 gün işlerken paralelde · 0.C Console
 formları · 0.D vitrin varlıkları) başlıkları değişmeden arşivde:
 `docs/decisions/roadmap-arsiv.md`. İşletim kaynağı
