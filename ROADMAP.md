@@ -603,7 +603,9 @@ Kapsam: `06f7123..origin/main` (cb06110) — `mobile/app/lib/src/ui` + servis ka
 
 **Karma (web + port) bulgu YOK** — üçü de yalnız port; migration/Edge gerektiren yok. **Karar (17 Ara, kullanıcı): hepsi düzeltildi**, taslak PR #1094 `[Sonraki sürüm]` (Parça 276); kesimde #1092 ile birlikte gider.
 
-## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — **3 DÜŞÜK bulgu, karar bekliyor**
+## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — **3 DÜŞÜK bulgu, düzeltmeler PR'da**
+
+**Durum (17 Ara 2026, kullanıcı onayladı: üçü de düzeltilir):** web yarısı (B1 + B2 + B3 web) **#1101**, merge edilebilir; port yarısı (B3 port + Hamle Avı `_zoom.dispose()`) taslak **#1102** `[Sonraki sürüm]`, 21 Ara treni (Parça 277). İkisi `main`'e girince bu bölüm `roadmap-arsiv.md`'ye taşınır.
 
 > **Gövde `docs/decisions/roadmap-acik-ayrintilar.md`'de (boyut bütçesi).** Aynı başlıkla orada ara: kapsam, ölçümler, tekrar üretme adımları, küçük notlar, elenenler.
 

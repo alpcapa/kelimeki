@@ -824,6 +824,8 @@ kendi dersi, eski #7'nin *"tek satır"* sanılıp ölçünce no-op çıkmasıyd�
 
 ## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — tam rapor
 
+> **Durum:** düzeltmeler #1101 (web) ve #1102 (port, taslak) PR'larında. Önce/sonra kanıtı PR açıklamalarında: B1 `guesses` 0 → 3; B2 profil 500 dönerken eski hesaba tanıtım açılıyor → açılmıyor; B3 ikinci parmak yolu `[15]`e çeviriyordu → `[0,1]` korunuyor.
+
 > `ROADMAP.md`'deki aynı başlıklı bölümün gövdesi (boyut bütçesi: ROADMAP 117,5 KB, `active` uyarısı 120 KB).
 > Madde kapanınca `roadmap-arsiv.md`'ye taşınır.
 
