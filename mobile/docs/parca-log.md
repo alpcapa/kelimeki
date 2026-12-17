@@ -25,6 +25,21 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 275 — Hata avı 2. tur 3. parça: port yarıları (W1 · W2 · W6 · W7) (17 Aralık 2026, taslak PR — 1.2.1 treni)
+
+**Ne:** Web arayüzü hata avının (kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 3. parça") web+port bulgularının Dart ikizi. Web yarıları ayrı PR'larda (#1090, #1091).
+
+- **W1 — `_refresh` sırasız dönüş.** `_refreshSeq`/`_appliedSeq`: her çağrı bir başlama numarası alır; `await loadGame` (ve ilk yüklemede taslak okuma) sonrası numarası uygulanmış en büyükten küçükse hiçbir şeye dokunmaz — YZ/zaman aşımı tetiklemesi dahil. Geç dönen eski senkron rakibin hamlesini geri almıyor.
+- **W2 — değiştirme sonrası mod.** `_handleConfirmSwap` toggle'ı yalnız `state.swapMode` ise gönderir. Denetleyicinin state'i eşzamanlı olduğu için koşul yarışsız (web aynı kararı ekran sarmalayıcısındaki `EXIT_SWAP_MODE` ile veriyor — orada `stateRef` render sonrası tazelendiği için koşullu dispatch yetmezdi).
+- **W6 — açılmamış yeni oyunda mesaj noktası.** `decideChatRead(gameCreatedAt:)` + `kChatReadServerSince = 2026-10-02` (web `CHAT_READ_SERVER_SINCE` ile BİREBİR; port sunucuya #649 ile 1 Eki'de yazmaya başladı). Eşikten sonra kurulmuş oyunda sunucu KESİN boş + cihaz boş → yabancı mesajların hepsi okunmamış, damga yazılmaz; sunucu bilinmiyorsa eski güvenli tohum.
+- **W7 — Hamle Avı deposunun sahibi.** `HamleAviLocal.owner` + `HamleAviStore.claimFor` (web `claimHamleAviFor` ile aynı kural), `HamleAviScreen.initState` ilk okumadan önce çağırır. Yazma beklenmez: `SharedPreferences` önbelleği eşzamanlı güncelleniyor.
+
+**Kapılar:** `chat_read_test` vaka 10-13 (web `verify-chat-read` ile aynı) · `online_game_chat_test` yeni ekran testi (yeni oyun → rozet 3, yazma yok); dosyanın `pumpScreen`i artık ESKİ bir oyun tarihiyle kurar (varsayılan `created_at` = şimdi, mevcut "tohum" testlerini yeni kurala sokuyordu) · `hamle_avi_store_test` sahiplik grubu (web `verify-hamle-avi` §4 ile aynı). `flutter test` 1442/1442 (W7 öncesi tam koşum) + ilgili dosyalar W7 sonrası.
+
+**Tuzak (biçimlendirici):** `dart format`ı `pub get` YAPILMAMIŞ bir çalışma ağacında koşmak, dil sürümünü çözemediği için eski stile döndü ve `online_game_screen.dart`'ın 1.281 satırını değiştirdi. `pub get`ten sonra bile ekran dosyası ve depo testi kendi başına biçim-temiz değil (ilgisiz hunk'lar çıkıyor) → yalnız kendi hunk'larını uygula, dosyanın tamamını biçimlendirme.
+
+**Doğrulama sınırı:** iki gerçek oturum + gerçek Realtime gerekir → `mobile/TESTING.md` §44.
+
 ## Parça 274 — Harf Ağı sonuç ölçümü: port ikizi (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
 
 **Ne:** Web'in `harf_agi_events` ölçümünün (PR #1062: sunucu CANLIDA, `harfAgiApi.ts`, admin kartı, Gizlilik §6 (13)) Dart ikizi. `data/harf_agi_api.dart` (`HarfAgiGateway` + `SupabaseHarfAgiGateway` + saf `harfAgiEventRow`), `HarfAgiScreen`e `gateway`/`anonId` (null → ölçüm yok), `setup_screen._openHarfAgi` bağlar. Kelime Avı (`kelime_avi_api.dart`) kalıbı.

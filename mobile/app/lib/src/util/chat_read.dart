@@ -52,6 +52,16 @@ class ChatReadDecision {
   });
 }
 
+/// İki istemcinin de okundu damgasını SUNUCUYA yazdığı ilk gün (HA2-W6,
+/// 17 Ara 2026) — web `CHAT_READ_SERVER_SINCE` ile BİREBİR aynı olmak
+/// zorunda. Web 23 Eylül'den, port 1 Ekim'den (#649, 1.1.2) beri yazıyor.
+///
+/// Bu tarihten SONRA kurulan bir oyunda "sunucuda da cihazda da damga yok"
+/// = oyun HİÇ açılmadı → yabancı mesajların hepsi okunmamış. Eski tohum
+/// (hepsini okunmuş say) tam da 23 Eylül'de kapatılan şikâyeti (1) yeni
+/// oyunlarda yaşatıyordu. Daha ESKİ oyunlarda tohum kalır.
+const String kChatReadServerSince = '2026-10-02T00:00:00Z';
+
 /// Geçersiz damga en küçük sayılır (web `-Infinity`).
 int? _ms(String? iso) =>
     iso == null ? null : DateTime.tryParse(iso)?.millisecondsSinceEpoch;
@@ -91,12 +101,14 @@ String? localStampIso(int? ms) => ms == null
 
 /// [server] `null` = sunucu BİLİNMİYOR; `(at: null)` = sunucuda satır yok.
 /// [rows] `null` = mesajlar okunamadı (web vaka 9).
+/// [gameCreatedAt] oyunun kuruluş anı; verilmezse eski davranış (tohum).
 ChatReadDecision decideChatRead({
   required ServerChatRead? server,
   required String? localAt,
   required List<ChatReadRow>? rows,
   required String myUserId,
   required String nowIso,
+  String? gameCreatedAt,
 }) {
   // Mesaj listesi OKUNAMADI (istek düştü) → karar VERİLMEZ: boş listeyle
   // tohum "şimdi" olur ve — sunucu kesin boşsa — sunucuya da yazılırdı;
@@ -107,6 +119,23 @@ ChatReadDecision decideChatRead({
   }
   final serverAt = server?.at;
   final known = laterOf(serverAt, localAt);
+
+  // Hiç açılmamış YENİ oyun (web vaka 10-13): sunucu KESİN boş (bilinmiyorsa
+  // değil — başka cihazda okunmuş olabilir) ve oyun eşikten sonra kurulmuş
+  // → yabancı mesajların hepsi okunmamış. Damga YAZILMAZ: henüz hiçbir şey
+  // okunmadı, sohbet açılınca normal yol yazar.
+  final createdMs = _ms(gameCreatedAt);
+  if (known == null &&
+      server != null &&
+      serverAt == null &&
+      createdMs != null &&
+      createdMs >= _ms(kChatReadServerSince)!) {
+    return ChatReadDecision(
+      unread: rows.where((r) => r.senderUserId != myUserId).length,
+      writeLocal: null,
+      pushToServer: null,
+    );
+  }
 
   // Hiçbir yerde damga yok → özellik yeni devreye girmiş sayılır: mevcut
   // geçmiş okunmuş kabul edilir (eski "ilk ziyaret" kuralı). Sunucuya
