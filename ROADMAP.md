@@ -603,6 +603,18 @@ Kapsam: `06f7123..origin/main` (cb06110) — `mobile/app/lib/src/ui` + servis ka
 
 **Karma (web + port) bulgu YOK** — üçü de yalnız port; migration/Edge gerektiren yok. **Karar (17 Ara, kullanıcı): hepsi düzeltildi**, taslak PR #1094 `[Sonraki sürüm]` (Parça 276); kesimde #1092 ile birlikte gider.
 
+## Hata avı 2. tur — 5. parça: BULMACA · TANITIM · TAHTA (17 Ara 2026) — **3 DÜŞÜK bulgu, karar bekliyor**
+
+> **Gövde `docs/decisions/roadmap-acik-ayrintilar.md`'de (boyut bütçesi).** Aynı başlıkla orada ara: kapsam, ölçümler, tekrar üretme adımları, küçük notlar, elenenler.
+
+Kapsam: 4. parçanın kapsam dışı bıraktığı bulmaca modları (Hamle Avı · Kelime Avı · Harf Ağı), tanıtım + karşılama, tahta/raf/sürükleme katmanı; port ↔ web. Yalnız inceleme; canlıya yalnız `SELECT` + bir `begin…rollback`. **Ölçümler:** `dart analyze lib` 0 hata/uyarı · `flutter test` 1.437/1.437 · `npm run lint` temiz.
+
+- **HA2-B1 · DÜŞÜK · yalnız web** — `KelimeAvi.tsx:211-226`: süre dolunca yazılan `missed` olayının `guesses`ı bayat (geri sayım effect'i `[running]`a bağlı, `guesses`ı kuruluşta yakalıyor → pratikte 0). Admin kartı yalnız `found`u ortalıyor, kart bozulmuyor; ham satır yanlış. Öneri: `guessesRef` (HarfAgi'nin `foundRef` deseni). Port doğru.
+- **HA2-B2 · DÜŞÜK · yalnız web** — `Setup.tsx:577-582`: tanıtım kapısı `accountCreatedAt: profile?.created_at ?? null`; profil okuması hata dönerse eski bir hesap yeni cihazda tanıtıma sokulur (kapının "varsayılan GÖSTERME" kuralı delinir). Öneri: `?? user?.created_at` (port zaten `user.createdAt` okuyor).
+- **HA2-B3 · DÜŞÜK · web + port** — Harf Ağı jesti işaretçi kimliği süzmüyor: web'de ikinci parmak yolu sıfırlıyor (`HarfAgi.tsx:268`), iki tarafta da ikinci parmağın hareketi yola karışıyor / kalkması kelimeyi erken gönderiyor (`harf_agi_screen.dart:728-731`). Öneri: ilk işaretçiyi sakla. Port yarısı `[Sonraki sürüm]` treni.
+
+Küçük notlar (bulgu değil): Hamle Avı port `BoardZoomController` dispose edilmiyor (sızıntı değil) · Kelime Avı/Harf Ağı rekoru cihaz kapsamlı, hesaba bağlı değil (tasarım; #54'ün sunucu adımı açılırsa önce W7 deseniyle sahip alanı) · Hamle Avı'nın oturum içi `logged` kümesi aynı bulmacanın ikinci denemesini yazmaz (parite tam, pratikte erişilmez). Dört tanıtım değişmezi, negatif indeks, dispose, zoom'un tek dokunuşu geciktirmemesi ve joker düzenleme yolu temiz; günlük bulmaca/gün sınırı yok.
+
 ## İncelemenin KAPANMIŞ geçişleri → arşivde
 
 2. geçişin (**hata avı**), 3. geçişin (**performans**) ve 4. geçişin
