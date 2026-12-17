@@ -1443,7 +1443,7 @@ Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça". Hepsi yalnız web.
 - [ ] **Canlı ekranın onay pencereleri klavyede (HA2-W5).** Masaüstünde Canlı oyunda: vergili hamle → OYNA ("Sınır İhlali!"), PAS ("Pas Geçiyorsun!"), biten oyunda "Tekrar Oyna", ilk açılışta mesajlaşma tanıtımı, yeni mesaj penceresi. Her birinde açılınca odak pencerenin içinde, Tab dışarı kaçmıyor, kapanınca odak geri dönüyor. Esc: Sınır İhlali/Pas/yeni mesaj/Tekrar Oyna (onay, engel, hata aşaması) KAPATIR; Tekrar Oyna "Gönderiliyor…"/"gönderildi" aşamasında ve mesajlaşma tanıtımında KAPATMAZ.
 - [ ] **Arkadaş araması (HA2-W8).** "Ara & Ekle"de hızlıca yaz/sil (her adımda ~0,5 sn bekleyerek): liste her zaman kutudaki SON metnin sonuçlarını göstermeli. "Tüm Üyeler" aşağı kaydırılınca sayfalar tek tek gelmeli, aynı kişi iki kez listelenmemeli.
 
-## Hata avı 2. tur — 3. parça düzeltmeleri — Canlı ekran (17 Aralık 2026, 2a web yarısı)
+## Hata avı 2. tur — 3. parça düzeltmeleri — Canlı ekran (17 Aralık 2026, PR #1090)
 
 Kayıt: `ROADMAP.md` → "Hata avı 2. tur — 3. parça" (HA2-W1 · W2 · W6). Port yarısı sürüm treniyle ayrı gelir; aradaki günlerde mobil eski davranışta.
 
