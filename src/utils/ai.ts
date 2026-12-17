@@ -21,8 +21,8 @@ import { getFormedWords, key, tileLetter, type Board } from './board';
 // (bkz. wordSetLoader.ts) geldiği ve modül değerlendirme anında henüz
 // yüklenmemiş olabilmesidir.
 //
-// Havuz üst sınırına (`AiSearch.maxWordLen`) göre ayrı önbellek: Normal/Kolay
-// 7, Zor 8 (bkz. constants.ts, AI_LEVEL_SEARCH).
+// Havuz üst sınırına (`AiSearch.maxWordLen`) göre ayrı önbellek: Kolay 5,
+// Normal 7, Zor 8 (bkz. constants.ts, AI_LEVEL_SEARCH).
 const wordPools = new Map<number, readonly string[]>();
 function getWordPool(maxLen: number): readonly string[] {
   let pool = wordPools.get(maxLen);
