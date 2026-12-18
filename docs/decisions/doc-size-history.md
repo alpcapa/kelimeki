@@ -423,3 +423,6 @@ başka bir `.md`'de birebir geçen satırların toplamını yazıyor ve ≥ 10 K
 denendi: eşik geçici 200'e çekilince `parca-log.md` ve `admin-panel.md` için "ikinci kopya yok (0 KB)", `admin-panel.md`'nin
 60 KB'lık bir kopyası repoya geçici konunca "59 KB var → önce onu buda" yazdı. `doc-size-budget.md` ve kök `CLAUDE.md`'nin
 bütçe tablosu/kuralları güncellendi.
+
+**18 Aralık 2026 — `active` tavanı 120/200 → 75/90 KB + ROADMAP 115 → 84 KB:** ROADMAP tek Read'e (≈97 KB) sığmıyordu. Taşınanlar: code review günlüğü (252-254 ve 709-731. satırlar, ~27 KB, hepsi kapalı) → `roadmap-arsiv.md` ("Hedefli code review — 5 Eyl → 17 Ara 2026"); Hata avı 4. parça gövdesi (~8 KB) → `roadmap-acik-ayrintilar.md`. Satırlar OLDUĞU GİBİ taşındı, ROADMAP'te kapanış + "bilerek açık" listesi tek satır. `scripts/check-doc-size.mjs`: yeni `active` bütçesi + `ACTIVE_ISTISNA` (üç bölünmemiş dosya). Gerekçe: `doc-size-budget.md` → "Read sınırı".
+

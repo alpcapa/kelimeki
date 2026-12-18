@@ -19,7 +19,7 @@ dosyasını ölçüp üç sınıfa ayırır — çünkü maliyetleri farklı:
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur ve büyümeye devam eder: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
+| **active** | BAŞTAN SONA okunur ve büyümeye devam eder: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (18 Ara 2026'da 120/200'den; ölçüt: Read sınırı, aşağı bkz.) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (15 Eyl 2026'da 200/300 → 260/400; 17 Ara 2026'da uyarı 260 → 350 — aşağı bkz.) |
 | **frozen** | Dondurulmuş arşiv; okuması opt-in, tek kural BÜYÜMEMESİ | kendi tavanı |
 
@@ -93,4 +93,9 @@ boşaltılması, 3 Eylül `mobile/TESTING.md`, 4 Eylül `mobile/CLAUDE.md`,
 **Her kesme noktası boyut değil, İÇERİĞİN TÜRÜ:** kural ↔ anlatı, tek
 oturum ↔ iki oturum, normal kullanıcı ↔ admin. Hiçbir satır
 değiştirilmez, bölüm numaraları korunur — atıflar kırılmasın diye.
+
+⚠ **18 Aralık 2026 — `active` tavanı 120/200 → 75/90 KB: ölçüt "Read sınırı".** Kullanıcı sorusu: *"200 KB doğru boyut mu emin olamadım"*. Ölçüt `active` sınıfı için dosya sistemi değil **okuma aracı**: Read çağrısı varsayılan olarak **25.000 token** ile sınırlı (Claude Code, `File content … exceeds maximum allowed tokens (25000)`), Türkçe'de ölçülen oran ~3,9 bayt/token → **tek okumada ≈ 97 KB**. ROADMAP 115 KB'ta (~29.500 token) tek okumaya SIĞMIYORDU ve ajan onu parça parça okuyup bölümleri atlıyordu; bu, "kapanmış iş hâlâ açık görünüyor" hatalarının (code review aşama 4-5, 17 Ara 2026) bir bileşeniydi. Bu yüzden `active` için tavan ≈ 90 KB (Read sınırının altında pay).
+`auto` sınıfı (kök `CLAUDE.md`) ayrı bir ölçüt: her tur bağlama girer. Dış öneri (ikincil kaynaklar, Anthropic memory rehberine atfen): CLAUDE.md < ~200 satır, daha sıkı uygulayanlar 60-150 satır; uzun bağlamda talimat uyumu düşüyor. Bizimki 685 satır / 72 KB (~18.500 token/tur) — `auto` tavanı (120 KB) bu yüzden de gevşek; hedef ≤ 30 KB, tarihli anlatılar `docs/decisions/*`'a (devam eden iş, aşağıdaki "Sıradaki" notuna bak).
+**Bölünmemiş `active` dosyalar** (`ACTIVE_ISTISNA`, scripts/check-doc-size.mjs; tek kural BÜYÜMEMESİ, bölününce listeden çıkar): `TESTING.md` 107 KB · `mobile/TESTING.md` 103 KB · `marketing/app-store/console-formlari.md` 119 KB. `marketing/play-store/console-formlari.md` (89 KB) ve `marketing/meta-reklam/kampanya-teaser-ekim-2026.md` (82 KB) uyarı bandında.
+**ROADMAP kuralı (aynı gün):** her iş için TEK durum; durum değişince satır YERİNDE güncellenir, yeni "güncelleme" satırı eklenmez. Code review günlüğü (aşama 1-5, CRON_SECRET, `notify-your-turn`, Auth OTP; ~27 KB) ve Hata avı 4. parça gövdesi (~8 KB) taşındı: ROADMAP 115 → 84 KB.
 

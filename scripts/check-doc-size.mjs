@@ -47,7 +47,12 @@ const SKIP = new Set(['node_modules', '.git', 'build', 'dist', '.dart_tool', 'io
 const KB = 1000;
 const BUTCE = {
   auto: { uyar: 80 * KB, sinir: 120 * KB },
-  active: { uyar: 120 * KB, sinir: 200 * KB },
+  // 18 Aralık 2026: 120/200 → 75/90 KB. Gerekçe: `active` dosyalar BAŞTAN SONA
+  // okunuyor ve Read aracının tek çağrılık sınırı 25.000 token (Türkçe'de
+  // ~3,9 bayt/token ≈ 97 KB). ROADMAP 115 KB'ta tek okumaya SIĞMIYORDU —
+  // "baştan sona okunur" sınıfı için 200 KB'lık tavan gerçekçi değildi.
+  // Ölçü ve gerekçe: docs/decisions/doc-size-budget.md → "Read sınırı".
+  active: { uyar: 75 * KB, sinir: 90 * KB },
   // Grep'lenen başvuru dokümanları: tavan geniş ama SONSUZ değil — 400 KB'ı
   // aşan bir dosya artık dondurulup ciltlenmeli, yoksa baştan sona okumak
   // gereken nadir durumda (ör. bir bölümü yeniden yazarken) bağlamı yakar.
@@ -81,6 +86,20 @@ const BUTCE = {
 
 // Her turda bağlama yüklenen dosyalar.
 const AUTO = new Set(['CLAUDE.md', 'mobile/CLAUDE.md']);
+
+// `active` sınıfında YENİ 90 KB tavanını aşan, ama henüz bölünmemiş dosyalar:
+// bugünkü boyutun biraz üstü, tek kural BÜYÜMEMESİ (FROZEN ile aynı mantık,
+// ama bunlar frozen DEĞİL — bölünmeleri bekleyen aktif dosyalar). Listeden
+// çıkmanın yolu dosyayı 90 KB'ın altına BÖLMEK (kesme noktası içeriğin türü).
+const ACTIVE_ISTISNA = {
+  // Elle koşulan kontrol listesi; admin/mesajlaşma/k-lig zaten ayrıldı.
+  'TESTING.md': 110 * KB,
+  // Cihazda koşulan özellik listesi (Flutter portu); bölünecek.
+  'mobile/TESTING.md': 106 * KB,
+  // Konsol form cevap kağıdı (§'larla atıf alıyor, baştan sona okunmuyor):
+  // bölünecek ya da `reference`a alınacak — karar bekliyor.
+  'marketing/app-store/console-formlari.md': 122 * KB,
+};
 
 // Dondurulmuş arşivler: `max` = bugünkü boyutun biraz üstü. BÜYÜRSE düşer —
 // bu, "yanlışlıkla arşive yazdım" hatasının tek yakalayıcısı.
@@ -207,8 +226,9 @@ const rows = walk(ROOT)
         : isReference(rel)
           ? 'reference'
           : 'active';
-    const sinir = sinif === 'frozen' ? FROZEN[rel] : BUTCE[sinif].sinir;
-    const uyar = sinif === 'frozen' ? Infinity : BUTCE[sinif].uyar;
+    const istisna = sinif === 'active' && rel in ACTIVE_ISTISNA;
+    const sinir = sinif === 'frozen' ? FROZEN[rel] : istisna ? ACTIVE_ISTISNA[rel] : BUTCE[sinif].sinir;
+    const uyar = sinif === 'frozen' || istisna ? Infinity : BUTCE[sinif].uyar;
     const bolum = sinif === 'reference' ? enBuyukBolum(p) : 0;
     return { rel, size, sinif, sinir, uyar, bolum };
   })
