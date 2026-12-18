@@ -421,64 +421,10 @@ hâli, `feedback-reply`/`admin-send-message`'ın doğuşu, migration geçmişini
 iki kez repodan kopması, workflow'ların kaldırılması, dal temizliği). Burada
 yalnızca HER SEFERİNDE uygulanacak kurallar var.
 
-### E-posta — üç ayrı sistem, karıştırma
+### E-posta ve Migration'lar — tam kural `.claude/rules/supabase-isletim.md`'de
 
-| Ne | Nereden | Yapılandırma nerede |
-|---|---|---|
-| Auth mailleri (kayıt onayı, şifre sıfırlama) | Brevo **SMTP** | Supabase Dashboard → Authentication → Emails (repoda İZ YOK) |
-| Uygulamanın gönderdiği mailler | Brevo **Transactional API** | `BREVO_API_KEY` Edge Function secret'ı (repoda İZ YOK) |
-| Gelen mail | **Zoho** (`destek@`) | Zoho paneli + DNS |
+`supabase/**` altındaki bir dosya yazılınca/okununca otomatik yüklenir; dosyaya dokunmadan tasarlıyorsan AÇIK oku. Özet: **(1) E-posta üç ayrı sistem** (Auth→Brevo SMTP/Dashboard, uygulama→Brevo API, gelen→Zoho); gönderen `noreply@` (makine) ↔ `destek@` (insan), üçüncü adres uydurma; kurumsal ad tek: `Kelimeki Destek`. **(2) Migration dosyası TEK BAŞINA YETMEZ:** SQL'i göster, Supabase MCP ile canlıya uygula, `execute_sql` ile doğrula, `list_migrations` ile versiyon/dosya adı eşle. **(3) TABLO YARATAN migration `grant` da yazar** (Data API izni otomatik verilmiyor).
 
-Şablonların kaynağı `supabase/email-templates/*.html` ama **otomatik
-okunmaz** — her değişiklik Dashboard'a ELLE yapıştırılır. "Mailde branding
-yok" denirse ilk bakılacak yer burasıdır.
-
-⚠ **Gönderen seçimi zorunlu:** `noreply@` = makine konuşuyor, `destek@` =
-insan konuşuyor (`_shared/email.ts` → `KELIMEKI_SENDER` ↔
-`KELIMEKI_SUPPORT_SENDER`). `sendBrevoEmail`'e `sender` verilmezse noreply@
-kullanılır. Yeni bir mail gönderen fonksiyon yazarken ikisinden birini SEÇ,
-üçüncü bir adres uydurma. Ayrıntı: `docs/decisions/support-email.md`.
-
-⚠ **Kurumsal ad tek: `Kelimeki Destek`** (29 Eylül 2026, kullanıcı:
-*"standartımız bu olacak"*). Mail imzası (`Saygılarımızla, Kelimeki Destek`)
-ve destek@'in gönderen adı bunu kullanır — "Müşteri Hizmetleri" gibi ikinci
-bir ad UYDURMA. Zoho'dan elle
-yazılan cevapların görünen adı da aynı (Zoho → Send Mail As, doğrulandı).
-
-### Migration'lar — CI YOK, her migration ELLE uygulanır
-
-Kullanıcı iPad'den çalışıyor; bunu tetikleyecek bir CLI/CI erişimi yok.
-**Migration dosyasını repoya eklemek TEK BAŞINA YETMEZ.** Her seferinde:
-
-1. Dosyayı `supabase/migrations/` altına yaz.
-2. SQL'i kullanıcıya açıkça göster.
-3. Supabase MCP ile canlıya uygula, sonra `execute_sql` ile DOĞRULA.
-4. Uyguladığını açıkça söyle — sessizce dosya eklemekle yetinme.
-5. **ZORUNLU:** `list_migrations` çağır, gerçek versiyon numarasını dosya
-   adındaki zaman damgasıyla karşılaştır; tutmuyorsa `git mv` ile düzelt ve
-   commit'e dahil et. (Bu adım atlandığı için 23 Temmuz 2026'da ayrı bir PR
-   açmak gerekti.)
-
-⚠ **TABLO YARATAN migration `grant` da yazmak ZORUNDA (30 Ekim 2026'dan
-itibaren).** Supabase `public`te yaratılan YENİ tablolara Data API iznini
-otomatik vermeyi bırakıyor; izinsiz doğan tablo PostgREST'ten
-`permission denied` verir. Bizi ilgilendiriyor çünkü istemciler RPC'lerin
-yanında **tabloları doğrudan da okuyor** (`.from('games')` gibi; web 25,
-port 22, Edge 15 tablo).
-
-```sql
-grant select on public.<tablo> to anon;                              -- misafir okuyacaksa
-grant select, insert, update, delete on public.<tablo> to authenticated;
-grant select, insert, update, delete on public.<tablo> to service_role;
-```
-
-⚠ Bu bir şablon değil ÜST SINIR — **ihtiyaca göre daralt** (canlıda 35
-tablonun 6'sında `authenticated` select bile YOK, bilerek). `grant` RLS'in
-YERİNE geçmez. **Mevcut tablolar etkilenmiyor, geriye dönük iş yok;** tek
-istisna migration'ların sıfırdan oynatıldığı yer (yeni proje, preview
-branch, `db reset`) — 28 migration'ın yalnızca 5'inde açık `grant` var.
-Duyuru, ölçümler ve o istisnanın bugünkü riski:
-`docs/decisions/supabase-ops.md` → "Data API izinleri".
 
 ### Edge Function deploy — `deploy_edge_function`'ın İKİ tuzağı
 
