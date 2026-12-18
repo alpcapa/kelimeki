@@ -259,6 +259,8 @@ derleme sha'sını `main`'in başıyla karşılaştır.
 - **Hamle Avı düğmesinden "YENİ" balonu kalktı (16 Ara 2026, kullanıcı; taslak PR — sonraki sürüm treni).** Web yarısı #1072 (`main`'e girer girmez canlı); mobil: `setup_screen.dart` `_AviGirisi.badgeKey` nullable + `setup_screen_test`. Kelime Avı'nın balonu durur. Cihaz kontrolü gerekmez. `mobile/docs/parca-log.md` → Parça 272.
 - **Ana sayfa ayırıcı başlıkları ("Kelimeki oyna", "Ya da bir mini oyun dene") 10 → 11 (16 Ara 2026, kullanıcı; taslak PR — sonraki sürüm treni).** Web yarısı #1074; mobil: `setup_mode_cards.dart` `SetupDivider`. Cihaz kontrolü gerekmez. `mobile/docs/parca-log.md` → Parça 273.
 
+- **1.2.1'e binecek (17 Ara 2026, taslak PR #1085 `[Sonraki sürüm]`, tarih ucu açık): swap modunda raf değişmez (hata avı 2. tur HA2-1).** Reducer'da `PLACE_TILE`/`SHUFFLE_RACK` swap modunda no-op, `TOGGLE_SWAP_TILE` rafta olmayan indeksi reddeder — web `gameReducer.ts` + Dart `engine/reducer.dart` AYNI PR (golden `reducer_crafted_swap_guard` yeni, `reducer_crafted_swap_draft` taslağı artık `RESUME_SAVED` ile kuruyor; `verify-swap-invariants` §8). Bugün ekranların `if`i bunu zaten engelliyordu, yani kullanıcıya görünür DEĞİŞİKLİK YOK. + HA2-2'nin Dart yarısı (`types.dart`, `find_move.dart` yorumları).
+
 `main` ile mağazadaki paket bilerek ayrışabilir; bu bölüm o farkı görünür
 tutuyor, çünkü fark tam da unutulmaya müsait yerde duruyor — `main` yeşil,
 web canlı, CI derlemesi hazır, ama Play'e giden hiçbir otomatik yol YOK
