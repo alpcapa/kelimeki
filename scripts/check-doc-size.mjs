@@ -92,8 +92,6 @@ const AUTO = new Set(['CLAUDE.md', 'mobile/CLAUDE.md']);
 // ama bunlar frozen DEĞİL — bölünmeleri bekleyen aktif dosyalar). Listeden
 // çıkmanın yolu dosyayı 90 KB'ın altına BÖLMEK (kesme noktası içeriğin türü).
 const ACTIVE_ISTISNA = {
-  // Elle koşulan kontrol listesi; admin/mesajlaşma/k-lig zaten ayrıldı.
-  'TESTING.md': 110 * KB,
   // Konsol form cevap kağıdı (§'larla atıf alıyor, baştan sona okunmuyor):
   // bölünecek ya da `reference`a alınacak — karar bekliyor.
   'marketing/app-store/console-formlari.md': 122 * KB,
