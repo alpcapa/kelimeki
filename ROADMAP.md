@@ -6,7 +6,7 @@
 
 | # | İş | Durum | Sahip | Sıradaki adım (tarih) | Gövde |
 |---|---|---|---|---|---|
-| 1.2.1 | Mobil sürüm treni: #1081 · #1085 · #1092 · #1094 · #1102 | TARİH BEKLİYOR | kullanıcı (tarih) / ajan (kesim) | Kesim günü sırayla merge (#1085, #1081, #1092, #1094, #1102), her birinden sonra rebase + CI; mobil tetik kontrolü. **18 Ara:** doc-size kapandı (#1116); sıradaki ana iş bu. Kesim TestFlight'a build gönderir | CLAUDE.md "Git / Branch" |
+| 1.2.1 | Mobil sürüm treni: #1081 · #1085 · #1092 · #1094 · #1102 | TARİH BEKLİYOR | kullanıcı (tarih) / ajan (kesim) | Kesim günü sırayla merge (#1085, #1081, #1092, #1094, #1102), her birinden sonra rebase + CI; mobil tetik kontrolü. **18 Ara:** doc-size kapandı (#1116); sıradaki ana iş bu. **18 Ara:** dal temizliği kullanıcı arayüzünden yapıldı; uzakta yalnız 5 taslak PR dalı + `main` kaldı. Kesim TestFlight'a build gönderir | CLAUDE.md "Git / Branch" |
 | HA2 | Hata avı 2. tur açık kalanlar (HA2-1/2, W1·W2·W6·W7, B3 port) | KOD PR'DA | ajan | 1.2.1 satırına bağlı; kesimden sonra ROADMAP'ten arşive taşı. Ayrıca karar bekleyen: 7+ gün kimsenin uğramadığı Canlı oyunlar için süpürme cron'u | acik-ayrintilar "Hata avı 2. tur" |
 | #23 | Kolay YZ saha okuması | KOŞULA BAĞLI | ajan | ≥40 oyun olunca oku (18 Ara ölçüm: **37**; 2 Kas+, 2 kişilik, teslimsiz). Hedef insan ~%65; tutmuyorsa kadran `ai-levels.md` §9. Eski "100 oyun, >%40" ölçütü kaldırıldı (çelişiyordu) | ai-levels §9 |
 | #46 | MAU 1.200 (11 Eki 2027) | İZLEME | ajan | Tanım: 28 gün benzersiz `game_starts` cihaz. **18 Ara: 74** (11 Eki 2026: 317; reklam kapalı). Önce atıf + geri dönüş + davet | acik-ayrintilar #46 |
