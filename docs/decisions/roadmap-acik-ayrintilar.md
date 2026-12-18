@@ -948,3 +948,23 @@ web satırı yokluğu bir arıza değil, web'deki az trafik.
   her işaretçi yolunda yutuyor.
 
 **Karma (web + port) bulgu:** yalnız HA2-B3. Migration/Edge gerektiren yok.
+
+## Hata avı 2. tur — 4. parça: MOBİL PORT UI (17 Ara 2026) — tam metin (gövde `ROADMAP.md`'den 18 Ara 2026'da taşındı)
+
+**Ölçümler:** `dart analyze lib` 0 hata / 0 uyarı (1 stil notu: `account_settings_modal.dart:324` süslü parantezsiz `if`; geri kalanı `material.dart` kullanımdan kalkma bilgisi) · `flutter test` (Flutter 3.50.3; CI 3.50.0) **1.437 test, hepsi geçti** · `mobile/CLAUDE.md` Etki Analizi taramaları (Türkçe harf, `.sort`) temiz · HA2-M1 geçici bir widget testiyle ÖLÇÜLDÜ (aşağıda; test commit edilmedi).
+
+**Küçük not (bulgu sayılmadı):** Setup'ın `_liveActionCount`unun iki yazarı var — Canlı sekmesinin `onActionCount`u (taze liste) ve `_refreshLiveBadge` (`pendingCounts`); ikincisinin sıra numarası yok, üst üste binen iki çağrıdan geç döneni bir an bayat sayı yazabilir. Bir sonraki olay (Realtime/öne dönüş/bağlantı) düzeltiyor; web'in Setup rozeti de aynı yapıda.
+
+**Elenenler (ölçüldü ya da okundu, bulgu DEĞİL):**
+- *`live_games_tab` yükleme sırası (HA2-W4'ün ikizi):* `_reload` (`ui/live/live_games_tab.dart:327-414`) `_loadSeq` + hesap kimliğini birlikte kontrol eden `bayat()` kapısını İLK `await`ten (`:342`), süpürmeden (`:361`) ve ikinci turdan (`:364`) sonra uyguluyor; sıra/son tarih ayrı bir aşama değil, `load()`un içinde. Temiz.
+- *`friends_modal` araması (HA2-W8'in ikizi):* `PlayerDirectory.setQuery` (`ui/friends/player_directory.dart:48-67`) her sorguda `_searchGen` artırıyor, geç dönen eski sonuç yazılmıyor; `loadMore` kilidi eşzamanlı bir alan (web'deki güncelleyici sorunu yok). Rehber pencere ömürlü. Temiz.
+- *Öteki auth dinleyicileri:* `account_button`, `live_games_tab`, `live_game_create_form`, `league_rewards_host`, `game_session_host` (`_syncSessionTarget`) `user.id` karşılaştırıyor; `auth_modal` (oturum açıldı mı geçişi) ve `account_settings_modal` (tek seferlik form doldurma) bayrakla korunuyor; `_oyunLinkiniIsle` bekleyen link yoksa erken dönüyor; `ListenableBuilder(auth)` yalnız çizim.
+- *Dispose/abonelik:* `ui`+`data`+`game` taramasında `addListener`↔`removeListener`, `Timer`/`listen`↔`cancel`, `addObserver`↔`removeObserver` farkı çıkan 7 dosyanın hepsinde fark, sahiplenilen nesnenin (`TextEditingController`, `ScrollController`, `PlayerDirectory`, `RankScores`, `GameController`) kendi `dispose`u — sızıntı yok. Realtime `subscribe` iptali `removeChannel`.
+- *Ham hata metni:* `ui` altında 45 `catch`; kullanıcıya metin yazan her yol `friendlyErrorMessage` / `friendErrorText` / `_errorText` ya da sabit Türkçe metin. Giriş ve Hesap Ayarları'ndaki `FormatException` dalı (`auth_modal.dart:255`, `account_settings_modal.dart:213`) `trDateToIso` için; gotrue 2.27.1 başarı gövdesini çözemezse `AuthRetryableFetchException`e çeviriyor (`fetch.dart:206-208`), ağdan ham `FormatException` gelmiyor.
+- *Türkçe harf/sıralama:* `toUpperCase`/`toLowerCase` yalnız ASCII bağlamda (hata metni kalıbı, dosya uzantısı); `.sort` çağrıları sayı/tarih/hash anahtarlı ya da `trCompare` (`player_directory`, `harf_agi`).
+- *Setup ↔ Canlı devam eden oyun kartı:* ikisi de `ui/devam_eden_govde.dart`taki `DevamEdenGovde`yi kullanıyor (`setup_screen.dart:2561`, `live_games_tab.dart:1085`) — ayrışma yapısal olarak imkânsız.
+- *Rozet zinciri (HA2-W3'ün ikizi):* Setup `didChangeAppLifecycleState` öne dönüşte rozeti ve bulut senkronunu tazeliyor, bağlantı dönüşü de; `null` = bilinmiyor doktrini korunuyor. Web'deki kayıp dinleyici hatasının karşılığı yok.
+- *Hesaba bağlı önbellekler:* `_liveGamesCache`/`_myRandomCache` ve Rastgele şerit önbelleği `user.id` anahtarlı (şerit `ValueKey('rastgele-serit-${user.id}')` ile hesap başına yeniden kuruluyor); sohbet kuralları önbelleği `userId` anahtarlı; canlı taslak ve bulut aynası tabloları `user_id` sütunlu. Sohbet okundu damgası oyun anahtarlı — web'in `localStorage` anahtarıyla aynı (parite).
+- *Realtime kanalı:* filtresiz, RLS kapsamlı — web ile aynı.
+
+**Kapsam dışı / derin okunmadı:** bulmaca ekranları (Hamle Avı — W7'nin port yarısı #1092'de —, Kelime Avı, Harf Ağı), tanıtım/karşılama ekranları, tahta/raf çizimi ve sürükleme katmanı (çoklu kullanıcı yolu değil). Bunlar ayrı bir parçada okunabilir.

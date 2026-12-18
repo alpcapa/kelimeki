@@ -374,7 +374,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 120 KB / **200 KB** |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 4 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
