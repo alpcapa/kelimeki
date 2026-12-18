@@ -690,6 +690,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             ],
       myUserId: widget.myUserId,
       nowIso: clock.now().toUtc().toIso8601String(),
+      gameCreatedAt: widget.game.createdAt,
     );
     final writeLocal = d.writeLocal;
     if (writeLocal != null) {
@@ -902,10 +903,21 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     if (result == 'reply' && mounted) _openChatModal();
   }
 
+  // HA2-W1 (17 Ara 2026): üst üste binen `_refresh`ler (Realtime + ön plan +
+  // gönderim sonrası) SIRASIZ dönebiliyor; geç dönen ESKİ yanıt, ondan sonra
+  // başlamış ve uygulanmış YENİ yanıtın üstüne yazıp tahtayı bir hamle geri
+  // götürüyordu. Başlama numarası uygulanmış en büyükten küçük olan yanıt
+  // hiçbir şeye dokunmaz (YZ/zaman aşımı tetiklemesi dahil). Web ikizi
+  // `OnlineGameScreen.tsx` `refresh` (`refreshSeq`/`appliedSeq`).
+  int _refreshSeq = 0;
+  int _appliedSeq = 0;
+
   Future<void> _refresh() async {
     if (_mySlot < 0) return;
+    final mySeq = ++_refreshSeq;
     final snap = await widget.onlineGames.loadGame(widget.game.id);
     if (!mounted) return;
+    if (mySeq < _appliedSeq) return;
     if (snap == null) {
       // Sunucuya ulaşılamadı. Zaten yüklenmiş bir ekran varsa ona
       // DOKUNMUYORUZ (bayat veri, hiç veriden iyidir) — ama ilk yüklemede
@@ -930,7 +942,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
         debugPrint('[Kelimeki] taslak okunamadı: $e');
       }
       if (!mounted) return;
+      if (mySeq < _appliedSeq) return;
     }
+    _appliedSeq = mySeq;
     final draftBefore = state.placed.isNotEmpty ? state.placed : savedDraft;
     if (draftBefore != null &&
         !shouldKeepDraft(draftBefore, snap.state.board, snap.myRack) &&
@@ -1292,8 +1306,14 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
       // Başarılı gönderimde swap modundan çık — sunucu senkronu zaten
       // rafı yenileyecek (web aynı sırayı izliyor). ⚠ Çıkış senkrondan
       // ÖNCE: senkron swap modunu kendisi sıfırlıyorsa, sonradan gelen
-      // toggle modu yeniden AÇARDI.
-      if (mounted) _controller.dispatch(const ToggleSwapModeAction());
+      // toggle modu yeniden AÇARDI. HA2-W2 (17 Ara 2026): `await
+      // submitMove` sürerken araya bir Realtime/ön plan senkronu girip modu
+      // ZATEN kapatmış olabilir — toggle onu rakibin sırasında yeniden
+      // açıyordu. Koşullu: denetleyicinin state'i eşzamanlı, okuma yarışsız
+      // (web aynı kararı sarmalayıcıdaki `EXIT_SWAP_MODE` ile veriyor).
+      if (mounted && state.swapMode) {
+        _controller.dispatch(const ToggleSwapModeAction());
+      }
       await _syncAfterSubmit();
     } catch (e) {
       if (mounted) setState(() => _submitError = _errorText(e));
