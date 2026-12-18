@@ -60,7 +60,7 @@ düzeyinde istiyor — `describe` içinde kullanılamıyor). Ortak kurulum
 
 **`npm run test` neyi kapsıyor, neyi kapsamıyor:** `tests/smoke.spec.ts` kapsamlı bir test paketi DEĞİL — "uygulama açılıyor, 2 kişilik bir oyun başlatılabiliyor, YZ hamle yapıyor, bilinmeyen bir path SPA fallback'iyle açılıyor" düzeyinde bir kritik-yol kontrolü. Buraya kadar hatasız gelmek reducer/YZ/skor/bölge hesaplama zincirinin ucuna kadar çalıştığı ve `ErrorBoundary`'nin devreye girmediği anlamına geliyor.
 
-Projenin geri kalanının çok büyük bölümü (Canlı oyun, mesajlaşma, e-posta bildirimleri, admin paneli) **yapısı gereği otomatik test edilemiyor**: iki ayrı gerçek oturum, gerçek gelen kutusu ve gerçek Supabase Auth gerektiriyor. Bunlar için elle koşulan kontrol listesi ayrı bir dosyada: **`TESTING.md`** (admin paneli kontrolleri **`docs/testing-admin.md`**'de, tarihli regresyon turları **`docs/testing-turlari.md`**'de, mesajlaşma **`docs/testing-mesajlasma.md`**'de, k-lig **`docs/testing-klig.md`**'de). Yeni bir Canlı oyun/mesajlaşma/e-posta özelliği eklendiğinde o listeyi de güncelle — `CLAUDE.md`/`README.md` senkron kontrolüyle aynı refleks.
+Projenin geri kalanının çok büyük bölümü (Canlı oyun, mesajlaşma, e-posta bildirimleri, admin paneli) **yapısı gereği otomatik test edilemiyor**: iki ayrı gerçek oturum, gerçek gelen kutusu ve gerçek Supabase Auth gerektiriyor. Bunlar için elle koşulan kontrol listesi ayrı bir dosyada: **`TESTING.md`** (admin paneli kontrolleri **`docs/testing-admin.md`**'de, tarihli regresyon turları **`docs/testing-turlari.md`**'de, mesajlaşma **`docs/testing-mesajlasma.md`**'de, k-lig **`docs/testing-klig.md`**'de, karşılama + tanıtım **`docs/testing-tanitim.md`**'de, Hamle Avı/Kelime Avı/Harf Ağı **`docs/testing-mini-oyunlar.md`**'de, Auth e-postaları/hata mesajları/profil fotoğrafı **`docs/testing-auth.md`**'de). Yeni bir Canlı oyun/mesajlaşma/e-posta özelliği eklendiğinde o listeyi de güncelle — `CLAUDE.md`/`README.md` senkron kontrolüyle aynı refleks.
 
 ## İlk Oyun: Tanıtım Ekranı (7 Eylül 2026)
 
@@ -378,7 +378,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 2 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 1 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
