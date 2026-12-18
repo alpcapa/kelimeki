@@ -389,3 +389,9 @@ istenen dal(lar) görünmüyorsa ötekiler `keep`e yazılır. (O gün #1086'nın
 böyle silindi: liste tek dal çıktı, koşu 50127836810.) Liste koşu
 ÖZETİNE yazılıyor, job log'una değil — REST'ten okunamıyorsa aynı hesap
 dallar − açık PR head'leri − `main` olarak yapılabilir.
+
+✅ **18 Aralık 2026 — sonuç:** `claude/laughing-gauss-r4o4b5` (merge edilmiş,
+silmeye 403 verilen dal) API'de 404: zaten silinmişti. `dry_run` AÇIK koşu
+(50140696687) başarılı; koşu özetine bakılmadı, REST'ten yukarıdaki hesapla
+doğrulandı: depoda yalnızca `main` + beş açık PR dalı (#1081, #1085, #1092,
+#1094, #1102) var, silinecek dal YOK. `dry_run` KAPALI koşu yapılmadı.
