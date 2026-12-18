@@ -30,33 +30,7 @@ npm run generate-meanings-db     # Flutter portu için meanings.json → SQLite 
 #   docs/decisions/komutlar.md  (tam liste: package.json → scripts). Bir alana dokunurken ilgili verify-* betiğini oradan bul.
 ```
 
-⚠ **Web CI mobil testleri de koşuyor** (`.github/workflows/web-ci.yml` →
-`parite` işi, 2 Eylül 2026). Sebep: mobil testlerin bir bölümü web KAYNAK
-dosyalarını okuyor (`readRepoFile`; ör. `layout_parity_test.dart`
-`GameOver.tsx`teki `w-[29px]` sınıfından sayı çekiyor), yani saf bir web
-değişikliği bir mobil testi düşürebiliyor. Bu bir kez gerçekleşti ve `main`
-kırmızıya döndü. **Mobil testlere `mobile/` dışından yeni bir dosya
-okutursan** o yolun `web-ci.yml`in `paths` listesinde karşılığı olduğundan
-emin ol.
-
-⚠ **Üçüncü bir mobil iş akışı var ve o BİLEREK ayrı duruyor:**
-`.github/workflows/ios-screenshots.yml` (9 Eylül 2026) mağaza ekran
-görüntülerini GERÇEK iOS simülatöründe üretir (`mobile/app/integration_test/`
-+ `test_driver/`). `mobile-build.yml`'e eklenmedi çünkü o dosyanın `paths`
-listesi her dokunuşta tam bir macOS+Android derlemesi tetikliyor. Karar ve
-ölçümler: `marketing/app-store/ekran-goruntuleri-ve-derleme.md` §13 (18 Ara 2026'da `console-formlari.md`'den taşındı; orada işaretçi var).
-⚠ **Bu iş akışına bir "yönelim/manzara ölçümü" işi EKLEME** — denendi ve
-elendi (10 Eylül 2026): simülatör döndürülemiyor, iOS'un kendi hatası
-`UISceneErrorDomain Code=101`. Çoklu göreve açık bir iPad uygulamasında
-`setPreferredOrientations` iki yönde de geçersiz; ölçümü kuran tek şey
-`tester.view.physicalSize`, o da platformdan bağımsız →
-`mobile/app/test/ipad_layout_test.dart` (Linux, saniyeler).
-
-`tests/` altında üç spec var: `smoke.spec.ts` (kritik yol) ve
-`text-scale.spec.ts` + `text-scale-normal.spec.ts` (yazı ölçeği; ikisi ayrı
-dosya çünkü `--blink-settings` `launchOptions`ta ve Playwright onu DOSYA
-düzeyinde istiyor — `describe` içinde kullanılamıyor). Ortak kurulum
-`tests/gameOverFixture.ts`'te (`.spec.ts` değil, `testMatch` onu toplamaz).
+⚠ **Web CI mobil testleri de koşuyor** (`web-ci.yml` → `parite` işi): mobil testlerin bir bölümü web KAYNAK dosyalarını okuyor, yani saf bir web değişikliği bir mobil testi düşürebilir. **Mobil testlere `mobile/` dışından yeni bir dosya okutursan o yolun `web-ci.yml`in `paths` listesinde karşılığı olmalı.** `ios-screenshots.yml` BİLEREK ayrı bir iş akışı (ona "yönelim ölçümü" işi EKLEME). Tam metin: `.claude/rules/ci-ve-testler.md`.
 
 **`npm run test` neyi kapsıyor, neyi kapsamıyor:** `tests/smoke.spec.ts` kapsamlı bir test paketi DEĞİL — "uygulama açılıyor, 2 kişilik bir oyun başlatılabiliyor, YZ hamle yapıyor, bilinmeyen bir path SPA fallback'iyle açılıyor" düzeyinde bir kritik-yol kontrolü. Buraya kadar hatasız gelmek reducer/YZ/skor/bölge hesaplama zincirinin ucuna kadar çalıştığı ve `ErrorBoundary`'nin devreye girmediği anlamına geliyor.
 
@@ -64,38 +38,7 @@ Projenin geri kalanının çok büyük bölümü (Canlı oyun, mesajlaşma, e-po
 
 ## İlk Oyun: Tanıtım Ekranı (7 Eylül 2026)
 
-İlk oyunda Hızlı Başlangıç PENCERESİ açılmaz; yerine raylı, 60 saniyelik bir
-mini oyun gelir (`TutorialGame` + `utils/tutorialScript.ts`). Aynı kural
-kümesine bağlı üç yüzey daha var: **eğitim balonları** (`pickOnboardingHint` —
-1 Ekim 2026'dan beri SIRA: menü → anlam → zoom → hamleler → torba → mesaj,
-birer kez, 2. turdan sonra 4'er tur arayla; **+ SIRAYA GİRMEYEN `joker`**, 25 Kasım
-2026: torba boş + sırası gelenin rafında joker → rafa çapalı, 7 sn, iki cümle),
-**tekrar oynama** (`TUTORIAL_REPLAY_CTA`, yalnızca Setup'tan açılan pencerede)
-ve **oyun sonu kutlaması** (`pickFirstWinCelebration`). Dördünün de kararı
-`utils/onboarding.ts`'te SAF FONKSİYON — koşula bileşen içinde karar verme.
-
-**Dört değişmez:**
-
-1. **Tanıtım motora DOKUNMAZ.** Yeni reducer action'ı ya da yeni `GameState`
-   alanı YOK; senaryo mevcut `PLACE_TILE`/`PLAY` ile sürülür. Motorun dört
-   kopyası olduğu için bu bilinçli bir sınır.
-2. **Tanıtım bir "oyun" DEĞİLDİR.** Kendi `useReducer`'ı var; kayıt, bulut
-   kaydı, `logGameStart`, `games` satırı, k-lig, istatistik ve terk-edilme
-   cezası ÇALIŞMAZ. Gerçek oyun tanıtım kapanınca başlar.
-3. **Senaryoyu, metni, ipucu sırasını/tavanını ya da motorun puan/vergi/
-   çarpan kuralını değiştiren `npm run verify-tutorial-script` koşar** —
-   tanıtım EKRANDA puan yazıyor, kural değişince metin sessizce bayatlar.
-4. **Port ikizi AYNI PR'da:** `mobile/app/lib/src/ui/tutorial/*` +
-   `util/onboarding.dart`. `tutorial_parity_test.dart` web kaynağını OKUR
-   (metin/sayı/koordinat/süre ayrışırsa web CI'ın `parite` işi düşer),
-   `tutorial_script_test.dart` senaryoyu Dart motorunda oynatır.
-
-⚠ **Kapı tek bayrağa bakmaz** — *"sadece yeni gelenlere bir kere"*
-(kullanıcı isteği): `shouldShowTutorial` dört sinyali birden okur ve
-varsayılan GÖSTERME tarafındadır.
-
-Sahneler, kapanış penceresi, kapının dört sinyali, ipucu metinleri/sırası,
-ölçüm (`tutorial_events`) ve tuzaklar: `docs/decisions/onboarding.md`.
+İlk oyunda Hızlı Başlangıç penceresi açılmaz; yerine raylı, 60 saniyelik bir mini oyun gelir (`TutorialGame` + `utils/tutorialScript.ts`). **Dört değişmez:** (1) tanıtım motora DOKUNMAZ (yeni reducer action'ı/`GameState` alanı YOK) · (2) tanıtım bir "oyun" DEĞİLDİR (kayıt, `games` satırı, k-lig, istatistik, ceza çalışmaz) · (3) senaryo/metin/ipucu sırası ya da motorun puan/vergi/çarpan kuralı değişirse `npm run verify-tutorial-script` · (4) port ikizi (`mobile/app/lib/src/ui/tutorial/*` + `util/onboarding.dart`) AYNI PR'da. Kapı `shouldShowTutorial` tek bayrağa bakmaz (dört sinyal). **Tam metin: `.claude/rules/tanitim.md`** (yola bağlı) ve `docs/decisions/onboarding.md`; o yollara dokunmadan tanıtımı tasarlıyorsan dosyayı AÇIK oku.
 
 ## Çalışma İlkesi: Önce Etki Analizi, Sonra Doküman Senkronu
 
@@ -131,34 +74,12 @@ koptu" (bkz. "Belgeleri Güncel Tutma").
 | Dokunduğun yer | Aynı PR'da güncellenecek |
 |---|---|
 | Yeni dosya/component/hook, klasör yapısı, somut rakamlar | `CLAUDE.md` + `README.md` ("Belgeleri Güncel Tutma") |
-| `src/game/`, `src/utils/` motor dosyaları | `npm run generate-golden-vectors` + Dart core testleri |
-| Motorun **DÖRDÜNCÜ** kopyası: `supabase/migrations/`'deki `_km_*` fonksiyonları (`submit_move` hamleyi kendi hesaplıyor) | `src/`'deki kural değişirse SQL aynası da ELLE güncellenmeli. **`npm run verify-sql-engine-parity` sabitleri ve hata metinlerini kilitler** (CI'da); davranış paritesi ayrı kanıtlandı (2.641 gerçek hamle yeniden oynatıldı) ve `move_shadow_diffs` tablosu sürekli ölçüyor |
-| Motorun **ÜÇÜNCÜ** kopyası: `supabase/functions/_game/` (`ai.ts`/`validator.ts`/`board.ts`/`constants.ts`/`types.ts`/`turkish.ts`/`tiles.ts`/`random.ts`) | `src/`'deki eşi değişirse ELLE kopyala **ve** `play-ai-turn`'ü yeniden deploy et. **`npm run verify-edge-engine-parity` bu ayrışmayı yakalar** (CI'da koşuyor) — golden vector'lar GÖREMEZ (yalnızca web↔port'u kanıtlar), derleyici de göremez (`tsconfig.json` yalnızca `src`'i içeriyor). Kapı 5 Eylül 2026'da, iki motor değişikliği (YZ köşe açılışı · bölge "iletken hücre" kuralı) buraya hiç işlenmediği ve aylarca CANLIDA kaldığı için eklendi |
-| `src/data/meanings.json` | `npm run generate-meanings-db` |
-| k-lig PUAN formülü (`league_points_for` SQL · `leaguePoints.ts` · `league_points.dart`) | Üçü birlikte + `npm run verify-league-points` (CI'da). Sunucuda formülü ASLA inline `case` olarak yeniden yazma — 6 Eylül 2026'ya kadar BEŞ kopyaydı (biri yalnızca canlıdan görülebiliyordu), betik altıncısını yakalar |
-| `LogoMark`/`KLigMark` | `npm run generate-logo-paths` / `generate-klig-paths` (ikisi de web+Dart yazar) |
 | Canlı oyun / mesajlaşma / e-posta özelliği | `TESTING.md` (elle koşulan liste) |
-| Bir sayacı/rozeti besleyen alan (`PendingLiveGameCounts` gibi) | Rozet zincirinin HER seviyesi: alt sekme → ana sayfa kartı (`SetupModeCards`; 12 Ara 2026'ya kadar "üst sekme") → uygulama ikonu (`useAppIconBadge`) → giriş varsayılanı (`decideInitialMainView` — **WEB'DE KAPALI** 12 Ara 2026, ana sayfa hep açılır; mobil port hâlâ çağırıyor). Yeni alan bunlara GİRMELİ Mİ, ayrıca karar ver — "bekleyen iş" ile "haber" aynı şey değil (3 Eylül 2026) |
-| `mobile/app/` — sunucuya/platforma dokunan bir şey | `mobile/TESTING.md` (cihazda koşulan ÖZELLİK listesi; arkadaşlık/Canlı oyun için `mobile/docs/testing-arkadaslar-canli.md`, tarihli etkileşim/görünüm turları için `mobile/docs/testing-ux-turlari.md`, sunucuya düşen telemetri/huni satırları için `mobile/docs/testing-olcum.md`, k-lig için `mobile/docs/testing-klig.md`, tanıtım için `mobile/docs/testing-tanitim.md`, Hamle Avı/Kelime Avı için `mobile/docs/testing-mini-oyunlar.md`) |
-| `mobile/app/` ya da `mobile/kelimeki_core/` altında HERHANGİ bir dosya | `ROADMAP.md` → "Sıradaki sürüme binecekler" tablosuna bir satır — **kendi PR'ını da say**; bu tablo DÖRT kez eksik yakalandı ve bir kez sürümü bir gün geciktirdi. Refleks: `git log --oneline <mağazadaki-paketin-commiti>..origin/main -- mobile/app mobile/kelimeki_core` |
 | Konsol/CI KURULUMU (secret girildi, depo açıldı, token üretildi, sözleşme imzalandı) | İlgili `console-formlari.md`'nin **durum tablosu**. Dokümanlar neyin GEREKTİĞİNİ yazar; neyin YAPILDIĞINI yazan bir yer yoksa her oturum aynı soruyu baştan sorar (9 Eylül 2026'da yaşandı: bir gün önce açılmış depo kullanıcıya tekrar soruldu). Değerler gizli, **durum değil** |
-| Migration | Canlıya uygula + doğrula + `list_migrations` ile dosya adını eşleştir |
-| Migration bir tablo YARATIYOR | Aynı migration'da `grant` (30 Ekim 2026'dan sonra Supabase otomatik vermiyor; istemciler tabloları doğrudan okuyor) |
-| Migration bir kolonu **nullable** yapıyor (ya da FK'yi `cascade`→`set null` çeviriyor) | `database.types.ts` **ve** portun `fromJson`'ı — bu bir SÖZLEŞME değişikliği (bkz. `docs/decisions/account-deletion.md` → "SET NULL'ın bedeli") |
 | Yeni kullanıcı verisi ya da görünürlük değişikliği | `TermsModal`/`PrivacyModal` |
-| Tanıtım senaryosu (`src/utils/tutorialScript.ts`), `TutorialGame.tsx`in metin/süreleri, `utils/onboarding.ts`in kapısı **ya da bağlamsal ipucu metinleri/sırası/tavanı** ya da motorun puan/vergi/çarpan kuralı | `npm run verify-tutorial-script` (CI'da) — tanıtım EKRANDA puan yazıyor, kural değişince metin sessizce bayatlar. **Port ikizi AYNI PR'da:** `mobile/app/lib/src/ui/tutorial/*` + `util/onboarding.dart`; `tutorial_parity_test.dart` web kaynağını okur (metin/sayı ayrışırsa web CI'ın `parite` işi düşer), `tutorial_script_test.dart` senaryoyu Dart motorunda oynatır |
-| `src/lib/pwa.ts` — güncelleme/yeniden yükleme yolu | `npm run verify-sw-update-loop` (CI'da). ⚠ **Sayfayı yeniden yükleyen her kod, yüklemeler ARASINDA bir sınır taşımak zorunda:** modül içindeki bir bayrak (`applyUpdate = null` gibi) yalnızca tek bir sayfa ömrü içinde çalışır, `reload` o ömrü bitirdiği için döngüyü HİÇ görmez. 19 Eylül 2026'da ana ekrandan açılan iOS PWA'sı sonsuz döngüye girdi ve arıza ÜÇ tur boyunca auth katmanında arandı. Sınır `sessionStorage` + derleme kimliğinde (`utils/swUpdate.ts`) |
-| `src/utils/chunkReload.ts` / `ErrorBoundary` / `boot.tsx`in `vite:preloadError` dinleyicisi — silinmiş JS parçasında yeniden yükleme | `npm run verify-chunk-reload` (CI'da). ⚠ **`swUpdate.ts` ile AYNI sözleşme:** yeniden yükleme yapan her yol sınırını yüklemeler ARASINDA (`localStorage` + derleme kimliği) taşımak zorunda; yeniden yükleme tetiklenirse hata raporlanMAZ (gürültü), bastırılırsa raporlanır. Vaka (10 Ara 2026, canlı `client_errors`): `App-DejT__Az.js` silinmişti, Vercel `200 text/html` dönüyordu. Ayrıntı: `docs/decisions/pwa-and-android.md` |
-| Oturuma bağlı YENİ bir `useEffect` | Bağımlılık **`user?.id`** olmalı, `user` NESNESİ ASLA — port'un yazılı değişmezi (`mobile/app/lib/src/auth/account_scope.dart`, PORT_BRIEF §7). Supabase her auth olayında taze bir `User` nesnesi verir; nesneye bağlanan effect bir olayı tam bir veri turuna çevirir. 19 Eylül 2026'da 20 effect birden ihlal ediyordu ve uygulama saniyede ~19 istek atıyordu. Kapı: `npm run verify-auth-user-identity` (kaynak taraması, CI'da) |
-| Kullanıcıya hata metni gösteren YENİ bir `catch` | `friendlyErrorMessage` (`utils/errorMessage.ts` ↔ `util/error_message.dart`) — ham `err.message` EKRANA BASMA. 13 Eylül 2026'da ham bir 504 gövdesi (`{"message":"Gateway Timeout"}`) giriş penceresinde göründü, üstelik App Store ekran kaydı çekilirken. Kapılar: `npm run verify-error-messages` (CI'da) + `error_message_parity_test.dart`. ⚠ Supabase hatasını yeniden fırlatırken `code`'u DÜŞÜRME (`rethrowSupabase`, `api.ts`) — "sunucunun Türkçe reddi" (P0001) ile "makine hatası" ayrımı ona dayanıyor. Admin paneli bilerek dışarıda |
-| `logGameFinish` (`src/lib/api.ts`) | Port ikizi `mobile/app/lib/src/data/games_api.dart` — iki istemci AYNI tabloya (`game_finishes`) yazıyor, biri bir alanı atlarsa admin panelinde o platform sessizce "Diğer"e düşer. Port yarısı (`platform` alanı) 25 Eylül 2026'da `main`'e girdi (#565); mağazadaki 1.1.0 (665) paketinde YOK, sahaya bir sonraki paketle iner |
-| `App.tsx`'teki joker/mesaj/raf desenleri | `OnlineGameScreen.tsx` (ikisi deseni paylaşıyor) |
-| `Setup.tsx`'in "devam eden oyun" kartı | `LiveGamesTab.tsx`'in aktif oyun kartı — ikisi AYNI düzeni paylaşıyor ve kullanıcı onları iki sekmede yan yana görüyor (2 Eylül 2026: biri düzeltilip öteki unutuldu, kart ayrıştı; port ikizi `ui/devam_eden_govde.dart`) |
-| Bir Dart↔Kotlin/Swift MethodChannel adı ya da bildirim kanalı kimliği | Parite testi (`notification_*_parity_test.dart`) — derleyici görmez, uyuşmazlık SESSİZ arızadır |
-| `register_push_token` gibi bir RPC'ye parametre EKLEME | Eski imzayı `drop` et, `create or replace` YETMEZ — iki imza yan yana kalır ve eski istemcinin çağrısı "function is not unique" (42725) verir |
-| Bir RPC'nin **dönüş tipini** değiştirme (`returns table`a sütun ekleme) | `create or replace` YETMEZ → `drop` + `create`. ⚠ **Sonra `proacl`i OKU** (`select proacl from pg_proc where proname = …`) ve merge ÖNCESİYLE karşılaştır: Supabase yeni fonksiyona varsayılan olarak **`anon`a da execute veriyor** ve `revoke ... from public` doğrudan verilmiş bir grant'i DÜŞÜRMEZ — 16 Eylül 2026'da `admin_list_members`te canlıda ölçüldü, `anon` geri gelmişti. `security definer` / `search_path` / grant'lerin tamamı da drop ile düşer, ELLE geri kur |
-| `mobile/` DIŞINDA bir dosya (port işi sırasında) | kök `CLAUDE.md`/`README.md` — port dokümanı TEK BAŞINA yetmez |
 | `ROADMAP.md`'deki bir madde/faz KAPANDI (✅ · YAPILDI · CANLIDA · SAHADA) | Aynı PR'da `docs/decisions/roadmap-arsiv.md`'ye TAŞI — ROADMAP yalnızca AÇIK maddeleri tutar. Başlığı/numarayı/satırları değiştirme (atıflar kırılır); dosyanın kendi kuralıydı, uygulanmayınca %45'i kapanmış işe döndü (2 Eylül 2026) |
+
+**Yola bağlı satırlar** (`paths:` frontmatter; o yollardan birine dokunulunca otomatik yüklenir) `.claude/rules/` altında: `etki-motor-parite.md` (motor kopyaları, k-lig formülü, üretilmiş dosyalar) · `etki-mobil-ve-ci.md` (mobil port, MethodChannel) · `etki-migration.md` (RPC imzası/dönüş tipi, nullable kolon, tablo `grant`) · `etki-web-yuzeyleri.md` (rozet zinciri, PWA/chunk yeniden yükleme, `useEffect`/`catch` kuralları, `logGameFinish`, ikiz kartlar) · `tanitim.md`. **Dosyaya dokunmadan bir şeyi tasarlıyorsan ilgili dosyayı AÇIK oku.**
 
 ⚠ **Her iş ve KARAR aynı turda repoya yazılır — kod değişmese bile**
 (29 Eylül 2026, kullanıcı: *"tüm yapılan işler yazılmalı ki sürekli güncel
@@ -398,114 +319,55 @@ TEK tehlike; gerekçe/tarihçe repoda). Tam metin ve vaka: `docs/decisions/sessi
 
 ## Karar Kayıtları (`docs/decisions/`) — geçmiş, arşivlenmiş
 
-Bu dosya artık **yaşayan bir indeks**: mimari, komutlar, klasör yapısı,
-oyun kuralları ve asla ihlal edilmemesi gereken değişmezleri tutar. Tarihli
-"neden böyle yapıldı" anlatıları/post-mortem'ler — Karşılama Katmanı,
-Admin Paneli, Canlı Oyun/Arkadaşlık, Mesajlaşma, k-lig, Reklam görselleri,
-Hukuki sayfalar, SEO, Telemetri, Bileşen notları, dokunmatik/hover hata
-sınıfları, PWA/Android notları, sözlük işlemleri, ürün fikir listesi —
-**`docs/decisions/*.md`** altına taşındı (24 Ağustos 2026, context split).
-
-**Neden:** bu dosya context penceresini her turda ~200K token dolduruyordu
-ve oturumlar sürekli "autocompact thrashing" ile kesiliyordu. Tarihçe
-gerçek/değerli (proje aynı hatayı iki kez yapmıyor çünkü burada yazılı),
-ama HER TURDA hazır bulunması gerekmiyor — yalnızca o alanda çalışırken.
-
-**Bir konuda çalışırken ilgili dosyayı OKU** (aşağıdaki tablo), koddaki
-"bkz. CLAUDE.md, 'X bölümü'" gibi atıflar artık o dosyaların içinde arıyor
-olabilir — atıf bulunamazsa önce buradaki tabloya bak.
+Bu dosya **yaşayan bir indeks**: mimari, komutlar, oyun kuralları ve asla ihlal edilmemesi gereken değişmezler. Tarihli "neden böyle" anlatıları `docs/decisions/*.md` altında; **bir konuda çalışırken ilgili dosyayı OKU**. "bkz. CLAUDE.md, 'X bölümü'" atfı burada yoksa o dosyalarda arıyor olabilir.
 
 | Konu | Dosya |
 |---|---|
-| Onboarding — "Oynayarak öğren" tanıtımı (senaryo, raylar, yalıtım, doğrulayıcı) + **"İlk Oyun: Tanıtım Ekranı" bölümünün tamamı** (15 Eyl 2026'da buraya taşındı: sahneler, karşılama penceresi, kapının dört sinyali, ipucu metinleri/sırası/tavanı, `tutorial_events` ölçümü, port ikizi) | `docs/decisions/onboarding.md` |
-| Karşılama katmanı (`/`, landing/) — statik SEO sayfası, kapı script'i, tanıtım tahtası | `docs/decisions/landing-page.md` |
-| Bileşen post-mortem'leri — **hesap/kimlik** (RemainingTilesModal, GameOver, CountBadge, UserMenu, RelationIcons, AuthModal, AccountSettingsModal, avatar) | `docs/decisions/components-account.md` |
-| Bileşen post-mortem'leri — **skor/k-lig** (ScoreCard, k-lig rebrand'i, Leaderboard) | `docs/decisions/components-score.md` |
-| Bileşen post-mortem'leri — **oyun ekranı/kabuk** (Setup, PlayerAvatarRow, LandscapeHint, AddToHomeScreen/AppStoreStrip, useAppIconBadge, Board, GameHeader, HelpModal, LogoMark, useModalA11y, TermsModal/PrivacyModal) + port dalı teslim dersi | `docs/decisions/components.md` |
-| Dokunmatik/hover hata sınıfları (ghost click, drag threshold, sticky hover) + iOS Safari form zoom post-mortem'i + **tahta yakınlaştırması ve joker düzenleme yolunun tam kaydı** (15 Eyl 2026'da `CLAUDE.md`'den taşındı) | `docs/decisions/touch-ux-bugs.md` |
+| Tanıtım ("Oynayarak öğren"), kapı sinyalleri, ipucu metinleri/sırası, `tutorial_events` | `docs/decisions/onboarding.md` |
+| Karşılama katmanı (`/`, landing/) | `docs/decisions/landing-page.md` |
+| Bileşen notları — hesap/kimlik · skor/k-lig · oyun ekranı/kabuk | `docs/decisions/components-account.md` · `components-score.md` · `components.md` |
+| Dokunmatik/hover hata sınıfları, iOS form zoom, tahta yakınlaştırma ve joker düzenleme yolu | `docs/decisions/touch-ux-bugs.md` |
 | PWA servis çalışanı / Android uyumluluğu | `docs/decisions/pwa-and-android.md` |
-| Sözlüğe kelime/anlam ekleme prosedürü + kelime listesi code-splitting | `docs/decisions/dictionary.md` |
-| Admin paneli (tüm sekmeler, rozet zinciri, büyüme grafikleri, kaynak hunisi, retention) | `docs/decisions/admin-panel.md` |
-| **Oyun kurallarının "neden böyle" kayıtları** (iletken hücre vakası, vergi terminolojisi, logo'nun "Çık" modalı) — kuralların KENDİSİ `.claude/rules/oyun-kurallari.md`'de (yola bağlı, bkz. "Oyun Mekaniği Özeti"), gerekçeleri orada | `docs/decisions/game-rules.md` |
-| k-lig ödül & rütbe sistemi + **Beyin Ligi** (OHP alt ligi, 2 Eki 2026) | `docs/decisions/league-system.md` |
-| Seviyeli YZ (Kolay · Normal · Zor): motor (top-N ↔ geniş arama), puan tablosu, ölçümler, parite kapıları, sözleşmeler, kadranlar + **motor sözleşmesinin tam dökümü** (15 Eyl 2026'da `CLAUDE.md`'den taşındı) | `docs/decisions/ai-levels.md` |
-| Arkadaşlık sistemi (istek/kabul, davet linki ve `/davet/:token` sayfası, işlemsel e-postalar) | `docs/decisions/friends.md` |
-| Canlı Oyun — Faz 2-3.6 (veri modeli, RPC'ler, zaman aşımı, cron) | `docs/decisions/live-game.md` |
-| Canlı oyun EKRANI (`OnlineGameScreen.tsx`) — sürükleme, joker, raf, senkron | `docs/decisions/online-game-screen.md` |
-| Oyun içi mesajlaşma (Faz 1: mesajlaşma, Faz 2: sessize alma/raporlama) | `docs/decisions/chat-moderation.md` |
-| Reklam/pazarlama görselleri (sponsored post, Play Store vitrini, FB kapağı, reel) | `docs/decisions/marketing-assets.md` |
-| Hukuki statik sayfalar (`/gizlilik/`, `/kullanim-kosullari/`, `/hesap-silme/`) | `docs/decisions/legal-pages.md` |
-| Uygulama içinden hesap silme (kaskad, anonimleştirme, `delete-my-account`) | `docs/decisions/account-deletion.md` |
-| SEO (GSC/Bing, reindex adımları) | `docs/decisions/seo.md` |
-| İstemci hata telemetrisi (`client_errors`, admin "Hatalar" sekmesi) | `docs/decisions/telemetry.md` |
-| Ölçüm v2: `funnel_events`, tüm platformlar, kohort hunisi (PR 1 sunucu+web yayında; gizlilik metni yarısı ROADMAP #36, mobil PR 2) | `docs/decisions/funnel-v2.md` |
-| Yerel oyunun kalıcılığı, terk-edilme cezası, offline kuyruk | `docs/decisions/local-game-persistence.md` |
-| E-posta gönderenleri (`noreply@` ↔ `destek@`), Zoho rozeti, inbound webhook kurulumu | `docs/decisions/support-email.md` |
-| Supabase işletimi: Brevo SMTP/teslimat geçmişi, SPF-DKIM-DMARC'ın gerçek hâli, migration geçmişinin kopması, dal temizliği, Edge Function deploy tuzakları + **"bu dal merge edilmiş mi" üç tuzağı** (15 Eyl 2026'da `CLAUDE.md`'den taşındı) | `docs/decisions/supabase-ops.md` |
-| Takım Ligi — 2'şer kişilik takım oyunu (TASARIM ONAYLANDI, PARKTA, kod yok — hedef 19 Ekim treni, ROADMAP #44): kurallar, akışlar, puanlama, açık sorular | `docs/decisions/team-league.md` |
-| Rastgele Oyuncu — açık ilanla yabancıyla 2/4 kişilik Canlı oyun (sunucu canlıda · web + port ikizi yazıldı, taslak PR, ROADMAP #45): kurulum, yatay şerit, sınırlar, sunucu tuzakları, port kararları (§13) | `docs/decisions/random-opponent.md` |
-| Sonraya bırakılan ürün fikirleri (karar verildi, henüz yapılmadı) | `docs/decisions/product-backlog.md` |
-| ROADMAP arşivi — kapanmış maddeler, fazlar ve sürüm turları (grep'lenir, baştan sona okunmaz) | `docs/decisions/roadmap-arsiv.md` (aktif cilt — YENİ kapananlar buraya, İçindekiler'in altına) · `roadmap-arsiv-cilt-2.md` (24 Eyl – 24 Kas taşımaları, DONDURULDU) · `roadmap-arsiv-cilt-1.md` (27 Ağu – 12 Eyl, DONDURULDU) |
-| ROADMAP — AÇIK maddelerin uzun tasarım/analiz gövdeleri (#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46; 12 Ara 2026'da `ROADMAP.md`'den bölündü, başlıklar ROADMAP'te işaretçiyle duruyor; madde KAPANINCA `roadmap-arsiv.md`'ye) | `docs/decisions/roadmap-acik-ayrintilar.md` |
-| App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). §16 (Guideline 2.1 reddi + cevap kağıdı) 18 Ara 2026'da buraya taşındı (kullanıcı kararı); ⚠ geri kalan cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
-| Doküman boyutu — bölme günlüğü (hangi dosya ne zaman, hangi kuralla bölündü) | `docs/decisions/doc-size-history.md` |
-| Komutlar — ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü ve ne kilitledikleri (12 Ara 2026'da buraya taşındı) | `docs/decisions/komutlar.md` |
-| Doküman boyutu bütçesi ve oturum hijyeni — tam metinler (kökte özet kaldı) | `docs/decisions/doc-size-budget.md` · `docs/decisions/session-hygiene.md` |
+| Sözlüğe kelime/anlam ekleme + kelime listesi code-splitting | `docs/decisions/dictionary.md` |
+| Admin paneli (sekmeler, rozet zinciri, büyüme, huni, retention) | `docs/decisions/admin-panel.md` |
+| Oyun kurallarının "neden böyle" kayıtları (kuralların KENDİSİ `.claude/rules/oyun-kurallari.md`'de) | `docs/decisions/game-rules.md` |
+| k-lig ödül & rütbe + Beyin Ligi | `docs/decisions/league-system.md` |
+| Seviyeli YZ (Kolay · Normal · Zor): motor sözleşmesi, ölçümler, parite kapıları | `docs/decisions/ai-levels.md` |
+| Arkadaşlık, davet linki, işlemsel e-postalar | `docs/decisions/friends.md` |
+| Canlı Oyun: veri modeli, RPC'ler, zaman aşımı, cron | `docs/decisions/live-game.md` |
+| Canlı oyun EKRANI (`OnlineGameScreen.tsx`): sürükleme, joker, raf, senkron | `docs/decisions/online-game-screen.md` |
+| Oyun içi mesajlaşma, sessize alma, raporlama | `docs/decisions/chat-moderation.md` |
+| Reklam/pazarlama görselleri | `docs/decisions/marketing-assets.md` |
+| Hukuki statik sayfalar · hesap silme · SEO · hata telemetrisi | `docs/decisions/legal-pages.md` · `account-deletion.md` · `seo.md` · `telemetry.md` |
+| Ölçüm v2: `funnel_events`, kohort hunisi | `docs/decisions/funnel-v2.md` |
+| Yerel oyun kalıcılığı, terk-edilme cezası, offline kuyruk | `docs/decisions/local-game-persistence.md` |
+| E-posta gönderenleri (`noreply@` ↔ `destek@`), Zoho, inbound webhook | `docs/decisions/support-email.md` |
+| Supabase işletimi: Brevo/SPF-DKIM, migration geçmişi, dal temizliği, Edge Function deploy tuzakları, "dal merge edilmiş mi" tuzakları | `docs/decisions/supabase-ops.md` |
+| Takım Ligi (PARKTA) · Rastgele Oyuncu · ürün fikirleri | `docs/decisions/team-league.md` · `random-opponent.md` · `product-backlog.md` |
+| ROADMAP arşivi (aktif cilt + donmuş ciltler) · AÇIK maddelerin uzun gövdeleri | `docs/decisions/roadmap-arsiv.md` (+ `-cilt-1/2.md`) · `roadmap-acik-ayrintilar.md` |
+| App Store Connect kapanmış vakaları (§16 dahil; cevap kağıdı `marketing/app-store/console-formlari.md`'de) | `docs/decisions/app-store-gecmis.md` |
+| Komutlar (~50 `npm run` betiği) · doküman boyutu bütçesi/bölme günlüğü · oturum hijyeni | `docs/decisions/komutlar.md` · `doc-size-budget.md` · `doc-size-history.md` · `session-hygiene.md` |
+| Bu dosyadan kısaltılan TAM metinler (Klasör Yapısı, bu tablonun uzun hâli, Türkçe sıralama vakası) | `docs/decisions/claude-md-budama-arsivi.md` |
 
-**Yeni bir dated not eklerken:** eğer not, kod tabanında HER YERDE geçerli
-bir kural/değişmez tarif ediyorsa (Türkçe harf kuralı, migration disiplini,
-web↔port senkron kuralı gibi) bu dosyada kalsın. Eğer belirli bir özelliğin/
-bileşenin "neden böyle" gerekçesiyse, ilgili `docs/decisions/*.md` dosyasına
-eklensin — yeni bir konu ise yeni bir dosya açıp yukarıdaki tabloya bir satır
-ekle.
+**Yeni bir dated not:** HER YERDE geçerli bir kural/değişmezse (Türkçe harf kuralı, migration disiplini, web↔port senkronu) burada kalsın; bir özelliğin "neden böyle" gerekçesiyse ilgili `docs/decisions/*.md`'ye, yeni konuysa yeni dosya + bu tabloya satır.
 
 ## Klasör Yapısı
 
 ```
 src/
-  main.tsx      # ince kabuk: fontlar + derleme kimliği + kapı kararı (katman mı uygulama mı)
-  boot.tsx      # uygulamanın gerçek açılışı — main.tsx DİNAMİK import eder (bkz. "Karşılama Katmanı").
-                # `App` ve iki route sayfası buradan da LAZY yükleniyor: /davet ve /game
-                # oyunun tamamını ve sözlüğü indirmesin diye (2026 → 885 KB, ölçüldü)
-  landing/      # karşılama katmanı — derleme zamanında statik HTML (bkz. "Karşılama Katmanı")
-  legal/        # SPA DIŞINDAKİ statik sayfaların üreticisi (`STATIC_PAGES`):
-                # /gizlilik/ · /kullanim-kosullari/ · /hesap-silme/ + /nasil-oynanir/
-                # ⚠ Dizin adı TARİHSEL — sonuncusu hukuki DEĞİL, SEO sayfası
-                # (ROADMAP #6). İçeriğini KOPYALAMIYOR, HelpModal'dan İTHAL ediyor.
-                # ⚠ Sayfa YOLLARININ tek kaynağı burada DEĞİL, scripts/static-pages.js'te
-                # (`Sayfa.yol`un tipi + service worker denylist'i oradan türer; yeni
-                # sayfa oraya girmeden derleme geçmez). src/ altında olamaz: dosya iki
-                # composite projeye birden girip TS6305 veriyor — bkz. pwa-and-android.md
-    Landing.tsx     # sayfanın tamamı; SUNUCUDA render edilir (hook/olay/tarayıcı globali YOK)
-    BolgeKesiti.tsx # ilk ekrandaki 7×5 tahta kesiti (bölge dış hattı `buildRoundedOutlinePath`, ROADMAP #41)
-    ilkEkranKesiti.ts # kesitin verisi — `verify-demo-board` sınar, porta ÜRETİLMEZ
-    LandingLogo.tsx # logoyu üç kez çizmek için SVG sprite (path verisi LogoMark'tan)
-    OzellikIkonlari.tsx # "Neler var" altı özellik ikonu (Material DEĞİL — ilkel şekiller; portun ozellik_ikonlari.dart'ıyla ELLE senkron, `icon_parity_test.dart` ile testli)
-    demoBoard.ts    # tanıtım tahtasının taşları — `npm run verify-demo-board` ile doğrulanır;
-                    # iki tahta da (2 ve 4 kişilik) `npm run generate-demo-board-dart` ile porta üretilir
-    render.tsx      # `renderToStaticMarkup` sarmalayıcısı (Node'da koşar)
-  components/   # React UI bileşenleri
-  game/         # Oyun mantığı ve durum yönetimi
-    constants.ts    # Tahta sabitleri, köşe hesapları, bonus konumları
-    gameReducer.ts  # useReducer tabanlı oyun state makinesi
-    types.ts        # GameState, Player, Tile tipleri
-  utils/        # Saf fonksiyonlar (validator, board, boardSnapshot, ai, bag, gameStorage, cloudSaveMirror, gameRecord, gameSync, feedbackSync, visitTracking, ranking, leaguePoints, leagueRank, beyinLigi, onboarding, csvExport, friendInvite, liveGameRequest, profileFields, platform, offlineNotice, shareLink, shareBoardImage, pendingLiveGames, errorReporting, chunkReload, errorMessage, storeLinks, ghostClick, dragFeel, draftRescue, boardZoom, gameListOrder, randomGames, hamleAvi, hamleAviStore, kelimeAvi, kelimeAviStore, harfAgi, harfAgiStore, recentGameAvatars, headToHead, rematchSlots, awayReturn, chatRead, chatRules, webJourney, pageVisible, funnelEvents, aiLevel, tutorialScript, scoreLine, deviceLabels, adminGroups, dailySeries, outline...)
-  data/         # Kelime listesi (~63k), harf dağılımı, kelime anlamları, wordSetLoader (lazy chunk)
-  lib/          # Supabase istemcisi ve API sarmalayıcısı
-  fonts/        # @font-face tanımları (main.tsx import eder) + files/*.woff2 — bunlardan
-                # mplus-rounded-1c-800-subset.woff2 ÜRETİLMİŞ, yalnızca RankSeal'ın harfi
-                # (yeniden üretimi: "k-lig Ödül & Rütbe Sistemi" → Rütbe Rozeti Fontu)
-  hooks/        # useAuth, useModalA11y, useOnlineStatus, useAppIconBadge, useNicknameAvailability, useRankScores, useBoardZoom, useOnboardingHints, useInviteShare, usePlayerDirectory
-.claude/        # oturum kurulumu: hooks/session-start.sh — npm install + Flutter
-                # stable + iki paketin pub get'i (bkz. mobile/CLAUDE.md, "Flutter
-                # SDK bu ortamda HAZIR"). Amacı: Dart testleri YERELDE koşsun,
-                # kanıt yalnızca CI olmasın.
-  rules/        # YOLA BAĞLI kurallar (`paths:` frontmatter; dosya okununca yüklenir):
-                # oyun-kurallari.md = "Oyun Mekaniği Özeti"nin tam metni (18 Ara 2026)
-marketing/      # reklam/tanıtım çıktıları (üretilmiş PNG + metin) — uygulamaya girmez
-mobile/         # Flutter portu — kelimeki_core (saf Dart motor) + üretilmiş
-                # sözlük asset'i + golden vector fixture'ları (bkz. mobile/CLAUDE.md)
+  main.tsx · boot.tsx   # ince kabuk (fontlar + derleme kimliği + kapı kararı) · uygulamanın gerçek açılışı; App, /davet ve /game LAZY
+  landing/              # karşılama katmanı — derleme zamanında statik HTML (Landing.tsx SUNUCUDA render edilir)
+  legal/                # SPA DIŞI statik sayfaların üreticisi (dizin adı TARİHSEL; sayfa yolları scripts/static-pages.js'te)
+  components/ · hooks/  # React UI bileşenleri · hook'lar (useAuth, useModalA11y, useBoardZoom, ...)
+  game/                 # constants.ts · gameReducer.ts · types.ts
+  utils/                # saf fonksiyonlar (validator, board, ai, bag, ranking, leaguePoints, turkish, ... — `ls` ile bak)
+  data/ · lib/ · fonts/ # kelime listesi (~63k) + anlamlar + wordSetLoader · Supabase istemcisi/API · @font-face + woff2
+.claude/                # hooks/session-start.sh (npm install + Flutter) · rules/ (YOLA BAĞLI kurallar, `paths:` frontmatter)
+marketing/ · mobile/    # reklam çıktıları (uygulamaya girmez) · Flutter portu (bkz. mobile/CLAUDE.md)
+supabase/ · scripts/    # migration + Edge Function + e-posta şablonları · doğrulayıcı/üretici betikler
 ```
+
+Dosya başına yorumlu TAM ağaç: `docs/decisions/claude-md-budama-arsivi.md` → "Klasör Yapısı".
 
 ## Kritik Sabitler (src/game/constants.ts)
 
@@ -534,32 +396,18 @@ AÇIKÇA OKUMALI** — kural okunmadan "şöyle çalışır" denmez. Özet:
 
 ## Font Yükleme Stratejisi
 
-Fontlar kendi sunucumuzdan `.woff2` + `font-display: swap`. Logo bir font
-DEĞİL (statik SVG path, `LogoMark`); ilk boyamada görünen Space Grotesk 700
-/ Space Mono 400-700 `public/fonts/`'tan `<link rel="preload">` ile iner.
-⚠ **"Kısa süre görünüp kendiliğinden düzeliyor" tarifi = FOUT sinyali** —
-yeni bir yerde görülürse önce preload edilmemiş ağırlıklara bak; desen:
-dosyayı `public/fonts/`'a taşı, `index.html`'e preload, `vite.config.ts`
-`includeAssets`'e ekle. Tam kayıt (PWA güncellemesinin FOUT'u neden bir
-açılış daha tekrarlattığı, 1 Ağustos yanlış teşhisi):
-`docs/decisions/components.md` → "Font Yükleme Stratejisi".
+Fontlar kendi sunucumuzdan `.woff2` + `font-display: swap`; ilk boyamada görünen fontlar `public/fonts/`'tan preload edilir. **"Kısa süre görünüp düzeliyor" = FOUT sinyali** → önce preload edilmemiş ağırlıklara bak. Tam metin: `.claude/rules/tipografi-ve-form.md`.
 
 ## Form Input'ları — iOS Safari Zoom Kuralı
 
-`input`/`textarea`/`select` elemanının hesaplanan font-size'ı **her zaman
-≥16px** kalmalı; kural `index.css`'te elemente göre ve `!important` ile
-uygulanıyor (`input, textarea, select { font-size: 16px !important; }`),
-yani yeni bir form/modal bunu kendiliğinden miras alır — `text-sm`/`text-xs`
-sınıfı verilse bile. Aksi hâlde iOS Safari odaklanınca sayfayı yakınlaştırır
-ve geri açmaz. Neden `!important` (ilk düzeltmenin yanlış `@layer`
-gerekçesi, Tailwind v3'ün native `@layer` üretmediğinin ölçümü):
-`docs/decisions/touch-ux-bugs.md` → "iOS Safari Zoom Bug'ı".
+`input`/`textarea`/`select` font-size'ı **her zaman ≥16px** kalmalı (iOS Safari odakta zoom yapar); kural `index.css`te `!important` ile uygulanır, yeni form kendiliğinden miras alır. Tam metin: `.claude/rules/tipografi-ve-form.md`.
 
 ## Türkçe Dil Notu
 
 Büyük/küçük harf dönüşümünde **mutlaka** `trUpper()` / `trLower()` (`src/utils/turkish.ts`) kullanılmalı. Native `toUpperCase()`/`toLowerCase()` i/İ ve ı/I harflerini yanlış dönüştürür.
 
-Alfabetik sıralamada da aynı sebeple native `<`/`localeCompare()` (locale verilmeden) yerine **mutlaka** `trCompare()` (`src/utils/turkish.ts`, `localeCompare(..., 'tr')` sarmalayıcısı) kullanılmalı — aksi halde ş/ğ/ü/ö/ç/ı/İ gibi harfler yanlış sıralanır (`AdminDashboard.tsx`'teki Üyeler tablosunda zaten bu desen kullanılıyordu, `trCompare` bunu 1 Ağustos 2026'da paylaşılan bir yardımcıya çıkardı). **Arkadaş seçim listeleri** (`FriendsModal.tsx`'in Arkadaşlar/Ara & Ekle sekmeleri, `LiveGameCreateForm.tsx`'in arkadaş seçici, `FriendSuggestModal.tsx`) bu tarihte fark edilen bir hatayla düzeltildi: `fetchFriends()` (`list_friends` RPC'si) isme göre değil `responded_at desc`'e (en son kabul edilen önce) göre dönüyordu, `searchUsersForFriend`/`listUsersForFriend` ise backend'in `order by name`'i veritabanının varsayılan (Türkçe'ye özel olmayan) collation'ına güveniyordu — üçü de artık `trCompare` ile client tarafında (yeniden) sıralanıyor; "Tüm Üyeler" sayfalı listesinde bu sıralama her yeni sayfa geldiğinde TÜM birikmiş listeye uygulanıyor (yalnızca son sayfaya değil), aksi halde backend collation'ının sayfa sınırlarında Türkçe harfleri yanlış gruplaması düzelmeden kalırdı. `list_incoming_friend_requests` (Davetler sekmesi) bilerek dokunulmadı — bir seçim listesi değil, `created_at desc` (en yeni istek önce) burada daha anlamlı.
+Alfabetik sıralamada da aynı sebeple native `<`/`localeCompare()` (locale verilmeden) yerine **mutlaka** `trCompare()` (`src/utils/turkish.ts`, `localeCompare(..., 'tr')` sarmalayıcısı) kullanılmalı — aksi halde ş/ğ/ü/ö/ç/ı/İ gibi harfler yanlış sıralanır (`AdminDashboard.tsx`'teki Üyeler tablosunda zaten bu desen kullanılıyordu, `trCompare` bunu 1 Ağustos 2026'da paylaşılan bir yardımcıya çıkardı). **Arkadaş seçim listeleri** (`FriendsModal`, `LiveGameCreateForm`, `FriendSuggestModal`) da `trCompare` ile client tarafında (yeniden) sıralanır; vaka ve ayrıntı: `docs/decisions/claude-md-budama-arsivi.md` → "Türkçe Dil Notu".
+
 
 ## Supabase
 
