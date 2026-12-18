@@ -1,6 +1,7 @@
 # Oyun Kurallarının "Neden Böyle" Kayıtları
 
-> Kuralların KENDİSİ kök `CLAUDE.md` → "Oyun Mekaniği Özeti"nde. Bu dosya o
+> Kuralların KENDİSİ `.claude/rules/oyun-kurallari.md`'de (18 Ara 2026'dan beri; kök
+> `CLAUDE.md`'de yalnızca özet var). Bu dosya o
 > kuralların tarihli gerekçelerini, vakalarını ve ölçümlerini tutar —
 > `grep`'lenir, baştan sona okunmaz.
 >
