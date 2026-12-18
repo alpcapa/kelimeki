@@ -135,7 +135,7 @@ koptu" (bkz. "Belgeleri Güncel Tutma").
 | `LogoMark`/`KLigMark` | `npm run generate-logo-paths` / `generate-klig-paths` (ikisi de web+Dart yazar) |
 | Canlı oyun / mesajlaşma / e-posta özelliği | `TESTING.md` (elle koşulan liste) |
 | Bir sayacı/rozeti besleyen alan (`PendingLiveGameCounts` gibi) | Rozet zincirinin HER seviyesi: alt sekme → ana sayfa kartı (`SetupModeCards`; 12 Ara 2026'ya kadar "üst sekme") → uygulama ikonu (`useAppIconBadge`) → giriş varsayılanı (`decideInitialMainView` — **WEB'DE KAPALI** 12 Ara 2026, ana sayfa hep açılır; mobil port hâlâ çağırıyor). Yeni alan bunlara GİRMELİ Mİ, ayrıca karar ver — "bekleyen iş" ile "haber" aynı şey değil (3 Eylül 2026) |
-| `mobile/app/` — sunucuya/platforma dokunan bir şey | `mobile/TESTING.md` (cihazda koşulan ÖZELLİK listesi; arkadaşlık/Canlı oyun için `mobile/docs/testing-arkadaslar-canli.md`, tarihli etkileşim/görünüm turları için `mobile/docs/testing-ux-turlari.md`, sunucuya düşen telemetri/huni satırları için `mobile/docs/testing-olcum.md`, k-lig için `mobile/docs/testing-klig.md`) |
+| `mobile/app/` — sunucuya/platforma dokunan bir şey | `mobile/TESTING.md` (cihazda koşulan ÖZELLİK listesi; arkadaşlık/Canlı oyun için `mobile/docs/testing-arkadaslar-canli.md`, tarihli etkileşim/görünüm turları için `mobile/docs/testing-ux-turlari.md`, sunucuya düşen telemetri/huni satırları için `mobile/docs/testing-olcum.md`, k-lig için `mobile/docs/testing-klig.md`, tanıtım için `mobile/docs/testing-tanitim.md`, Hamle Avı/Kelime Avı için `mobile/docs/testing-mini-oyunlar.md`) |
 | `mobile/app/` ya da `mobile/kelimeki_core/` altında HERHANGİ bir dosya | `ROADMAP.md` → "Sıradaki sürüme binecekler" tablosuna bir satır — **kendi PR'ını da say**; bu tablo DÖRT kez eksik yakalandı ve bir kez sürümü bir gün geciktirdi. Refleks: `git log --oneline <mağazadaki-paketin-commiti>..origin/main -- mobile/app mobile/kelimeki_core` |
 | Konsol/CI KURULUMU (secret girildi, depo açıldı, token üretildi, sözleşme imzalandı) | İlgili `console-formlari.md`'nin **durum tablosu**. Dokümanlar neyin GEREKTİĞİNİ yazar; neyin YAPILDIĞINI yazan bir yer yoksa her oturum aynı soruyu baştan sorar (9 Eylül 2026'da yaşandı: bir gün önce açılmış depo kullanıcıya tekrar soruldu). Değerler gizli, **durum değil** |
 | Migration | Canlıya uygula + doğrula + `list_migrations` ile dosya adını eşleştir |
@@ -374,7 +374,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 4 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 2 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 

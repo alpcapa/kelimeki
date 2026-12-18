@@ -94,8 +94,6 @@ const AUTO = new Set(['CLAUDE.md', 'mobile/CLAUDE.md']);
 const ACTIVE_ISTISNA = {
   // Elle koşulan kontrol listesi; admin/mesajlaşma/k-lig zaten ayrıldı.
   'TESTING.md': 110 * KB,
-  // Cihazda koşulan özellik listesi (Flutter portu); bölünecek.
-  'mobile/TESTING.md': 106 * KB,
   // Konsol form cevap kağıdı (§'larla atıf alıyor, baştan sona okunmuyor):
   // bölünecek ya da `reference`a alınacak — karar bekliyor.
   'marketing/app-store/console-formlari.md': 122 * KB,
