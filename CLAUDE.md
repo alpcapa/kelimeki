@@ -44,7 +44,7 @@ emin ol.
 görüntülerini GERÇEK iOS simülatöründe üretir (`mobile/app/integration_test/`
 + `test_driver/`). `mobile-build.yml`'e eklenmedi çünkü o dosyanın `paths`
 listesi her dokunuşta tam bir macOS+Android derlemesi tetikliyor. Karar ve
-ölçümler: `marketing/app-store/console-formlari.md` §13.
+ölçümler: `marketing/app-store/ekran-goruntuleri-ve-derleme.md` §13 (18 Ara 2026'da `console-formlari.md`'den taşındı; orada işaretçi var).
 ⚠ **Bu iş akışına bir "yönelim/manzara ölçümü" işi EKLEME** — denendi ve
 elendi (10 Eylül 2026): simülatör döndürülemiyor, iOS'un kendi hatası
 `UISceneErrorDomain Code=101`. Çoklu göreve açık bir iPad uygulamasında
@@ -378,7 +378,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 1 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş dosya YOK (`ACTIVE_ISTISNA` boş; mekanizma duruyor), büyüyemez) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
