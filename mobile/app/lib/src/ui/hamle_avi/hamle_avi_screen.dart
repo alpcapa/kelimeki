@@ -221,6 +221,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     _ticker?.cancel();
     _controller.removeListener(_onState);
     _controller.dispose();
+    _zoom.dispose();
     _dragNotifier.dispose();
     super.dispose();
   }

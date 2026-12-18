@@ -101,6 +101,11 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   bool _endByTime = true;
   bool _newRecord = false;
   bool _dragging = false;
+
+  /// Kelimeyi çizen TEK parmak (HA2-B3, 17 Ara 2026): öteki işaretçiler yok
+  /// sayılır. Yoksa ikinci parmağın hareketi yolu bozar, kalkması kelimeyi
+  /// erken gönderir. Web ikizi `HarfAgi.tsx` `pointerRef`.
+  int? _pointer;
   late final Random _rng = widget.rng ?? Random();
   DateTime _endsAt = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _ticker;
@@ -272,11 +277,12 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     final c = _cellAt(e.localPosition, boardW);
     if (c < 0) return;
     _dragging = true;
+    _pointer = e.pointer;
     setState(() => _path = [c]);
   }
 
   void _onMove(PointerMoveEvent e, double boardW) {
-    if (!_dragging) return;
+    if (!_dragging || e.pointer != _pointer) return;
     final c = _cellAt(e.localPosition, boardW);
     if (c < 0) return;
     final next = harfAgiExtendPath(_path, c, _size);
@@ -285,9 +291,10 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     }
   }
 
-  void _onUp() {
-    if (!_dragging) return;
+  void _onUp(PointerEvent e) {
+    if (!_dragging || e.pointer != _pointer) return;
     _dragging = false;
+    _pointer = null;
     final p = _path;
     setState(() => _path = const []);
     if (p.length < 2 || _phase != HarfAgiPhase.play) return;
@@ -727,8 +734,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
         behavior: HitTestBehavior.opaque,
         onPointerDown: (e) => _onDown(e, boardW),
         onPointerMove: (e) => _onMove(e, boardW),
-        onPointerUp: (_) => _onUp(),
-        onPointerCancel: (_) => _onUp(),
+        onPointerUp: _onUp,
+        onPointerCancel: _onUp,
         child: SizedBox(
           width: boardW,
           height: boardW,
