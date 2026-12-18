@@ -360,124 +360,11 @@ Bu bölüm anahtarsız da koşulabilir; sunucuyla ilgisi yok.
 
 ## 1.9 Tanıtım — ilk oyun ("Oynayarak öğren", Onboarding Faz 4, 7 Eylül 2026)
 
-Web'in `TESTING.md` §13.5'inin port eşi. Senaryo (koordinat/kelime/puan)
-`tutorial_script_test.dart` ile, web ↔ port metin/sayı paritesi
-`tutorial_parity_test.dart` ile, ekranın uçtan uca koşumu
-`tutorial_game_test.dart` ile kapalı. Buradaki maddeler otomatik testin
-göremediği şeyler: SÜRE, okunabilirlik ve gerçek parmak. **Uygulama verisi
-silinmiş** (tertemiz kurulum) bir cihazla koş.
-
-- [ ] **Kendiliğinden açılıyor:** Hiç oyun oynanmamış cihazda misafir olarak
-      "OYUNU BAŞLAT" → (1 Eki 2026'dan beri giriş uyarısı da açılış
-      penceresi de yok) doğrudan tanıtım EKRANI ("TANITIM · 1/4"). Setup
-      teşhis satırındaki `Derleme` sha'sı bu PR'ın merge commit'iyle
-      eşleşmeli — eşleşmiyorsa paket bayat.
-- [ ] **Üyeden misafire geçen cihaz tanıtıma DÜŞMEZ (2 Ekim 2026, 1.1.3):**
-      eski bir hesapla giriş yap, bir YZ oyunu başlat (tanıtım açılmaz) →
-      çıkış yap → misafir olarak "OYUNU BAŞLAT" → tanıtım AÇILMAMALI,
-      doğrudan oyun. 1.1.2'de açılıyordu (vaka: `docs/decisions/onboarding.md`).
-      Aynısı yalnızca bir Canlı oyun açıp çıkan üye için de.
-- [ ] **Kapanış penceresi (1 Ekim 2026, ROADMAP #41 karar 6):** yeşil onay
-      mührü + "TANITIM TAMAM · 4/4", "Hazırsın!", SEN 80 / RAKİP 48 kutuları,
-      gri şeritte "SIRADAKİ: YAPAY ZEKA · KOLAY · 2 KİŞİ" (Setup'taki seçim —
-      4 KİŞİ / ZOR seçip dene) ve turuncu "GERÇEK OYUNA BAŞLA". Tekrar turunda
-      ("Nasıl oynanır?" → "Tanıtım turunu oyna") SIRADAKİ satırı yok, düğme
-      "KAPAT". Dar ekranda (Display Zoom) kart kesilmemeli.
-- [ ] **Süre:** Kronometreyle — dört sahne + kapanış **60-90 sn**.
-- [ ] **Taş raftan geliyor:** Boş kareye dokunmak TEK BAŞINA taş getirmiyor.
-      Vurgulu harfe dokunup kareye dokunmak koyuyor; harfi kareye
-      **sürüklemek** de koyuyor (parmağın 30 px üstünde, hafif büyük).
-- [ ] **Raf vurgusu doğru taşta:** Sahnenin harfleri rafta yan yana, mavi
-      nabızlı halkayla; ilk vurgulu taş her zaman SIRADAKİ harf (özellikle
-      3. sahnede rafta iki "A" varken). Halka taşları kaydırmıyor.
-- [ ] **Balonlar ORTALI ve yerinde (7 Eylül 2026 akşamı düzeltildi):** hiçbir
-      balonun yazısı tahtanın sol kenarına YAPIŞIK değil. Özellikle rakip
-      oynadıktan sonra çıkan "Rakip hamlesini yaptı" balonu — 1. sahnede
-      rakip sağ kenarda (sütun 12) oynuyor, balon SAĞ yarıda ve ok balonun
-      altında olmalı. 3. ve 4. sahnenin balonları ortada.
-- [ ] **Üç balon TEK ölçüde:** tanıtım balonu, gerçek oyundaki zoom ipucu
-      ("Boş kareye… çift tıklama") ve "Buradan başla" aynı büyüklükte
-      okunuyor (7 Eylül 2026 akşamı, ikinci tur). ⚠ **Zoom ipucu artık yalnızca
-      4 saniye duruyor** (16 Eylül 2026) ve 1 Ekim 2026'dan beri açılışta
-      değil, eğitim balonu sırasında (anlamdan sonra) BİR KEZ çıkıyor —
-      kaçırırsan uygulamayı silip yeniden kur.
-- [ ] **OYNA balonunun oku BUTONU gösteriyor:** hamle tamamlanınca çıkan
-      "Hamleni tamamlamak için OYNA'ya bas" balonunun kuyruğu rafın
-      ortasını değil OYNA butonunu işaret ediyor.
-- [ ] **Balon mesaj şeridini örtmüyor:** taşları dizerken hem "Şimdi …
-      kelimesini taşı" balonu hem altındaki mesaj şeridi ("Harfi raftan al,
-      işaretli kareye koy.") AYNI ANDA okunabiliyor; balon şeridin üstünde
-      duruyor (7 Eylül 2026 akşamı, dördüncü tur).
-- [ ] **Punto ve satır kırılması:** balon yazısı eskisinden belirgin BÜYÜK;
-      uzun cümleler ("Sarı bölge içinde…", "Hamleni tamamlamak için…") tek
-      satırda ekranı baştan başa kesmiyor, İKİ satıra kırılıyor. Balon yine
-      de hedef kesikli kareleri ÖRTMÜYOR.
-- [ ] **Aynı anda TEK balon:** dersin cümlesi (tahtada) → hamle tamamlanınca
-      KAYBOLUYOR, yerini "Hamleni tamamlamak için OYNA'ya bas" alıyor ·
-      "Şimdi … kelimesini taşı" (rafın üstünde) · rakip oynadıktan sonra
-      "Rakip hamlesini yaptı" ~2 sn · "Buradan başla" balonu HİÇ çıkmıyor ·
-      zoom balonu da çıkmıyor (tanıtımda zoom yok).
-- [ ] **Balon okunabiliyor VE hedefi örtmüyor:** dört sahnenin balonu
-      tahtanın içinde, sistem yazı ölçeği en büyükken kırpılmıyor, "şuraya
-      koy" denen kesikli kareler balonun altında KALMIYOR (2. sahnede balon
-      ÜZENGİ'nin altında, kuyruk yukarı).
-- [ ] **Ray gerçekten yönlendiriyor:** işaretsiz kareye dokunmak SESSİZ;
-      vurgusuz taşa dokunmak seçmiyor; konan taşa dokunmak geri alıyor ve
-      kare yeniden işaretleniyor; yanlış kareye sürüklenen taş rafa dönüyor.
-- [ ] **Rakip oynuyor:** her hamleden sonra kırmızı taşlar tek tek
-      diziliyor (260 ms), skor artıyor, tahta o sırada dokunuşa kapalı.
-- [ ] **Sayılar doğru:** 3. sahnede "6 × 2 = 12 puan!", 4. sahnede OYNA →
-      "Sınır İhlali!" penceresinde 58 ve 19 + tek satırlık açıklama;
-      "VAZGEÇ" tahtayı bozmuyor, tekrar OYNA çalışıyor.
-- [ ] **Sürükleme hissi gerçek oyunla AYNI:** aynı jesti ardından açılan
-      gerçek oyunda tekrarla — eşik/kaldırma/ölçek farkı hissedilmemeli
-      (üçü de `drag_feel.dart`tan).
-- [ ] **Atla:** herhangi bir sahnede "ATLA →" (ya da başlıktaki logo)
-      gerçek oyunu açıyor; uygulamayı kapatıp aç, yeni oyun → tanıtım
-      TEKRAR açılmıyor ("bir kere", işaret açılırken konuyor).
-- [ ] **Mevcut oyuncuya ÇIKMIYOR (kapının asıl işi):** daha önce oynamış
-      gerçek bir hesapla gir (hesap 7 Eylül 2026'dan eski) ve yeni YZ
-      oyunu başlat — tanıtım AÇILMAMALI, tertemiz cihazda bile. Devam eden
-      yerel/bulut oyunu olan misafir/hesap için de aynı.
-- [ ] **Yardım tanıtımı yemiyor:** tertemiz kurulumda önce Setup'taki
-      "Nasıl oynanır?"ı aç-kapat, SONRA oyunu başlat — tanıtım yine açılmalı.
-- [ ] **Yalıtım — en önemlisi:** tanıtımı bitir, gerçek oyunu OYNAMADAN
-      Setup'a dön (logo). "Devam Eden Oyun" kartı ÇIKMAMALI; hesap
-      menüsünde/istatistiklerde tanıtım bir oyun olarak GÖRÜNMEMELİ; k-lig
-      puanı değişmemeli; admin hunisinde "Başlayan" sayısı tanıtımla
-      artmamalı (`game_starts` ancak gerçek oyun açılınca). Girişli hesapla
-      da tekrarla — `local_game_saves`e tanıtımdan satır düşmemeli.
-- [ ] **Yarıda çıkış:** tanıtımın ortasında uygulamayı kapat, yeniden aç —
-      kayıt/ceza izi yok, Setup normal açılıyor, tanıtım tekrar çıkmıyor.
+> **Gövde `mobile/docs/testing-tanitim.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 1.9.1 Tanıtımın devamı — ipuçları ve tekrar oynama (Onboarding Faz 2·3, 8 Eylül 2026)
 
-Web'in `TESTING.md` §13.6'sının port eşi. Karar tabloları
-`tutorial_script_test.dart` (ipucu sırası/tavanı) ve
-`tutorial_parity_test.dart` (metin/sıra web ile birebir) ile kapalı;
-buradakiler ekranın gerçek bir oyundaki hâli.
-
-- [ ] **Eğitim balonu SIRASI (1 Ekim 2026, 1.1.2 cihaz turu):** web
-      `TESTING.md` §13.6'daki maddelerin AYNISI — menü (yalnız girişli,
-      avatarın altında) → anlam (kelimenin üstünde, 6. turdan önce değil) →
-      zoom (sol-alt boş kare; artık açılışta ÇIKMAZ) → hamleler (alt şerit) →
-      torba (TORBA düğmesinin üstünde) → mesaj (yalnız Canlı oyunda). Her biri
-      bir kez, ilki 2. turdan sonra, sonrakiler 4'er tur arayla; metinler
-      webdekiyle BİREBİR.
-- [ ] **Balon kırpılmıyor ve dokunuşu yutmuyor:** Hamleler balonu tahta
-      kartının üstüne, menü balonu başlığın altına taşabiliyor (overlay'de
-      çiziliyor); balon dururken altındaki düğme çalışıyor.
-- [ ] **iPad / dar telefon:** torba ve menü balonları ekranın kenarından
-      taşmıyor (sağa yaslı açılıyorlar).
-- [ ] **Tekrar oynama:** Setup → alttaki **"Yardım"** (footer'ın en sonu; eski "Nasıl oynanır?" linki 5 Kasım'da buraya taşındı) → pencerenin EN BAŞINDA
-      **"Tanıtım turunu oyna (1 dk)"**. Bas → tanıtım açılıyor; bitir →
-      kapanış butonu **"KAPAT"** ve gerçek oyun BAŞLAMIYOR, Setup'a dönüyor.
-- [ ] **Buton yalnızca Setup'ta:** Oyun içindeki "Yardım" ve hesap
-      menüsünden açılan aynı pencerede bu buton OLMAMALI.
-- [ ] **Ölçüm (Faz 5):** Turdan sonra admin panelinde "Tanıtım Turu"
-      kartında `platform` ayrımı olmadan da olsa sayılar artmalı (portun
-      satırları `anon_id` taşımaz, yani ADET'te sayılır, BENZERSİZ
-      CİHAZ'da sayılmaz — bu beklenen).
+> **Gövde `mobile/docs/testing-tanitim.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 2. Hesap (auth)
 
@@ -1018,214 +905,27 @@ Taşındı (27 Eylül 2026, doküman bütçesi) — bkz. `mobile/docs/testing-ol
 
 ## 29. YZ robot avatarı — daire içinde ortalı mı (15 Eylül 2026, Parça 210)
 
-Kullanıcı bildirdi: *"YZ robot avatarı iPhone ve iPad'de ortalı değil."*
-Ekran görüntüsünden ölçüldü (daire maskesi): mürekkep **yatayda 0,131 em
-sola, dikeyde 0,083 em aşağı** kaçıyordu — Apple Color Emoji'nin glif
-kutusu mürekkebe göre asimetrik. Telafi ölçülen değerin tersi ve YALNIZCA
-Apple platformlarında uygulanıyor.
-
-⚠ **Otomatik test bunu KANITLAYAMAZ** — Apple Color Emoji `flutter test`
-ortamında yok; `avatar_emoji_nudge_test.dart` yalnızca telafinin doğru
-platformda, doğru büyüklükte ve layout'a dokunmadan uygulandığını kilitler.
-**Gözle doğrulama tek yol.**
-
-⬜ **29.1** Setup → "SON OYNANANLAR": robot avatarları dairenin içinde
-**yatayda ve dikeyde ortalı** görünmeli (kart listesini yakınlaştırarak bak).
-⬜ **29.2** Aynı kontrol **oyun ekranının üst şeridinde** ve **oyun sonu
-modalında** (aynı `PlayerAvatarRow`, farklı boyut — telafi em tabanlı,
-yani boyutla ölçeklenmeli).
-⬜ **29.3** iPad'de tekrarla (aynı font, farklı yoğunluk).
-⬜ **29.4** ⚠ **Android'de de bak** — orada telafi UYGULANMAZ (Noto Color
-Emoji zaten ortalı). Android'de robot kaymış görünüyorsa telafi yanlışlıkla
-her platforma açılmış demektir.
-⬜ **29.5** Avatarın yanındaki **puan sütunu** (`122 97 93 87`) her avatarın
-tam altında kalmalı — telafi yalnızca boyama; hizayı bozarsa `Transform`
-yerine layout'a sızmış bir değişiklik var demektir.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 28. Oyun ORTASINDA giriş — ad + "Devam Eden Oyunlar" (15 Eylül 2026, Parça 207)
 
-Kullanıcı cihazda buldu (1.1.0/665): misafir olarak başlanan oyunun
-ortasında giriş yapılınca (a) oyun sonu ekranı hâlâ **"Misafir"** diyordu,
-(b) Setup'ta AYNI oyun, girişin yapıldığı ANIN skorlarıyla, bir daha
-güncellenmeyen bir "Devam Eden Oyun" olarak kalıyordu.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
-⚠ **Otomatik testler bu akışın İSKELETİNİ kapatıyor**
-(`game_session_host_test.dart` + `setup_screen_test.dart`), ama gerçek giriş
-penceresi, gerçek Supabase oturumu ve gerçek `local_game_saves` satırı
-yalnızca cihazda görülür — özellikle **bulut satırının BAŞKA bir yüzeyde
-(web) de kaybolduğu** kısmı.
-
-⬜ **28.1** Misafir olarak (girişsiz) 2 kişilik bir YZ oyunu başlat, en az
-iki tam hamle oyna.
-⬜ **28.2** Oyun ekranındaki **GİRİŞ** düğmesinden giriş yap. Oyun ekranı
-kapanmamalı, tahta/raf/skorlar aynı kalmalı.
-⬜ **28.3** Üstteki skor kutusunda adın **"Misafir" değil hesap adın**
-olmalı (anında, profil yüklenir yüklenmez).
-⬜ **28.4** Oyunu bitir. Oyun sonu ekranında sıralama satırında **hesap
-adın** görünmeli.
-⬜ **28.5** "← Geri" ile Setup'a dön: **"Devam Eden Oyunlar" listesinde bu
-oyundan HİÇBİR iz olmamalı** (asıl regresyon buydu — oyun listede "sıra
-sende" olarak duruyordu).
-⬜ **28.6** Aynısını yarıda bırakarak: giriş yaptıktan sonra birkaç hamle
-daha oyna, sonra "← Geri" ile çık. Listede **TEK** satır olmalı ve skorlar
-**son** hamleyi göstermeli (girişin anını değil).
-⬜ **28.7** Aynı hesapla **web'de** (kelimeki.com) Setup'a bak: 28.6'daki
-oyun orada da tek satır ve aynı skorlarla görünmeli — `local_game_saves`
-cihazlar arası.
-⬜ **28.8** Ters yön: girişliyken oyuna gir, oyunun ortasında **çıkış** yap.
-Oyun devam etmeli; Setup'a dönünce misafir "Devam Eden Oyun" satırı
-görünmeli. (Web ile aynı bilinçli davranış: hesabın bulut satırına
-dokunulmaz, 7 günlük süpürmeye kalır.)
-⬜ **28.9** Sahadaki kalıntı: bu sürümden ÖNCE doğmuş hayalet satır varsa
-listede duruyor olabilir — açıp bitirmek onu düşürür.
 ## 31. Hata metinleri — ham makine çıktısı ekrana düşmüyor (13 Eylül 2026, Parça 205)
 
-Vaka: kullanıcı App Store ekran kaydı çekerken giriş penceresinde ham
-`{"message":"Gateway Timeout"}` gördü. `friendlyErrorMessage`
-(`util/error_message.dart`) bunu kapatıyor, ama asıl risk TERS yönde —
-sunucunun Türkçe redlerini de yutmuş olmak. **Aşağıdaki iki madde bir arada
-koşulmalı; ikincisi olmadan birincisi yanlış güven verir.**
-
-- [ ] **Ham metin YOK:** uygulamayı uçak moduna alıp giriş yapmayı dene,
-      sonra bir Canlı oyunda mesaj göndermeyi dene. Görülen metin her zaman
-      Türkçe bir cümle olmalı — `{`, `Exception`, `PGRST`, `details:`,
-      İngilizce bir cümle GÖRÜNMEMELİ.
-- [ ] **Sunucunun Türkçe reddi HÂLÂ görünüyor** (regresyon kontrolü): Canlı
-      bir oyunda sıra RAKİPTEYKEN hamle göndermeyi dene → ekranda
-      **"Sıra sende değil."** yazmalı. "Bir sorun oluştu" yazıyorsa P0001
-      dalı kırılmış demektir (SQLSTATE yolda düşüyor) — kapı
-      `error_message_parity_test.dart`.
-- [ ] **Telemetriye düşüyor:** yukarıdaki ilk maddeden sonra admin panelinin
-      "Hatalar" sekmesinde `hata-metni:giris` / `hata-metni:mesaj` bağlamlı
-      bir satır olmalı. **Yoksa ham metin gerçekten KAYBOLUYOR demektir** —
-      düzeltmenin tüm gerekçesi ham metnin telemetriye yazılmasıydı.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 26. iPad'de MANZARA (9 Eylül 2026 — App Store'un dayattığı yeni yüzey)
 
-🔴 **ÖNCELİK: iPad birinci sınıf yüzey.** Kullanıcı kararı, sözleri
-birebir: *"Ipad olmazsa olmaz. Bu oyunun en iyi oynandığı yer orası."*
-
-✅ **DÜZEN KARARI VERİLDİ (9 Eylül 2026) — mevcut düzen kalıyor**
-(`docs/decisions/roadmap-arsiv-cilt-2.md` → §25). Kullanıcı, sözleri birebir: *"Eğer Apple açısından
-sıkıntı yoksa bazı ekran tiplerinde alt kısımda boşluk kalması ok. Sonuçta
-her ekran tipine göre ekran design etmek çok maliyetli bir iş olur ve riskli
-olur."* Apple tarafı ölçüldü: 2.4.1'de letterboxing/"ekranı tam kullan"
-yasağı YOK, tek sert kapı olan 90474 kapandı.
-
-⚠ **Bu, aşağıdaki listenin OKUNUŞUNU değiştiriyor:** soru artık *"iyi mi?"*
-değil, **"kırılmıyor mu?"**. Kenar/alt boşluğu bir BULGU DEĞİL — bilinçli
-kabul. Bulgu sayılacak olanlar: taşma (sarı-siyah şerit), erişilemeyen
-buton/raf, kesilen modal, dönüşte bozulan durum.
-
-⚠ **Bu madde bir özellik isteğinden değil, Apple'ın REDDİNDEN doğdu.**
-İmzalı `.ipa` üretildi ve yüklemede reddedildi (90474): iPad'i destekleyen
-bir uygulama `UISupportedInterfaceOrientations~ipad` altında DÖRT yönelimi
-birden bildirmek zorunda. `Info.plist` buna göre güncellendi.
-
-**Sonucu:** uygulama iPad'de artık **döndürülebilir**. `main.dart`in
-`setPreferredOrientations([portraitUp])` kilidi iPhone'da tutuyor, ama
-çoklu göreve açık bir iPad uygulamasında iOS o kilidi yok sayıyor
-(`UIRequiresFullScreen` ile kapatmak modern SDK'larda güvenilir değil).
-**Portta manzara için ayrı bir düzen YOK** — web'deki `LandscapeHint`in
-karşılığı hiç port edilmedi.
-
-Yani bu, hiç bakılmamış bir yüzey.
-
-⚠ **Taşma/erişilebilirlik yarısı ARTIK OTOMATİK** (10 Eylül 2026):
-`mobile/app/test/ipad_layout_test.dart` üç ölçüde (portre 1032×1376 ·
-manzara 1376×1032 · Split View 458×1032) taşmayı, tahta/rafın ekranın
-içinde kalmasını ve `OYNA`/`PAS GEÇ`/`OYUNU BAŞLAT` erişilebilirliğini
-kilitliyor — her push'ta, saniyeler içinde. **Aşağıdaki "otomatik" işaretli
-maddeler için cihaz turu bir DOĞRULAMA, keşif değil.**
-
-⚠ **Gerçek simülatörde ölçüm DENENDİ ve ELENDİ:** iPad simülatörü
-döndürülemiyor, sebebi iOS'un kendi hatası — `UISceneErrorDomain Code=101
-"The current windowing mode does not allow for programmatic changes to
-interface orientation."` Yani çoklu göreve açık bir iPad uygulamasında
-`setPreferredOrientations` iki yönde de geçersiz. **Cihazda gerçek dönüşü
-görebilecek tek yer SENSİN** (kayıt: `docs/decisions/roadmap-arsiv-cilt-2.md` → §25).
-
-⬜ **KAPI (10 Eylül 2026): derleme henüz hiçbir cihazda YOK.** `1.0.9 (616)`
-App Store Connect'te *"Ready to Submit"* duruyor ama `INTERNAL TESTING`
-altında grup olmadığından kurulamıyor. Bu tur o grup açılınca koşulur —
-adımlar `mobile/docs/test-ortamlari.md` → TestFlight kurulumu, adım 6.
-
-iPad'de TestFlight derlemesiyle:
-
-- [ ] Uygulamayı **yan çevir** — açılıyor mu, çöküyor mu?
-      *(otomatik DEĞİL — programatik dönüş imkânsız, bu madde tamamen
-      cihazda: açılıyor mu, dönüşün hissi nasıl.)*
-- [ ] **Oyun ekranı:** tahta sığıyor mu, raf ve butonlar erişilebilir mi,
-      taşma (sarı-siyah şerit) var mı? *(otomatik: üç ölçüde de
-      kilitli.)*
-- [ ] **Setup ekranı:** liste ve formlar okunabilir mi? *(otomatik:
-      taşma + `OYUNU BAŞLAT` erişilebilirliği.)*
-- [ ] **Modallar** (Skor Kartı, Nasıl Oynanır, kelime anlamı): dikey alan
-      daralınca kesiliyor mu? (`KModal`ın gövdesi kaydırılabilir, ama
-      klavye açıkken daralma vakası kayıtlı — bkz. `mobile/CLAUDE.md`)
-      *(otomatik: yalnızca "Nasıl Oynanır" ve yalnızca taşma. **Klavye
-      açık hâli YOK** — o yalnızca cihazda görülür ve kayıtlı vaka tam
-      orada.)*
-- [ ] **Split View / Slide Over:** üçte bir genişlikte düzen ne oluyor?
-      *(otomatik: yalnızca onun ÜRETTİĞİ ölçü (458×1032) — gerçek Split
-      View jesti, ikinci uygulama ve sürüklenebilir ayraç cihazda.)*
-- [ ] Portreye geri dönünce her şey eski hâline dönüyor mu? *(otomatik
-      DEĞİL — dönüşün kendisi programatik olarak tetiklenemiyor.)*
-
-⚠ **Bulgular kötüyse üç seçenek var ve üçü de kararlıdır:** (a) manzara
-için düzen eklemek, (b) `TARGETED_DEVICE_FAMILY`yi `"1"`e çekip iPad
-desteğini bırakmak (ama mağaza vitrininde iPad seti var, o da düşer),
-(c) manzarada bilgilendirici bir ekran göstermek (web'in `LandscapeHint`
-deseninin portu). Karar ölçümden SONRA verilir.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 30. Kayıt onayı — kırmızı uyarı + onay linkinin pencereyi kapatması (16 Eylül 2026, Parça 211)
 
-⚠ **Numara geçici:** §27'yi #547 ve #554 ayrı ayrı, §28-§29'u #557
-kullanıyor; dördü de merge bekliyor. Bu bölüm merge SIRASINA göre yeniden
-numaralandırılmalı — çakışma `main`'de değil, bekleyen PR'lar arasında.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
-Web yarısı (#561) `main`'de ve CANLIDA; buradaki kontroller **portun**
-aynı davranışı kazandığını doğrular. Gerçek bir e-posta kutusu gerekiyor.
-
-- [ ] **Kırmızı uyarının metni.** Kayıt formunu doldur → "KAYIT OL".
-      Pencere giriş moduna döner ve kırmızı satır çıkar, tamamı **KALIN ve
-      BÜYÜK HARF**: *"**LÜTFEN E-POSTANIZI KONTROL EDİP DOĞRULAMA YAPIN.**"*
-      ("Hesap oluşturuldu." 26 Eylül 2026'da kaldırıldı).
-- [ ] ⚠ **Türkçe harflere bak:** `EDİP` noktalı **İ**, `LÜTFEN`/`DOĞRULAMA`
-      Türkçe harfleriyle. `EDIP` görüyorsan biri metni `toUpperCase()`e
-      bağlamış demektir (Dart'ın varsayılanı Türkçe'de i→I yapar).
-- [ ] **Onay linki pencereyi KAPATIR (asıl madde).** Yukarıdaki kırmızı
-      uyarı EKRANDAYKEN uygulamayı kapatma; telefonun mail uygulamasından
-      onay bağlantısına bas. Uygulama öne gelip oturum kurulduğunda
-      *"onay verin"* penceresi **kendiliğinden kapanmalı** — elle
-      kapatmak GEREKMEMELİ ve arkada Setup görünmeli, adın üst şeritte
-      belirmeli.
-- [ ] **Ters yön (kapanma fazla hevesli olmasın):** pencere açıkken
-      uygulamayı arka plana al, geri dön — oturum AÇILMADIĞI için pencere
-      YERİNDE durmalı. Aynı şekilde "Şifremi Unuttum" → "Bağlantı Gönder"
-      sonrası altın renkli bilgi satırı çıkar ve pencere kapanmaz.
 ## 27. Taş değiştirme sınırı — torbada kalan kadar (14 Eylül 2026, Parça 206)
 
-Kullanıcı raporuyla (Asnmzr) bulundu. ⚠ **Sunucu yarısı 14 Eylül'den beri
-CANLIDA, port yarısı bu PR'da** — yani Canlı oyun eski pakette bile doğru
-davranır, YEREL oyun ancak bu sürümle düzelir. İkisini ayrı ayrı sına.
-
-Kurulum: torbanın 7'nin altına inmesi için oyunu sona doğru götür (Torba
-penceresi kalan sayıyı yazıyor).
-
-- [ ] **Yerel/YZ oyunu (bu sürümün asıl kanıtı):** torbada 4 taş varken
-      "Değiştir" → 5. taşa dokunulduğunda taş SEÇİLMİYOR ve *"Torbada 4 taş
-      var — en fazla 4 taş değiştirebilirsin."* çıkıyor.
-- [ ] Seçimi 4'ten 3'e düşür → uyarı kayboluyor, "Değiştir (3)" çalışıyor.
-      ⚠ Ters yön: swap modunun kendi ipucu (*"Değiştireceğin taşları seç…"*)
-      ilk dokunuşta SİLİNMEMELİ — dar temizleme tam bunun için.
-- [ ] Değişim sonrası Torba sayısı DEĞİŞMİYOR (4 kalmalı), raf 7 taş.
-- [ ] **Canlı oyun:** aynı senaryo, aynı metin. ⚠ Sınırın ALTINDAKİ bir
-      değişim (torba 4, seçim 2) sunucuda REDDEDİLMEMELİ.
-- [ ] **YZ (Canlı):** torba 7'nin altındayken YZ'nin tıkandığı bir tur
-      yakalanırsa YZ **pas geçmiyor**, taş değiştiriyor (hamle geçmişinde
-      `Değiştirme`). ⚠ Bu, `play-ai-turn`ün dilimleyen sürümünün sahadaki
-      tek kanıtı — eksik olsaydı YZ sessizce pas geçerdi, hata görünmezdi.
+> **Gövde `mobile/docs/testing-ux-turlari.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 24. Push bildirimleri + derin bağlantılar → `mobile/docs/testing-bildirimler.md`
 
@@ -1245,79 +945,11 @@ Taşındı (27 Eylül 2026, doküman bütçesi) — bkz. `mobile/docs/testing-ol
 
 ## 34. Yarım kalan oyun hatırlatması (1 Ekim 2026, `[Sonraki sürüm]` taslak PR)
 
-Telefonun KENDİSİNE kurulan tek yerel bildirim (sunucu yok) — misafire de
-çalışır. Kurallar `util/unfinished_reminder.dart`, akış
-`data/unfinished_game_reminder.dart`, native uç `YarimOyunHatirlatmasi.kt` +
-`AppDelegate.swift` (`kelimeki/hatirlatma`). Zaman: ayrılıştan en az 12 saat
-sonraki ilk 19:00. ⚠ Bu turu beklemeden koşmak için 19:00'u test sırasında
-geçici olarak öne çekme; aşağıdaki maddeler ayrılış saatini seçerek koşulur
-(ör. 07:00'de ayrıl → aynı gün 19:00).
-
-- [ ] **İzin kartı — MİSAFİR:** bildirim izni hiç verilmemiş cihazda misafir
-      olarak YZ oyununda en az 2 tur oyna, logoyla çık → *"Oyunun yarım
-      kaldı — Yarın akşam bir kez hatırlatalım mı?"* kartı. **ŞİMDİ DEĞİL**
-      sistem diyaloğunu AÇMAZ; **HATIRLAT** açar.
-- [ ] **Hiç oynanmamış oyun (turnCount < 2)** çıkışında kart ÇIKMAZ.
-- [ ] **"Bildirimler kapalı" kartı (2 Ekim 2026, 1.1.3):** telefon
-      ayarlarından Kelimeki bildirimlerini KAPAT → yarım oyundan logoyla çık →
-      *"Bildirimler kapalı"* kartı (AYARLARI AÇ / ŞİMDİ DEĞİL). AYARLARI AÇ
-      doğrudan uygulamanın BİLDİRİM sayfasını açar (Android 8+ / iOS 16+;
-      daha eskide genel uygulama ayarı). Bildirimi aç, uygulamaya dön →
-      hatırlatma KURULUR (saatini bekle, düşmeli). Açmadan dönersen hiçbir
-      şey olmaz. iOS'ta izin bir kez REDDEDİLDİYSE de bu kart çıkar (Apple
-      bir daha sormuyor).
-- [ ] **Kart sayacı Canlı kartıyla ORTAK:** iki kart toplamda en fazla üç kez,
-      aralarında yedi gün.
-- [ ] **Bildirim düşüyor:** izin verilmiş cihazda yarım oyundan çık, uygulamayı
-      KAPATMADAN arka plana al ve saati bekle → panelde *"Oyunun yarım kaldı"*.
-      Dokununca uygulama açılır, Setup'ta "Devam Eden Oyun" kartı görünür.
-- [ ] **GERÇEK KULLANICI YOLU — uygulamayı KAYDIRIP KAPAT (6 Ekim 2026, kullanıcı):** oyun
-      ekranındayken (en az 2 tur) uygulama değiştiriciden uygulamayı yukarı at,
-      uygulamayı bir daha AÇMA → ayrılıştan en az 12 saat sonraki ilk 19:00'da
-      bildirim düşmeli. Reklamdan gelen kullanıcı oyunu bırakınca tam böyle yapıyor;
-      "arka planda açık tut" maddeleri bu yolu SINAMAZ. ⚠ Android'de üretici
-      katmanı (Xiaomi/Huawei/Oppo…) kaydırınca alarmı silebilir — en az bir iOS ve
-      bir Android (farklı marka) cihazda koş, sonucu cihaz modeliyle yaz.
-- [ ] **Telefonu bırakarak ayrılmak da kurar:** oyun ekranındayken (logoya
-      basmadan) ana ekrana dön → bildirim yine düşer.
-- [ ] **Erken dönüş iptal eder:** kurulduktan sonra saatinden ÖNCE uygulamayı
-      aç → bildirim GELMEZ.
-- [ ] **İzin diyaloğu kendi hatırlatmasını iptal ETMEZ:** ilk izin verişte
-      (sistem diyaloğundan dönüşte) kurulan hatırlatma yine düşmeli
-      (`_HomeGate._gizlendi` koşulu).
-- [ ] **Aynı oyun bir kez:** bildirim düştükten sonra uygulamayı açıp aynı
-      oyundan tekrar çık → ikinci bildirim YOK. Yeni bir oyunda yine var.
-      ⚠ 1.1.4'ten beri "düştü" = platform GÖSTERDİ (12 Ekim 2026, Parça 241);
-      bildirim görünmeden saat geçtiyse aynı oyun YİNE hatırlatılır.
-- [ ] **Teşhis satırı (1.1.4):** yarım oyundan logoyla çık → Setup'ın en
-      altındaki satırda `hatırlatma GG.AA 19:00` görünür (platform isteği
-      gerçekten bekletiyor). `hatırlatma KURULAMADI` görünürse kurma
-      platformda BAŞARISIZ — ekran görüntüsünü yolla. Günlerce beklemeden
-      kurulup kurulmadığını anlamanın yolu bu.
-- [ ] **Oyun bitince iptal:** hatırlatma kuruluyken oyuna dön ve bitir → GELMEZ.
-- [ ] **Bilinen sınır (Android):** cihaz yeniden başlatılırsa bekleyen
-      hatırlatma silinir — hata DEĞİL, bilinçli (BOOT_COMPLETED alıcısı yok).
-- [ ] **iOS:** aynı maddeler; uygulama ÖNDEYKEN zamanı gelirse iOS bildirimi
-      göstermez (beklenen — kullanıcı zaten oyunda).
-- [ ] **Ölçüm satırları (11 Ekim 2026):** kart/izin/kurma/izinsiz-düşme olayları
-      `reminder_events`e düşer — maddeler `mobile/docs/testing-olcum.md` §34.
+> **Gövde `mobile/docs/testing-bildirimler.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 35. Hamle Avı (3 Kasım 2026, ROADMAP #48 — `[Sonraki sürüm]` taslak PR, Parça 256)
 
-Otomatik kapsam: `hamle_avi_parity_test` + `hamle_avi_screen_test`. Cihazda elle (web ikizi: kök `TESTING.md` §9):
-
-- [ ] Setup'ta (misafir formu, girişli liste, Arkadaşınla sekmesi) en üstte "🎯 HAMLE AVI · 3 dk · en iyi hamleyi bul" satırı + kırmızı "YENİ" balonu + altında "YA DA BİR OYUN KUR" ayırıcısı. **375 pt iPhone (SE / Display Zoom):** `OYUNU BAŞLAT` kaydırmayla ulaşılıyor mu? (bilinçli takas, Parça 256)
-- [ ] **"Bir daha gösterme" işaretliyken** girişte oyun KENDİLİĞİNDEN başlamaz: kısa kutu (tek cümle + VAZGEÇ/BAŞLA, madde ve onay kutusu yok), süre 3:00'da durur; "Sonraki" ile gelen bulmaca doğrudan başlar (7 Ara 2026, Parça 267).
-- [ ] **Bulamayınca** (süre bitince) doğru hamle tahtada SİLİK taşlarla görünür (sonuç penceresinin arkasında da, KAPAT'tan sonra da); taşlara dokunmak hücreye geçer, raf dolu kalır.
-- [ ] Giriş → tanıtım penceresi (3 madde + "Bir daha gösterme"); süre 3:00'da DURUR, "BAŞLA" ile akar; "VAZGEÇ" bulmacayı yakmaz.
-- [ ] **Süre biterken parmak taşın üzerindeyken** (savunma amaçlı; hata webde görüldü, portta GÖZLENMEDİ — Parça 256): hayalet taş/rafta boşluk KALMAMALI, sonraki bulmacada da. **Sürükleme gerçek parmakla:** raftan tahtaya, konmuş taşı taşıma/rafa bırakma, ıskalama kurtarma, çift dokunuş zoom + pan; joker (harf penceresi). Sürüklerken sayfa kaymaz.
-- [ ] Doğru hamle → "Tebrikler! 🎯", Seri +1; daha düşük geçerli hamle → "N puan aldın — daha iyisi var", pozisyon başa döner, süre SÜRER.
-- [ ] Süre bitince "Üzgünüz" → KAPAT → doğru hamle tahtada; ⚠ **donma süresini ölç** (Dart çözücüsü ana izolatta senkron; kabul ≤ ~1 sn, fazlaysa `compute` ile izolata alınmalı — ROADMAP #48). Kelimelere dokununca anlam açılır.
-- [ ] Seri > 0 iken ÇIK/logo/geri tuşu → "Serin sıfırlanır" uyarısı; ÇIK → seri 0, rekor korunur.
-- [ ] Üye: rekor/görülenler başka cihazda da gelir; çevrimdışı oynayıp bağlanınca eşitlenir. Misafir: yalnızca cihazda.
-- [ ] **Ölçüm:** her bulmaca için TEK satır `hamle_avi_events` (`platform=ios|android`, `app_version` dolu, `source='prod'` yalnızca release derlemede, `user_id` kolonu YOK); admin "Hamle Avı" kartında uygulama oyuncusu görünür.
-- [ ] **Gizlilik/Yardım:** Gizlilik Politikası §2/§5/§6'da Hamle Avı cümleleri + "dokuz durum"; "Nasıl oynanır › Detaylı Kurallar"da "Hamle Avı" bölümü.
-- [ ] Hesap silme (test hesabıyla, kullanıcı yapacak): hesapta Hamle Avı rekoru varken sil → `hamle_avi_stats` satırı gitti mi (FK cascade).
+> **Gövde `mobile/docs/testing-mini-oyunlar.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## Test ortamları ve derleme dağıtımı → `mobile/docs/test-ortamlari.md`
 
@@ -1374,12 +1006,7 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 
 ## 39. Hamle Avı çözülen bulmaca sayacı (27 Kasım 2026, ROADMAP #51 ön adımı — `[Sonraki sürüm]` taslak PR, Parça 263)
 
-> Web ikizi: kök `TESTING.md` §12. Sunucu migration'ı CANLI (`20261127094405`).
-
-- [ ] Giriş yapmış hesapla Hamle Avı'nda 2 bulmacayı çöz, 1'i süre doldurarak kaçır. Supabase'de `select cardinality(solved_ids), cardinality(seen_ids) from hamle_avi_stats where user_id = …` → `2` ve `3` (çözülen yalnızca BULUNANLAR).
-- [ ] Aynı hesapla uçak modunda bir bulmaca çöz, bağlantıyı aç ve ekrandan çık-gir: çözülen sayısı 3'e çıkar, ÇİFT sayılmaz (kuyruk tekrarı şişirmemeli).
-- [ ] Misafirken çözülenler cihazda kalır; sonra girişte (aynı cihaz) sunucuya birleşir.
-- [ ] Gizlilik Politikası §2: "…doğru hamlesini bulduklarınızın numaraları (çözdüğünüz bulmaca sayısı)" cümlesi ve "Son güncelleme: 27 Kasım 2026" var.
+> **Gövde `mobile/docs/testing-mini-oyunlar.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 40. Başkasının skor kartında oyun geçmişi o kişinin gözünden (27 Kasım 2026, ROADMAP #49 (a) — `[Sonraki sürüm]` taslak PR, Parça 266)
 
@@ -1392,19 +1019,7 @@ orası belirli bir Parça'nın gerilemediğini doğrulayan TARİHLİ turlar.
 
 ## 41. Kelime Avı (12 Aralık 2026, ROADMAP #54 — `[Sonraki sürüm]` taslak PR, Parça 268)
 
-`flutter test` ekranı sahte sözlükle sınıyor; cihazda gerçek sözlük (5.745 beş harfli) + gerçek klavye + anlam deposu gerekir.
-
-- [ ] **Giriş:** Setup'ta Hamle Avı'nın HEMEN altında 🔎 "KELİME AVI" · "5 dakikada 5 harfli kelimeyi bul!" düğmesi + "YENİ" balonu; iki düğme arası 20 px, "Ya da bir oyun kur" ayırıcısı İKİSİNİN de altında. Web (390 px) ile aynı yerde.
-- [ ] **Tanıtım:** 4 madde ("Mavi"/"Turuncu" renkli), "Bir daha gösterme"; işaretliyse sonraki açılışta yalnız cümle + Başla/Vazgeç (oyun kendiliğinden başlamaz). Süre BAŞLA'ya kadar 5:00'da durur.
-- [ ] **Klavye:** 29 harf (10+11+8) + ⌫ + GÖNDER; sistem klavyesi HİÇ açılmaz. 320-375 pt'te tuşlar taşmaz, İ/I/Ş/Ğ/Ü/Ö/Ç doğru harfi yazar. Büyük sistem yazısında (×1,3) tuş harfleri kesilmez.
-- [ ] **Tahmin:** 5 harften azı → "Kelime 5 harfli olmalı"; sözlükte olmayan → "Sözlükte yok" (hak yanmaz, 1,8 sn sonra silinir). Renkler: mavi doğru yer, turuncu başka yerde, gri yok; tekrarlayan harfte fazladan turuncu YOK; klavye renkleri geri DÜŞMEZ.
-- [ ] **Sonuç:** buldun → "Tebrikler! N. hamlede buldun 🎯", seri +1, SONRAKİ ›; bulamadın/süre bitti → "Bulamadın — serin sıfırlandı". Tahta ile klavye arasında cevap + TDK anlamı (3 satır + "Tümünü gör ›" anlam penceresi); anlamsız kelimede "Bu kelimenin anlamı bulunamadı."
-- [ ] **Pas:** PAS (2) → onay penceresi (süre DURUR) → kelime değişir, PAS (1), seri bozulmaz; Vazgeç hak yakmaz; hak 0'da düğme soluk. Seri bozulunca hak 2'ye döner.
-- [ ] **Çıkış:** seri varken ÇIK/logo/geri → "Çıkmak istiyor musun?" (Rekor korunur); seri yokken doğrudan çıkar. Uygulamayı arka plana atıp dönünce süre duvar saatiyle akmış olur (web ile aynı).
-- [ ] **Rekor:** kapat-aç sonrası "Rekor N" korunur (yalnız cihazda; sunucuya hiçbir şey gitmez). Son cevaplar tekrar etmez (50).
-- [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
-- [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
-- [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).
+> **Gövde `mobile/docs/testing-mini-oyunlar.md`'e taşındı (18 Ara 2026, boyut bütçesi).** Başlık ve numara burada kaldı; aynı başlıkla orada ara.
 
 ## 42. Setup alt ekran başlığı TEK satır + "← Geri" yazısı dokunulabilir + ana sayfa başlık rengi (14 Aralık 2026, 1.1.9 cihaz bildirimi — `[Sonraki sürüm]`)
 

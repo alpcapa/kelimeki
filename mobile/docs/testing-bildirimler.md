@@ -799,3 +799,66 @@ kurulup 525 beklendi. Sıradaki fırsat: 1.0.6 kuruluyken 1.0.7 yayınlanınca.
       Gerekli" ekranındaki buton önce uygulama içindeki akışı denemeli;
       Play cevap vermezse mağazayı dışarıda açmalı — hiçbir koşulda
       butonsuz/çıkışsız bir ekran kalmamalı.
+
+---
+
+> **`mobile/TESTING.md`'den taşındı (18 Aralık 2026, boyut bütçesi).** Bölümler OLDUĞU GİBİ; ana dosyada numaralı başlık + işaretçi kaldı, numaralara yapılan atıflar ("mobile/TESTING.md §N") çözülmeye devam eder.
+
+## 34. Yarım kalan oyun hatırlatması (1 Ekim 2026, `[Sonraki sürüm]` taslak PR)
+
+Telefonun KENDİSİNE kurulan tek yerel bildirim (sunucu yok) — misafire de
+çalışır. Kurallar `util/unfinished_reminder.dart`, akış
+`data/unfinished_game_reminder.dart`, native uç `YarimOyunHatirlatmasi.kt` +
+`AppDelegate.swift` (`kelimeki/hatirlatma`). Zaman: ayrılıştan en az 12 saat
+sonraki ilk 19:00. ⚠ Bu turu beklemeden koşmak için 19:00'u test sırasında
+geçici olarak öne çekme; aşağıdaki maddeler ayrılış saatini seçerek koşulur
+(ör. 07:00'de ayrıl → aynı gün 19:00).
+
+- [ ] **İzin kartı — MİSAFİR:** bildirim izni hiç verilmemiş cihazda misafir
+      olarak YZ oyununda en az 2 tur oyna, logoyla çık → *"Oyunun yarım
+      kaldı — Yarın akşam bir kez hatırlatalım mı?"* kartı. **ŞİMDİ DEĞİL**
+      sistem diyaloğunu AÇMAZ; **HATIRLAT** açar.
+- [ ] **Hiç oynanmamış oyun (turnCount < 2)** çıkışında kart ÇIKMAZ.
+- [ ] **"Bildirimler kapalı" kartı (2 Ekim 2026, 1.1.3):** telefon
+      ayarlarından Kelimeki bildirimlerini KAPAT → yarım oyundan logoyla çık →
+      *"Bildirimler kapalı"* kartı (AYARLARI AÇ / ŞİMDİ DEĞİL). AYARLARI AÇ
+      doğrudan uygulamanın BİLDİRİM sayfasını açar (Android 8+ / iOS 16+;
+      daha eskide genel uygulama ayarı). Bildirimi aç, uygulamaya dön →
+      hatırlatma KURULUR (saatini bekle, düşmeli). Açmadan dönersen hiçbir
+      şey olmaz. iOS'ta izin bir kez REDDEDİLDİYSE de bu kart çıkar (Apple
+      bir daha sormuyor).
+- [ ] **Kart sayacı Canlı kartıyla ORTAK:** iki kart toplamda en fazla üç kez,
+      aralarında yedi gün.
+- [ ] **Bildirim düşüyor:** izin verilmiş cihazda yarım oyundan çık, uygulamayı
+      KAPATMADAN arka plana al ve saati bekle → panelde *"Oyunun yarım kaldı"*.
+      Dokununca uygulama açılır, Setup'ta "Devam Eden Oyun" kartı görünür.
+- [ ] **GERÇEK KULLANICI YOLU — uygulamayı KAYDIRIP KAPAT (6 Ekim 2026, kullanıcı):** oyun
+      ekranındayken (en az 2 tur) uygulama değiştiriciden uygulamayı yukarı at,
+      uygulamayı bir daha AÇMA → ayrılıştan en az 12 saat sonraki ilk 19:00'da
+      bildirim düşmeli. Reklamdan gelen kullanıcı oyunu bırakınca tam böyle yapıyor;
+      "arka planda açık tut" maddeleri bu yolu SINAMAZ. ⚠ Android'de üretici
+      katmanı (Xiaomi/Huawei/Oppo…) kaydırınca alarmı silebilir — en az bir iOS ve
+      bir Android (farklı marka) cihazda koş, sonucu cihaz modeliyle yaz.
+- [ ] **Telefonu bırakarak ayrılmak da kurar:** oyun ekranındayken (logoya
+      basmadan) ana ekrana dön → bildirim yine düşer.
+- [ ] **Erken dönüş iptal eder:** kurulduktan sonra saatinden ÖNCE uygulamayı
+      aç → bildirim GELMEZ.
+- [ ] **İzin diyaloğu kendi hatırlatmasını iptal ETMEZ:** ilk izin verişte
+      (sistem diyaloğundan dönüşte) kurulan hatırlatma yine düşmeli
+      (`_HomeGate._gizlendi` koşulu).
+- [ ] **Aynı oyun bir kez:** bildirim düştükten sonra uygulamayı açıp aynı
+      oyundan tekrar çık → ikinci bildirim YOK. Yeni bir oyunda yine var.
+      ⚠ 1.1.4'ten beri "düştü" = platform GÖSTERDİ (12 Ekim 2026, Parça 241);
+      bildirim görünmeden saat geçtiyse aynı oyun YİNE hatırlatılır.
+- [ ] **Teşhis satırı (1.1.4):** yarım oyundan logoyla çık → Setup'ın en
+      altındaki satırda `hatırlatma GG.AA 19:00` görünür (platform isteği
+      gerçekten bekletiyor). `hatırlatma KURULAMADI` görünürse kurma
+      platformda BAŞARISIZ — ekran görüntüsünü yolla. Günlerce beklemeden
+      kurulup kurulmadığını anlamanın yolu bu.
+- [ ] **Oyun bitince iptal:** hatırlatma kuruluyken oyuna dön ve bitir → GELMEZ.
+- [ ] **Bilinen sınır (Android):** cihaz yeniden başlatılırsa bekleyen
+      hatırlatma silinir — hata DEĞİL, bilinçli (BOOT_COMPLETED alıcısı yok).
+- [ ] **iOS:** aynı maddeler; uygulama ÖNDEYKEN zamanı gelirse iOS bildirimi
+      göstermez (beklenen — kullanıcı zaten oyunda).
+- [ ] **Ölçüm satırları (11 Ekim 2026):** kart/izin/kurma/izinsiz-düşme olayları
+      `reminder_events`e düşer — maddeler `mobile/docs/testing-olcum.md` §34.
