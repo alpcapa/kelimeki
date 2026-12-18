@@ -137,6 +137,7 @@
 | Faz 1-7 + Faz dışı (push bildirimleri, madde 13'ün gövdesi) | 30-31 Ağustos, 1 Eylül 2026 |
 | 1.0.3, 1.0.4 ve 1.0.5 sürüm turları | 31 Ağustos, 1 ve 2 Eylül 2026 |
 | Sürüm A çıkışı + Sürüm B sözlük eklemeleri | 27 ve 31 Ağustos 2026 |
+| **Bayat durum blokları** (25 Ağu · 27 Ağu · "21 Ağustos'ta kapanan üç madde" · 2 Ekim · 1.1.2 ve 1.1.8 "yayındaki paket") | taşındı 18 Aralık 2026; gövde bu dosyada, "ROADMAP — bayat durum blokları" |
 | **Hedefli code review** (aşama 1-5, CRON_SECRET, `notify-your-turn`, Auth OTP, `games` INSERT kararı) | 17 Aralık 2026 — taşındı 18 Aralık; gövde bu dosyada, "Hedefli code review — 5 Eyl → 17 Ara 2026" |
 
 **1.0.5 sürüm turu da burada** (2 Eylül 2026 akşamı eklendi): ilk taşımada
@@ -147,6 +148,64 @@ ve kural gereği aynı gün taşındı.
 **Apple Ads kredi/bitiş takibi KAPANDI** (30 Ekim 2026, kullanıcı: *"Konuyu kapatabilirsin. O tarihte duracak. Bir kaç dolar az/çok önemli değil."*): iki ad grubuna da bitiş tarihi 16 Kas 2026 00:00 girilmişti (27 Eki); ROADMAP'teki "~12 Kas: kredi bitince DURDUR" satırı ve apple-ads.md'deki "~10 Kas'ta bakiyeyi oku, ≤$5 ise elle durdur" adımı İPTAL — bakiye okunmayacak, elle durdurma yok. Kredi 16 Kas'tan önce biterse kartan birkaç dolar çıkması KABUL EDİLDİ. Kayıt: `marketing/app-store/apple-ads.md`.
 
 ---
+
+## ROADMAP — bayat durum blokları (18 Aralık 2026'da taşındı)
+
+> `ROADMAP.md` yeniden kurulurken (tek AÇIK İŞ KAYDI) çıkarılan, tarihi geçmiş durum blokları — OLDUĞU GİBİ.
+
+### "Durum (25 Ağustos 2026)" · "Durum eki (27 Ağustos 2026)" · "21 Ağustos'ta kapanan ÜÇ madde"
+
+**Durum (25 Ağustos 2026):** `main` yeşil. FAZ A1 cihaz turu Bölüm 6
+(Paylaşma, iPad popover) hariç kapalı. Web + port paritesi güncel.
+**24-25 Ağustos Android cihaz turu TEMİZ geldi** (dokunma hedefleri, "← Geri",
+Paylaş, tahta açılışı, k-lig/Skor Kartı yükleme — yani #324 ve #325'in
+cihazdaki karşılığı doğrulandı). **Madde 8 bundan ETKİLENMEDİ:** oradaki iş
+iPad'in popover ankrajı, bu tur Android'de koşuldu.
+**Google Play Console hesabı açıldı** (22 Ağustos) — bu, listenin sırasını
+değiştirdi: artık omurga aşağıdaki **madde 0 (FAZ B)**, çünkü kişisel
+hesaplarda production'a çıkmanın önünde **daha başlamamış 14 günlük bir
+tester sayacı** var. Maddeler 1, 2 ve 4 o fazın içinde yaşıyor.
+
+**Durum eki (27 Ağustos 2026):** Sürüm A merge edildi (`f9c3846`, paket
+`1.0.0 (403)`) ve cihaz testinde. Dal Sürüm B için yeniden birikmeye
+başladı; ayrıntı aşağıdaki "Yalnızca sohbette kalmış üç karar" bölümünde.
+
+**21 Ağustos'ta kapanan ÜÇ madde** (kalan maddelerin numaraları DEĞİŞMEDİ):
+- eski **#3** (istemci hata telemetrisi) — `client_errors` tablosu + web/port
+  raporlayıcıları + admin panelinde "Hatalar" sekmesi. Kaydı
+  `docs/decisions/telemetry.md`te.
+  **Ders (bu turda çıktı):** dördüncü admin sekmesi tek sıraya SIĞMIYORDU —
+  320px'te kabı 77px aşıp `overflow-hidden` tarafından sessizce kırpılıyordu.
+  Bir sekme/buton eklemek "tek satır" değil bir DÜZEN değişikliğidir; ölç.
+
+Aşağıdaki ikisinin kaydı kök `CLAUDE.md` → Kaynak Hunisi bölümünde:
+- eski **#9** ("Oyun başladı" olayı) — `game_starts` tablosu + huniye
+  "Başlayan" sütunu, web + port. Bir sonraki reklam harcaması artık
+  ölçülebilir.
+- eski **#7** (davet linkine `?ref=arkadas`) — "tek satır" sanılıyordu,
+  ÖLÇÜNCE tek başına no-op olacağı çıktı: `/davet/:token` ve `/game/:id`
+  `?ref=` etiketini HİÇ yakalamıyordu (`captureUtmSource` `App.tsx`'teydi,
+  o iki route `App`'i mount etmiyor). Yakalama `boot.tsx`e taşındı.
+  **Ders:** bu dosyadaki efor tahminleri (`low`/`medium`) bir SÖZ değil —
+  işin gerçekten tek satır olduğunu ölçmeden varsayma.
+
+### "Durum (2 Ekim 2026)" — 1.1.2 iki mağazada, sonraki kesim 12 Ekim
+
+**Durum (2 Ekim 2026):** **1.1.2 (831) = `05f1c1f` İKİ MAĞAZADA YAYINDA** (Play 2 Eki
+00:56 TSİ, App Store 2 Eki akşamı — `mobile/docs/surumler-arsiv.md` → "1.1.2 (831)").
+Tren HER PAZARTESİ, sonraki kesim **12 Ekim 2026** = 1.1.3 ("SÜRÜM TRENİ"); o güne
+kadar mobil işler taslak PR. 2 Ekim'de kapanıp arşive taşınanlar: #25, #34, #35
+(`docs/decisions/roadmap-arsiv-cilt-2.md` → "Yedinci taşıma"); 1 Ekim'dekiler: #37, #38,
+#41 ("Altıncı taşıma").
+
+### "Sıradaki sürüme binecekler" — 2 Ekim 1.1.2 durum satırı
+
+⚠ **DURUM (2 Ekim 2026): 1.1.2 (831) İKİ MAĞAZADA YAYINDA** — Play 2 Eki 00:56 TSİ, App Store 2 Eki akşamı (kullanıcı: *"Apple released"*). Mağazadaki paket = `05f1c1f` (koşu #831). Sıradaki sürüm **1.1.3**, kesim **Pazartesi 12 Ekim** (yukarıdaki "1.1.3 treni" tablosu); mobil işler taslak PR olarak bekler. 1.1.2'nin içerik tablosu, kesim kaydı ve gönderim kararları arşivde: `docs/decisions/roadmap-arsiv-cilt-2.md` → "Yedinci taşıma". Kayıt: `surumler-arsiv.md` → "1.1.2 (831)".
+
+### "Yayındaki paket: 1.1.8 (1029)" satırı (7 Aralık 2026 durumu)
+
+**Yayındaki paket:** **Play: 1.1.8 (1029)** = `43d5817` (Published 7 Ara 12:31 TSİ). **App Store: 1.1.8 (1029)** = `43d5817` (7 Ara 23:41 TSİ). İki mağazada da aynı paket yayında. Doğrulama:
+`git log --oneline 43d5817..origin/main -- mobile/app mobile/kelimeki_core` (iki mağazada da 1.1.8 = `43d5817`)
 
 ## Hedefli code review — 5 Eyl → 17 Ara 2026 (18 Aralık 2026'da `ROADMAP.md`'den taşındı)
 
