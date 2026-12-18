@@ -447,7 +447,7 @@ olabilir — atıf bulunamazsa önce buradaki tabloya bak.
 | Sonraya bırakılan ürün fikirleri (karar verildi, henüz yapılmadı) | `docs/decisions/product-backlog.md` |
 | ROADMAP arşivi — kapanmış maddeler, fazlar ve sürüm turları (grep'lenir, baştan sona okunmaz) | `docs/decisions/roadmap-arsiv.md` (aktif cilt — YENİ kapananlar buraya, İçindekiler'in altına) · `roadmap-arsiv-cilt-2.md` (24 Eyl – 24 Kas taşımaları, DONDURULDU) · `roadmap-arsiv-cilt-1.md` (27 Ağu – 12 Eyl, DONDURULDU) |
 | ROADMAP — AÇIK maddelerin uzun tasarım/analiz gövdeleri (#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46; 12 Ara 2026'da `ROADMAP.md`'den bölündü, başlıklar ROADMAP'te işaretçiyle duruyor; madde KAPANINCA `roadmap-arsiv.md`'ye) | `docs/decisions/roadmap-acik-ayrintilar.md` |
-| App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). ⚠ Cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
+| App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). §16 (Guideline 2.1 reddi + cevap kağıdı) 18 Ara 2026'da buraya taşındı (kullanıcı kararı); ⚠ geri kalan cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
 | Doküman boyutu — bölme günlüğü (hangi dosya ne zaman, hangi kuralla bölündü) | `docs/decisions/doc-size-history.md` |
 | Komutlar — ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü ve ne kilitledikleri (12 Ara 2026'da buraya taşındı) | `docs/decisions/komutlar.md` |
 | Doküman boyutu bütçesi ve oturum hijyeni — tam metinler (kökte özet kaldı) | `docs/decisions/doc-size-budget.md` · `docs/decisions/session-hygiene.md` |
