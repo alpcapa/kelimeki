@@ -44,7 +44,7 @@ emin ol.
 görüntülerini GERÇEK iOS simülatöründe üretir (`mobile/app/integration_test/`
 + `test_driver/`). `mobile-build.yml`'e eklenmedi çünkü o dosyanın `paths`
 listesi her dokunuşta tam bir macOS+Android derlemesi tetikliyor. Karar ve
-ölçümler: `marketing/app-store/console-formlari.md` §13.
+ölçümler: `marketing/app-store/ekran-goruntuleri-ve-derleme.md` §13 (18 Ara 2026'da `console-formlari.md`'den taşındı; orada işaretçi var).
 ⚠ **Bu iş akışına bir "yönelim/manzara ölçümü" işi EKLEME** — denendi ve
 elendi (10 Eylül 2026): simülatör döndürülemiyor, iOS'un kendi hatası
 `UISceneErrorDomain Code=101`. Çoklu göreve açık bir iPad uygulamasında
@@ -378,7 +378,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 | Sınıf | Ne | Uyarı / Sınır |
 |---|---|---|
 | **auto** | Her turda bağlama YÜKLENİR: `CLAUDE.md`, `mobile/CLAUDE.md` | 80 KB / **120 KB** |
-| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş 1 dosya için `ACTIVE_ISTISNA`, büyüyemez) |
+| **active** | BAŞTAN SONA okunur: `TESTING*`, `README`, `ROADMAP` | 75 KB / **90 KB** (tek Read ≈ 97 KB; bölünmemiş dosya YOK (`ACTIVE_ISTISNA` boş; mekanizma duruyor), büyüyemez) |
 | **reference** | Yalnızca GREP'lenir: `docs/decisions/*`, `mobile/docs/parca-log*` | 350 KB / **400 KB** (+ en büyük yaprak bölüm 40 KB uyarısı) |
 | **frozen** | Dondurulmuş arşiv; tek kural BÜYÜMEMESİ | kendi tavanı |
 
@@ -447,7 +447,7 @@ olabilir — atıf bulunamazsa önce buradaki tabloya bak.
 | Sonraya bırakılan ürün fikirleri (karar verildi, henüz yapılmadı) | `docs/decisions/product-backlog.md` |
 | ROADMAP arşivi — kapanmış maddeler, fazlar ve sürüm turları (grep'lenir, baştan sona okunmaz) | `docs/decisions/roadmap-arsiv.md` (aktif cilt — YENİ kapananlar buraya, İçindekiler'in altına) · `roadmap-arsiv-cilt-2.md` (24 Eyl – 24 Kas taşımaları, DONDURULDU) · `roadmap-arsiv-cilt-1.md` (27 Ağu – 12 Eyl, DONDURULDU) |
 | ROADMAP — AÇIK maddelerin uzun tasarım/analiz gövdeleri (#0 Faz B, #5, #14, #17, #23, #26, #30, #32, #43, #44, #46; 12 Ara 2026'da `ROADMAP.md`'den bölündü, başlıklar ROADMAP'te işaretçiyle duruyor; madde KAPANINCA `roadmap-arsiv.md`'ye) | `docs/decisions/roadmap-acik-ayrintilar.md` |
-| App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). ⚠ Cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
+| App Store Connect — kapanmış vaka anlatıları (`.p8` sagası, 24.2 zincirinin koşuları, kare boru hattının kuruluşu). §16 (Guideline 2.1 reddi + cevap kağıdı) 18 Ara 2026'da buraya taşındı (kullanıcı kararı); ⚠ geri kalan cevap kağıdı `marketing/app-store/console-formlari.md`'de KALDI | `docs/decisions/app-store-gecmis.md` |
 | Doküman boyutu — bölme günlüğü (hangi dosya ne zaman, hangi kuralla bölündü) | `docs/decisions/doc-size-history.md` |
 | Komutlar — ~50 doğrulayıcı/üretici `npm run` betiğinin tam dökümü ve ne kilitledikleri (12 Ara 2026'da buraya taşındı) | `docs/decisions/komutlar.md` |
 | Doküman boyutu bütçesi ve oturum hijyeni — tam metinler (kökte özet kaldı) | `docs/decisions/doc-size-budget.md` · `docs/decisions/session-hygiene.md` |
