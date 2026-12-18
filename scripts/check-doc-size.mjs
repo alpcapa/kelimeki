@@ -298,6 +298,49 @@ if (uyarilar.length) {
   }
 }
 
+// ── ROADMAP arşiv kapısı (18 Aralık 2026) ────────────────────────────────
+// ROADMAP yalnızca AÇIK maddeleri tutar; kapanan madde AYNI PR'da
+// `roadmap-arsiv.md`'ye taşınır. Bu kural yalnızca metindeydi ve sessizce
+// atlanıyordu (kapanmış işler ROADMAP'te kalıp "açık" okunuyordu). Kapı:
+// başlığında kapanış işareti geçen, KISMEN/SIRADA/AÇIK demeyen, "ARŞİVDE"
+// işaretçisi taşımayan ve gövdesi 8 dolu satırı aşan bölüm → UYARI (kapı
+// değil; çıkış kodu etkilenmez). İşaretçi bölümler (gövde taşındı, ≤ 8 satır)
+// bilerek muaf: başlık/numara atıflar için kalır.
+const KAPANIS = /KAPANDI|✅|YAPILDI|CANLIDA|SAHADA|TAMAMLANDI|YAYINDA/;
+const ACIK_ISARETI = /KISMEN|SIRADA|AÇIK|ARŞİVDE/;
+const GOVDE_ESIK = 8;
+function kapanmisBolumler(metin) {
+  const out = [];
+  const satirlar = metin.split('\n');
+  let baslik = null;
+  let dolu = 0;
+  const bitir = () => {
+    if (baslik && dolu > GOVDE_ESIK) out.push({ baslik, dolu });
+  };
+  for (const s of satirlar) {
+    if (/^#{2,4} /.test(s)) {
+      bitir();
+      baslik = KAPANIS.test(s) && !ACIK_ISARETI.test(s) ? s : null;
+      dolu = 0;
+    } else if (baslik && s.trim()) dolu++;
+  }
+  bitir();
+  return out;
+}
+const kapanmis = kapanmisBolumler(readFileSync(join(ROOT, 'ROADMAP.md'), 'utf8'));
+if (kapanmis.length) {
+  console.log(
+    "\nARŞİV UYARISI — ROADMAP'te kapanmış görünen bölüm var (kapı DEĞİL):",
+  );
+  for (const k of kapanmis) {
+    console.log(`  • ${k.baslik.slice(0, 110)} — ${k.dolu} dolu satır`);
+  }
+  console.log(
+    "    İlaç: gövdeyi AYNI PR'da docs/decisions/roadmap-arsiv.md'ye taşı;\n" +
+      '    başlık + numara + işaretçi satır ROADMAP\'te kalır.',
+  );
+}
+
 const bolumUyarilari = rows
   .filter((r) => r.bolum > BOLUM_UYAR)
   .sort((a, b) => b.bolum - a.bolum);

@@ -4,6 +4,10 @@
 
 Türkçe kelime oyunu. 13×13 tahtada köşe bölgeleriyle oynanan özgün bir mekanik. React + TypeScript, Vite ile build edilir, Vercel'e deploy edilir. Backend opsiyonel — Supabase env değişkenleri yoksa uygulama tamamen offline çalışır.
 
+## Durum Sorusu — önce grep (18 Ara 2026)
+
+⚠ **"X bitti mi / ne bekliyor" türü bir soruda cevaplamadan ÖNCE `grep -rn "<konu>" ROADMAP.md docs/decisions/`; en yeni TARİHLİ satır geçerlidir, çelişen eski satırı söyle ve bayat say.** Tek bir bölümü ya da kesilmiş (`cut`) satırı okuyup cevaplama — bu depoda iki kez yanlış "yapılmadı" cevabı doğurdu (code review 4-5. aşama, `CRON_SECRET`).
+
 ## Tech Stack
 
 - **UI:** React 18 + TypeScript
@@ -382,6 +386,7 @@ Kullanıcı isteği (24 Ağustos 2026): büyüyen `.md` dosyaları oturumları t
 normal kullanıcı ↔ admin) · satır DEĞİŞTİRME, başlık/numara koru, yerinde işaretçi bırak · `reference` dosyayı BÖLME, uyarıda
 cilt dondur — budama yalnızca betiğin ölçtüğü ikinci kopya ≥ 10 KB ise (göstermelik budama YOK) · bölmeden önce "bunu baştan sona okuyan var mı?" diye sor · `auto` aşılırsa tarihli
 anlatıları `docs/decisions/*.md`'ye taşı, burada yalnız HER YERDE geçerli kural kalsın · 0 baytlık/tabanın altına düşen dosya da arıza.
+**ROADMAP arşiv uyarısı (18 Ara 2026):** başlığında KAPANDI/✅/YAPILDI/CANLIDA/SAHADA geçen, KISMEN/SIRADA/AÇIK/ARŞİVDE demeyen ve gövdesi 8 dolu satırı aşan `ROADMAP.md` bölümü `check-doc-size`da UYARI verir (kapı değil).
 **Tam metin (gerekçeler, ikinci ölçü, alt sınır):** `docs/decisions/doc-size-budget.md` · bölme günlüğü: `docs/decisions/doc-size-history.md`.
 
 ## Oturum Hijyeni — yeni oturum ÖNERİSİ ajanın işi (3 Eylül 2026)
