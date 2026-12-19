@@ -25,6 +25,23 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 278 — Harf Ağı + Kelime Avı rekoru hesaba bağlı: port yarısı + web (19 Aralık 2026, ROADMAP #58, taslak PR — 1.2.1 treni)
+
+**Tetik:** kullanıcı Harf Ağı rekorunun web ve uygulamada FARKLI çıktığını bildirdi (*"her yerde aynı olması gerekmiyor mu?"*). Rekor yalnızca cihazdaydı (web `localStorage` ↔ uygulama `SharedPreferences`); Hamle Avı ise hesaba bağlıydı (`hamle_avi_stats`).
+
+**Ne yapıldı (web + port TEK PR — sebep aşağıda):**
+- **Sunucu:** `20261219093000_harf_agi_kelime_avi_rekor.sql` — `harf_agi_stats` (boy başına satır) + `kelime_avi_stats` (kişi başına), RLS açık + istemciye grant YOK, yalnızca `*_get`/`*_report` RPC'leri (`security definer`, yalnız `authenticated`), `on delete cascade`. Rekor sırası cihazdakiyle AYNI ve upsert içinde tek `where`: Harf Ağı `(puan, kelime, en uzun)` satır karşılaştırması; Kelime Avı seri ↑ → ort. tahmin ↓ → süre ↓. `avg_guesses`/`seconds` `double precision` (numeric yuvarlaması iki tarafı sürekli "farklı" gösterirdi). Geçici Postgres'te sınandı (idempotans, sınır kırpma, seri 0 satır yaratmaz, giriş yoksa hata, cascade).
+- **Web:** `harfAgiApi.ts`/`kelimeAviApi.ts` (fetch/report), `harfAgiStore.ts`/`kelimeAviStore.ts` (`owner` + `claim*For` + `merge*WithServer`), `HarfAgi.tsx`/`KelimeAvi.tsx` (`userId` prop, effect `userId`ye bağlı), `App.tsx`.
+- **Port:** `HarfAgiStore`/`KelimeAviStore` (`owner`, `claimFor`, `mergeWithServer`), gateway'lere `fetchRecords/reportRecords` · `fetchRecord/reportRecord`, iki ekranda `initState` → `claimFor` + `_syncRecord(s)` (Hamle Avı `_load` kalıbı, 2,5 sn zaman aşımı).
+- **Gizlilik (web + port İKİZİ):** §2'ye yeni madde, §5 silme listesi, tarih **19 Aralık 2026**; `legal_text_test` yeni cümleleri kilitliyor.
+- **Kapı:** `npm run verify-rekor-hesap` (web) + `test/rekor_hesap_test.dart` (port): sahip kuralı, birleştirme sırası, RPC adı/yük anahtarı paritesi, SQL sırası kaynak taraması.
+
+**Neden web + port TEK taslak PR:** Gizlilik metni web (`LegalContent.tsx`) ve port (`legal_modals.dart`) arasında `legal_text_test` ile BİREBİR kilitli ve web CI mobil testleri de koşuyor — web'e tek başına yeni madde/tarih girerse `main` kırmızıya döner. Metin hesaba bağlı rekordan ÖNCE yayınlanamayacağından (Hamle Avı'ndaki "geçici istisna" bu sefer YOK) web istemcisi de kesimde, port ile birlikte gider. **Sunucu ise kesimden önce canlıya uygulanabilir** (eski istemci RPC'leri çağırmaz → hiçbir şey değişmez).
+
+**Dersler:** (1) Cihaz deposu hesaba bağlanırken SAHİP alanı sunucu birleştirmesinden ÖNCE gelir (HA2-W7): A'nın rekoru B'nin satırına yazılırsa sunucu yalnızca ileri gittiği için geri alınamaz. (2) Rekor sırası iki yerde tanımlıysa (cihaz + SQL) ikisi de AYNI olmalı ve test SQL metnini taramalı. (3) Mobil testin okuduğu yeni web dosyaları (`harfAgiApi.ts`, `kelimeAviApi.ts`) `web-ci.yml` `paths` kapsamında (`src/**`).
+
+**Doğrulama sınırı:** `flutter test` (84 test) + `dart analyze` temiz; gerçek iki oturumlu web↔uygulama senkronu cihazda `TESTING` §42.
+
 ## Parça 274 — Harf Ağı sonuç ölçümü: port ikizi (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
 
 **Ne:** Web'in `harf_agi_events` ölçümünün (PR #1062: sunucu CANLIDA, `harfAgiApi.ts`, admin kartı, Gizlilik §6 (13)) Dart ikizi. `data/harf_agi_api.dart` (`HarfAgiGateway` + `SupabaseHarfAgiGateway` + saf `harfAgiEventRow`), `HarfAgiScreen`e `gateway`/`anonId` (null → ölçüm yok), `setup_screen._openHarfAgi` bağlar. Kelime Avı (`kelime_avi_api.dart`) kalıbı.

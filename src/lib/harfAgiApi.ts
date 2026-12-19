@@ -4,6 +4,7 @@
 import { supabase } from './supabase';
 import { CLIENT_PLATFORM } from '../utils/platform';
 import { getOrCreateAnonId } from '../utils/visitTracking';
+import { NO_RECORD, type BoardSize, type HarfAgiRecord } from '../utils/harfAgi';
 
 /** `time` süre doldu · `finish` BİTİR · `left` tur sürerken ÇIKILDI (puan sayılmaz). */
 export type HarfAgiResult = 'time' | 'finish' | 'left';
@@ -48,5 +49,52 @@ export async function logHarfAgiEvent(e: HarfAgiEventInput): Promise<void> {
     if (error) console.error('[Kelimeki] logHarfAgiEvent hatası:', error.message);
   } catch (err) {
     console.error('[Kelimeki] logHarfAgiEvent hatası:', err);
+  }
+}
+
+// ── Rekor senkronu (ROADMAP #58, 19 Aralık 2026) ─────────────────────────────────────────────────
+// Tablo `harf_agi_stats` (migration 20261219093000); istemci ona DOĞRUDAN erişmez, yalnızca iki RPC.
+// Sunucu rekoru yalnızca İLERİ götürür (cihazdaki `isBetterRecord` sırasıyla: puan → kelime → en uzun).
+// Hata yutulur (`null`): rekor cihazda zaten duruyor, bir sonraki başarılı çağrı birleştirir (idempotent).
+// Port ikizi: `mobile/app/lib/src/data/harf_agi_api.dart` (`fetchRecords`/`reportRecords`).
+export type HarfAgiBest = Record<BoardSize, HarfAgiRecord>;
+
+interface RecordRow {
+  board_size: number;
+  best_score: number;
+  best_words: number;
+  best_longest: number;
+}
+
+const toBest = (rows: RecordRow[] | null | undefined): HarfAgiBest => {
+  const out: HarfAgiBest = { 4: { ...NO_RECORD }, 5: { ...NO_RECORD } };
+  for (const r of rows ?? []) {
+    if (r.board_size !== 4 && r.board_size !== 5) continue;
+    out[r.board_size] = { score: r.best_score ?? 0, words: r.best_words ?? 0, longest: r.best_longest ?? 0 };
+  }
+  return out;
+};
+
+export async function fetchHarfAgiRecords(): Promise<HarfAgiBest | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('harf_agi_get');
+    if (error) return null;
+    return toBest(data as RecordRow[] | null);
+  } catch {
+    return null;
+  }
+}
+
+export async function reportHarfAgiRecords(best: HarfAgiBest): Promise<HarfAgiBest | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('harf_agi_report', {
+      p_records: { '4': best[4], '5': best[5] },
+    });
+    if (error) return null;
+    return toBest(data as RecordRow[] | null);
+  } catch {
+    return null;
   }
 }

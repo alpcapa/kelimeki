@@ -114,10 +114,35 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   bool get _canPlay =>
       _phase == HarfAgiPhase.play && !_leaveOpen && !_finishOpen;
 
+  String? get _userId => widget.auth?.user?.id;
+
   @override
   void initState() {
     super.initState();
+    // Cihaz rekorları bu oturuma bağlanır — `_best`in ilk okumasından ÖNCE
+    // (ROADMAP #58; web `claimHarfAgiFor`). `late` alanlar tembel: ilk erişim
+    // aşağıdaki `build`te, yani bu çağrıdan SONRA.
+    widget.store.claimFor(_userId);
     unawaited(_load());
+    unawaited(_syncRecords());
+  }
+
+  /// Hesaba bağlı rekor (ROADMAP #58): sunucu yavaşsa 2,5 sn sonra cihaz
+  /// değeriyle devam edilir; cihaz sunucudan ilerideyse (çevrimdışı
+  /// oynanmışsa) arka planda gönderilir. Misafirde hiçbir şey yapmaz.
+  Future<void> _syncRecords() async {
+    final g = widget.gateway;
+    if (_userId == null || g == null) return;
+    final server = await g.fetchRecords().timeout(
+        const Duration(milliseconds: 2500),
+        onTimeout: () => null);
+    if (!_alive) return;
+    final merged = server != null
+        ? await widget.store.mergeWithServer(server)
+        : widget.store.load();
+    if (!_alive) return;
+    setState(() => _best = {...merged.best});
+    unawaited(g.reportRecords(merged.best));
   }
 
   @override
@@ -213,6 +238,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     if (isNew) {
       _best = {..._best, _size: rec};
       unawaited(widget.store.save(best: _best));
+      if (_userId != null) unawaited(widget.gateway?.reportRecords(_best));
     }
     _logRound(byTime ? 'time' : 'finish',
         byTime ? kHarfAgiSeconds : _elapsedSeconds, isNew);
