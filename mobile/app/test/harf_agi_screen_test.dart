@@ -67,6 +67,15 @@ class _FakeGateway implements HarfAgiGateway {
       'record': newRecord,
     });
   }
+
+  // Rekor senkronu (ROADMAP #58): bu ekran testleri ölçümü sınıyor; senkron
+  // `rekor_hesap_test.dart`ta.
+  @override
+  Future<Map<int, HarfAgiRecord>?> fetchRecords() async => null;
+  @override
+  Future<Map<int, HarfAgiRecord>?> reportRecords(
+          Map<int, HarfAgiRecord> best) async =>
+      null;
 }
 
 Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(

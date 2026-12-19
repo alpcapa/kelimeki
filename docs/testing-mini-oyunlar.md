@@ -76,6 +76,20 @@ Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, res
 - [ ] `/gizlilik/` ve uygulama içi Gizlilik: "on üç durumda", (13) maddesi.
 - [ ] Admin → Büyüme → **Oyun**: Harf Ağı kartı (bkz. `docs/testing-admin.md` §9.19).
 
+## Harf Ağı + Kelime Avı rekoru hesaba bağlı — web ↔ uygulama (19 Aralık 2026, ROADMAP #58, 1.2.1 treni)
+
+Otomatik kapsam: `npm run verify-rekor-hesap` (sahip kuralı + birleştirme + SQL sırası) ve `mobile/app/test/rekor_hesap_test.dart`.
+**Elle koşulan kısım iki gerçek oturum ister** (aynı hesapla web + uygulama; ikinci bir test hesabı). Sunucu: `20261219093000_harf_agi_kelime_avi_rekor.sql`.
+
+- [ ] **Aynı hesap, iki yüzey:** web'de Harf Ağı 4×4 oyna (rekor N). Uygulamada AYNI hesapla Harf Ağı aç → açılış penceresinde 4×4 "Rekor N" (≤ 2,5 sn içinde). Tersi: uygulamada daha yüksek rekor yap → web'de aç → yükselmiş. Kelime Avı için aynısı (seri).
+- [ ] **Sunucu satırı:** `select * from harf_agi_stats` / `kelime_avi_stats` (service_role) → yalnızca senin `user_id`n, boy başına ayrı satır; kelime/cevap sütunu YOK.
+- [ ] **Düşük sonuç rekoru ezmez:** daha düşük puanlı tur → rekor ve sunucu satırı aynı kalır.
+- [ ] **Misafir → giriş:** çıkış yapıp misafir olarak rekor yap (yalnızca cihazda), sonra giriş yap → rekor hesaba taşınır (sunucu satırı oluşur).
+- [ ] **İki hesap, tek cihaz (HA2-W7 dersi):** A ile rekor yap → çıkış → B ile gir → B'nin rekoru SIFIR (A'nınki görünmez), `harf_agi_stats`te B için satır YOK; A'ya geri dön → rekor geri gelir.
+- [ ] **Çevrimdışı:** uçak modunda rekor kır → bağlanınca (ekranı yeniden aç) sunucuya gider; sunucu satırı güncellenir.
+- [ ] **Hesap silme:** rekorlu test hesabını sil → iki tabloda satır kalmaz (`on delete cascade`; `HA-sil` testiyle aynı adım).
+- [ ] `/gizlilik/` ve uygulama içi Gizlilik: "Harf Ağı ve Kelime Avı'nda ulaştığınız rekorlar…" maddesi, §5 silme listesinde "Harf Ağı ve Kelime Avı rekorlarınız", tarih **19 Aralık 2026**.
+
 ## Hata avı 2. tur — 3. parça: Hamle Avı deposunun sahibi — web (17 Aralık 2026, HA2-W7)
 
 Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça" (HA2-W7). Port yarısı sürüm treniyle ayrı gelir. Sunucu kontrolü (yalnız SELECT): `select user_id, best_streak, cardinality(seen_ids), cardinality(solved_ids) from hamle_avi_stats where user_id in ('<A>','<B>');`

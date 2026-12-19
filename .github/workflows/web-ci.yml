@@ -145,6 +145,10 @@ jobs:
       # tahta üretici, rekor sırası. Sözlük değişirse örnek tahtanın kelime sayısı (62) burada düşer.
       - run: npm run verify-harf-agi
 
+      # Harf Ağı + Kelime Avı rekoru hesaba bağlı (19 Aralık 2026, ROADMAP #58): sahip kuralı, birleştirme sırası,
+      # çağrı yerleri, migration'daki rekor sırası. Port ikizi: mobile/app/test/rekor_hesap_test.dart.
+      - run: npm run verify-rekor-hesap
+
       # Taş değiştirme değişmezleri (5 Eylül 2026 hata avı geçişi #24/#25):
       # CONFIRM_SWAP taslak taşları yok etmemeli, ve rafı yeniden sıralayan
       # bir senkron indeks tabanlı `swapSelection`ı düşürmeli. Golden

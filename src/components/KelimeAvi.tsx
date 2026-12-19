@@ -37,13 +37,13 @@ import {
   type LetterState,
   type RunState,
 } from '../utils/kelimeAvi';
-import { loadKelimeAvi, saveKelimeAvi } from '../utils/kelimeAviStore';
+import { claimKelimeAviFor, loadKelimeAvi, mergeKelimeAviWithServer, saveKelimeAvi } from '../utils/kelimeAviStore';
 import { LogoMark } from './LogoMark';
 import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
 import { funnelKelimeAvi } from '../utils/funnelEvents';
-import { logKelimeAviEvent, type KelimeAviResult } from '../lib/kelimeAviApi';
+import { fetchKelimeAviRecord, logKelimeAviEvent, reportKelimeAviRecord, type KelimeAviResult } from '../lib/kelimeAviApi';
 
 type Phase = 'loading' | 'intro' | 'play' | 'found' | 'missed';
 
@@ -78,7 +78,9 @@ const fmt = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function KelimeAvi({ onExit }: { onExit: () => void }) {
+export function KelimeAvi({ onExit, userId }: { onExit: () => void; userId?: string | null }) {
+  // Cihaz rekoru bu oturuma bağlanır — `best`in ilk okumasından ÖNCE (ROADMAP #58). Bkz. `claimKelimeAviFor`.
+  useState(() => claimKelimeAviFor(userId));
   const [phase, setPhase] = useState<Phase>('loading');
   const [ready, setReady] = useState(isWordSetReady());
   const [loadError, setLoadError] = useState(false);
@@ -199,6 +201,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         setRun(nextRun);
         setBest(nextBest);
         saveKelimeAvi({ best: nextBest });
+        if (userId && nextBest !== best) void reportKelimeAviRecord(nextBest);
         setPhase('found');
       } else {
         logRound('missed', guessCount, KELIME_AVI_SECONDS - Math.max(0, endsAt.current - Date.now()) / 1000, run.streak);
@@ -206,8 +209,30 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         setPhase('missed');
       }
     },
-    [run, best],
+    [run, best, userId],
   );
+
+  // ── Hesaba bağlı rekor (ROADMAP #58) ─────────────────────────────────────
+  // Bağımlılık `userId` (user NESNESİ değil). Sunucu yavaşsa 2,5 sn sonra cihaz değeriyle devam edilir;
+  // cihaz sunucudan ilerideyse (çevrimdışı oynanmışsa) arka planda gönderilir.
+  useEffect(() => {
+    if (claimKelimeAviFor(userId)) setBest(loadKelimeAvi().best);
+    if (!userId) return;
+    let iptal = false;
+    (async () => {
+      const server = await Promise.race([
+        fetchKelimeAviRecord(),
+        new Promise<null>((r) => setTimeout(() => r(null), 2500)),
+      ]);
+      if (iptal) return;
+      const merged = server ? mergeKelimeAviWithServer(server) : loadKelimeAvi();
+      setBest(merged.best);
+      void reportKelimeAviRecord(merged.best);
+    })();
+    return () => {
+      iptal = true;
+    };
+  }, [userId]);
 
   // ── Geri sayım ────────────────────────────────────────────────────────────
   // Yalnızca 'play' evresinde ve hiçbir onay penceresi açık değilken akar; durunca kalan süre
