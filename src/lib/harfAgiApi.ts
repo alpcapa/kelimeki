@@ -53,7 +53,7 @@ export async function logHarfAgiEvent(e: HarfAgiEventInput): Promise<void> {
 }
 
 // ── Rekor senkronu (ROADMAP #58, 19 Aralık 2026) ─────────────────────────────────────────────────
-// Tablo `harf_agi_stats` (migration 20261219093000); istemci ona DOĞRUDAN erişmez, yalnızca iki RPC.
+// Tablo `harf_agi_stats` (migration 20261219135917); istemci ona DOĞRUDAN erişmez, yalnızca iki RPC.
 // Sunucu rekoru yalnızca İLERİ götürür (cihazdaki `isBetterRecord` sırasıyla: puan → kelime → en uzun).
 // Hata yutulur (`null`): rekor cihazda zaten duruyor, bir sonraki başarılı çağrı birleştirir (idempotent).
 // Port ikizi: `mobile/app/lib/src/data/harf_agi_api.dart` (`fetchRecords`/`reportRecords`).

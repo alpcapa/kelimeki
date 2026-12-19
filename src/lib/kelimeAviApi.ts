@@ -40,7 +40,7 @@ export async function logKelimeAviEvent(
 }
 
 // ── Rekor senkronu (ROADMAP #58, 19 Aralık 2026) ─────────────────────────────────────────────────
-// Tablo `kelime_avi_stats` (migration 20261219093000); istemci ona DOĞRUDAN erişmez, yalnızca iki RPC.
+// Tablo `kelime_avi_stats` (migration 20261219135917); istemci ona DOĞRUDAN erişmez, yalnızca iki RPC.
 // Sunucu rekoru yalnızca İLERİ götürür (cihazdaki `isBetterRecord` sırasıyla: seri → ort. tahmin ↓ → süre ↓).
 // Hata yutulur (`null`): rekor cihazda zaten duruyor, bir sonraki başarılı çağrı birleştirir (idempotent).
 // Port ikizi: `mobile/app/lib/src/data/kelime_avi_api.dart` (`fetchRecord`/`reportRecord`).

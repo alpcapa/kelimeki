@@ -79,7 +79,7 @@ Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, res
 ## Harf Ağı + Kelime Avı rekoru hesaba bağlı — web ↔ uygulama (19 Aralık 2026, ROADMAP #58, 1.2.1 treni)
 
 Otomatik kapsam: `npm run verify-rekor-hesap` (sahip kuralı + birleştirme + SQL sırası) ve `mobile/app/test/rekor_hesap_test.dart`.
-**Elle koşulan kısım iki gerçek oturum ister** (aynı hesapla web + uygulama; ikinci bir test hesabı). Sunucu: `20261219093000_harf_agi_kelime_avi_rekor.sql`.
+**Elle koşulan kısım iki gerçek oturum ister** (aynı hesapla web + uygulama; ikinci bir test hesabı). Sunucu: `20261219135917_harf_agi_kelime_avi_rekor.sql`.
 
 - [ ] **Aynı hesap, iki yüzey:** web'de Harf Ağı 4×4 oyna (rekor N). Uygulamada AYNI hesapla Harf Ağı aç → açılış penceresinde 4×4 "Rekor N" (≤ 2,5 sn içinde). Tersi: uygulamada daha yüksek rekor yap → web'de aç → yükselmiş. Kelime Avı için aynısı (seri).
 - [ ] **Sunucu satırı:** `select * from harf_agi_stats` / `kelime_avi_stats` (service_role) → yalnızca senin `user_id`n, boy başına ayrı satır; kelime/cevap sütunu YOK.

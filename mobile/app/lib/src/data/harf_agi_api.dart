@@ -26,7 +26,7 @@ abstract class HarfAgiGateway {
     required bool newRecord,
   });
 
-  /// Hesaba bağlı rekorlar (ROADMAP #58, migration 20261219093000; web
+  /// Hesaba bağlı rekorlar (ROADMAP #58, migration 20261219135917; web
   /// `fetchHarfAgiRecords`). Hata/ağ yok → `null` (cihaz değeri geçerli kalır).
   Future<Map<int, HarfAgiRecord>?> fetchRecords();
 

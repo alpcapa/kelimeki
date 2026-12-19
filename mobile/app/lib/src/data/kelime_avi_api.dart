@@ -25,7 +25,7 @@ abstract class KelimeAviGateway {
     required int streakBefore,
   });
 
-  /// Hesaba bağlı rekor (ROADMAP #58, migration 20261219093000; web
+  /// Hesaba bağlı rekor (ROADMAP #58, migration 20261219135917; web
   /// `fetchKelimeAviRecord`). Hesapta rekor yoksa ya da hata/ağ yoksa `null`
   /// (cihaz değeri geçerli kalır).
   Future<KelimeAviBest?> fetchRecord();
