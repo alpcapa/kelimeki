@@ -30,6 +30,7 @@
 | #51 | k-lig "Hamle Avı" sekmesi + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı | acik-ayrintilar #51 |
 | #56 | Kelime Avı sonuç ölçümü + admin kartı | KISMEN | ajan | Sunucu canlı (15 Ara). Web istemcisi + Gizlilik §6 (12) → port → admin kartı → TESTING. **İstemci durumu doğrulanmadı** | acik-ayrintilar #56 |
 | #57 | Harf Ağı sonuç ölçümü/admin kartı | KISMEN | ajan | Web yayında, port `main`'de (1.2.0). Ölçüm #56 kalıbıyla | product-backlog.md |
+| #58 | Harf Ağı + Kelime Avı rekoru hesaba bağlansın (web ↔ uygulama aynı rekor) | KARAR BEKLİYOR | ajan | **19 Ara (kullanıcı):** web ve uygulamada Harf Ağı rekoru farklı çıktı (cihaz kapsamlı, bilinçli tasarımdı) → "1.2.1 trenine al". Önce sunucu tablosu + sahip alanı (W7), sonra web (hemen), port taslak PR. Kapsam/sıra onayı bekleniyor | acik-ayrintilar #58 |
 | #18 | `submit_move` puan hakemliği | İZLEME | ajan | Gölge fazı; `move_shadow_diffs` payda ile oku. **Bu turda ölçülmedi** | acik-ayrintilar #18 |
 | #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | Auth ayarları Dashboard'da elle | ROADMAP §21 |
 | #22 | `feedback` hız sınırı XFF ile atlanabilir | KARAR BEKLİYOR | ajan | Ölçülmedi; canlıda çalışan kontrol | ROADMAP §22 |
