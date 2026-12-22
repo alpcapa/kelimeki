@@ -123,10 +123,35 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
   bool get _canType =>
       _phase == KelimeAviPhase.play && !_leaveOpen && !_passOpen;
 
+  String? get _userId => widget.auth?.user?.id;
+
   @override
   void initState() {
     super.initState();
+    // Cihaz rekoru bu oturuma bağlanır — `_best`in ilk okumasından ÖNCE
+    // (ROADMAP #58; web `claimKelimeAviFor`). `late` alanlar tembel: ilk
+    // erişim aşağıdaki `build`te, yani bu çağrıdan SONRA.
+    widget.store.claimFor(_userId);
     unawaited(_load());
+    unawaited(_syncRecord());
+  }
+
+  /// Hesaba bağlı rekor (ROADMAP #58): sunucu yavaşsa 2,5 sn sonra cihaz
+  /// değeriyle devam edilir; cihaz sunucudan ilerideyse (çevrimdışı
+  /// oynanmışsa) arka planda gönderilir. Misafirde hiçbir şey yapmaz.
+  Future<void> _syncRecord() async {
+    final g = widget.gateway;
+    if (_userId == null || g == null) return;
+    final server = await g.fetchRecord().timeout(
+        const Duration(milliseconds: 2500),
+        onTimeout: () => null);
+    if (!_alive) return;
+    final merged = server != null
+        ? await widget.store.mergeWithServer(server)
+        : widget.store.load();
+    if (!_alive) return;
+    setState(() => _best = merged.best);
+    unawaited(g.reportRecord(merged.best));
   }
 
   @override
@@ -244,9 +269,13 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       _logRound('found', guessCount, elapsed.round(), _run.streak);
       final nextRun = kelimeAviOnFound(_run, guessCount, elapsed);
       final nextBest = kelimeAviBestAfter(_best, nextRun);
+      final improved = !identical(nextBest, _best);
       _run = nextRun;
       _best = nextBest;
       unawaited(widget.store.save(best: nextBest));
+      if (improved && _userId != null) {
+        unawaited(widget.gateway?.reportRecord(nextBest));
+      }
       _setPhase(KelimeAviPhase.found);
     } else {
       _logRound('missed', guessCount, _liveElapsed, _run.streak);
