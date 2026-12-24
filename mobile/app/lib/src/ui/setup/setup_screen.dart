@@ -2206,7 +2206,7 @@ class _MiniOyunlar extends StatelessWidget {
         _AviGirisi(
           emoji: '🔠',
           title: 'HARF AĞI',
-          subtitle: '5 dakikada tahtadaki kelimeleri bul!',
+          subtitle: '4-5 dakikada tahtadaki kelimeleri bul!',
           buttonKey: 'harf-agi-buton',
           badgeKey: 'harf-agi-yeni',
           arrowKey: 'harf-agi-ok',

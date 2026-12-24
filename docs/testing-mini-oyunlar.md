@@ -57,6 +57,7 @@ Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `s
 - [ ] 320 px genişlikte 5×5 tahta + kelime kutusu sığıyor; yatay telefonda / iPad'de tahta ekrandan taşmıyor.
 - [ ] Kelime kutusu oyunda sabit (~3 satır), dolunca içinde kayıyor ve yeni kelimede sona iniyor; sonuçta kalan
       boşluğu dolduruyor; kelimelerin yanında soluk puan `(2)`.
+- [ ] Süre 4×4'te 4:00, 5×5'te 5:00 başlıyor; açılış penceresinde boy değişince "… dakikada" cümlesi de değişiyor (web'de sayaç da).
 - [ ] Süre son 30 sn'de kırmızı; 0:00'da "Süre doldu!", tahta soluk, kelimeler linkli; bir kelimeye dokun →
       anlam penceresi (çevrimdışıyken yerel sözlük).
 - [ ] ÇIK: kelime bulduysan onay sorar ("bu tur sayılmaz"), rekor değişmez. BİTİR: onay → puan sayılır, rekorsa
@@ -68,7 +69,7 @@ Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `s
 
 Sunucu canlı (`20261215165236_harf_agi_events.sql`). Kontrol: `select size, result, words, score, longest, total_words, seconds, new_record, source, platform from harf_agi_events order by created_at desc limit 20;`
 
-- [ ] kelimeki.com'da süreyi bitir → `time` (`seconds` 300, `words`/`score` ekrandakiyle aynı, `total_words` tahtadaki çözüm sayısı, `source='prod'`, `platform='web'`).
+- [ ] kelimeki.com'da süreyi bitir → `time` (`seconds` 4×4'te 240, 5×5'te 300; `words`/`score` ekrandakiyle aynı, `total_words` tahtadaki çözüm sayısı, `source='prod'`, `platform='web'`).
 - [ ] BİTİR (onaylı) → `finish`; rekor kırdıysa `new_record = true`.
 - [ ] Kelime bulup ÇIK (onaylı) → `left`, `new_record = false`; kelime YOKKEN ÇIK (onaysız) → `left`; açılış penceresinden çıkış satır YAZMAZ.
 - [ ] Bir tur = en fazla BİR satır (süre dolunca ya da BİTİR sonrası çıkış ikinci satır doğurmaz).

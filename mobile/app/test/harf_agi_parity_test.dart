@@ -33,9 +33,12 @@ void main() {
 
   group('sabitler web ile BİREBİR', () {
     test('süre, uyarı, en kısa kelime, aralık, kaçırılan sayısı', () {
-      expect(pick(ts, RegExp(r'HARF_AGI_SECONDS = (\d+ \* \d+)'), 'süre'),
-          '5 * 60');
-      expect(kHarfAgiSeconds, 300);
+      final sec = RegExp(
+              r'HARF_AGI_SECONDS[^=]*= \{ 4: (\d+) \* 60, 5: (\d+) \* 60 \}')
+          .firstMatch(ts)!;
+      expect(kHarfAgiSeconds,
+          {4: int.parse(sec.group(1)!) * 60, 5: int.parse(sec.group(2)!) * 60});
+      expect(kHarfAgiSeconds, {4: 240, 5: 300});
       expect(
           int.parse(pick(
               ts, RegExp(r'HARF_AGI_WARN_SECONDS = (\d+)'), 'uyarı süresi')),
@@ -241,7 +244,7 @@ void main() {
       expect(buttons, contains('data-harf-agi-buton'));
       expect(buttons, contains('>Harf Ağı<'));
       expect(trUpper('Harf Ağı'), 'HARF AĞI');
-      expect(buttons, contains('5 dakikada tahtadaki kelimeleri bul!'));
+      expect(buttons, contains('4-5 dakikada tahtadaki kelimeleri bul!'));
       expect(buttons, contains('🔠'));
     });
   });

@@ -835,6 +835,8 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
 - **Yapılmadı (bilerek):** sunucu/ölçüm/`funnel_events`, mobil port, Yardım bölümü (`help_text_parity_test`
   web'in her `<Section>`ını portta arar → port PR'ı ekler), fiziksel klavyeyle yazma, gizlilik metni (veri
   sunucuya gitmiyor).
+- **Süre boya göre (24 Ara 2026, kullanıcı):** 4×4 → **4 dk**, 5×5 → 5 dk (önce ikisi de 5 dk). Eski 4×4
+  rekorları SIFIRLANMADI (kullanıcı onayı: oyuncu sayısı az). Ana ekran düğmesi "4-5 dakikada". 1.2.1 treni.
 - **Port kararı (15 Ara 2026, kullanıcı):** *"Eğer web ok olursa mobili 1.2.0'a dahil ederiz. 21.12.26 Pazartesi
   muhtemelen."* → Harf Ağı port ikizi + Yardım bölümü (web `<Section>` ile AYNI PR) + Hamle Avı ana sayfa
   taşınmasının port ikizi, `[Sonraki sürüm]` taslak PR olarak 1.2.0 trenine. Koşul: web cihaz testleri (TESTING.md

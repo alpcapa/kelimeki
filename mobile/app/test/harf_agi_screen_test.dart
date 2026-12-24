@@ -142,7 +142,7 @@ void main() {
   testWidgets('tanıtım: maddeler + boy seçici + süre BAŞLA\'ya kadar durur',
       (tester) async {
     final h = await pumpScreen(tester);
-    expect(find.text('5 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
+    expect(find.text('4 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
     expect(
         find.textContaining('Bir harf aynı kelimede bir kez'), findsOneWidget);
     expect(find.text('Bir daha gösterme'), findsOneWidget);
@@ -150,7 +150,7 @@ void main() {
     expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
     expect(find.text('Rekor —'), findsNWidgets(2));
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('5:00'), findsOneWidget, reason: 'tanıtımda süre akmaz');
+    expect(find.text('4:00'), findsOneWidget, reason: 'tanıtımda süre akmaz');
     await tester.tap(find.text('VAZGEÇ'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -164,7 +164,7 @@ void main() {
     expect(find.text('Bir daha gösterme'), findsNothing);
     expect(find.textContaining('Bir harf aynı kelimede'), findsNothing);
     expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
-    expect(find.text('5:00'), findsOneWidget);
+    expect(find.text('4:00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('harf-agi-boy-5')));
     await tester.pump();
     await basla(tester);
@@ -254,7 +254,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('harf-agi-yeni-tur')));
     await tester.pump();
-    expect(find.text('5:00'), findsOneWidget);
+    expect(find.text('4:00'), findsOneWidget, reason: '4×4 yeni turu 4 dk');
     expect(find.text('Henüz kelime yok.'), findsOneWidget);
     expect(find.text('Rekor 1'), findsOneWidget);
   });
@@ -280,8 +280,8 @@ void main() {
     await pumpScreen(tester, introHidden: true);
     await basla(tester);
     await tester.pump(const Duration(seconds: 200));
-    expect(find.text('1:40'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 80));
+    expect(find.text('0:40'), findsOneWidget, reason: '4×4 turu 4 dk');
+    await tester.pump(const Duration(seconds: 15));
     final sure =
         tester.widget<Text>(find.byKey(const ValueKey('harf-agi-sure')));
     expect(sure.style!.color, const Color(0xFFDC2626));
@@ -354,17 +354,17 @@ void main() {
       expect(gw.events, hasLength(1));
     });
 
-    testWidgets('süre biter → time, seconds 300, kelime yok → rekor değil',
+    testWidgets('süre biter → time, 4×4 seconds 240, kelime yok → rekor değil',
         (tester) async {
       final gw = _FakeGateway();
       await pumpScreen(tester, introHidden: true, gateway: gw);
       await basla(tester);
-      await tester.pump(const Duration(seconds: 305));
+      await tester.pump(const Duration(seconds: 245));
       await tester.pump(const Duration(milliseconds: 300));
       await akit(tester);
       expect(gw.events, hasLength(1));
       expect(gw.events.single['result'], 'time');
-      expect(gw.events.single['seconds'], 300);
+      expect(gw.events.single['seconds'], 240);
       expect(gw.events.single['words'], 0);
       expect(gw.events.single['record'], isFalse);
     });

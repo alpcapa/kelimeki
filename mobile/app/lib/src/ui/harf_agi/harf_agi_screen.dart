@@ -1,6 +1,6 @@
 // "Harf Ağı" ekranı — web `src/components/HarfAgi.tsx` portu (ROADMAP #57,
 // 15 Aralık 2026). 4×4 ya da 5×5 harf tahtasında komşu harfleri sürükleyerek
-// 5 dakikada kelime bul. Kelime Avı'nın kardeşi: aynı üst şerit/kart düzeni,
+// süre dolmadan kelime bul (4×4: 4 dk, 5×5: 5 dk). Kelime Avı'nın kardeşi: aynı üst şerit/kart düzeni,
 // aynı tanıtım penceresi + "bir daha gösterme" (boy seçici kısa pencerede de
 // var). Kurallar `util/harf_agi.dart`'ta; burada yalnızca çizim + akış.
 //
@@ -94,7 +94,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   List<String> _found = const [];
   List<int> _path = const [];
   List<int> _bad = const [];
-  int _remainingMs = kHarfAgiSeconds * 1000;
+  late int _remainingMs = kHarfAgiSeconds[_size]! * 1000;
   ({String text, _Tone tone})? _note;
   bool _leaveOpen = false;
   bool _finishOpen = false;
@@ -194,7 +194,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       _bad = const [];
       _note = null;
       _newRecord = false;
-      _remainingMs = kHarfAgiSeconds * 1000;
+      _remainingMs = kHarfAgiSeconds[size]! * 1000;
     });
     _loggedRound = false;
     _setPhase(HarfAgiPhase.play);
@@ -202,7 +202,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
 
   /// Geçen süre: duraklatılmışken (onay penceresi) `_remainingMs` durur.
   int get _elapsedSeconds =>
-      (kHarfAgiSeconds - (_remainingMs < 0 ? 0 : _remainingMs) / 1000).round();
+      (kHarfAgiSeconds[_size]! - (_remainingMs < 0 ? 0 : _remainingMs) / 1000).round();
 
   /// Tur sonucunu bir kez yazar (web `logRound`). Hesap kimliği/kelimeler YOK.
   void _logRound(String result, int seconds, bool newRecord) {
@@ -241,7 +241,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       if (_userId != null) unawaited(widget.gateway?.reportRecords(_best));
     }
     _logRound(byTime ? 'time' : 'finish',
-        byTime ? kHarfAgiSeconds : _elapsedSeconds, isNew);
+        byTime ? kHarfAgiSeconds[_size]! : _elapsedSeconds, isNew);
     setState(() {
       _path = const [];
       _endByTime = byTime;
@@ -454,7 +454,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${kHarfAgiSeconds ~/ 60} dakikada tahtadaki kelimeleri bul!',
+                '${kHarfAgiSeconds[size]! ~/ 60} dakikada tahtadaki kelimeleri bul!',
                 style: kDialogBodyStyle.copyWith(
                     fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.bold),
               ),

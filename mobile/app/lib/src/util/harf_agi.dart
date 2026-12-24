@@ -12,7 +12,8 @@
 // ⚠ Sözlük KÜÇÜK harfli; tahta BÜYÜK harfli. Dönüşüm yalnızca `trUpper`.
 import 'package:kelimeki_core/kelimeki_core.dart';
 
-const int kHarfAgiSeconds = 5 * 60;
+/// Tur süresi tahta boyuna göre (web `HARF_AGI_SECONDS`): 4×4 → 4 dk, 5×5 → 5 dk.
+const Map<int, int> kHarfAgiSeconds = {4: 4 * 60, 5: 5 * 60};
 const int kHarfAgiWarnSeconds = 30;
 const List<int> kHarfAgiSizes = [4, 5];
 

@@ -694,13 +694,13 @@ class _DetailedRules extends StatelessWidget {
         title: 'Harf Ağı',
         children: [
           _P('Ana ekranda Kelime Avı\'nın altındaki **Harf Ağı**\'nda **4×4** '
-              'ya da **5×5** bir harf tahtasında **5 dakikada** bulabildiğin '
-              'kadar kelime bulursun. Komşu harfleri (çapraz dahil) parmağınla '
+              'ya da **5×5** bir harf tahtasında süre dolmadan (4×4\'te **4**, '
+              '5×5\'te **5 dakika**) bulabildiğin kadar kelime bulursun. Komşu harfleri (çapraz dahil) parmağınla '
               'birleştirirsin; bir harf aynı kelimede bir kez kullanılır. En '
               'kısa kelime 4×4\'te 3, 5×5\'te 4 harftir; yalnızca sözlükteki '
               'kök hâller sayılır.'),
           _P('**Puan:** 3 ve 4 harf 1, 5 harf 2, 6 harf 3, 7 harf 5, 8 ve '
-              'üstü **11** puan. **BİTİR** ile turu erken bitirebilirsin, '
+              'üstü **10** puan. **BİTİR** ile turu erken bitirebilirsin, '
               'puanın sayılır. Her tahta boyunun en iyi turu rekor olarak '
               'saklanır. Sonuçta bulduğun ve kaçırdığın en uzun kelimelere '
               'dokunarak anlamlarına bakabilirsin. Harf Ağı k-lig puanını '
