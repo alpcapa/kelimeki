@@ -316,6 +316,30 @@ daveti, ücretli trafik ikinci.
 **Tasarım notları (11 Eki):** #46-1 (atıf) → `docs/decisions/funnel-v2.md` → "#46-1 tasarım notu"; #45-A (Tekrar Oyna) → `docs/decisions/random-opponent.md` §20. İkisi 19 Ekim (1.1.4) treni, kod henüz YOK, kullanıcı kararı bekleyen sorular notlarda. ⚠ **13 Ekim 2026 (kullanıcı kararı):** Takım Ligi (#44) kaydırılırken bu ikisi sorulup **19 Ekim'de KALDI** (#45-A: Rastgele'nin düzeltmesi, oyuncuya yeni kavram öğretmiyor; #46-1: oyuncuya görünmez). **Güncel durum (13 Ekim akşamı):** **#45-A: S1 ve S2 KAPANDI** (S1: engellediğin rakiple oyun kurulmaz, önce engeli kaldırırsın; S2: arkadaş olmayan rakibin koltuğu rastgele/açık koltuğa döner, arkadaşlar davetli kalır, YZ yalnızca eski oyunda varsa son koltukta — kararlar `random-opponent.md` §20) → **web YAZILDI (#858, merge bekliyor), port taslak PR'da (#859, Parça 243) → 19 Ekim kesimine GİRİYOR.** **#46-1: KOD YAZILDI, taslak PR (Parça 244, 19 Ekim treni) — `stampInstallSource`;** iki açık soru KAPANDI (13 Ekim 2026: yarış → açılışta başlat, beklemeden damgala; eski cihazlar → damga için bir kez oku, `land` kanalına dokunmadan; `funnel-v2.md` → "#46-1 tasarım notu"), kod hâlâ YOK** → ~1 günlük iş, kesime YETİŞMEYEBİLİR; yetişmezse bir sonraki trene kayar, kullanıcıya sorulmadan başka karar alınmaz. **Açık:** 1-3 için ayrı maddeler/PR'lar henüz AÇILMADI; Meta teaser Aşama 1 kararı
 (`marketing/meta-reklam/kampanya-teaser-ekim-2026.md`) bu ölçütle yeniden bakılacak.
 
+### 24 Aralık 2026 — pazarlama/yatırımcı raporu, pazar tahmini ve elde tutma ölçümü
+
+**Rapor:** <https://claude.ai/artifact/7ZvGYrB8DZywA2QVzAvEoL> (kampanyalar, TAM/SAM/SOM,
+elde tutma, rakipler, bütçe senaryoları; PDF sohbette verildi, repoda DEĞİL). ⚠ Rapordaki
+ara hedefler (Mar 150 · Haz 350 · Eyl 800), elde tutma hedefleri (D1 %20→%25) ve gelir modeli
+(ödüllü video + reklamsız üyelik) **ajan ÖNERİSİ, onaylanmış karar DEĞİL**.
+
+**Pazar tahmini (varsayım):** mobil oyuncu ≈47 M · TAM ≈25–28 M (%54–59 oranının asıl
+kaynağı doğrulanmadı) · SAM ≈1–3 M · SOM ≈10–30 bin (3 yıl). SAM dayanağı kullanıcının
+gözlemi: Kelimelik'te aynı anda ortalama 12–13 bin çevrim içi oyuncu; günde 30–60 dk ve
+DAU/MAU %25–40 varsayımıyla ≈0,75–2,4 M aylık. Dış rakamlar arama özetlerinden.
+
+**Elde tutma (canlı `funnel_events`; `land` 2 Eki–23 Kas, `mevcut` hariç; tam gün N'de
+`visit`/`game_start`/`game_finish`; test cihazları ayıklanmadı):**
+
+| Platform | Cihaz | D1 | D7 | D30 |
+|---|---|---|---|---|
+| Android | 299 | %13,7 | %3,3 | %1,0 |
+| iOS | 157 | %16,6 | %4,5 | %3,2 |
+
+İlk gün oyun başlatmayan 148 (ertesi gün dönen %11) · başlatıp bitirmeyen 227 (%13) ·
+bitiren 81 (%27); üye olan 65 (%37). Birlikte görülme, neden-sonuç kanıtı değil.
+Kıyas (bulmaca, Android, AppsFlyer 2022, ikincil kaynak): D1 %28–32 · D7 %9–12.
+
 ## 44. Takım Ligi — 2'şer kişilik takım oyunu — **TASARIM ONAYLANDI · PARKTA · İLERİKİ SÜRÜMLERE KAYDIRILDI (13 Ekim 2026; eski hedef: 19 Ekim treni)**
 
 ⚠ **13 Ekim 2026 (kullanıcı kararı):** *"Bence takım ligi olayını ileriki sürümlere kaydıralım. Daha yeni rastgele başladı. İnsanlar önce onu özümsesin, sonra yeni bir şey gelsin. Arka arkaya kafalar karışabilir."* **Gerekçe ürün sırası, teknik değil:** Rastgele Oyuncu (#45) yeni yayında, oyuncular onu özümsemeden ikinci bir yeni oyun türü getirilmesin. **Yeni hedef sürüm YOK** — Rastgele'nin kullanımı (günlük ilan/farklı kurucu, bkz. #45 ölçümü) oturunca kullanıcı yeniden karar verir. 19 Ekim (1.1.4) kesimine Takım Ligi kodu GİRMEZ; aşağıdaki "19 Ekim" ve "12 Ekim kesiminden sonra" ifadeleri TARİHÇEDİR. Tasarım (`docs/decisions/team-league.md`) olduğu gibi geçerli. `listing` altyapısı Rastgele ile paylaşıldığından ön koşul zaten canlıda.
