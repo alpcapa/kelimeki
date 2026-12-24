@@ -556,9 +556,13 @@ Eylül 2026 düzenlemesinde `App integrity` o gruptan ÇIKTI ve eski sayfa
 artık yalnızca *"App Integrity settings have moved — you can now find your
 app integrity settings on the **Protected with Play** page"* diyor. (Daha
 eski "Setup → App integrity" yolu iki düzenleme öncesine ait; `Setup` da
-`Advanced settings` oldu.) ⚠ **`Play app signing` sekmesinin
-`Protected with Play` içinde olduğu DOĞRULANMADI** — imza parmak izine
-tekrar ihtiyaç olduğunda oradan ÖLÇ ve bu satırı tarihiyle güncelle.
+`Advanced settings` oldu.) ⚠ **`Play app signing` sayfası menüde YOK ama
+VAR (22 Ara 2026, ölçüldü):** ne `Advanced settings`te ne `Protected with Play`in
+`Automatic protection → Manage`inde; doğrudan adresle açılıyor:
+`https://play.google.com/console/u/0/developers/<geliştirici-id>/app/<app-id>/keymanagement`
+(iki kimlik, `…/app-integrity/automatic-integrity-protection-settings` gibi
+bir adresten okunur). Sayfa başlığı *App signing*; **Classical key** altındaki
+SHA-1/SHA-256'yı kullan (Post-quantum olanı değil). Menüden bulmaya çalışma.
 Menü yolu notlarının bu dosyada sürekli bayatlaması hakkında: §3'ün
 başındaki yol tablosu.
 
