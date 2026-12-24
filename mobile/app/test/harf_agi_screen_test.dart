@@ -163,6 +163,9 @@ void main() {
     final h = await pumpScreen(tester, introHidden: true);
     expect(find.text('Bir daha gösterme'), findsNothing);
     expect(find.textContaining('Bir harf aynı kelimede'), findsNothing);
+    expect(find.byKey(const ValueKey('harf-agi-puanlar')), findsOneWidget);
+    expect(find.text('8+'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
     expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
     expect(find.text('4:00'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('harf-agi-boy-5')));

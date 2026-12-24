@@ -133,9 +133,9 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   Future<void> _syncRecords() async {
     final g = widget.gateway;
     if (_userId == null || g == null) return;
-    final server = await g.fetchRecords().timeout(
-        const Duration(milliseconds: 2500),
-        onTimeout: () => null);
+    final server = await g
+        .fetchRecords()
+        .timeout(const Duration(milliseconds: 2500), onTimeout: () => null);
     if (!_alive) return;
     final merged = server != null
         ? await widget.store.mergeWithServer(server)
@@ -202,7 +202,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
 
   /// Geçen süre: duraklatılmışken (onay penceresi) `_remainingMs` durur.
   int get _elapsedSeconds =>
-      (kHarfAgiSeconds[_size]! - (_remainingMs < 0 ? 0 : _remainingMs) / 1000).round();
+      (kHarfAgiSeconds[_size]! - (_remainingMs < 0 ? 0 : _remainingMs) / 1000)
+          .round();
 
   /// Tur sonucunu bir kez yazar (web `logRound`). Hesap kimliği/kelimeler YOK.
   void _logRound(String result, int seconds, bool newRecord) {
@@ -477,6 +478,10 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                 ],
               ]),
               const SizedBox(height: 12),
+              if (compact) ...[
+                _pointTable(size),
+                const SizedBox(height: 12),
+              ],
               if (!compact) ...[
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -529,6 +534,35 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     } else {
       widget.onExit();
     }
+  }
+
+  /// Seçili boyun puan tablosu (kısa açılış penceresi); web `PointTable`.
+  Widget _pointTable(int size) {
+    final lengths = [
+      for (final n in const [3, 4, 5, 6, 7, 8])
+        if (n >= kHarfAgiMinLen[size]!) n
+    ];
+    const label =
+        TextStyle(fontFamily: 'SpaceMono', fontSize: 12, color: kMuted);
+    const value = TextStyle(
+        fontFamily: 'SpaceMono',
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: kText);
+    TableRow row(String head, List<String> cells, TextStyle style) =>
+        TableRow(children: [
+          Text(head, style: label),
+          for (final c in cells)
+            Text(c, textAlign: TextAlign.center, style: style),
+        ]);
+    return Table(
+      key: const ValueKey('harf-agi-puanlar'),
+      children: [
+        row('Harf', [for (final n in lengths) n == 8 ? '8+' : '$n'], label),
+        row('Puan', [for (final n in lengths) '${harfAgiWordPoints(n, size)}'],
+            value),
+      ],
+    );
   }
 
   Widget _sizeOption(int s, bool selected, VoidCallback onTap) {

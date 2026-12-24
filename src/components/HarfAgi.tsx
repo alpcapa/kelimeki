@@ -53,6 +53,29 @@ const introPoints = (size: BoardSize): ReactNode[] => [
   'k-lig puanını etkilemez.',
 ];
 
+/** Seçili boyun puan tablosu (kısa açılış penceresi). Sayılar `wordPoints`ten; 8 = "8+". */
+function PointTable({ size }: { size: BoardSize }) {
+  const lengths = [3, 4, 5, 6, 7, 8].filter((n) => n >= HARF_AGI_MIN_LEN[size]);
+  return (
+    <table className="w-full table-fixed mb-3 font-mono text-xs text-center text-muted" data-harf-agi-puanlar="">
+      <tbody>
+        <tr>
+          <th scope="row" className="text-left font-normal">Harf</th>
+          {lengths.map((n) => (
+            <td key={n}>{n === 8 ? '8+' : n}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row" className="text-left font-normal">Puan</th>
+          {lengths.map((n) => (
+            <td key={n} className="text-text font-bold">{wordPoints(n, size)}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -629,6 +652,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
                 </button>
               ))}
             </div>
+            {introCompact && <PointTable size={size} />}
             {!introCompact && (
               <label className="flex items-center gap-2 text-xs font-sans mb-3">
                 <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} style={{ width: 16, height: 16 }} />

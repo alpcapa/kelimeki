@@ -30,7 +30,8 @@
 `kHarfAgiSeconds` tek sayıydı, boy → saniye haritası oldu (web `HARF_AGI_SECONDS`). Ana ekran alt yazısı
 "4-5 dakikada …". Yardım'daki 8+ harf puanı 11 → **10** (#1071 yalnız puanı düzeltmişti, Yardım metni iki
 tarafta eski kalmıştı). Eski 4×4 rekorları sıfırlanmadı. Eski sürümler güncellenene kadar 4×4'ü 5 dk
-oynatır. **SINIR:** cihazda denenmedi.
+oynatır. **SINIR:** cihazda denenmedi. Aynı turda (kullanıcı): açılış maddesi yalnız seçili boyun en kısa
+kelimesini yazıyor; "Bir daha gösterme" sonrası kısa pencerede kutuların altında puan tablosu var.
 
 ## Parça 278 — Harf Ağı + Kelime Avı rekoru hesaba bağlı: port yarısı + web (19 Aralık 2026, ROADMAP #58, taslak PR — 1.2.1 treni)
 

@@ -62,7 +62,7 @@ Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `s
       anlam penceresi (çevrimdışıyken yerel sözlük).
 - [ ] ÇIK: kelime bulduysan onay sorar ("bu tur sayılmaz"), rekor değişmez. BİTİR: onay → puan sayılır, rekorsa
       "YENİ REKOR". 4×4 ve 5×5 rekoru AYRI; açılış penceresinde ikisi de görünüyor, son boy hatırlanıyor.
-- [ ] "Bir daha gösterme" → sonraki açılışta kural maddeleri yok, boy seçici ve Başla/Vazgeç VAR.
+- [ ] "Bir daha gösterme" → sonraki açılışta kural maddeleri yok, boy seçici ve Başla/Vazgeç VAR; kutuların altında seçili boyun puan tablosu (4×4: 3…8+, 5×5: 4…8+).
 - [ ] Tur sürerken site güncellemesi sayfayı yeniden yüklemiyor (`setActivelyPlaying`).
 
 ## Harf Ağı sonuç ölçümü — web (15 Aralık 2026, ROADMAP #57, 1.2.0 treni)

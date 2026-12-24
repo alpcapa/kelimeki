@@ -229,6 +229,9 @@ void main() {
         '🔠 HARF AĞI',
         'Kelime listesi yüklenemedi. Bağlantını kontrol edip tekrar dene.',
         'Bir daha gösterme',
+        'data-harf-agi-puanlar',
+        '>Harf</th>',
+        '>Puan</th>',
         '` +\${r.points} puan`',
       ]) {
         final needle = s.startsWith('`') ? s.substring(1, s.length - 1) : s;
