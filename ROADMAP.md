@@ -15,7 +15,7 @@
 | Kayıt | Misafir→kayıt (oyun sonu çağrısı, 1.1.8+) | İZLEME | ajan | Kohort: 1.1.8+ ilk bitiren 15 cihaz, 7 gün içinde `signup`; en geç 15 Oca 2027. ≥4 işliyor · 2-3 belirsiz · ≤1 önce görülme ölç | acik-ayrintilar |
 | #731 | Yarım oyun hatırlatması: izin isteme yeri | KARAR BEKLİYOR | kullanıcı | 8 Ara ölçümü: izin kartı Android %17, iOS %6 kabul. İzin yerine karar | ROADMAP "sürüme binecekler" → acik-ayrintilar |
 | P90 | Play bellek (P90) + DEX | TARİH BEKLİYOR | ajan | Ocak sonu Android vitals'a tekrar bak; SON TARİH 15 Şub 2027. DEX muaf (1,09 MB) | acik-ayrintilar |
-| #50 | iOS 27 SDK zorunluluğu (ITMS-90725) | TARİH BEKLİYOR | ajan | SON TARİH Nisan 2027. Runner'da Xcode 27 var mı ÖLÇ; PR derlemesinde dene, `main`'e kör girmesin | acik-ayrintilar #50 |
+| #50 | iOS 27 SDK zorunluluğu (ITMS-90725) | TARİH BEKLİYOR | ajan | SON TARİH Nisan 2027. **24 Ara ölçüldü:** `xcode-27` etiketinde VAR, `macos-latest`te YOK; 1.2.1 kesiminden SONRA taslak PR derlemesinde dene, `main`'e kör girmesin | acik-ayrintilar #50 |
 | iOS-yayın | iOS yayını: "Automatically release" seç | KARAR UYGULANACAK | kullanıcı | Sonraki iOS gönderiminde işaretle; sonra satırı sil, `console-formlari.md`'ye işle | acik-ayrintilar |
 | Admin-RPC | Admin RPC'leri 8 sn timeout sınırında | İZLEME | ajan | Sık görülürse kaynak bölüm adını hata kutusuna ekle + `retention_cohorts_v2` / `active_players_series` iyileştir | acik-ayrintilar |
 | #46-1 | Parça 218 `land` kanalı + Play Data safety formu | TARİH BEKLİYOR | kullanıcı | "Daha sonra bakarım" (30 Eki); adımlar `testing-olcum.md` §33 | acik-ayrintilar |
