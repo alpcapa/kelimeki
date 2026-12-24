@@ -478,10 +478,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                 ],
               ]),
               const SizedBox(height: 12),
-              if (compact) ...[
-                _pointTable(size),
-                const SizedBox(height: 12),
-              ],
+              _pointTable(size),
+              const SizedBox(height: 12),
               if (!compact) ...[
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -536,7 +534,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     }
   }
 
-  /// Seçili boyun puan tablosu (kısa açılış penceresi); web `PointTable`.
+  /// Seçili boyun puan tablosu (açılış penceresi); web `PointTable`.
   Widget _pointTable(int size) {
     final lengths = [
       for (final n in const [3, 4, 5, 6, 7, 8])

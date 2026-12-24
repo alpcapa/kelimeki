@@ -46,14 +46,13 @@ const introPoints = (size: BoardSize): ReactNode[] => [
   'Komşu harfleri (çapraz dahil) parmağınla birleştir, parmağını kaldırınca kelime gönderilir.',
   'Bir harf aynı kelimede bir kez kullanılır.',
   <>
-    En kısa kelime {size}×{size}'te <b>{HARF_AGI_MIN_LEN[size]}</b> harfli olmalıdır. Uzun kelime çok puan: 8+ harf{' '}
-    <b>{wordPoints(8, size)} puan</b>.
+    En kısa kelime {size}×{size}'te <b>{HARF_AGI_MIN_LEN[size]}</b> harfli olmalıdır.
   </>,
   'Yalnızca sözlükteki kök hâller sayılır: "ev" olur, "evler" olmaz.',
   'k-lig puanını etkilemez.',
 ];
 
-/** Seçili boyun puan tablosu (kısa açılış penceresi). Sayılar `wordPoints`ten; 8 = "8+". */
+/** Seçili boyun puan tablosu (açılış penceresi, kutuların altında). Sayılar `wordPoints`ten; 8 = "8+". */
 function PointTable({ size }: { size: BoardSize }) {
   const lengths = [3, 4, 5, 6, 7, 8].filter((n) => n >= HARF_AGI_MIN_LEN[size]);
   return (
@@ -652,7 +651,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
                 </button>
               ))}
             </div>
-            {introCompact && <PointTable size={size} />}
+            <PointTable size={size} />
             {!introCompact && (
               <label className="flex items-center gap-2 text-xs font-sans mb-3">
                 <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} style={{ width: 16, height: 16 }} />
