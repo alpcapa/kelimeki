@@ -25,6 +25,13 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 279 — Harf Ağı süresi boya göre: 4×4 4 dk, 5×5 5 dk (24 Aralık 2026, kullanıcı, taslak PR — 1.2.1 treni, #1120'nin üzerine)
+
+`kHarfAgiSeconds` tek sayıydı, boy → saniye haritası oldu (web `HARF_AGI_SECONDS`). Ana ekran alt yazısı
+"4-5 dakikada …". Yardım'daki 8+ harf puanı 11 → **10** (#1071 yalnız puanı düzeltmişti, Yardım metni iki
+tarafta eski kalmıştı). Eski 4×4 rekorları sıfırlanmadı. Eski sürümler güncellenene kadar 4×4'ü 5 dk
+oynatır. **SINIR:** cihazda denenmedi.
+
 ## Parça 278 — Harf Ağı + Kelime Avı rekoru hesaba bağlı: port yarısı + web (19 Aralık 2026, ROADMAP #58, taslak PR — 1.2.1 treni)
 
 **Tetik:** kullanıcı Harf Ağı rekorunun web ve uygulamada FARKLI çıktığını bildirdi (*"her yerde aynı olması gerekmiyor mu?"*). Rekor yalnızca cihazdaydı (web `localStorage` ↔ uygulama `SharedPreferences`); Hamle Avı ise hesaba bağlıydı (`hamle_avi_stats`).
@@ -1313,14 +1320,6 @@ analyze` temiz.
 satır düştü mü" CEVAPLANMADI. Cihaz maddesi `mobile/TESTING.md`'de.
 
 ## Parça 205 — Ham hata metni kullanıcıya gösteriliyordu
-
-   - ✅ **Parça 279 — Harf Ağı süresi boya göre: 4×4 4 dk, 5×5 5 dk (24 Aralık
-     2026; 1.2.1 treni, taslak PR, #1120'nin üzerine).** `kHarfAgiSeconds` tek
-     sayıydı, boy → saniye haritası oldu (web `HARF_AGI_SECONDS`). Ana ekran
-     alt yazısı "4-5 dakikada …". Yardım'daki 8+ harf puanı 11 → **10**
-     (#1071 yalnız puanı düzeltmişti, Yardım metni iki tarafta eski kalmıştı).
-     Eski 4×4 rekorları sıfırlanmadı. Eski sürümler güncellenene kadar 4×4'ü
-     5 dk oynatır. **SINIR:** cihazda denenmedi.
 
    - ✅ **Parça 205 — Ham hata metni kullanıcıya gösteriliyordu
      (13 Eylül 2026):** Kullanıcı App Store için ekran kaydı çekerken giriş
