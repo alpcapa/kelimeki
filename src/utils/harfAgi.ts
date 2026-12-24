@@ -1,6 +1,6 @@
 // Kelimeki — "Harf Ağı" saf mantığı (15 Aralık 2026, ROADMAP #57).
 //
-// 4×4 ya da 5×5 harf tahtasında komşu (çapraz dahil) harfleri birleştirerek 5 dakikada kelime bul.
+// 4×4 ya da 5×5 harf tahtasında komşu (çapraz dahil) harfleri birleştirerek süre dolmadan kelime bul (4×4: 4 dk, 5×5: 5 dk).
 // Seri YOK: tur süre dolunca ya da BİTİR'e basılınca biter; rekor = o tahta boyunda bir turda
 // alınan en yüksek puan. Kurallar BURADA, ekran (`HarfAgi.tsx`) yalnızca çizer.
 // Kararlar: docs/decisions/product-backlog.md → "Harf tahtasında kelime bulma".
@@ -14,7 +14,8 @@ import { trCompare, trUpper } from './turkish';
 
 export type BoardSize = 4 | 5;
 
-export const HARF_AGI_SECONDS = 5 * 60;
+/** Tur süresi tahta boyuna göre (kullanıcı kararı, 24 Ara 2026): 4×4 → 4 dk, 5×5 → 5 dk. */
+export const HARF_AGI_SECONDS: Readonly<Record<BoardSize, number>> = { 4: 4 * 60, 5: 5 * 60 };
 export const HARF_AGI_WARN_SECONDS = 30;
 export const HARF_AGI_SIZES: readonly BoardSize[] = [4, 5];
 

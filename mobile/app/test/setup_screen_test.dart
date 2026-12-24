@@ -1089,7 +1089,7 @@ void main() {
       // Arkadaş kartının ALTINDA; ayırıcının altında Kelime Avı + Harf Ağı.
       final harf = tester.getRect(find.byKey(const ValueKey('harf-agi-buton')));
       expect(find.text('HARF AĞI'), findsOneWidget);
-      expect(find.text('5 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
+      expect(find.text('4-5 dakikada tahtadaki kelimeleri bul!'), findsOneWidget);
       expect(find.byKey(const ValueKey('harf-agi-yeni')), findsOneWidget);
       expect(hamle.top - arkadas.bottom, closeTo(20, 2));
       expect(mini.top - hamle.bottom, closeTo(20, 2));

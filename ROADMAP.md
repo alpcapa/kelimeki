@@ -6,7 +6,7 @@
 
 | # | İş | Durum | Sahip | Sıradaki adım (tarih) | Gövde |
 |---|---|---|---|---|---|
-| 1.2.1 | Mobil sürüm treni: #1081 · #1085 · #1092 · #1094 · #1102 · #1120 | TARİH BEKLİYOR | kullanıcı (tarih) / ajan (kesim) | Kesim günü sırayla merge (#1085, #1081, #1092, #1094, #1102, #1120), her birinden sonra rebase + CI; mobil tetik kontrolü. **18 Ara:** doc-size kapandı (#1116); sıradaki ana iş bu. **18 Ara:** dal temizliği kullanıcı arayüzünden yapıldı; uzakta yalnız 5 taslak PR dalı + `main` kaldı. Kesim TestFlight'a build gönderir | CLAUDE.md "Git / Branch" |
+| 1.2.1 | Mobil sürüm treni: #1081 · #1085 · #1092 · #1094 · #1102 · #1120 · Harf Ağı süresi (#1120 üstüne) | TARİH BEKLİYOR | kullanıcı (tarih) / ajan (kesim) | Kesim günü sırayla merge (#1085, #1081, #1092, #1094, #1102, #1120, sonra Harf Ağı süresi PR'ı: base `main`e alınıp rebase), her birinden sonra rebase + CI; mobil tetik kontrolü. **18 Ara:** doc-size kapandı (#1116); sıradaki ana iş bu. **18 Ara:** dal temizliği kullanıcı arayüzünden yapıldı; uzakta yalnız 5 taslak PR dalı + `main` kaldı. Kesim TestFlight'a build gönderir **24 Ara:** Harf Ağı 4×4 süresi 5 → 4 dk + Yardım puanı 11 → 10 (kullanıcı onayı), taslak PR. | | CLAUDE.md "Git / Branch" |
 | HA2 | Hata avı 2. tur açık kalanlar (HA2-1/2, W1·W2·W6·W7, B3 port) | KOD PR'DA | ajan | 1.2.1 satırına bağlı; kesimden sonra ROADMAP'ten arşive taşı. Ayrıca karar bekleyen: 7+ gün kimsenin uğramadığı Canlı oyunlar için süpürme cron'u | acik-ayrintilar "Hata avı 2. tur" |
 | #23 | Kolay YZ saha okuması | KOŞULA BAĞLI | ajan | ≥40 oyun olunca oku (18 Ara ölçüm: **37**; 2 Kas+, 2 kişilik, teslimsiz). Hedef insan ~%65; tutmuyorsa kadran `ai-levels.md` §9. Eski "100 oyun, >%40" ölçütü kaldırıldı (çelişiyordu) | ai-levels §9 |
 | #46 | MAU 1.200 (11 Eki 2027) | İZLEME | ajan | Tanım: 28 gün benzersiz `game_starts` cihaz. **18 Ara: 74** (11 Eki 2026: 317; reklam kapalı). Önce atıf + geri dönüş + davet | acik-ayrintilar #46 |
@@ -16,7 +16,6 @@
 | #731 | Yarım oyun hatırlatması: izin isteme yeri | KARAR BEKLİYOR | kullanıcı | 8 Ara ölçümü: izin kartı Android %17, iOS %6 kabul. İzin yerine karar | ROADMAP "sürüme binecekler" → acik-ayrintilar |
 | P90 | Play bellek (P90) + DEX | TARİH BEKLİYOR | ajan | Ocak sonu Android vitals'a tekrar bak; SON TARİH 15 Şub 2027. DEX muaf (1,09 MB) | acik-ayrintilar |
 | #50 | iOS 27 SDK zorunluluğu (ITMS-90725) | TARİH BEKLİYOR | ajan | SON TARİH Nisan 2027. Runner'da Xcode 27 var mı ÖLÇ; PR derlemesinde dene, `main`'e kör girmesin | acik-ayrintilar #50 |
-| Firebase | Firebase API anahtarı kısıtlaması (2 GitHub uyarısı) | KARAR BEKLİYOR | kullanıcı | TETİK GERÇEKLEŞTİ: iOS 1.2.0 yayında (16 Ara 21:13). Bu hafta içinde Cloud Console'da kısıtla; anahtarı YENİLEME | acik-ayrintilar |
 | iOS-yayın | iOS yayını: "Automatically release" seç | KARAR UYGULANACAK | kullanıcı | Sonraki iOS gönderiminde işaretle; sonra satırı sil, `console-formlari.md`'ye işle | acik-ayrintilar |
 | Admin-RPC | Admin RPC'leri 8 sn timeout sınırında | İZLEME | ajan | Sık görülürse kaynak bölüm adını hata kutusuna ekle + `retention_cohorts_v2` / `active_players_series` iyileştir | acik-ayrintilar |
 | #46-1 | Parça 218 `land` kanalı + Play Data safety formu | TARİH BEKLİYOR | kullanıcı | "Daha sonra bakarım" (30 Eki); adımlar `testing-olcum.md` §33 | acik-ayrintilar |
