@@ -46,7 +46,7 @@ const introPoints = (size: BoardSize): ReactNode[] => [
   'Komşu harfleri (çapraz dahil) parmağınla birleştir, parmağını kaldırınca kelime gönderilir.',
   'Bir harf aynı kelimede bir kez kullanılır.',
   <>
-    En kısa kelime 4×4'te <b>{HARF_AGI_MIN_LEN[4]}</b>, 5×5'te <b>{HARF_AGI_MIN_LEN[5]}</b> harf. Uzun kelime çok puan: 8+ harf{' '}
+    En kısa kelime {size}×{size}'te <b>{HARF_AGI_MIN_LEN[size]}</b> harfli olmalıdır. Uzun kelime çok puan: 8+ harf{' '}
     <b>{wordPoints(8, size)} puan</b>.
   </>,
   'Yalnızca sözlükteki kök hâller sayılır: "ev" olur, "evler" olmaz.',

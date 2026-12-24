@@ -33,8 +33,8 @@ List<String> harfAgiIntroPoints(int size) => [
       'Komşu harfleri (çapraz dahil) parmağınla birleştir, parmağını '
           'kaldırınca kelime gönderilir.',
       'Bir harf aynı kelimede bir kez kullanılır.',
-      "En kısa kelime 4×4'te ${kHarfAgiMinLen[4]}, 5×5'te ${kHarfAgiMinLen[5]} "
-          'harf. Uzun kelime çok puan: 8+ harf ${harfAgiWordPoints(8, size)} puan.',
+      "En kısa kelime $size×$size'te ${kHarfAgiMinLen[size]} harfli olmalıdır. "
+          'Uzun kelime çok puan: 8+ harf ${harfAgiWordPoints(8, size)} puan.',
       'Yalnızca sözlükteki kök hâller sayılır: "ev" olur, "evler" olmaz.',
       'k-lig puanını etkilemez.',
     ];

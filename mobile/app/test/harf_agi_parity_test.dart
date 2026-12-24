@@ -201,10 +201,13 @@ void main() {
         expect(tsx, contains("'${pts[i]}'"),
             reason: 'tanıtım maddesi ${i + 1} webde yok/değişmiş');
       }
-      expect(tsx, contains("En kısa kelime 4×4'te"));
+      expect(tsx, contains("En kısa kelime {size}×{size}'te"));
+      expect(tsx, contains('harfli olmalıdır.'));
       expect(tsx, contains('Uzun kelime çok puan: 8+ harf'));
       expect(pts[2],
-          "En kısa kelime 4×4'te 3, 5×5'te 4 harf. Uzun kelime çok puan: 8+ harf 10 puan.");
+          "En kısa kelime 4×4'te 3 harfli olmalıdır. Uzun kelime çok puan: 8+ harf 10 puan.");
+      expect(harfAgiIntroPoints(5)[2],
+          startsWith("En kısa kelime 5×5'te 4 harfli olmalıdır."));
       expect(tsx, contains('dakikada tahtadaki kelimeleri bul!'));
     });
 
