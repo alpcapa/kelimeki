@@ -51,9 +51,9 @@ yalnızca saf kuralları sınar: `npm run verify-random-games`.
 - [ ] Yabancıyla biten oyunda "Tekrar Oyna" (rövanş): sunucu "Yalnızca arkadaşlarını davet edebilirsin" diyebilir — davranışı not et (karar bekliyor, `random-opponent.md` §7).
 
 ## Boş şerit + tanıtım balonu (12 Ekim 2026, `random-opponent.md` §22)
-- [ ] Hiç ilan yokken Canlı → Devam Edenler: "RASTGELE OYUNLAR" başlığı + tek satır **"Bekleyen oyun yok. Hemen aç."** (başlıkta "Rastgele oyun aç" bağlantısı YOK).
+- [ ] Hiç ilan yokken Canlı → Devam Edenler: "RASTGELE OYUNLAR" başlığı + tek satır **"Rastgele oyun aç, isteyen katılsın."** ("Rastgele oyun aç" mavi) (başlıkta "Rastgele oyun aç" bağlantısı YOK).
 - [ ] Satıra dokun → kurulum ekranı açılır, Rastgele Oyuncu zaten seçili (başlıktaki bağlantıyla AYNI).
-- [ ] Uçak modu/ağ yokken ilk açılışta satır "Bekleyen oyun yok" DİYEMEZ (gizli kalır); ağ gelince ilan yoksa satır belirir.
+- [ ] Uçak modu/ağ yokken ilk açılışta boş durum satırı ÇIKAMAZ (gizli kalır); ağ gelince ilan yoksa satır belirir.
 - [ ] Bir ilan düşünce (başka hesaptan) satır kaybolur, kartlar + "Rastgele oyun aç" bağlantısı gelir.
 - [ ] Balon: cihazda İLK kez bu ekran → başlığın ÜSTÜNDE mavi balon ("Rastgele oyun ile herkesle oynayabilirsin. Oyun aç, isteyen katılsın. Önce gelen koltuğu kapar."), ~7 sn sonra kendiliğinden kapanır; sekmeden çıkıp dönünce BİR DAHA ÇIKMAZ. Balon altındaki satırı/kartı örtmez, dokunuşu engellemez.
 - [ ] "N koltuk kaldı" her yerde: şerit kartında (benimki dahil) ve Devam Edenler'deki bekleyen satırında ("Bekliyor n/N" YOK). **Karma kadro** (bir arkadaş + bir "?"): başka hesap "?" koltuğunu kabul etsin, arkadaş HENÜZ yanıtlamasın → kartta/satırda "1 koltuk kaldı" ("0 koltuk kaldı" DEĞİL), alt satır "Arkadaş yanıtı bekleniyor"; arkadaş kabul edince oyun başlar ve ilan kalkar.

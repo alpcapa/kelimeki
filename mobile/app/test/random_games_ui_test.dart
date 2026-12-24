@@ -147,7 +147,7 @@ void main() {
 
     testWidgets(
         'liste BOŞSA şerit GİZLENMEZ (12 Ekim 2026): başlık + tek satır '
-        '"Bekleyen oyun yok. Hemen aç."; başlıktaki bağlantı YOK',
+        '"Rastgele oyun aç, isteyen katılsın."; başlıktaki bağlantı YOK',
         (tester) async {
       final gw = FakeOnlineGamesGateway();
       await pumpTab(tester, servis('serit-bos', gw));
