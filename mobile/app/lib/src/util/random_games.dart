@@ -260,7 +260,7 @@ int cardSeatsLeft(StripListing l) =>
     l.mine != null ? unfilledSeatCount(l.seats) : l.openSeats;
 
 /// Şeridin üç hâli (12 Ekim 2026): kartlar var · sunucu BAŞARIYLA boş dedi
-/// (tek satır "Bekleyen oyun yok. Hemen aç.") · ilk çekim sürüyor/ağ hatası
+/// (tek satır "Rastgele oyun aç, isteyen katılsın.") · ilk çekim sürüyor/ağ hatası
 /// (gizli — "yok" demek yalan olurdu). Web `randomStripMode`.
 enum RandomStripMode { hidden, empty, cards }
 
@@ -398,8 +398,8 @@ const String kRandomStripCreate = 'Rastgele oyun aç';
 
 // Boş şerit + tek seferlik tanıtım balonu (12 Ekim 2026) — web `randomGames.ts`
 // ile BİREBİR (parite testi okur). "Rastgele" yazımı bilerek (ürün her yerde).
-const String kRandomEmptyText = 'Bekleyen oyun yok.';
-const String kRandomEmptyLink = 'Hemen aç';
+const String kRandomEmptyLink = 'Rastgele oyun aç';
+const String kRandomEmptyText = ', isteyen katılsın.';
 const String kRandomHintText =
     'Rastgele oyun ile herkesle oynayabilirsin. Oyun aç, isteyen katılsın. '
     'Önce gelen koltuğu kapar.';
