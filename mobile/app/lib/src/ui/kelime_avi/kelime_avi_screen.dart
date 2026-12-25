@@ -944,7 +944,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
   }
 
   Widget _keyboard() {
-    // Alt sırada harf 2 pay, Sil/Gönder 3 pay alır (+2px iç boşluk): harfler orta
+    // Alt sırada harf 2 pay, Sil/Gönder 3 pay alır (iç boşluk yok, kenarlar hizalı): harfler orta
     // sırayla AYNI genişlikte, Sil = Gönder. Web ikizi: KelimeAvi.tsx.
     Widget key(String l, {bool bottom = false}) {
       final st = _keyStates[l];
@@ -1016,7 +1016,10 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: border, width: 1.5),
                 ),
-                child: FittedBox(fit: BoxFit.scaleDown, child: face),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: face),
+                ),
               ),
             ),
           ),
@@ -1051,7 +1054,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
                     style: TextStyle(
                         fontFamily: 'SpaceGrotesk',
                         fontWeight: FontWeight.bold,
-                        fontSize: 10,
+                        fontSize: 9,
                         color: Colors.white)),
                 kOrange,
                 kOrange,
@@ -1062,10 +1065,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       if (!bottom) return keys;
       // 414 = 11 tuş × 34 + 10 aralık (orta sıranın en geniş hâli).
       return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 414),
-        child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2), child: keys),
-      );
+          constraints: const BoxConstraints(maxWidth: 414), child: keys);
     }
 
     return Opacity(
