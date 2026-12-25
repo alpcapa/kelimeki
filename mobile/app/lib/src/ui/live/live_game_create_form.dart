@@ -221,7 +221,7 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
   }
 
   void _loadFrequent() {
-    widget.friends.frequentOpponents(5).then((ids) {
+    widget.friends.frequentOpponents(1000).then((ids) {
       if (mounted) setState(() => _frequentIds = ids);
     });
   }
@@ -928,7 +928,7 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
         ]),
       );
 
-  /// Şeridin sırası: önce sık oynananlar, sonra diğerleri; arama ikisini süzer.
+  /// Oynananlar çoktan aza (sunucu), hiç oynanmamışlar alfabetik; arama ikisini süzer.
   List<Widget> _strip() {
     final friends = _friends ?? const <FriendRow>[];
     final sik = <FriendRow>[
