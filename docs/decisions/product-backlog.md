@@ -841,3 +841,12 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
   → "Harf Ağı") sorunsuz.
 - **Port YAZILDI (15 Ara 2026, taslak PR, Parça 271):** ekran/util/depo + Setup yerleşimi + Yardım bölümü (web+port).
   Port farkı: sayfa kaymaz, sürükleme `Listener`la (jest arenası yok). Ayrıntı: `mobile/docs/parca-log.md` → Parça 271.
+
+## Poki.com'da yayın — ŞARTLAR SORULUYOR, kod YOK (25 Aralık 2026)
+
+Kullanıcı 25 Ara 2026'da `destek@` adresinden `hello@poki.com`'a tanıtım + şart sorusu e-postasını gönderdiğini bildirdi
+(web münhasırlığı · yalnız Türkçe oyun · gelir paylaşımı · teknik şartlar). **Cevap bekleniyor.**
+
+- **Şartlar okunmadı:** `sdk.poki.com` oturumdan açılamıyor; arama özetine göre Poki açık web'de münhasırlık TERCİH ediyor.
+- **Ajan görüşü (kullanıcı kararı DEĞİL):** öncelik değil; münhasır olmayan teklif gelmeden kod yazılmaz. Denenirse ana
+  oyun yerine kısa bir mini oyun (Kelime Avı / Harf Ağı) daha uygun. Yalnız YZ'li ayrı derleme teknik olarak mümkün.
