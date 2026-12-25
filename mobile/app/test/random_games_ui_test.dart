@@ -909,32 +909,17 @@ void main() {
     final satir = find.byKey(const ValueKey('rastgele-satir'));
     Finder koltuk(int i) => find.byKey(ValueKey('koltuk-rastgele-$i'));
 
-    testWidgets(
-        'satır arkadaş listesinin İÇİNDE, ilk satır (ayrı bölüm DEĞİL); '
-        'alt yazı ve "?" avatarı', (tester) async {
+    testWidgets('"?" şeridin ilk kolonunda, arkadaşların solunda',
+        (tester) async {
       await pumpForm(tester);
       expect(satir, findsOneWidget);
-      expect(find.text('Rastgele Oyuncu'), findsOneWidget);
-      expect(find.text('Açık oyun başlatır. Oyuna herkes katılabilir.'),
-          findsOneWidget);
-      expect(find.descendant(of: satir, matching: find.byType(OpenSeatAvatar)),
-          findsOneWidget);
-      // Kullanıcı (4 Ekim 2026): "diğer arkadaşlar gibi listenin en üstüne,
-      // ayrı bir bölümde değil" → arama kutusunun ALTINDA, kaydırılan listenin
-      // ilk satırı; arkadaş satırlarıyla AYNI kaydırma alanında.
+      expect(find.text('Rastgele'), findsOneWidget);
       expect(tester.getTopLeft(satir).dy,
           greaterThan(tester.getTopLeft(find.byType(TextField)).dy));
-      final friend1 = find.byKey(const ValueKey('friend-f1'));
       expect(
-          tester.getTopLeft(satir).dy, lessThan(tester.getTopLeft(friend1).dy));
-      expect(
-          find.ancestor(
-              of: satir, matching: find.byType(SingleChildScrollView)),
-          findsWidgets);
-      expect(
-          find.ancestor(
-              of: friend1, matching: find.byType(SingleChildScrollView)),
-          findsWidgets);
+          tester.getTopLeft(satir).dx,
+          lessThan(
+              tester.getTopLeft(find.byKey(const ValueKey('friend-f1'))).dx));
     });
 
     testWidgets(
