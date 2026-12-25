@@ -487,9 +487,9 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         {/* 29 harfli Türkçe Q klavye + Sil / Gönder. Sistem klavyesi AÇILMAZ (bkz. dosya başı). */}
         <div className={`mt-auto w-full pt-4 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))] flex flex-col gap-[7px] select-none transition-opacity ${phase === 'play' ? '' : 'opacity-40 pointer-events-none'}`} data-kelime-avi-klavye="">
           {KELIME_AVI_KEY_ROWS.map((row, i) => (
-            // Alt sıra: harf 2 pay, Sil/Gönder 3 pay + 2px iç boşluk → harfler orta sırayla AYNI
-            // genişlikte, Sil = Gönder (414 = 11 tuş × 34 + 10 aralık).
-            <div key={i} className={`flex justify-center gap-1 ${i === 2 ? 'w-full max-w-[414px] mx-auto px-0.5' : ''}`}>
+            // Alt sıra: harf 2 pay, Sil/Gönder 3 pay, iç boşluk YOK → kenarlar orta sırayla hizalı,
+            // harfler aynı genişlikte, Sil = Gönder (414 = 11 tuş × 34 + 10 aralık).
+            <div key={i} className={`flex justify-center gap-1 ${i === 2 ? 'w-full max-w-[414px] mx-auto' : ''}`}>
               {i === 2 && (
                 <button
                   onClick={backspace}
@@ -522,7 +522,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
                 <button
                   onClick={submit}
                   data-kelime-avi-gonder=""
-                  className="btn-raised btn-raised-orange touch-manipulation flex-[3] min-w-0 h-11 rounded-md bg-orange border border-orange text-white text-[min(9.5px,2.4vw)] font-bold uppercase font-sans active:scale-[0.97] transition-transform"
+                  className="btn-raised btn-raised-orange touch-manipulation flex-[3] min-w-0 h-11 rounded-md bg-orange border border-orange text-white text-[min(9px,2.3vw)] font-bold uppercase font-sans active:scale-[0.97] transition-transform"
                 >
                   Gönder
                 </button>
