@@ -511,7 +511,12 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       key: ValueKey('harf-agi-boy-$s'),
       minHeight: 48,
       onTap: onTap,
+      // Web `grid grid-cols-2`: kutu satırın YARISINI doldurur. `TapTarget`
+      // çocuğu `Align(widthFactor: 1)` ile sardığından sınır gevşer ve kutu
+      // yazı genişliğine büzülürdü (16 Ara 2026, iPhone ekran görüntüsü:
+      // "Rekor 22" kenara yapışıyordu) → genişlik açıkça tam.
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: selected ? kBg : kVoid,

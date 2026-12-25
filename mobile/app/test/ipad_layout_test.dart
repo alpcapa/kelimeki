@@ -181,6 +181,17 @@ void main() {
 
       expect(tester.takeException(), isNull);
       ekraninIcinde(tester, 'OYUNU BAŞLAT', find.text('OYUNU BAŞLAT'));
+
+      // 16 Ara 2026 (iPad TestFlight): "← Geri"nin alt kenarı kesikti — etiket
+      // `Stack`in alt sınırında bitiyor, varsayılan `hardEdge` kırpma alt-piksel
+      // taşan glifi kesiyordu. Etiketi saran Stack KIRPMAMALI.
+      final geriStack = find
+          .ancestor(of: find.text('← Geri'), matching: find.byType(Stack))
+          .evaluate()
+          .map((e) => e.widget as Stack)
+          .first;
+      expect(geriStack.clipBehavior, Clip.none,
+          reason: '"← Geri" etiketi Stack tarafından kırpılıyor');
     });
 
     // Modalın kendisi: `KModal`ın gövdesi kaydırılabilir olduğundan dikey
