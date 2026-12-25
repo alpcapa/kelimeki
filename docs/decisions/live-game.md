@@ -1213,5 +1213,5 @@ erken döner (`surrendered`), yani süre dolsa da kimse sırayı ilerletmez. Web
 
 Kullanıcı: elle aşağı kaydırınca "Davet Gönder" görüşten çıkıyor. Kurulum formunun varsayılan görünümünde dikey
 arkadaş listesi ve 5'lik "Sık oynadıkların / Hızlı seç" şeridi KALKTI; yerine tüm arkadaşların olduğu iki satırlık
-yatay şerit (`FriendStrip.tsx`). İlk kolon "?" ve "+". Kaydırma belirtisi şart (kullanıcı): yarım kolon, kenar
+yatay şerit (`FriendStrip.tsx`). "?" ve "+" kolonu solda SABİT (kullanıcı), arkadaşlar yanında kayar. Kaydırma belirtisi şart (kullanıcı): yarım kolon, kenar
 solması, konum çubuğu. "Tüm oyuncular" dikey liste olarak kaldı (arkadaş ekleme düğmeleri orada).

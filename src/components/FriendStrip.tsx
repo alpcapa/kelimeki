@@ -1,7 +1,7 @@
 // Kelimeki — Canlı oyun formunun arkadaş şeridi (25 Aralık 2026).
-// TÜM arkadaşlar iki satır hâlinde yana kayar; eski dikey liste yerine geçer
-// (liste sayfayı uzatıyor, "Davet Gönder" görüşten çıkıyordu). İlk kolon
-// "?" (Rastgele) + "+" (Davet et). Kaydırıldığı yarım kolon, kenar solması ve
+// "?" (Rastgele) + "+" (Davet et)
+// kolonu SOLDA SABİT; TÜM arkadaşlar yanında iki satır hâlinde yana kayar; eski dikey liste yerine geçer
+// (liste sayfayı uzatıyor, "Davet Gönder" görüşten çıkıyordu). Kaydırıldığı yarım kolon, kenar solması ve
 // konum çubuğuyla belli olur. Port ikizi: `ui/live/friend_strip.dart`.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLAYER_COLORS } from '../game/constants';
@@ -30,9 +30,12 @@ const PEEK = 0.6;
 
 export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, onRandom, onInvite }: FriendStripProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxWidth, setBoxWidth] = useState(0);
   const [view, setView] = useState({ width: 0, total: 0, left: 0 });
 
   const measure = () => {
+    if (boxRef.current) setBoxWidth(boxRef.current.clientWidth);
     const el = ref.current;
     if (el) setView({ width: el.clientWidth, total: el.scrollWidth, left: el.scrollLeft });
   };
@@ -45,9 +48,10 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
     return () => ro.disconnect();
   }, []);
   // Kolon eni ölçümden sonra değişir; içerik eni ondan sonra okunmalı.
-  useEffect(measure, [view.width, friends.length]);
+  useEffect(measure, [boxWidth, view.width, friends.length]);
 
-  const col = view.width ? view.width / (Math.max(3, Math.floor(view.width / 80)) + PEEK) : 80;
+  // Sabit kolon dahil: yarım kolon hep sağ kenarda.
+  const col = boxWidth ? boxWidth / (Math.max(3, Math.floor(boxWidth / 80)) + PEEK) : 80;
   const scrollable = view.total - view.width > 1;
 
   const tile = (key: string, circle: ReactNode, label: string, on: boolean, props: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
@@ -87,8 +91,8 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
     );
   };
 
-  const columns: ReactNode[] = [
-    <div key="actions" className="flex flex-col gap-2 shrink-0" style={{ width: col }}>
+  const actions = (
+    <div className="flex flex-col gap-2 shrink-0 py-1" style={{ width: col }}>
       {tile(
         'random',
         <span className="relative w-[52px] h-[52px] rounded-full bg-bg border-[1.5px] border-dashed border-muted text-muted font-bold text-2xl flex items-center justify-center">
@@ -108,8 +112,9 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
         false,
         { onClick: onInvite, 'aria-label': 'Arkadaşını davet et' },
       )}
-    </div>,
-  ];
+    </div>
+  );
+  const columns: ReactNode[] = [];
   for (let i = 0; i < friends.length; i += 2) {
     columns.push(
       <div key={friends[i].friend_id} className="flex flex-col gap-2 shrink-0" style={{ width: col }}>
@@ -121,13 +126,16 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
   const fade = 'absolute top-0 bottom-0 w-7 pointer-events-none from-white to-transparent';
   return (
     <div data-friend-strip="">
-      <div className="relative">
+      <div ref={boxRef} className="flex">
+        {actions}
+        <div className="relative flex-1 min-w-0">
         {/* py/px: seçim halkası ve rozetler kayan kutuda kırpılmasın */}
         <div ref={ref} onScroll={measure} className="flex overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {columns}
         </div>
         {view.left > 1 && <div className={`${fade} left-0 bg-gradient-to-r`} />}
         {scrollable && view.left < view.total - view.width - 1 && <div className={`${fade} right-0 bg-gradient-to-l`} />}
+        </div>
       </div>
       {scrollable && (
         <div className="relative mx-auto mt-1 h-1 w-[90px] rounded-full bg-border" aria-hidden>
