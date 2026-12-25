@@ -154,12 +154,12 @@ export function LiveGameCreateForm({
     reloadFriends();
   }, [user?.id]);
 
-  // Arkadaş şeridinin başına sık oynananlar gelir — yalnızca sıra;
+  // Şeridin sırası: oynananlar çoktan aza, kalanlar alfabetik — yalnızca sıra;
   // ad/avatar arkadaş listesinden. Hesap değişince yeniden (`user?.id`).
   const [frequentIds, setFrequentIds] = useState<string[]>([]);
   useEffect(() => {
     let iptal = false;
-    void fetchFrequentOpponents(5).then((ids) => {
+    void fetchFrequentOpponents(1000).then((ids) => {
       if (!iptal) setFrequentIds(ids);
     });
     return () => {
@@ -317,7 +317,7 @@ export function LiveGameCreateForm({
 
   const byId = (id: string) => friends?.find((f) => f.friend_id === id);
 
-  // Şeridin sırası: önce sık oynananlar, sonra diğerleri; arama ikisini süzer.
+  // Oynananlar çoktan aza (sunucu), hiç oynanmamışlar alfabetik; arama ikisini süzer.
   const sik = frequentIds.map((id) => byId(id)).filter((f): f is FriendRow => !!f);
   const shown = [...sik, ...(friends ?? []).filter((f) => !sik.includes(f))].filter((f) =>
     trLower(f.name).includes(trLower(query.trim())),
