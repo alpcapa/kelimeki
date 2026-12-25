@@ -1,8 +1,8 @@
 // Kelimeki — Canlı oyun formunun arkadaş şeridi (25 Aralık 2026).
 // "?" (Rastgele) + "+" (Davet et)
 // kolonu SOLDA SABİT; TÜM arkadaşlar yanında iki satır hâlinde yana kayar; eski dikey liste yerine geçer
-// (liste sayfayı uzatıyor, "Davet Gönder" görüşten çıkıyordu). Kaydırıldığı yarım kolon, kenar solması ve
-// konum çubuğuyla belli olur. Port ikizi: `ui/live/friend_strip.dart`.
+// (liste sayfayı uzatıyor, "Davet Gönder" görüşten çıkıyordu). Kaydırıldığı yarım kolon ve konum
+// çubuğuyla belli olur. Port ikizi: `ui/live/friend_strip.dart`.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLAYER_COLORS } from '../game/constants';
 import type { RankTier } from '../utils/leagueRank';
@@ -123,7 +123,6 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
     );
   }
 
-  const fade = 'absolute top-0 bottom-0 w-7 pointer-events-none from-white to-transparent';
   return (
     <div data-friend-strip="">
       <div ref={boxRef} className="flex">
@@ -133,8 +132,6 @@ export function FriendStrip({ friends, selected, onToggle, tierOf, randomCount, 
         <div ref={ref} onScroll={measure} className="flex overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {columns}
         </div>
-        {view.left > 1 && <div className={`${fade} left-0 bg-gradient-to-r`} />}
-        {scrollable && view.left < view.total - view.width - 1 && <div className={`${fade} right-0 bg-gradient-to-l`} />}
         </div>
       </div>
       {scrollable && (
