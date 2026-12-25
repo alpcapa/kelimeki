@@ -487,15 +487,20 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
         {/* 29 harfli Türkçe Q klavye + Sil / Gönder. Sistem klavyesi AÇILMAZ (bkz. dosya başı). */}
         <div className={`mt-auto w-full pt-4 pb-[max(28px,calc(env(safe-area-inset-bottom)+16px))] flex flex-col gap-[7px] select-none transition-opacity ${phase === 'play' ? '' : 'opacity-40 pointer-events-none'}`} data-kelime-avi-klavye="">
           {KELIME_AVI_KEY_ROWS.map((row, i) => (
-            <div key={i} className="flex justify-center gap-1">
+            // Alt sıra: harf 2 pay, Sil/Gönder 3 pay + 2px iç boşluk → harfler orta sırayla AYNI
+            // genişlikte, Sil = Gönder (414 = 11 tuş × 34 + 10 aralık).
+            <div key={i} className={`flex justify-center gap-1 ${i === 2 ? 'w-full max-w-[414px] mx-auto px-0.5' : ''}`}>
               {i === 2 && (
                 <button
                   onClick={backspace}
                   aria-label="Sil"
                   data-kelime-avi-sil=""
-                  className="touch-manipulation flex-[1.5] max-w-[52px] h-11 rounded-md bg-[#FDE8E8] border-[1.5px] border-red text-text text-[22px] leading-none font-sans active:scale-[0.97] transition-transform"
+                  className="touch-manipulation flex-[3] min-w-0 h-11 flex items-center justify-center rounded-md bg-[#FDE8E8] border-[1.5px] border-red text-red active:scale-[0.97] transition-transform"
                 >
-                  ⌫
+                  <svg width="28" height="22" viewBox="0 0 30 24" aria-hidden="true">
+                    <path d="M9.5 2H27a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H9.5L1 12z" fill="currentColor" />
+                    <path d="M14 7.5l9 9M23 7.5l-9 9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
+                  </svg>
                 </button>
               )}
               {row.map((l) => {
@@ -505,7 +510,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
                     key={l}
                     onClick={() => typeLetter(l)}
                     data-kelime-avi-tus={l}
-                    className={`btn-raised-neutral touch-manipulation flex-1 max-w-[34px] h-11 rounded-md border font-sans font-semibold text-[15px] active:scale-[0.97] transition-transform ${
+                    className={`btn-raised-neutral touch-manipulation ${i === 2 ? 'flex-[2] min-w-0' : 'flex-1 max-w-[34px]'} h-11 rounded-md border font-sans font-semibold text-[15px] active:scale-[0.97] transition-transform ${
                       st ? KEY_STYLE[st] : 'bg-panel border-border text-text'
                     }`}
                   >
@@ -517,7 +522,7 @@ export function KelimeAvi({ onExit }: { onExit: () => void }) {
                 <button
                   onClick={submit}
                   data-kelime-avi-gonder=""
-                  className="btn-raised btn-raised-orange touch-manipulation flex-[1.6] max-w-[64px] h-11 rounded-md bg-orange border border-orange text-white text-[11px] font-bold uppercase tracking-[0.5px] font-sans active:scale-[0.97] transition-transform"
+                  className="btn-raised btn-raised-orange touch-manipulation flex-[3] min-w-0 h-11 rounded-md bg-orange border border-orange text-white text-[min(9.5px,2.4vw)] font-bold uppercase font-sans active:scale-[0.97] transition-transform"
                 >
                   Gönder
                 </button>

@@ -84,3 +84,8 @@ Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça" (
 - [ ] **Geri dönüş kayıpsız.** B'den çık → A ile gir → Hamle Avı: A'nın rekoru sunucudan geri gelir.
 - [ ] **Misafir → giriş.** Çıkış yapmış cihazda (misafir) Hamle Avı'nda seri yap → yeni bir hesapla gir → Hamle Avı: misafir rekoru hesaba geçmiş olmalı (eski davranış korunur).
 - [ ] **Tanıtım tercihi.** "Bir daha gösterme" işaretli cihazda hesap değiştirince tanıtım metni yine çıkmaz.
+
+## Kelime Avı klavyesi — web (25 Aralık 2026)
+
+- [ ] Dar telefonda (375-393 pt): alt sıradaki harf tuşları orta sırayla aynı genişlikte; Sil ve Gönder birbirine eşit.
+- [ ] Sil ikonu dolu kırmızı şekil + beyaz ×; "GÖNDER" yazısı tuşun içinde kalıyor.
