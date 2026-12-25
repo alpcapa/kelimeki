@@ -82,6 +82,10 @@ class PushRepo {
 
   StreamSubscription<String>? _refreshSub;
 
+  /// [_refreshSub]'ın kapanışının yazdığı hesap. Abonelik bu hesaba bağlı:
+  /// farklı bir `userId` ile `kaydet` gelirse yeniden kurulur (HA2-M3).
+  String? _refreshSubUserId;
+
   /// En son yazılan token — çıkışta silmek için. Çıkış anında FCM'den tekrar
   /// sormak yerine bunu kullanıyoruz: `token()` ağa çıkabilir ve çıkış
   /// akışını bekletmemeli.
@@ -149,6 +153,17 @@ class PushRepo {
           platform: platform,
           appVersion: appVersion);
       _sonToken = token;
+      // ⚠ Abonelik hesaba bağlı (HA2-M3, 17 Aralık 2026): kapanış `userId`yi
+      // yakalıyor. Araya çıkış girmeden hesap değişirse (A girişliyken B'nin
+      // şifre sıfırlama bağlantısı oturumu doğrudan B'ye çevirir, `temizle`
+      // hiç çağrılmaz) eski abonelik kalsaydı, sonraki token yenilemesi
+      // yeni token'ı A ADINA yazar, B'nin satırını silerdi — cihaz B
+      // girişliyken A'nın bildirimlerini alırdı.
+      if (_refreshSub != null && _refreshSubUserId != userId) {
+        await _refreshSub!.cancel();
+        _refreshSub = null;
+      }
+      _refreshSubUserId = userId;
       _refreshSub ??= messaging.onTokenRefresh().listen(
         (yeni) async {
           // Token dönebiliyor (uygulama verisi temizlenmesi, yedekten geri
@@ -191,6 +206,7 @@ class PushRepo {
   Future<void> temizle() async {
     _refreshSub?.cancel();
     _refreshSub = null;
+    _refreshSubUserId = null;
     final bellektekiToken = _sonToken;
     _sonToken = null;
     try {

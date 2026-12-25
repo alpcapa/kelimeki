@@ -152,6 +152,30 @@ void main() {
             'Canlı sekmesine girmeden token durumu güncellenmiyor');
   });
 
+  // HA2-M1 (17 Aralık 2026): `AuthService` aynı hesapta da bildirim
+  // yayınlıyor (saatlik `tokenRefreshed`, profil yüklenmesi). Auth yolu her
+  // birinde `register_push_token` upsert'i gönderiyordu; artık yalnızca hesap
+  // DEĞİŞİNCE. Öne dönüş yolu koşulsuz kalır (bir üstteki/alttaki testler).
+  testWidgets('aynı hesapta auth bildirimi token YAZMAZ, hesap değişimi yazar',
+      (tester) async {
+    final s = kur();
+    await ac(tester, s);
+    await tester.pumpAndSettle();
+    expect(store.yazilanlar, ['tok-1/u1']);
+
+    for (var i = 0; i < 3; i++) {
+      auth.setUser(_user('u1')); // tokenRefreshed: aynı id, taze nesne
+      await tester.pumpAndSettle();
+    }
+    expect(store.yazilanlar, ['tok-1/u1'],
+        reason: 'aynı hesapta her auth bildirimi yeni bir upsert gönderdi');
+
+    auth.setUser(_user('u2'));
+    await tester.pumpAndSettle();
+    expect(store.yazilanlar, ['tok-1/u1', 'tok-1/u2'],
+        reason: 'hesap değişince token yeni hesaba yazılmalı');
+  });
+
   testWidgets('ÖNE DÖNÜŞTE sistem ayarındaki kapatma yakalanır',
       (tester) async {
     final s = kur();

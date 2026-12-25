@@ -167,10 +167,16 @@ class _ChatModalState extends State<ChatModal> {
       _sending = true;
       _error = null;
     });
+    // ⚠ Her `await`ten sonra `mounted` (HA2-M2, 17 Aralık 2026): pencere
+    // `showDialog` ile açılıyor ve gönderim sürerken kapatılabiliyor.
+    // Kapanmış bir State'te `setState` release'te `_element!` null
+    // kontrolüyle FIRLAR (React'in no-op'u değil) ve yakalanmamış hata olur.
     try {
       await widget.onSend(trimmed);
+      if (!mounted) return;
       _controller.clear();
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = friendlyErrorMessage(e,
           surface: 'mesaj', fallback: 'Mesaj gönderilemedi.'));
     } finally {
