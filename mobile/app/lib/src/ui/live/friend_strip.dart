@@ -77,27 +77,15 @@ class _FriendStripState extends State<FriendStrip> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: col, child: kolon([_random(), _invite()])),
               Expanded(
-                child: AnimatedBuilder(
-                  animation: _scroll,
-                  builder: (context, child) {
-                    final x = _scroll.hasClients ? _scroll.offset : 0.0;
-                    return Stack(children: [
-                      child!,
-                      if (x > 1) _fade(left: true),
-                      if (tasiyor && x < toplam - gorunen - 1)
-                        _fade(left: false),
-                    ]);
-                  },
-                  child: ListView.builder(
-                    controller: _scroll,
-                    scrollDirection: Axis.horizontal,
-                    itemExtent: col,
-                    itemCount: adet,
-                    itemBuilder: (context, i) => kolon([
-                      for (final f in widget.friends.skip(i * 2).take(2))
-                        _friend(f),
-                    ]),
-                  ),
+                child: ListView.builder(
+                  controller: _scroll,
+                  scrollDirection: Axis.horizontal,
+                  itemExtent: col,
+                  itemCount: adet,
+                  itemBuilder: (context, i) => kolon([
+                    for (final f in widget.friends.skip(i * 2).take(2))
+                      _friend(f),
+                  ]),
                 ),
               ),
             ]),
@@ -130,25 +118,6 @@ class _FriendStripState extends State<FriendStrip> {
       );
     });
   }
-
-  Widget _fade({required bool left}) => Positioned(
-        left: left ? 0 : null,
-        right: left ? null : 0,
-        top: 0,
-        bottom: 0,
-        width: 28,
-        child: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: left ? Alignment.centerLeft : Alignment.centerRight,
-                end: left ? Alignment.centerRight : Alignment.centerLeft,
-                colors: const [Colors.white, Color(0x00FFFFFF)],
-              ),
-            ),
-          ),
-        ),
-      );
 
   Widget _tile({
     required Key key,
