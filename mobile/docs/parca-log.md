@@ -25,6 +25,16 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 277 — Hata avı 2. tur 5. parça: port yarısı (17 Aralık 2026, taslak PR `[Sonraki sürüm]` — 1.2.1 treni)
+
+**Ne:** 5. parçanın (BULMACA · TANITIM · TAHTA, rapor PR #1100) port bulguları. Web yarısı #1101 (B1 Kelime Avı süre sayımı, B2 tanıtım kapısının hesap yaşı, B3 Harf Ağı).
+- **HA2-B3:** `harf_agi_screen.dart` — `_onDown` yalnız `_dragging` ile korunuyordu; `_onMove`/`_onUp` işaretçiyi süzmüyordu. Yani ikinci parmağın hareketi yolu değiştiriyor, kalkması kelimeyi erken gönderiyordu. Artık `_pointer` ilk parmağı tutuyor, ötekiler yok sayılıyor. `Listener`ın `onPointerUp`/`onPointerCancel`'i olayı `_onUp`a iletiyor. Web ikizi `HarfAgi.tsx` `pointerRef`.
+- **Nit:** `hamle_avi_screen.dart` `dispose()` `_zoom.dispose()` çağırmıyordu (`game_screen`/`online_game_screen` çağırıyor). Eklendi.
+
+**Kanıt:** `harf_agi_screen_test` → "ikinci parmak yolu bozmaz…" testi. Düzeltme geri alınınca düşüyor ("AB" bulunamadı: yol ikinci parmakla bozuldu), düzeltmeyle geçiyor. `dart analyze lib` 0 hata/uyarı.
+
+**Etki:** Motor, sunucu, ölçüm olayları dokunulmadı. Cihaz listesi `mobile/TESTING.md` §46.
+
 ## Parça 274 — Harf Ağı sonuç ölçümü: port ikizi (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
 
 **Ne:** Web'in `harf_agi_events` ölçümünün (PR #1062: sunucu CANLIDA, `harfAgiApi.ts`, admin kartı, Gizlilik §6 (13)) Dart ikizi. `data/harf_agi_api.dart` (`HarfAgiGateway` + `SupabaseHarfAgiGateway` + saf `harfAgiEventRow`), `HarfAgiScreen`e `gateway`/`anonId` (null → ölçüm yok), `setup_screen._openHarfAgi` bağlar. Kelime Avı (`kelime_avi_api.dart`) kalıbı.

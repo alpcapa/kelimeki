@@ -214,6 +214,33 @@ void main() {
     expect(find.text('ABA +1 puan'), findsOneWidget);
   });
 
+  testWidgets('ikinci parmak yolu bozmaz, kalkması kelimeyi göndermez (HA2-B3)',
+      (tester) async {
+    await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    final g1 = await tester.startGesture(_center(tester, 8));
+    await tester.pump();
+    await g1.moveTo(_center(tester, 12));
+    await tester.pump();
+    expect(find.text('AB'), findsOneWidget);
+    // İkinci parmak tahtaya iner, 12'nin komşusu 13'e (B) sürünür, kalkar.
+    final g2 = await tester.startGesture(_center(tester, 3), pointer: 7);
+    await tester.pump();
+    await g2.moveTo(_center(tester, 13));
+    await tester.pump();
+    expect(find.text('AB'), findsOneWidget);
+    await g2.up();
+    await tester.pump();
+    expect(find.text('AB'), findsOneWidget);
+    // İlk parmak sürer ve kelimeyi o gönderir.
+    await g1.moveTo(_center(tester, 9));
+    await tester.pump();
+    await g1.up();
+    await tester.pump();
+    expect(find.text('ABA +1 puan'), findsOneWidget);
+    expect(tester.widget<Text>(puan()).data, '1');
+  });
+
   testWidgets('BİTİR → onay → Tur bitti, YENİ REKOR, kaçırılanlar, YENİ TUR',
       (tester) async {
     final h = await pumpScreen(tester, introHidden: true);
