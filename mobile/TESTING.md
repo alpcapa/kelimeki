@@ -1048,3 +1048,8 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
+
+## Canlı oyun formu — arkadaş şeridi (25 Aralık 2026)
+
+- [ ] Arkadaş şeridi yana kayıyor, yarım kolon görünüyor; sayfa sonunda "Davet Gönder" görünür.
+- [ ] "+" paylaşım sayfasını açıyor (iPad dahil).
