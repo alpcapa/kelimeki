@@ -419,7 +419,8 @@ mobile/
                              # kartlar), live_game_create_form,
                              # friend_suggest_modal (kabul sonrası öneri),
                              # live_game_create_form: koltuk kartları,
-                             # Tüm oyuncular, Hızlı seç (#41, Parça 221),
+                             # Tüm oyuncular (#41, Parça 221), friend_strip
+                             # (iki satırlık arkadaş şeridi, Parça 280),
                              # guest_live_sheet (girişsiz "Arkadaşınla"
                              # alt penceresi, #41 karar 9 — metinleri web
                              # `GuestLiveSheet`ten testle okunur),
