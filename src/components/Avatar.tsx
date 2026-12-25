@@ -21,6 +21,8 @@ interface AvatarProps {
    * bkz. kök CLAUDE.md, `CountBadge`.
    */
   badgeCount?: number;
+  /** Yalnız görünür alana gelince indir (yatay arkadaş şeridi). */
+  lazy?: boolean;
 }
 
 /** İlk yükleme hatasından sonra ikinci denemeye kadar beklenen süre. */
@@ -37,7 +39,7 @@ function initials(name?: string | null): string {
   return trUpper(base.slice(0, 2));
 }
 
-export function Avatar({ url, name, size = 32, className = '', badgeCount = 0 }: AvatarProps) {
+export function Avatar({ url, name, size = 32, className = '', badgeCount = 0, lazy = false }: AvatarProps) {
   const [broken, setBroken] = useState(false);
   // Kaçıncı deneme — `<img>`in `key`i. Değişince tarayıcı isteği YENİDEN
   // başlatır (aynı adres, yani başarılıysa önbellekten gelir).
@@ -84,6 +86,7 @@ export function Avatar({ url, name, size = 32, className = '', badgeCount = 0 }:
         src={url}
         alt={name || 'Avatar'}
         decoding="async"
+        loading={lazy ? 'lazy' : undefined}
         onError={() => (attempt === 0 ? setAttempt(1) : setBroken(true))}
         style={style}
         className={`rounded-full object-cover border border-border bg-panel ${className}`}

@@ -1021,3 +1021,9 @@ Kayıt: `docs/decisions/roadmap-arsiv.md` → "Hata avı 2. tur — 3. parça" (
 - [ ] **Açılmamış YENİ oyunda mesaj noktası (HA2-W6).** A, B'yi Canlı'ya davet etsin; B kabul etsin ama oyunu AÇMASIN; A sohbete iki mesaj yazsın → B oyunu web'de ilk kez açsın: Mesajlaşma düğmesinde **2** görünmeli. Sohbeti açıp kapatınca 0; sayfayı yenileyince yine 0. (Eski bir oyunu — 2 Ekim 2026 öncesi — ilk kez açmak hâlâ 0 gösterir, bilinçli.)
 - [ ] **Taş değiştirmeden sonra mod kapanıyor (HA2-W2).** Canlı oyunda DEĞİŞTİR → taş seç → onayla: sıra rakibe geçince ekranda "Değiştireceğin taşları seç" kalmamalı, raf normal görünmeli. (Yarış dar; özellikle rakip YZ ise birkaç kez dene.)
 - [ ] **Üst üste senkron (HA2-W1).** Telefonda Canlı oyunu aç → arka plana al → rakip oynasın → hemen öne dön (ön plan senkronu + Realtime aynı anda): rakibin hamlesi tahtada kalmalı, bir an görünüp geri GİTMEMELİ; sıra göstergesi geri dönmemeli.
+
+### Canlı oyun formu — arkadaş şeridi (25 Aralık 2026)
+
+- [ ] Arkadaşlar iki satırda yana kayıyor; sağdaki kolon yarım görünüyor; altta konum çubuğu.
+- [ ] Sayfa sonuna kadar kaydırınca "Davet Gönder" hâlâ görünüyor.
+- [ ] Seçilen arkadaşta koltuk renginde halka + ✓; arama şeridi süzüyor; "?" ve "+" hep duruyor.
