@@ -1208,3 +1208,10 @@ erken döner (`surrendered`), yani süre dolsa da kimse sırayı ilerletmez. Web
   1 teslimli oyunda web 6 pasta, sunucu 8 pasta bitiriyordu. Aynı yöntem (canlı gövdede tek ifade).
 - **Sahada doğrulandı (22 Ekim 2026):** bildiren kullanıcı onarılan oyunun düzeldiğini onayladı (PR #888 merge edildi,
   `8a3dd2a`). Teslimli oyunda pas eşiğinin uçtan uca denemesi hâlâ YOK — yalnızca canlı gövde okunarak doğrulandı.
+
+## Arkadaş şeridi: dikey liste yerine (25 Aralık 2026)
+
+Kullanıcı: elle aşağı kaydırınca "Davet Gönder" görüşten çıkıyor. Kurulum formunun varsayılan görünümünde dikey
+arkadaş listesi ve 5'lik "Sık oynadıkların / Hızlı seç" şeridi KALKTI; yerine tüm arkadaşların olduğu iki satırlık
+yatay şerit (`FriendStrip.tsx`). "?" ve "+" kolonu solda SABİT (kullanıcı), arkadaşlar yanında kayar. Kaydırma belirtisi şart (kullanıcı): yarım kolon, kenar
+solması, konum çubuğu. "Tüm oyuncular" dikey liste olarak kaldı (arkadaş ekleme düğmeleri orada).

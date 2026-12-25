@@ -1698,7 +1698,6 @@ void main() {
         kLiveFormSearchHint,
         kLiveFormNobody,
         'kabul edince oyun başlar ve ilk sıra sende olur.',
-        "'Sık oynadıkların' : 'Hızlı seç'",
         'Arkadaşını davet et',
         'Oyunlarıma git',
       ]) {
