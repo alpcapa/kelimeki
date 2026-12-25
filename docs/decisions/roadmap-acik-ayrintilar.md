@@ -340,6 +340,41 @@ DAU/MAU %25–40 varsayımıyla ≈0,75–2,4 M aylık. Dış rakamlar arama öz
 bitiren 81 (%27); üye olan 65 (%37). Birlikte görülme, neden-sonuç kanıtı değil.
 Kıyas (bulmaca, Android, AppsFlyer 2022, ikincil kaynak): D1 %28–32 · D7 %9–12.
 
+### 25 Aralık 2026 — elde tutma planı (ajan ÖNERİSİ, kullanıcı ONAYLAMADI)
+
+**Ölçüm (canlı `funnel_events`, `land` 2 Eki–16 Ara, `mevcut` hariç, yalnız iOS+Android, 517 cihaz; test cihazları
+ayıklanmadı; dönüş = ilk günden sonraki 7 günde `visit`/`game_start`/`game_finish`):**
+
+| İlk gün | Cihaz | Ertesi gün | 7 gün içinde |
+|---|---|---|---|
+| Oyun başlatmadı | 168 | %10 | %15 |
+| Başlattı, bitirmedi | 259 | %12 | %19 |
+| 1 oyun bitirdi | 44 | %23 | %34 |
+| 2+ oyun bitirdi | 46 | %35 | %61 |
+
+Başlatan 349 cihazın 259'u (%74) ilk gün hiç oyun bitirmiyor. ⚠ Birlikte görülme: istekli olan hem bitiriyor hem
+dönüyor olabilir. Biten 2 kişilik oyunun (mobil, tek oturum, teslimsiz, 1 Kas+) medyanı 9,9 dk (p25 6,0 · p75 19,5).
+`move_5` (14 Ara+): 23 yeni cihaz · 11 başlatan · 4 beşinci hamle · 1 bitiren — karar için ÇOK küçük.
+
+**Hatırlatma izni (`reminder_events`, Aralık, SAYIM — kişi değil):** izinsiz düşen uygun ayrılış iOS 272 / 279 (%97),
+Android 342 / 407 (%84). İzin kartı Aralık'ta 11 kez çıktı, 1 kabul.
+
+**Hacim sınırı:** son haftalarda yeni uygulama cihazı ≈ 9-25 (tipik ~15). A/B testi YAPILAMAZ. Okuma = 8 haftalık
+birikimli kohort, taban 7 gün dönüşü ~%22; ~120 cihazda belirsizlik ±7 puan, yani yalnız ~10+ puanlık sıçrama görülür.
+
+**Sıra:**
+1. **Kod yok, hemen:** Kelimeki'yi hiç oynamamış 3 kişi ilk oyununu oynarken izlenir (kullanıcı); nerede takıldığı
+   ve neden bıraktığı not edilir.
+2. **1.2.2 treni — iOS sessiz (provisional) bildirim izni:** diyalogsuz; yarım oyun hatırlatması Bildirim
+   Merkezi'ne sessiz düşer (afiş/ses yok, etkisi küçük olabilir). ⚠ `izinDurumu` provisional'ı `granted` sayıyor:
+   ayrıştırılmazsa Canlı ve yarım oyun izin kartları bu kullanıcılara bir daha HİÇ sorulmaz — tam izin yolu açık
+   kalmalı. Android'de sessiz yol yok. 1.2.1'in kapsamına EKLENMEZ.
+3. **Ocak sonu:** `move_5` ~50 başlatana ulaşınca oku; kayıp 5. hamleden önceyse ilk hamleler (YZ bekleme, ilk
+   hamle kuralı, ipucu), sonraysa oyunun uzunluğu ele alınır. "Daha kısa ilk oyun" 1 Eki'de ertelendi
+   (`product-backlog.md`); yeniden açmak bu okumaya bağlı.
+4. **15 Oca:** Hamle Avı dönüş kohortu (ROADMAP HA-dönüş) günlük geri dönüş nedeni olup olmadığını söyler.
+5. **Sonra:** arkadaş daveti; ücretli trafik yukarıdakiler ölçülmeden açılmaz.
+
 ## 44. Takım Ligi — 2'şer kişilik takım oyunu — **TASARIM ONAYLANDI · PARKTA · İLERİKİ SÜRÜMLERE KAYDIRILDI (13 Ekim 2026; eski hedef: 19 Ekim treni)**
 
 ⚠ **13 Ekim 2026 (kullanıcı kararı):** *"Bence takım ligi olayını ileriki sürümlere kaydıralım. Daha yeni rastgele başladı. İnsanlar önce onu özümsesin, sonra yeni bir şey gelsin. Arka arkaya kafalar karışabilir."* **Gerekçe ürün sırası, teknik değil:** Rastgele Oyuncu (#45) yeni yayında, oyuncular onu özümsemeden ikinci bir yeni oyun türü getirilmesin. **Yeni hedef sürüm YOK** — Rastgele'nin kullanımı (günlük ilan/farklı kurucu, bkz. #45 ölçümü) oturunca kullanıcı yeniden karar verir. 19 Ekim (1.1.4) kesimine Takım Ligi kodu GİRMEZ; aşağıdaki "19 Ekim" ve "12 Ekim kesiminden sonra" ifadeleri TARİHÇEDİR. Tasarım (`docs/decisions/team-league.md`) olduğu gibi geçerli. `listing` altyapısı Rastgele ile paylaşıldığından ön koşul zaten canlıda.
