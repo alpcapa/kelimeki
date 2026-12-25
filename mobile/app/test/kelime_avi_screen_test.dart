@@ -171,6 +171,16 @@ void main() {
         reason: 'görülen cevaplar cihaza yazılır (tekrar olmasın)');
   });
 
+  testWidgets(
+      'klavye: alt sıra harfi orta sırayla aynı genişlikte, Sil = Gönder',
+      (tester) async {
+    await pumpScreen(tester, introHidden: true);
+    await basla(tester);
+    double w(String k) => tester.getSize(find.byKey(ValueKey(k))).width;
+    expect(w('kelime-avi-tus-Z'), closeTo(w('kelime-avi-tus-A'), 0.5));
+    expect(w('kelime-avi-sil'), closeTo(w('kelime-avi-gonder'), 0.5));
+  });
+
   testWidgets('geçersiz tahmin: kısa / sözlükte yok uyarı verir, hak yakmaz',
       (tester) async {
     await pumpScreen(tester, introHidden: true);
