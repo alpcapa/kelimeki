@@ -1,6 +1,6 @@
 // Canlı oyun formunun arkadaş şeridi — web `components/FriendStrip.tsx` ikizi
-// (25 Aralık 2026). TÜM arkadaşlar iki satır hâlinde yana kayar; ilk kolon "?"
-// (Rastgele) + "+" (Davet et). Kaydırıldığı yarım kolon, kenar solması ve konum
+// (25 Aralık 2026). "?" (Rastgele) + "+" (Davet et) kolonu SOLDA SABİT; TÜM
+// arkadaşlar yanında iki satır hâlinde yana kayar. Kaydırıldığı yarım kolon, kenar solması ve konum
 // çubuğuyla belli olur. Kolonlar tembel kurulur (`ListView.builder`).
 import 'dart:math' as math;
 
@@ -56,51 +56,51 @@ class _FriendStripState extends State<FriendStrip> {
   Widget build(BuildContext context) {
     final yazi = MediaQuery.textScalerOf(context).scale(11) * 1.5;
     final kutu = _kAvatar + yazi + 14;
-    final adet = 1 + (widget.friends.length + 1) ~/ 2;
+    final adet = (widget.friends.length + 1) ~/ 2;
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       final col = w / (math.max(3, (w / 80).floor()) + _kPeek);
+      final gorunen = w - col; // sabit kolonun sağında kalan kayan alan
       final toplam = adet * col;
-      final tasiyor = toplam - w > 1;
+      final tasiyor = toplam - gorunen > 1;
+      Widget kolon(List<Widget> hucre) => Column(children: [
+            for (var k = 0; k < hucre.length; k++) ...[
+              if (k > 0) const SizedBox(height: 8),
+              SizedBox(height: kutu, width: col, child: hucre[k]),
+            ],
+          ]);
       return Column(
         key: const ValueKey('arkadas-seridi'),
         children: [
           SizedBox(
             height: kutu * 2 + 8,
-            child: AnimatedBuilder(
-              animation: _scroll,
-              builder: (context, child) {
-                final x = _scroll.hasClients ? _scroll.offset : 0.0;
-                return Stack(children: [
-                  child!,
-                  if (x > 1) _fade(left: true),
-                  if (tasiyor && x < toplam - w - 1) _fade(left: false),
-                ]);
-              },
-              child: ListView.builder(
-                controller: _scroll,
-                scrollDirection: Axis.horizontal,
-                itemExtent: col,
-                itemCount: adet,
-                itemBuilder: (context, i) {
-                  final List<Widget> hucre;
-                  if (i == 0) {
-                    hucre = [_random(), _invite()];
-                  } else {
-                    hucre = [
-                      for (final f in widget.friends.skip((i - 1) * 2).take(2))
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(width: col, child: kolon([_random(), _invite()])),
+              Expanded(
+                child: AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, child) {
+                    final x = _scroll.hasClients ? _scroll.offset : 0.0;
+                    return Stack(children: [
+                      child!,
+                      if (x > 1) _fade(left: true),
+                      if (tasiyor && x < toplam - gorunen - 1)
+                        _fade(left: false),
+                    ]);
+                  },
+                  child: ListView.builder(
+                    controller: _scroll,
+                    scrollDirection: Axis.horizontal,
+                    itemExtent: col,
+                    itemCount: adet,
+                    itemBuilder: (context, i) => kolon([
+                      for (final f in widget.friends.skip(i * 2).take(2))
                         _friend(f),
-                    ];
-                  }
-                  return Column(children: [
-                    for (var k = 0; k < hucre.length; k++) ...[
-                      if (k > 0) const SizedBox(height: 8),
-                      SizedBox(height: kutu, width: col, child: hucre[k]),
-                    ],
-                  ]);
-                },
+                    ]),
+                  ),
+                ),
               ),
-            ),
+            ]),
           ),
           if (tasiyor) ...[
             const SizedBox(height: 4),
@@ -111,7 +111,7 @@ class _FriendStripState extends State<FriendStrip> {
                 animation: _scroll,
                 builder: (context, _) {
                   final x = _scroll.hasClients ? _scroll.offset : 0.0;
-                  final en = 90 * w / toplam;
+                  final en = 90 * gorunen / toplam;
                   return Stack(children: [
                     const Positioned.fill(child: _Cubuk(kBorder)),
                     Positioned(

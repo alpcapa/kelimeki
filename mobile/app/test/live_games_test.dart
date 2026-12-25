@@ -1592,6 +1592,17 @@ void main() {
             i
       ];
       expect(yarim, isNotEmpty);
+      // "?" / "+" kolonu SABİT: şerit kaydırılınca yerinde kalır.
+      final sabit = r('rastgele-satir').left;
+      final ilkKisi = r('friend-f3').left;
+      await tester.drag(
+          find.byKey(const ValueKey('friend-f3')), const Offset(-60, 0));
+      await tester.pumpAndSettle();
+      expect(r('rastgele-satir').left, sabit);
+      expect(r('friend-f3').left, lessThan(ilkKisi));
+      await tester.drag(
+          find.byKey(const ValueKey('friend-f3')), const Offset(200, 0));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('friend-f3')));
       await tester.pump();
       expect(
