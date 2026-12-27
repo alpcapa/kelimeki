@@ -673,4 +673,72 @@ void main() {
         reason: 'bir adım fırlasa da liste çizilmeli');
     expect(find.text('Devam eden bir Yapay Zeka oyunun yok.'), findsOneWidget);
   });
+
+  // HA2-M1 (17 Aralık 2026): `AuthService` aynı hesapta da bildirim
+  // yayınlıyor (saatlik `tokenRefreshed`, `refreshProfile`). Setup her
+  // birinde bulut listesini + Canlı rozetini yeniden çekiyordu (ölçüldü:
+  // bildirim başına +1 liste isteği). Senkron artık yalnızca iki geçişte:
+  // hesap değişimi ve profilin yüklenmesi (web `[user?.id, profileLoading]`).
+  group('auth bildirimi → senkron (HA2-M1)', () {
+    AppServices kur(MemGateway gw, AuthService auth) => AppServices(
+          onlineStatus: OnlineStatus.fake(),
+          dictionary: Future.value(SetWordSource(const ['ab'])),
+          meanings: MeaningStore(bundle: rootBundle),
+          auth: auth,
+          supabase: null,
+          versionGate: VersionGateStatus.ok,
+          cloudSaves: CloudSaveRepo(gw),
+        );
+
+    Future<void> ac(WidgetTester tester, AppServices s) async {
+      await setPhoneViewSize(tester, const Size(420, 950));
+      await tester.pumpWidget(
+          MaterialApp(theme: kelimekiTheme(), home: SetupScreen(services: s)));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('aynı id taze User (tokenRefreshed) bulut listesini ÇEKMEZ',
+        (tester) async {
+      final gw = MemGateway();
+      final auth = AuthService.fake(user: fakeUser(), profile: ironman);
+      await ac(tester, kur(gw, auth));
+      final acilis = gw.listCalls;
+      expect(acilis, greaterThan(0));
+      for (var i = 0; i < 3; i++) {
+        auth.debugSetUser(fakeUser());
+        await tester.pumpAndSettle();
+      }
+      expect(gw.listCalls, acilis,
+          reason: 'aynı hesapta her auth bildirimi listeyi yeniden çekti');
+    });
+
+    testWidgets('profil yüklenince (profileLoading true → false) senkron koşar',
+        (tester) async {
+      final gw = MemGateway();
+      final profil = Completer<Map<String, Object?>?>();
+      final auth = AuthService.fake(
+          user: fakeUser(), profileFetcher: (_) => profil.future);
+      expect(auth.profileLoading, isTrue);
+      await ac(tester, kur(gw, auth));
+      final once = gw.listCalls;
+      profil.complete({'id': 'u-test', 'display_name': 'Ironman'});
+      await tester.pumpAndSettle();
+      expect(auth.profileLoading, isFalse);
+      expect(gw.listCalls, once + 1,
+          reason: 'profil yüklenince migrasyon/liste turu koşmalı '
+              '(misafir kaydı accountName\'i bekliyor)');
+    });
+
+    testWidgets('hesap değişimi bulut listesini yeniden çeker', (tester) async {
+      final gw = MemGateway();
+      final auth = AuthService.fake(user: fakeUser(), profile: ironman);
+      await ac(tester, kur(gw, auth));
+      final acilis = gw.listCalls;
+      auth.debugSetUser(null);
+      await tester.pumpAndSettle();
+      auth.debugSetUser(fakeUser());
+      await tester.pumpAndSettle();
+      expect(gw.listCalls, greaterThan(acilis));
+    });
+  });
 }

@@ -205,6 +205,25 @@ void main() {
             'eski satır kalırsa aynı cihaza iki kez gönderilmeye çalışılır');
   });
 
+  test(
+      'HA2-M3: çıkışsız hesap değişiminde token yenilemesi YENİ hesaba yazılır',
+      () async {
+    // A girişliyken B'nin şifre sıfırlama bağlantısı oturumu doğrudan B'ye
+    // çevirir; arada `temizle` (çıkış) çağrılmaz. Abonelik A'nın kimliğinde
+    // kalsaydı yenilenen token A ADINA yazılır, cihaz B girişliyken A'nın
+    // bildirimlerini alırdı.
+    final m = FakeMessaging();
+    final s = FakeStore();
+    final r = repo(m, s);
+    await r.kaydet('kisi-A');
+    await r.kaydet('kisi-B');
+    m.refreshCtl.add('tok-2');
+    await Future<void>.delayed(Duration.zero);
+    final tok2 = s.yazilanlar.where((y) => y['token'] == 'tok-2').toList();
+    expect(tok2.map((y) => y['userId']), ['kisi-B'],
+        reason: 'yenilenen token yalnız B adına, BİR kez yazılmalı');
+  });
+
   test('FCM ya da tablo patlarsa FIRLATMAZ', () async {
     // Push bir EK kanal: arızası girişi/çıkışı/Canlı sekmesini düşüremez.
     final m1 = FakeMessaging()..tokenFirlatsin = true;
