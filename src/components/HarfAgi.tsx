@@ -1,6 +1,6 @@
 // Kelimeki — "Harf Ağı" ekranı (15 Aralık 2026, ROADMAP #57).
 //
-// 4×4 ya da 5×5 harf tahtasında komşu harfleri sürükleyerek 5 dakikada kelime bul. Kelime Avı'nın
+// 4×4 ya da 5×5 harf tahtasında komşu harfleri sürükleyerek süre dolmadan kelime bul. Kelime Avı'nın
 // kardeşi: aynı üst şerit/kart düzeni, aynı açılış penceresi + "bir daha gösterme" ile kısa pencere
 // (boy seçici kısa pencerede de var). Kurallar `utils/harfAgi.ts`'te; burada yalnızca çizim + akış.
 //
@@ -46,12 +46,34 @@ const introPoints = (size: BoardSize): ReactNode[] => [
   'Komşu harfleri (çapraz dahil) parmağınla birleştir, parmağını kaldırınca kelime gönderilir.',
   'Bir harf aynı kelimede bir kez kullanılır.',
   <>
-    En kısa kelime 4×4'te <b>{HARF_AGI_MIN_LEN[4]}</b>, 5×5'te <b>{HARF_AGI_MIN_LEN[5]}</b> harf. Uzun kelime çok puan: 8+ harf{' '}
-    <b>{wordPoints(8, size)} puan</b>.
+    En kısa kelime {size}×{size}'te <b>{HARF_AGI_MIN_LEN[size]}</b> harfli olmalıdır.
   </>,
   'Yalnızca sözlükteki kök hâller sayılır: "ev" olur, "evler" olmaz.',
   'k-lig puanını etkilemez.',
 ];
+
+/** Seçili boyun puan tablosu (açılış penceresi, kutuların altında). Sayılar `wordPoints`ten; 8 = "8+". */
+function PointTable({ size }: { size: BoardSize }) {
+  const lengths = [3, 4, 5, 6, 7, 8].filter((n) => n >= HARF_AGI_MIN_LEN[size]);
+  return (
+    <table className="w-full table-fixed mb-3 font-mono text-xs text-center text-muted" data-harf-agi-puanlar="">
+      <tbody>
+        <tr>
+          <th scope="row" className="text-left font-normal">Harf</th>
+          {lengths.map((n) => (
+            <td key={n}>{n === 8 ? '8+' : n}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row" className="text-left font-normal">Puan</th>
+          {lengths.map((n) => (
+            <td key={n} className="text-text font-bold">{wordPoints(n, size)}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
 
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -103,7 +125,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
   const [found, setFound] = useState<string[]>([]);
   const [path, setPath] = useState<number[]>([]);
   const [bad, setBad] = useState<number[]>([]);
-  const [remaining, setRemaining] = useState(HARF_AGI_SECONDS * 1000);
+  const [remaining, setRemaining] = useState(() => HARF_AGI_SECONDS[size] * 1000);
   const [note, setNote] = useState<{ text: string; tone: Tone } | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
@@ -150,7 +172,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
   /** Geçen süre: akarken `endsAt` kesin, onay penceresi açıkken (duraklatılmış) `remaining` durur. */
   const remainingRef = useRef(remaining);
   remainingRef.current = remaining;
-  const elapsedSeconds = () => HARF_AGI_SECONDS - Math.max(0, remainingRef.current) / 1000;
+  const elapsedSeconds = () => HARF_AGI_SECONDS[size] - Math.max(0, remainingRef.current) / 1000;
 
   // Sözlük hazır olana kadar bekle (ana pakette değil, ayrı parça).
   useEffect(() => {
@@ -200,8 +222,8 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
       setNote(null);
       setNewRecord(false);
       loggedRound.current = false;
-      setRemaining(HARF_AGI_SECONDS * 1000);
-      endsAt.current = Date.now() + HARF_AGI_SECONDS * 1000;
+      setRemaining(HARF_AGI_SECONDS[s] * 1000);
+      endsAt.current = Date.now() + HARF_AGI_SECONDS[s] * 1000;
       setPhase('play');
     },
     [],
@@ -225,7 +247,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
         if (userId) void reportHarfAgiRecords(next);
       }
       setNewRecord(isNew);
-      logRound(reason, reason === 'time' ? HARF_AGI_SECONDS : elapsedSeconds(), isNew);
+      logRound(reason, reason === 'time' ? HARF_AGI_SECONDS[size] : elapsedSeconds(), isNew);
       setPhase('done');
     },
     [size, userId],
@@ -431,7 +453,8 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
               style={{ fontSize: 34 }}
               aria-live="off"
             >
-              {fmt(remaining)}
+              {/* Tur başlamadan seçili boyun süresi: boy değişince gösterge de değişir. */}
+              {fmt(phase === 'intro' || phase === 'loading' ? HARF_AGI_SECONDS[size] * 1000 : remaining)}
             </span>
           </div>
           <div className="flex items-center gap-0.5">
@@ -600,7 +623,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
         <Modal title={<span className="inline-flex items-center gap-2"><span aria-hidden>🔠</span>Harf Ağı</span>} onClose={onExit}>
           <div data-harf-agi-intro="">
             <p className="text-sm text-text font-sans leading-relaxed m-0 mb-2">
-              <b>{HARF_AGI_SECONDS / 60} dakikada tahtadaki kelimeleri bul!</b>
+              <b>{HARF_AGI_SECONDS[size] / 60} dakikada tahtadaki kelimeleri bul!</b>
             </p>
             {!introCompact && (
               <ul className="text-xs text-muted font-sans mb-3" style={{ listStyle: 'disc', paddingLeft: 18 }}>
@@ -628,6 +651,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
                 </button>
               ))}
             </div>
+            <PointTable size={size} />
             {!introCompact && (
               <label className="flex items-center gap-2 text-xs font-sans mb-3">
                 <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} style={{ width: 16, height: 16 }} />

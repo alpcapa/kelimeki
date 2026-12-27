@@ -54,3 +54,7 @@ Adımların TAMAMI (iki oturum, web ↔ uygulama, iki hesap tek cihaz, çevrimd�
 - [ ] Hesap değiştir (çıkış → başka hesap) → yeni hesapta rekor SIFIR; eski hesaba dönünce geri gelir.
 - [ ] Misafirken yapılan rekor girişten sonra hesapta görünür.
 - [ ] Uygulama içi Gizlilik: yeni "Harf Ağı ve Kelime Avı'nda ulaştığınız rekorlar" maddesi + tarih 19 Aralık 2026.
+
+## Harf Ağı süresi boya göre (24 Aralık 2026, Parça 279 — `[Sonraki sürüm]`)
+
+- [ ] 4×4 turu 4:00, 5×5 turu 5:00 başlıyor; açılış penceresinde boy değişince "… dakikada" cümlesi de değişiyor. Ana ekran düğmesi "4-5 dakikada …", sığıyor. Yardım → Harf Ağı: 8+ harf **10** puan.

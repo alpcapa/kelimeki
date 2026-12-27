@@ -26,7 +26,7 @@ npm run verify-sql-engine-parity # motorun DÖRDÜNCÜ (SQL) kopyası ↔ src/ s
 npm run simulate-ai-levels       # YZ↔YZ kadran ölçümü (ROADMAP #23): üretimin findAIMoves+pickTopMove çiftiyle "en iyi N'den rastgele" ↔ Normal; `-- --oyun 200 --n 2,3,4`
 npm run generate-hamle-avi-bank # Hamle Avı pozisyon bankası (`src/data/hamleAviBank.json`, ~1000 pozisyon, ~50 dk) — `-- --n 1000 --tohum 1`
 npm run verify-hamle-avi         # Hamle Avı: seri/rekor kuralları + tekrar yok + BANKA TAZELİĞİ (örnekler motorla yeniden çözülür; puan/vergi kuralı değişirse düşer)
-npm run verify-harf-agi         # Harf Ağı (ROADMAP #57): sabitler (5 dk, en kısa 3/4, puan tablosu, kelime aralığı 40–80 / 50–100 — yayından sonra DEĞİŞMEZ), jokersiz 98 taş, komşuluk/yol, örnek tahtada çözücü (62 kelime), kısa/bilinmeyen/tekrar, üretici aralıkta + deneme sayısı, rekor sırası (CI'da)
+npm run verify-harf-agi         # Harf Ağı (ROADMAP #57): sabitler (4×4 4 dk · 5×5 5 dk, en kısa 3/4, puan tablosu, kelime aralığı 40–80 / 50–100 — yayından sonra DEĞİŞMEZ), jokersiz 98 taş, komşuluk/yol, örnek tahtada çözücü (62 kelime), kısa/bilinmeyen/tekrar, üretici aralıkta + deneme sayısı, rekor sırası (CI'da)
 npm run verify-kelime-avi       # Kelime Avı: havuz (5.745 = sözlükteki 5 harflilerin TAMAMI, hepsi klavyeyle yazılabilir), boyama (tekrarlayan harf), klavye rengi, seri/rekor/pas, Türkçe i/İ-ı/I (CI'da)
 npm run measure-hamle-avi       # "Hamle Avı" fizibilite ölçümü: N rastgele pozisyonda vergi DAHİL 1./2./3. puan açıklığı + çözücü süresi + reducer doğrulaması (`-- --n 50 --tohum 1 --json yol`); motora dokunmaz
 npm run generate-initial-main-view-golden # Giriş sekmesi kuralı: web→port davranış golden'ı (CI tazeliği zorluyor)

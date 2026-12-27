@@ -1,6 +1,6 @@
 // Kelimeki — Harf Ağı doğrulayıcısı (15 Aralık 2026, ROADMAP #57).
 //
-// 1) Sabitler: kullanıcı kararları (5 dk, en kısa kelime 3/4, puan tablosu, kelime aralığı).
+// 1) Sabitler: kullanıcı kararları (4×4 4 dk · 5×5 5 dk, en kısa kelime 3/4, puan tablosu, kelime aralığı).
 // 2) Torba: jokersiz 98 taş, tahta yerinden çekiliş.
 // 3) Yol: komşuluk (çapraz dahil), tekrar yok, geri dönünce kısalma.
 // 4) Çözücü: bilinen bir tahtada bilinen kelimeler; kısa/bilinmeyen/tekrar ayrımı; I ↔ İ ayrı.
@@ -21,7 +21,7 @@ await preloadWordSet();
 const ws = getWordSet();
 
 // 1) Sabitler
-ok(HARF_AGI_SECONDS === 300, 'süre 5 dk olmalı');
+eq(HARF_AGI_SECONDS, { 4: 240, 5: 300 }, 'süre 4×4: 4 dk, 5×5: 5 dk');
 eq(HARF_AGI_MIN_LEN, { 4: 3, 5: 4 }, 'en kısa kelime 4×4: 3, 5×5: 4');
 eq([3, 4, 5, 6, 7, 8, 12].map((n) => wordPoints(n, 4)), [1, 1, 2, 3, 5, 10, 10], '4×4 puan tablosu');
 eq([3, 4, 5, 6, 7, 8].map((n) => wordPoints(n, 5)), [0, 1, 2, 3, 5, 10], '5×5 puan tablosu (3 harf geçersiz)');
