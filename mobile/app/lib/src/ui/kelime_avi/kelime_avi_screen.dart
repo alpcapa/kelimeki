@@ -123,10 +123,35 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
   bool get _canType =>
       _phase == KelimeAviPhase.play && !_leaveOpen && !_passOpen;
 
+  String? get _userId => widget.auth?.user?.id;
+
   @override
   void initState() {
     super.initState();
+    // Cihaz rekoru bu oturuma bağlanır — `_best`in ilk okumasından ÖNCE
+    // (ROADMAP #58; web `claimKelimeAviFor`). `late` alanlar tembel: ilk
+    // erişim aşağıdaki `build`te, yani bu çağrıdan SONRA.
+    widget.store.claimFor(_userId);
     unawaited(_load());
+    unawaited(_syncRecord());
+  }
+
+  /// Hesaba bağlı rekor (ROADMAP #58): sunucu yavaşsa 2,5 sn sonra cihaz
+  /// değeriyle devam edilir; cihaz sunucudan ilerideyse (çevrimdışı
+  /// oynanmışsa) arka planda gönderilir. Misafirde hiçbir şey yapmaz.
+  Future<void> _syncRecord() async {
+    final g = widget.gateway;
+    if (_userId == null || g == null) return;
+    final server = await g.fetchRecord().timeout(
+        const Duration(milliseconds: 2500),
+        onTimeout: () => null);
+    if (!_alive) return;
+    final merged = server != null
+        ? await widget.store.mergeWithServer(server)
+        : widget.store.load();
+    if (!_alive) return;
+    setState(() => _best = merged.best);
+    unawaited(g.reportRecord(merged.best));
   }
 
   @override
@@ -244,9 +269,13 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       _logRound('found', guessCount, elapsed.round(), _run.streak);
       final nextRun = kelimeAviOnFound(_run, guessCount, elapsed);
       final nextBest = kelimeAviBestAfter(_best, nextRun);
+      final improved = !identical(nextBest, _best);
       _run = nextRun;
       _best = nextBest;
       unawaited(widget.store.save(best: nextBest));
+      if (improved && _userId != null) {
+        unawaited(widget.gateway?.reportRecord(nextBest));
+      }
       _setPhase(KelimeAviPhase.found);
     } else {
       _logRound('missed', guessCount, _liveElapsed, _run.streak);
@@ -944,7 +973,9 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
   }
 
   Widget _keyboard() {
-    Widget key(String l) {
+    // Alt sırada harf 2 pay, Sil/Gönder 3 pay alır (iç boşluk yok, kenarlar hizalı): harfler orta
+    // sırayla AYNI genişlikte, Sil = Gönder. Web ikizi: KelimeAvi.tsx.
+    Widget key(String l, {bool bottom = false}) {
       final st = _keyStates[l];
       final bg = switch (st) {
         KelimeAviLetter.ok => kAccent,
@@ -958,8 +989,10 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
         null => kText,
       };
       return Flexible(
+        flex: bottom ? 2 : 1,
+        fit: bottom ? FlexFit.tight : FlexFit.loose,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 34),
+          constraints: BoxConstraints(maxWidth: bottom ? double.infinity : 34),
           child: TapTarget(
             key: ValueKey('kelime-avi-tus-$l'),
             minWidth: 0,
@@ -989,12 +1022,15 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       );
     }
 
-    Widget special(Key k, String label, double maxW, int flex, Color bg,
-            Color border, Color fg, double fs, VoidCallback onTap) =>
-        Flexible(
-          flex: flex,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxW),
+    Widget special(Key k, String label, Widget face, Color bg, Color border,
+            VoidCallback onTap) =>
+        Expanded(
+          flex: 3,
+          child: Semantics(
+            label: label,
+            button: true,
+            excludeSemantics: true,
+            onTap: onTap,
             child: TapTarget(
               key: k,
               minWidth: 0,
@@ -1009,19 +1045,57 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: border, width: 1.5),
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label,
-                      style: TextStyle(
-                          fontFamily: 'SpaceGrotesk',
-                          fontWeight: FontWeight.bold,
-                          fontSize: fs,
-                          color: fg)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: face),
                 ),
               ),
             ),
           ),
         );
+
+    Widget row(int i) {
+      final bottom = i == 2;
+      final keys = Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (bottom) ...[
+            special(
+                const ValueKey('kelime-avi-sil'),
+                'Sil',
+                const CustomPaint(
+                    size: Size(28, 22), painter: _BackspacePainter()),
+                _kDelKey,
+                kRed,
+                _backspace),
+            const SizedBox(width: 4),
+          ],
+          for (var k = 0; k < kKelimeAviKeyRows[i].length; k++) ...[
+            if (k > 0) const SizedBox(width: 4),
+            key(kKelimeAviKeyRows[i][k], bottom: bottom),
+          ],
+          if (bottom) ...[
+            const SizedBox(width: 4),
+            special(
+                const ValueKey('kelime-avi-gonder'),
+                'GÖNDER',
+                const Text('GÖNDER',
+                    style: TextStyle(
+                        fontFamily: 'SpaceGrotesk',
+                        fontWeight: FontWeight.bold,
+                        fontSize: 9,
+                        color: Colors.white)),
+                kOrange,
+                kOrange,
+                _submit),
+          ],
+        ],
+      );
+      if (!bottom) return keys;
+      // 414 = 11 tuş × 34 + 10 aralık (orta sıranın en geniş hâli).
+      return ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 414), child: keys);
+    }
 
     return Opacity(
       opacity: _phase == KelimeAviPhase.play ? 1 : 0.4,
@@ -1032,25 +1106,7 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
           children: [
             for (var i = 0; i < kKelimeAviKeyRows.length; i++) ...[
               if (i > 0) const SizedBox(height: 7),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (i == 2) ...[
-                    special(const ValueKey('kelime-avi-sil'), '⌫', 52, 3,
-                        _kDelKey, kRed, kText, 22, _backspace),
-                    const SizedBox(width: 4),
-                  ],
-                  for (var k = 0; k < kKelimeAviKeyRows[i].length; k++) ...[
-                    if (k > 0) const SizedBox(width: 4),
-                    key(kKelimeAviKeyRows[i][k]),
-                  ],
-                  if (i == 2) ...[
-                    const SizedBox(width: 4),
-                    special(const ValueKey('kelime-avi-gonder'), 'GÖNDER', 64,
-                        3, kOrange, kOrange, Colors.white, 11, _submit),
-                  ],
-                ],
-              ),
+              row(i),
             ],
           ],
         ),
@@ -1144,4 +1200,33 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
       ),
     );
   }
+}
+
+/// Sil ikonu: dolu etiket biçimi + beyaz ×. Web'deki SVG ile aynı koordinatlar (30×24).
+class _BackspacePainter extends CustomPainter {
+  const _BackspacePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 30, size.height / 24);
+    final shape = Path()
+      ..moveTo(9.5, 2)
+      ..lineTo(27, 2)
+      ..arcToPoint(const Offset(29, 4), radius: const Radius.circular(2))
+      ..lineTo(29, 20)
+      ..arcToPoint(const Offset(27, 22), radius: const Radius.circular(2))
+      ..lineTo(9.5, 22)
+      ..lineTo(1, 12)
+      ..close();
+    canvas.drawPath(shape, Paint()..color = kRed);
+    final cross = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.8
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(14, 7.5), const Offset(23, 16.5), cross);
+    canvas.drawLine(const Offset(23, 7.5), const Offset(14, 16.5), cross);
+  }
+
+  @override
+  bool shouldRepaint(_BackspacePainter oldDelegate) => false;
 }

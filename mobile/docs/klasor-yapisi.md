@@ -296,7 +296,7 @@ mobile/
                              # setup_screen (`_MiniOyunlar`).
       util/harf_agi.dart     # saf mantık (web harfAgi.ts ikizi: puan tablosu, yol, trie
                              # çözücü, aralıklı tahta üretici, rekor sırası)
-      storage/harf_agi_store.dart # cihaz deposu (boy başına rekor/son boy/tanıtım tercihi)
+      storage/harf_agi_store.dart # cihaz deposu (boy başına rekor/son boy/tanıtım tercihi) + hesaba bağlı rekor: `owner`/`claimFor`/`mergeWithServer` (#58)
       data/harf_agi_api.dart # tur sonucu ölçümü (`harf_agi_events`, #57): gateway + saf satır
                              # üretici; web harfAgiApi.ts ikizi (`harf_agi_parity_test` kilitler)
       ui/tutorial/           # ilk OYUNDA açılan "oynayarak öğren" tanıtımı
@@ -419,7 +419,8 @@ mobile/
                              # kartlar), live_game_create_form,
                              # friend_suggest_modal (kabul sonrası öneri),
                              # live_game_create_form: koltuk kartları,
-                             # Tüm oyuncular, Hızlı seç (#41, Parça 221),
+                             # Tüm oyuncular (#41, Parça 221), friend_strip
+                             # (iki satırlık arkadaş şeridi, Parça 280),
                              # guest_live_sheet (girişsiz "Arkadaşınla"
                              # alt penceresi, #41 karar 9 — metinleri web
                              # `GuestLiveSheet`ten testle okunur),

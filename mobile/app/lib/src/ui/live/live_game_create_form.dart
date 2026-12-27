@@ -17,7 +17,8 @@
 // - "Tüm oyuncular →" / "← Arkadaşlar" (20): arkadaş olmayana EKLE · İSTEK
 //   GİTTİ · KABUL ET; oyuna yalnız arkadaş çağrılır; arkadaş olmayana
 //   dokunmak skor kartını açar.
-// - "Sık oynadıkların / Hızlı seç" şeridi (21).
+// - Arkadaşlar iki satırlık yatay şeritte (`friend_strip.dart`, 25 Aralık 2026);
+//   dikey liste yalnız "Tüm oyuncular"da.
 // - Gönderim sonrası "Davetin gönderildi" ekranı.
 //
 // Metinler web'le BİREBİR — `live_form_parity_test.dart` web kaynağını okur.
@@ -38,6 +39,7 @@ import '../../data/stats_api.dart';
 import '../../util/random_games.dart';
 import '../../util/share_board.dart' show shareOriginFrom;
 import '../auth/k_avatar.dart';
+import 'friend_strip.dart';
 import '../open_seat_avatar.dart';
 import '../friends/k_pill.dart';
 import '../friends/player_directory.dart';
@@ -155,10 +157,6 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
   bool _inviteBusy = false;
   List<String> _frequentIds = const [];
 
-  /// "Hızlı seç" boşluklarını dolduran rastgele sıranın tohumu — form başına
-  /// BİR kez (her çizimde karışsa avatarlar dokunurken yer değiştirirdi).
-  final int _tohum = math.Random().nextInt(1 << 31);
-
   late final PlayerDirectory _dir;
   final GlobalKey _listeKey = GlobalKey();
   final ScrollController _listScroll = ScrollController();
@@ -223,7 +221,7 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
   }
 
   void _loadFrequent() {
-    widget.friends.frequentOpponents(5).then((ids) {
+    widget.friends.frequentOpponents(1000).then((ids) {
       if (mounted) setState(() => _frequentIds = ids);
     });
   }
@@ -772,7 +770,6 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
 
   Widget _listBlock() {
     final friends = _friends;
-    final strip = _quickStrip();
     return Column(
       key: _listeKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -792,7 +789,6 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
           _randomRowPadded(),
           _noFriends(),
         ] else ...[
-          if (strip != null) strip,
           TextField(
             controller: _query,
             onChanged: (q) {
@@ -803,31 +799,35 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
             decoration: kInputDecoration(hint: kLiveFormSearchHint),
           ),
           const SizedBox(height: 6),
-          Builder(
-            builder: (btnCtx) => _InviteDashedButton(
-              busy: _inviteBusy,
-              onTap: () => _shareInvite(btnCtx),
+          if (!_showAll)
+            ..._strip()
+          else ...[
+            Builder(
+              builder: (btnCtx) => _InviteDashedButton(
+                busy: _inviteBusy,
+                onTap: () => _shareInvite(btnCtx),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 280),
-            // Her zaman görünen kaydırma çubuğu (karar 19): iOS kendi
-            // çubuğunu yalnız kaydırırken çiziyor, "altta daha var" fark
-            // edilmiyordu. İçerik taşmıyorsa çubuk çizilmez.
-            child: Scrollbar(
-              controller: _listScroll,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280),
+              // Her zaman görünen kaydırma çubuğu (karar 19): iOS kendi
+              // çubuğunu yalnız kaydırırken çiziyor, "altta daha var" fark
+              // edilmiyordu. İçerik taşmıyorsa çubuk çizilmez.
+              child: Scrollbar(
                 controller: _listScroll,
-                padding: const EdgeInsets.only(right: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_randomRowPadded(), ..._listRows()],
+                thumbVisibility: true,
+                child: SingleChildScrollView(
+                  controller: _listScroll,
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [_randomRowPadded(), ..._listRows()],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ],
     );
@@ -928,130 +928,47 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
         ]),
       );
 
-  /// "Sık oynadıkların" / "Hızlı seç" (karar 21) — sabit en fazla 5 avatar,
-  /// kaydırma YOK. Dokunmak satırla AYNI (seçer/bırakır); seçilenin halkası
-  /// oturacağı koltuğun renginde. Sık oynanan 5'ten azsa boş yerler form
-  /// başına sabit rastgele arkadaşlarla dolar ve başlık "Hızlı seç" olur.
-  /// Arkadaş 2'den azsa, arama yapılırken ve "Tüm oyuncular"da çizilmez.
-  Widget? _quickStrip() {
-    final friends = _friends;
-    if (_showAll || _query.text.trim().isNotEmpty) return null;
-    if (friends == null || friends.length < 2) return null;
+  /// Oynananlar çoktan aza (sunucu), hiç oynanmamışlar alfabetik; arama ikisini süzer.
+  List<Widget> _strip() {
+    final friends = _friends ?? const <FriendRow>[];
     final sik = <FriendRow>[
       for (final id in _frequentIds)
         ...friends.where((f) => f.friendId == id).take(1),
     ];
-    int anahtar(String id) {
-      var h = _tohum;
-      for (final c in id.codeUnits) {
-        h = (h * 31 + c).toSigned(32);
-      }
-      return h;
-    }
-
-    final dolgu = [
-      for (final f in friends)
-        if (!sik.contains(f)) f
-    ]..sort((a, b) => anahtar(a.friendId).compareTo(anahtar(b.friendId)));
-    final dolguAl = dolgu.take(math.max(0, 5 - sik.length)).toList();
-    final serit = [...sik, ...dolguAl];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _SectionLabel(dolguAl.isEmpty ? 'SIK OYNADIKLARIN' : 'HIZLI SEÇ'),
-          const SizedBox(height: 6),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var k = 0; k < 5; k++) ...[
-                if (k > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: k < serit.length
-                      ? _quickItem(serit[k])
-                      : const SizedBox(),
-                ),
-              ],
-            ],
-          ),
-        ],
+    final q = trLower(_query.text.trim());
+    final shown = [
+      for (final f in [...sik, ...friends.where((f) => !sik.contains(f))])
+        if (trLower(f.name).contains(q)) f
+    ];
+    return [
+      FriendStrip(
+        friends: shown,
+        selected: _selected,
+        onToggle: _toggleFriend,
+        tierOf: _rankScores.tierOf,
+        randomCount: randomSeatCount(_selected),
+        onRandom: _addRandom,
+        onInvite: _shareInvite,
       ),
-    );
+      if (shown.isEmpty) _emptyNote(kLiveFormNobody),
+    ];
   }
 
-  Widget _quickItem(FriendRow f) {
-    final sira = _selected.indexOf(f.friendId);
-    final renk = sira >= 0 ? playerColors[sira + 1].base : null;
-    return Semantics(
-      button: true,
-      selected: sira >= 0,
-      label: '${f.name} — ${sira >= 0 ? 'seçimi kaldır' : 'seç'}',
-      excludeSemantics: true,
-      child: GestureDetector(
-        key: ValueKey('hizli-${f.friendId}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _toggleFriend(f.friendId),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(children: [
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: renk == null
-                    ? null
-                    : Border.all(
-                        color: renk,
-                        width: 3,
-                        strokeAlign: BorderSide.strokeAlignOutside),
-              ),
-              child: KAvatar(url: f.avatarUrl, name: f.name, size: 46),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              f.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: renk != null ? _text : _muted,
-              ),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
+  Widget _emptyNote(String t) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Text(t,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                fontFamily: 'SpaceMono', fontSize: 12, color: _muted)),
+      );
 
   List<Widget> _listRows() {
-    Widget empty(String t) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Text(t,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontFamily: 'SpaceMono', fontSize: 12, color: _muted)),
-        );
-
-    if (!_showAll) {
-      final q = trLower(_query.text.trim());
-      final filtered = [
-        for (final f in _friends ?? const <FriendRow>[])
-          if (trLower(f.name).contains(q)) f
-      ];
-      if (filtered.isEmpty) return [empty(kLiveFormNobody)];
-      return [
-        for (final f in filtered) _friendRow(f.friendId, f.name, f.avatarUrl),
-      ];
-    }
-
     final liste = _dir.searchActive ? _dir.results : _dir.allUsers;
     if (liste == null || (_dir.searchActive && _dir.searching)) {
       return [const KLoadingNote(vertical: 16)];
     }
     if (liste.isEmpty && !(!_dir.searchActive && _dir.hasMore)) {
-      return [empty(kLiveFormNobody)];
+      return [_emptyNote(kLiveFormNobody)];
     }
     return [
       for (final u in liste)

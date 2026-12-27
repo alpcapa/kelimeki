@@ -187,9 +187,14 @@ class _ChatSettingsModalState extends State<ChatSettingsModal> {
     });
     try {
       await widget.chat.withdrawReports(p.userId);
+      // Geri çağrı `mounted`tan ÖNCE: ekranın durumunu (şikâyet listesi)
+      // pencere kapanmış olsa da günceller. Sonrası yalnız bu pencereye ait
+      // (HA2-M2 — bkz. `chat_modal.dart` `_send`).
       widget.onWithdrawn(p.userId);
+      if (!mounted) return;
       setState(() => _view = const _ListView());
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = 'İşlem başarısız oldu.');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -203,12 +208,14 @@ class _ChatSettingsModalState extends State<ChatSettingsModal> {
     });
     try {
       await widget.chat.report(widget.gameId, p.userId, reason);
-      widget.onReported(p.userId);
+      widget.onReported(p.userId); // `mounted`tan ÖNCE (yukarıdaki not)
+      if (!mounted) return;
       setState(() {
         _view = _ReportSentView(p);
         _reasonController.clear();
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _error = 'Şikayet gönderilemedi.');
     } finally {
       if (mounted) setState(() => _busy = false);

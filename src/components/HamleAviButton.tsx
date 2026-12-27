@@ -101,7 +101,7 @@ export function HarfAgiButton({ onOpen }: { onOpen: () => void }) {
         <span className="flex flex-col items-start leading-tight">
           <span className="text-sm uppercase tracking-[0.5px]">Harf Ağı</span>
           <span className="text-[10px] text-muted font-mono normal-case font-normal">
-            5 dakikada tahtadaki kelimeleri bul!
+            4-5 dakikada tahtadaki kelimeleri bul!
           </span>
         </span>
       </span>

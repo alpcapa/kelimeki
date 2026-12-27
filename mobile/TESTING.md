@@ -1048,3 +1048,35 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
+
+## 44. Hata avı 2. tur 3. parça — port yarıları (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 275)
+
+Web ikizleri `TESTING.md`'de ("Canlı ekran" ve "Hamle Avı deposunun sahibi" bölümleri); aynı adımlar cihazda.
+
+- [ ] **Açılmamış yeni oyunda mesaj rozeti (W6).** A, B'yi Canlı'ya davet etsin; B kabul etsin ama oyunu AÇMASIN; A iki mesaj yazsın → B oyunu uygulamada ilk kez açsın: Mesajlaşma rozeti **2**. Sohbeti açıp kapatınca 0; uygulamayı kapatıp açınca yine 0. Web'de aynı oyunu sonra açınca da 0 (damga sunucuya gitti).
+- [ ] **Değiştirme sonrası mod (W2).** Canlı oyunda DEĞİŞTİR → taş seç → onayla: sıra rakibe geçince değiştirme modu kapalı, raf normal (birkaç kez, tercihen rakip YZ).
+- [ ] **Üst üste senkron (W1).** Canlı oyunu aç → uygulamayı arka plana al → rakip oynasın → hemen öne dön: rakibin hamlesi tahtada kalır, bir an görünüp geri GİTMEZ.
+- [ ] **Hamle Avı hesap değişimi (W7).** A ile Hamle Avı'nda seri yap → çıkış → B ile gir → Hamle Avı: rekor B'nin kendi rekoru, A'nın bulmacaları "görülmüş" değil. B'den çık, A ile gir → A'nın rekoru sunucudan döner. Misafirken yapılan seri ilk girişte hesaba geçer. "Bir daha gösterme" tercihi hesap değişince korunur.
+
+## 45. Hata avı 2. tur 4. parça düzeltmeleri (17 Aralık 2026, `[Sonraki sürüm]` taslak PR #1094, Parça 276)
+
+Kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça". Hepsi yalnız port; web ikizi yok.
+
+- [ ] **Girişte senkron hâlâ koşuyor (M1).** Misafirken YZ oyununa 2+ hamle oyna → Setup'a dön → giriş yap: oyun "Devam Eden Oyunlar"da girişli hesabın satırı olarak görünür (misafir migrasyonu profil yüklenince koşar), Canlı rozeti doğru sayıyı gösterir.
+- [ ] **Token yenilemesinde sessizlik (M1, isteğe bağlı).** Girişli, Setup açık, uygulama 1+ saat önde (ya da arka plan → öne): Supabase API günlüğünde aynı cihazdan saatlik `local_game_saves` / `register_push_token` tekrarı GÖRÜLMEZ; öne dönüşte `register_push_token` yine gider.
+- [ ] **Sohbet penceresi gönderim sürerken kapatılır (M2).** Zayıf ağ (ya da uçak modu) → Canlı oyunda Mesajlaşma → mesaj yaz → Gönder → yanıt gelmeden pencereyi kapat (dışına dokun / geri): uygulama çökmez, `client_errors`'a yeni satır düşmez. Aynısı Sohbet Ayarları → şikâyeti geri çek → onay → hemen kapat.
+- [ ] **Çıkışsız hesap değişiminde push (M3, iki hesap).** A ile girişliyken B hesabına şifre sıfırlama e-postası iste, bağlantıya cihazda dokun (oturum B'ye geçer, yeni şifre belirle). Sonra A'nın bir Canlı oyununda rakip hamle yapsın: bildirim bu cihaza GELMEZ; B'nin oyununda gelir. (`push_tokens`: cihazın satırı `user_id = B`.)
+
+
+## 46. Hata avı 2. tur 5. parça — port yarısı (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 277)
+
+`flutter test` ikinci parmağı sentetik jestle sınıyor; gerçek çoklu dokunuş cihazda denenmeli. Web ikizi #1101.
+
+- [ ] **Harf Ağı, iki parmak:** bir parmakla kelime çizerken ikinci parmak tahtaya değip sürünse de yol BOZULMAZ; ikinci parmak kalkınca kelime GÖNDERİLMEZ; ilk parmak kalkınca kelime normal değerlendirilir.
+- [ ] **Harf Ağı, tek parmak:** sürükleme, geri dönüş ve mesajlar §43'teki gibi, değişiklik yok.
+- [ ] **Hamle Avı:** bulmacaya girip çıkmak (birkaç kez, tahta yakınlaştırılmışken de) hata ya da takılma üretmiyor.
+
+## Canlı oyun formu — arkadaş şeridi (25 Aralık 2026)
+
+- [ ] Arkadaş şeridi yana kayıyor, yarım kolon görünüyor; sayfa sonunda "Davet Gönder" görünür.
+- [ ] "+" paylaşım sayfasını açıyor (iPad dahil).

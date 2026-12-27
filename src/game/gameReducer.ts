@@ -478,6 +478,12 @@ export function gameReducer(state: GameState, action: Action): GameState {
 
     case 'PLACE_TILE': {
       if (state.phase !== 'play' || state.isGameOver) return state;
+      // Swap modunda raf DEĞİŞMEZ (17 Ara 2026, hata avı 2. tur HA2-1):
+      // `swapSelection` raf İNDEKSİ tutuyor; raf burada değişirse seçim
+      // başka taşı gösterir ve CONFIRM_SWAP kullanıcının seçmediği taşı
+      // değiştirir. Bugün dört ekranın `if`i bunu engelliyor — kural
+      // reducer'ın olmalı (#24 ile aynı ders). Dart ikizi aynı.
+      if (state.swapMode) return state;
       const idx = action.rackIndex ?? state.selectedTile;
       if (idx === null || idx === undefined) {
         return { ...state, message: 'Önce bir harf seç.', messageType: '' };
@@ -572,6 +578,8 @@ export function gameReducer(state: GameState, action: Action): GameState {
 
     case 'SHUFFLE_RACK': {
       if (state.phase !== 'play' || state.isGameOver) return state;
+      // Swap modunda no-op — bkz. PLACE_TILE'daki HA2-1 notu.
+      if (state.swapMode) return state;
       const me = state.players[state.current];
       if (me.isAI) return state;
       const rack = shuffle([...me.rack]);
@@ -619,6 +627,12 @@ export function gameReducer(state: GameState, action: Action): GameState {
 
     case 'TOGGLE_SWAP_TILE': {
       if (state.phase !== 'play' || state.isGameOver || !state.swapMode) {
+        return state;
+      }
+      // Rafta olmayan indeks seçilemez (HA2-1) — yoksa sınır sayımı ve
+      // CONFIRM_SWAP'in değiştirdiği taş sayısı birbirini tutmaz.
+      const rackLen = state.players[state.current]?.rack.length ?? 0;
+      if (!Number.isInteger(action.index) || action.index < 0 || action.index >= rackLen) {
         return state;
       }
       const limit = maxSwapCount(state.bag.length);

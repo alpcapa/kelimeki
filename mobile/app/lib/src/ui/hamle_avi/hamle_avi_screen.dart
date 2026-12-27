@@ -205,6 +205,9 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     _controller = GameController(words: _wordsPlaceholder, autoPlayAi: false)
       ..restore(hamleAviPositionToState(_emptyPosition, widget.playerName));
     _controller.addListener(_onState);
+    // Cihaz deposu bu oturuma bağlanır — ilk okumadan ÖNCE (HA2-W7; web
+    // `HamleAvi.tsx` aynı yerde `claimHamleAviFor`).
+    widget.store.claimFor(_userId);
     _streak = HamleAviStreak(0, widget.store.load().best);
     _seen = {...widget.store.load().seen};
     unawaited(_load());
@@ -221,6 +224,7 @@ class _HamleAviScreenState extends State<HamleAviScreen>
     _ticker?.cancel();
     _controller.removeListener(_onState);
     _controller.dispose();
+    _zoom.dispose();
     _dragNotifier.dispose();
     super.dispose();
   }

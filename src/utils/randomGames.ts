@@ -363,12 +363,12 @@ export const RANDOM_STRIP_LIMIT = 20;
 // ── Boş şerit + tanıtım balonu (12 Ekim 2026, kullanıcı) ───────────────────
 // Eskiden liste boşken şerit TAMAMEN gizleniyordu — özellik tam bilinmesi
 // gereken anda görünmüyordu. Artık şerit HEP görünür; boşken tek satır
-// "Bekleyen oyun yok. Hemen aç." ("Hemen aç." = başlıktaki "Rastgele oyun aç"
-// ile AYNI eylem). Port ikizi: `util/random_games.dart` (parite testi okur).
+// "Rastgele oyun aç, isteyen katılsın." (bağlantı kısmı = başlıktaki "Rastgele
+// oyun aç" ile AYNI eylem; 24 Aralık 2026, kullanıcı). Port ikizi: `util/random_games.dart` (parite testi okur).
 
-/** Boş şeridin düz metni; "Hemen aç." ayrı (bağlantı gibi vurgulanır). */
-export const RANDOM_EMPTY_TEXT = 'Bekleyen oyun yok.';
-export const RANDOM_EMPTY_LINK = 'Hemen aç';
+/** Boş şeridin satırı: önce bağlantı gibi vurgulanan kısım, ardından düz metin. */
+export const RANDOM_EMPTY_LINK = 'Rastgele oyun aç';
+export const RANDOM_EMPTY_TEXT = ', isteyen katılsın.';
 
 /**
  * Tek seferlik tanıtım balonu (kullanıcının cümleleri, 12 Ekim 2026).
@@ -383,8 +383,8 @@ export const RANDOM_HINT_MS = 7000;
 
 /**
  * Boş durum yalnızca sunucu BAŞARIYLA yanıt verdikten sonra gösterilir:
- * `loaded=false` (ilk çekim sürüyor ya da ağ hatası) iken "Bekleyen oyun yok"
- * demek yalan olurdu — bugünkü kod ağ hatasında eldeki listeyi koruyor
+ * `loaded=false` (ilk çekim sürüyor ya da ağ hatası) iken "ilan yok" satırını
+ * göstermek yalan olurdu — bugünkü kod ağ hatasında eldeki listeyi koruyor
  * (`rows !== null` kuralı), burada da aynı ilke.
  */
 export type RandomStripMode = 'hidden' | 'empty' | 'cards';

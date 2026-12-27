@@ -25,6 +25,76 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
+
+Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.
+
+## Parça 279 — Harf Ağı süresi boya göre: 4×4 4 dk, 5×5 5 dk (24 Aralık 2026, kullanıcı, taslak PR — 1.2.1 treni, #1120'nin üzerine)
+
+`kHarfAgiSeconds` tek sayıydı, boy → saniye haritası oldu (web `HARF_AGI_SECONDS`). Ana ekran alt yazısı
+"4-5 dakikada …". Yardım'daki 8+ harf puanı 11 → **10** (#1071 yalnız puanı düzeltmişti, Yardım metni iki
+tarafta eski kalmıştı). Eski 4×4 rekorları sıfırlanmadı. Eski sürümler güncellenene kadar 4×4'ü 5 dk
+oynatır. **SINIR:** cihazda denenmedi. Aynı turda (kullanıcı): açılış maddesi yalnız seçili boyun en kısa
+kelimesini yazıyor; açılış penceresinin iki hâlinde de kutuların altında puan tablosu var ("Uzun kelime çok puan" cümlesi kalktı).
+
+## Parça 278 — Harf Ağı + Kelime Avı rekoru hesaba bağlı: port yarısı + web (19 Aralık 2026, ROADMAP #58, taslak PR — 1.2.1 treni)
+
+**Tetik:** kullanıcı Harf Ağı rekorunun web ve uygulamada FARKLI çıktığını bildirdi (*"her yerde aynı olması gerekmiyor mu?"*). Rekor yalnızca cihazdaydı (web `localStorage` ↔ uygulama `SharedPreferences`); Hamle Avı ise hesaba bağlıydı (`hamle_avi_stats`).
+
+**Ne yapıldı (web + port TEK PR — sebep aşağıda):**
+- **Sunucu:** `20261219135917_harf_agi_kelime_avi_rekor.sql` — `harf_agi_stats` (boy başına satır) + `kelime_avi_stats` (kişi başına), RLS açık + istemciye grant YOK, yalnızca `*_get`/`*_report` RPC'leri (`security definer`, yalnız `authenticated`), `on delete cascade`. Rekor sırası cihazdakiyle AYNI ve upsert içinde tek `where`: Harf Ağı `(puan, kelime, en uzun)` satır karşılaştırması; Kelime Avı seri ↑ → ort. tahmin ↓ → süre ↓. `avg_guesses`/`seconds` `double precision` (numeric yuvarlaması iki tarafı sürekli "farklı" gösterirdi). Geçici Postgres'te sınandı (idempotans, sınır kırpma, seri 0 satır yaratmaz, giriş yoksa hata, cascade).
+- **Web:** `harfAgiApi.ts`/`kelimeAviApi.ts` (fetch/report), `harfAgiStore.ts`/`kelimeAviStore.ts` (`owner` + `claim*For` + `merge*WithServer`), `HarfAgi.tsx`/`KelimeAvi.tsx` (`userId` prop, effect `userId`ye bağlı), `App.tsx`.
+- **Port:** `HarfAgiStore`/`KelimeAviStore` (`owner`, `claimFor`, `mergeWithServer`), gateway'lere `fetchRecords/reportRecords` · `fetchRecord/reportRecord`, iki ekranda `initState` → `claimFor` + `_syncRecord(s)` (Hamle Avı `_load` kalıbı, 2,5 sn zaman aşımı).
+- **Gizlilik (web + port İKİZİ):** §2'ye yeni madde, §5 silme listesi, tarih **19 Aralık 2026**; `legal_text_test` yeni cümleleri kilitliyor.
+- **Kapı:** `npm run verify-rekor-hesap` (web) + `test/rekor_hesap_test.dart` (port): sahip kuralı, birleştirme sırası, RPC adı/yük anahtarı paritesi, SQL sırası kaynak taraması.
+
+**Neden web + port TEK taslak PR:** Gizlilik metni web (`LegalContent.tsx`) ve port (`legal_modals.dart`) arasında `legal_text_test` ile BİREBİR kilitli ve web CI mobil testleri de koşuyor — web'e tek başına yeni madde/tarih girerse `main` kırmızıya döner. Metin hesaba bağlı rekordan ÖNCE yayınlanamayacağından (Hamle Avı'ndaki "geçici istisna" bu sefer YOK) web istemcisi de kesimde, port ile birlikte gider. **Sunucu ise kesimden önce canlıya uygulanabilir** (eski istemci RPC'leri çağırmaz → hiçbir şey değişmez).
+
+**Dersler:** (1) Cihaz deposu hesaba bağlanırken SAHİP alanı sunucu birleştirmesinden ÖNCE gelir (HA2-W7): A'nın rekoru B'nin satırına yazılırsa sunucu yalnızca ileri gittiği için geri alınamaz. (2) Rekor sırası iki yerde tanımlıysa (cihaz + SQL) ikisi de AYNI olmalı ve test SQL metnini taramalı. (3) Mobil testin okuduğu yeni web dosyaları (`harfAgiApi.ts`, `kelimeAviApi.ts`) `web-ci.yml` `paths` kapsamında (`src/**`).
+
+**Doğrulama sınırı:** `flutter test` (84 test) + `dart analyze` temiz; gerçek iki oturumlu web↔uygulama senkronu cihazda `TESTING` §42.
+
+## Parça 277 — Hata avı 2. tur 5. parça: port yarısı (17 Aralık 2026, taslak PR `[Sonraki sürüm]` — 1.2.1 treni)
+
+**Ne:** 5. parçanın (BULMACA · TANITIM · TAHTA, rapor PR #1100) port bulguları. Web yarısı #1101 (B1 Kelime Avı süre sayımı, B2 tanıtım kapısının hesap yaşı, B3 Harf Ağı).
+- **HA2-B3:** `harf_agi_screen.dart` — `_onDown` yalnız `_dragging` ile korunuyordu; `_onMove`/`_onUp` işaretçiyi süzmüyordu. Yani ikinci parmağın hareketi yolu değiştiriyor, kalkması kelimeyi erken gönderiyordu. Artık `_pointer` ilk parmağı tutuyor, ötekiler yok sayılıyor. `Listener`ın `onPointerUp`/`onPointerCancel`'i olayı `_onUp`a iletiyor. Web ikizi `HarfAgi.tsx` `pointerRef`.
+- **Nit:** `hamle_avi_screen.dart` `dispose()` `_zoom.dispose()` çağırmıyordu (`game_screen`/`online_game_screen` çağırıyor). Eklendi.
+
+**Kanıt:** `harf_agi_screen_test` → "ikinci parmak yolu bozmaz…" testi. Düzeltme geri alınınca düşüyor ("AB" bulunamadı: yol ikinci parmakla bozuldu), düzeltmeyle geçiyor. `dart analyze lib` 0 hata/uyarı.
+
+**Etki:** Motor, sunucu, ölçüm olayları dokunulmadı. Cihaz listesi `mobile/TESTING.md` §46.
+
+## Parça 276 — Hata avı 2. tur 4. parça düzeltmeleri: HA2-M1 · M2 · M3 (17 Aralık 2026, taslak PR #1094 `[Sonraki sürüm]` — 1.2.1 treni)
+
+**Ne:** Mobil port UI incelemesinin (kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça") üç düşük bulgusu. Üçü de YALNIZ port; web ikizi yok (M1'de web zaten doğru, M2 React'te no-op, M3 web push kullanmıyor).
+
+- **M1 — auth bildirimi başına ağ trafiği.** `AuthService._applyUser` aynı hesapta da `notifyListeners` çağırıyor (saatlik `tokenRefreshed`, profil yüklenmesi, `refreshProfile`). (a) `setup_screen.dart` `_onAuthEvent`: `_syncCloud` + `_processInvites` + `_refreshLiveBadge` artık yalnız hesap DEĞİŞİNCE ya da `profileLoading` true → false geçişinde (`_lastProfileLoading`) — web'in `[user?.id, profileLoading]` ikilisi; ikinci geçiş misafir migrasyonunun `accountName`i beklemesi için şart. (b) `app.dart`: auth dinleyicisi `_pushHizala` yerine `_pushAuthDegisti` — `user.id == _sonPushUserId` ise erken döner; öne dönüş çağrısı KOŞULSUZ kaldı (izin uygulamanın dışında değişiyor). Ölçüm (düzeltme öncesi): aynı id'li taze `User` başına +1 bulut liste isteği; düzeltme sonrası 0.
+- **M2 — kapanmış pencerede `setState`.** `chat_modal.dart` `_send`, `chat_settings_modal.dart` `_withdraw`/`_submitReport`: her `await`ten sonra `if (!mounted) return;`. `onWithdrawn`/`onReported` geri çağrıları `mounted`tan ÖNCE kaldı — ekranın şikâyet listesi pencere kapansa da güncellenmeli. Release'te unmount sonrası `setState` `_element!` null kontrolüyle FIRLAR (`mobile/CLAUDE.md` → "JS'in bağışladığını Dart AFFETMEZ" sınıfı).
+- **M3 — token yenileme aboneliği hesaba bağlı.** `push_repo.dart` `kaydet`: `_refreshSubUserId`; farklı `userId` gelirse eski abonelik iptal edilip yeniden kurulur, `temizle` sıfırlar. Senaryo: A girişliyken B'nin şifre sıfırlama bağlantısı oturumu doğrudan B'ye çevirir (araya `null` girmez, `temizle` çağrılmaz); eski abonelik yenilenen token'ı A adına yazar, B'nin satırını silerdi.
+
+**Kapılar (beşi de DUYARLI — düzeltme tek tek geri alınınca ilgili test düşüyor, ölçüldü):** `setup_cloud_test` → "auth bildirimi → senkron (HA2-M1)" grubu (aynı id → 0 liste · profil yüklenince +1 · hesap değişimi yeniden çeker) · `push_lifecycle_test` → "aynı hesapta auth bildirimi token YAZMAZ, hesap değişimi yazar" · `push_repo_test` → "HA2-M3" · `chat_test` → iki "pencere kapanırsa FIRLATMAZ" testi (`FakeChatGateway.withdrawGate` eklendi). Tam takım + `dart analyze lib test` (hata/uyarı 0).
+
+**Biçim:** `dart format` YALNIZ kendi satırlarıma (dosya tamamına değil; üç fark da benim satırlarımdı).
+
+**Tren notu:** #1092 (Parça 275) ile aynı yerlere yazıyor (bu günlüğün başı, `mobile/TESTING.md` sonu, ROADMAP tren listesi) — kesimde çakışma olursa ikisini de koru, sıra 276 üstte.
+
+**Doğrulama sınırı:** saatlik token yenilemesi ve şifre sıfırlama bağlantısıyla hesap değişimi testte taklit edildi; cihazda `mobile/TESTING.md` §45.
+
+## Parça 275 — Hata avı 2. tur 3. parça: port yarıları (W1 · W2 · W6 · W7) (17 Aralık 2026, taslak PR #1092 — 1.2.1 treni)
+
+**Ne:** Web arayüzü hata avının (kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 3. parça") web+port bulgularının Dart ikizi. Web yarıları ayrı PR'larda (#1090, #1091).
+
+- **W1 — `_refresh` sırasız dönüş.** `_refreshSeq`/`_appliedSeq`: her çağrı bir başlama numarası alır; `await loadGame` (ve ilk yüklemede taslak okuma) sonrası numarası uygulanmış en büyükten küçükse hiçbir şeye dokunmaz — YZ/zaman aşımı tetiklemesi dahil. Geç dönen eski senkron rakibin hamlesini geri almıyor.
+- **W2 — değiştirme sonrası mod.** `_handleConfirmSwap` toggle'ı yalnız `state.swapMode` ise gönderir. Denetleyicinin state'i eşzamanlı olduğu için koşul yarışsız (web aynı kararı ekran sarmalayıcısındaki `EXIT_SWAP_MODE` ile veriyor — orada `stateRef` render sonrası tazelendiği için koşullu dispatch yetmezdi).
+- **W6 — açılmamış yeni oyunda mesaj noktası.** `decideChatRead(gameCreatedAt:)` + `kChatReadServerSince = 2026-10-02` (web `CHAT_READ_SERVER_SINCE` ile BİREBİR; port sunucuya #649 ile 1 Eki'de yazmaya başladı). Eşikten sonra kurulmuş oyunda sunucu KESİN boş + cihaz boş → yabancı mesajların hepsi okunmamış, damga yazılmaz; sunucu bilinmiyorsa eski güvenli tohum.
+- **W7 — Hamle Avı deposunun sahibi.** `HamleAviLocal.owner` + `HamleAviStore.claimFor` (web `claimHamleAviFor` ile aynı kural), `HamleAviScreen.initState` ilk okumadan önce çağırır. Yazma beklenmez: `SharedPreferences` önbelleği eşzamanlı güncelleniyor.
+
+**Kapılar:** `chat_read_test` vaka 10-13 (web `verify-chat-read` ile aynı) · `online_game_chat_test` yeni ekran testi (yeni oyun → rozet 3, yazma yok); dosyanın `pumpScreen`i artık ESKİ bir oyun tarihiyle kurar (varsayılan `created_at` = şimdi, mevcut "tohum" testlerini yeni kurala sokuyordu) · `hamle_avi_store_test` sahiplik grubu (web `verify-hamle-avi` §4 ile aynı). `flutter test` 1442/1442 (W7 öncesi tam koşum) + ilgili dosyalar W7 sonrası.
+
+**Tuzak (biçimlendirici):** `dart format`ı `pub get` YAPILMAMIŞ bir çalışma ağacında koşmak, dil sürümünü çözemediği için eski stile döndü ve `online_game_screen.dart`'ın 1.281 satırını değiştirdi. `pub get`ten sonra bile ekran dosyası ve depo testi kendi başına biçim-temiz değil (ilgisiz hunk'lar çıkıyor) → yalnız kendi hunk'larını uygula, dosyanın tamamını biçimlendirme.
+
+**Doğrulama sınırı:** iki gerçek oturum + gerçek Realtime gerekir → `mobile/TESTING.md` §44.
+
 ## Parça 274 — Harf Ağı sonuç ölçümü: port ikizi (15 Aralık 2026, ROADMAP #57, taslak PR — 1.2.0 treni)
 
 **Ne:** Web'in `harf_agi_events` ölçümünün (PR #1062: sunucu CANLIDA, `harfAgiApi.ts`, admin kartı, Gizlilik §6 (13)) Dart ikizi. `data/harf_agi_api.dart` (`HarfAgiGateway` + `SupabaseHarfAgiGateway` + saf `harfAgiEventRow`), `HarfAgiScreen`e `gateway`/`anonId` (null → ölçüm yok), `setup_screen._openHarfAgi` bağlar. Kelime Avı (`kelime_avi_api.dart`) kalıbı.

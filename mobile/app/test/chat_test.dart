@@ -3,6 +3,7 @@
 // OnlineGameScreen entegrasyonu (Board footer, Realtime, popup, ilk-ziyaret
 // damgalama) `online_game_chat_test.dart`'ta. Gerçek RPC'ler/Realtime
 // cihazda doğrulanacak (mobile/TESTING.md, bölüm 11).
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -266,6 +267,23 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.textContaining('Mesaj gönderilemedi.'), findsOneWidget);
+    });
+
+    // HA2-M2 (17 Aralık 2026): pencere `showDialog` ile açılıyor ve
+    // gönderim sürerken kapatılabiliyor. Kapanmış State'te `setState`
+    // Flutter'da fırlar (React'te no-op) — düzeltmesiz bu test DÜŞÜYOR.
+    testWidgets('gönderim sürerken pencere kapanırsa hata yanıtı FIRLATMAZ',
+        (tester) async {
+      final gate = Completer<void>();
+      await pumpModal(tester, messages: const [], onSend: (_) => gate.future);
+      await tester.enterText(find.byType(TextField), 'Deneme');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Gönder'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox()); // pencere kapandı
+      gate.completeError(Exception('ağ'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(
@@ -582,6 +600,25 @@ void main() {
       expect(h.gw.withdrawnCalls, ['u2']);
       expect(h.withdrawn, ['u2']);
       expect(find.text('Esiner'), findsOneWidget); // listeye döndü
+    });
+
+    testWidgets(
+        'geri çekme sürerken pencere kapanırsa FIRLATMAZ, callback yine çağrılır',
+        (tester) async {
+      final h = await pumpSettings(tester,
+          initialParticipantId: 'u2', reportedUserIds: {'u2'});
+      h.gw.withdrawGate = Completer<void>();
+      await tester.tap(find.text('ŞİKAYETİ GERİ ÇEK'));
+      await tester.pump();
+      await tester
+          .tap(find.widgetWithText(ElevatedButton, 'ŞİKAYETİ GERİ ÇEK'));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox()); // pencere kapandı
+      h.gw.withdrawGate!.complete();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      // Ekranın şikâyet listesi pencere kapansa da güncellenmeli (HA2-M2).
+      expect(h.withdrawn, ['u2']);
     });
 
     testWidgets('RPC hatası mesaj satırında gösterilir, view değişmez',

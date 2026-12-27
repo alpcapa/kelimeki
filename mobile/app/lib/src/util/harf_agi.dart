@@ -12,7 +12,8 @@
 // ⚠ Sözlük KÜÇÜK harfli; tahta BÜYÜK harfli. Dönüşüm yalnızca `trUpper`.
 import 'package:kelimeki_core/kelimeki_core.dart';
 
-const int kHarfAgiSeconds = 5 * 60;
+/// Tur süresi tahta boyuna göre (web `HARF_AGI_SECONDS`): 4×4 → 4 dk, 5×5 → 5 dk.
+const Map<int, int> kHarfAgiSeconds = {4: 4 * 60, 5: 5 * 60};
 const int kHarfAgiWarnSeconds = 30;
 const List<int> kHarfAgiSizes = [4, 5];
 
@@ -32,8 +33,7 @@ List<String> harfAgiIntroPoints(int size) => [
       'Komşu harfleri (çapraz dahil) parmağınla birleştir, parmağını '
           'kaldırınca kelime gönderilir.',
       'Bir harf aynı kelimede bir kez kullanılır.',
-      "En kısa kelime 4×4'te ${kHarfAgiMinLen[4]}, 5×5'te ${kHarfAgiMinLen[5]} "
-          'harf. Uzun kelime çok puan: 8+ harf ${harfAgiWordPoints(8, size)} puan.',
+      "En kısa kelime $size×$size'te ${kHarfAgiMinLen[size]} harfli olmalıdır.",
       'Yalnızca sözlükteki kök hâller sayılır: "ev" olur, "evler" olmaz.',
       'k-lig puanını etkilemez.',
     ];

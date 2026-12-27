@@ -155,7 +155,14 @@ class SetupLogo extends StatelessWidget {
         excludeSemantics: true,
         child: SizedBox(
           height: height + kSetupBackExtra,
+          // ⚠ `clipBehavior: Clip.none` ZORUNLU (16 Ara 2026, iPad TestFlight
+          // ekran görüntüsü: "← Geri"nin alt kenarı kesikti, YZ + Canlı
+          // ekranlarında). `Stack` varsayılanı `hardEdge`: etiketin satır kutusu
+          // (`height: 1`) kutunun alt sınırında BİTİYOR (testte 69,2 = 69,2);
+          // gerçek cihazda glif çizimi sınırı alt-piksel aşınca kırpılıyor.
+          // Yalnızca BOYAMA kırpması — dokunma alanı (hit test) değişmez.
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
               LogoMark(height: height),
               Positioned(
@@ -164,6 +171,10 @@ class SetupLogo extends StatelessWidget {
                 child: const Text(
                   '← Geri',
                   softWrap: false,
+                  // Web'deki etiket sabit 11 px (sistem yazı ölçeğiyle
+                  // büyümez). Ölçek büyürse etiket sabit yükseklikli kutuyu
+                  // taşar; iPad ekran görüntüsünde kesik ~3 px idi.
+                  textScaler: TextScaler.noScaling,
                   style: TextStyle(
                     fontFamily: 'SpaceMono',
                     fontSize: kBackFontSize,

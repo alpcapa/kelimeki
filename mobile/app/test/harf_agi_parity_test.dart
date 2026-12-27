@@ -33,9 +33,12 @@ void main() {
 
   group('sabitler web ile BİREBİR', () {
     test('süre, uyarı, en kısa kelime, aralık, kaçırılan sayısı', () {
-      expect(pick(ts, RegExp(r'HARF_AGI_SECONDS = (\d+ \* \d+)'), 'süre'),
-          '5 * 60');
-      expect(kHarfAgiSeconds, 300);
+      final sec = RegExp(
+              r'HARF_AGI_SECONDS[^=]*= \{ 4: (\d+) \* 60, 5: (\d+) \* 60 \}')
+          .firstMatch(ts)!;
+      expect(kHarfAgiSeconds,
+          {4: int.parse(sec.group(1)!) * 60, 5: int.parse(sec.group(2)!) * 60});
+      expect(kHarfAgiSeconds, {4: 240, 5: 300});
       expect(
           int.parse(pick(
               ts, RegExp(r'HARF_AGI_WARN_SECONDS = (\d+)'), 'uyarı süresi')),
@@ -198,10 +201,12 @@ void main() {
         expect(tsx, contains("'${pts[i]}'"),
             reason: 'tanıtım maddesi ${i + 1} webde yok/değişmiş');
       }
-      expect(tsx, contains("En kısa kelime 4×4'te"));
-      expect(tsx, contains('Uzun kelime çok puan: 8+ harf'));
+      expect(tsx, contains("En kısa kelime {size}×{size}'te"));
+      expect(tsx, contains('harfli olmalıdır.'));
       expect(pts[2],
-          "En kısa kelime 4×4'te 3, 5×5'te 4 harf. Uzun kelime çok puan: 8+ harf 10 puan.");
+          "En kısa kelime 4×4'te 3 harfli olmalıdır.");
+      expect(harfAgiIntroPoints(5)[2],
+          "En kısa kelime 5×5'te 4 harfli olmalıdır.");
       expect(tsx, contains('dakikada tahtadaki kelimeleri bul!'));
     });
 
@@ -223,6 +228,9 @@ void main() {
         '🔠 HARF AĞI',
         'Kelime listesi yüklenemedi. Bağlantını kontrol edip tekrar dene.',
         'Bir daha gösterme',
+        'data-harf-agi-puanlar',
+        '>Harf</th>',
+        '>Puan</th>',
         '` +\${r.points} puan`',
       ]) {
         final needle = s.startsWith('`') ? s.substring(1, s.length - 1) : s;
@@ -241,7 +249,7 @@ void main() {
       expect(buttons, contains('data-harf-agi-buton'));
       expect(buttons, contains('>Harf Ağı<'));
       expect(trUpper('Harf Ağı'), 'HARF AĞI');
-      expect(buttons, contains('5 dakikada tahtadaki kelimeleri bul!'));
+      expect(buttons, contains('4-5 dakikada tahtadaki kelimeleri bul!'));
       expect(buttons, contains('🔠'));
     });
   });

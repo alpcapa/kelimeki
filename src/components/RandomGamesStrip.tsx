@@ -11,7 +11,7 @@
 // kayar, id ile tekilleştirilir.
 //
 // ⚠ Liste boşken şerit artık GİZLENMEZ (12 Ekim 2026, kullanıcı): sunucu
-// BAŞARIYLA boş dediyse tek satır "Bekleyen oyun yok. Hemen aç." çıkar
+// BAŞARIYLA boş dediyse tek satır "Rastgele oyun aç, isteyen katılsın." çıkar
 // (`randomStripMode`); ilk çekim sürerken/ağ hatasında gizli kalır (yalan
 // "yok" demesin). Bileşen her durumda BAĞLI (yoklama sürsün) — hook'lar erken
 // `return`ün ÜSTÜNDE (verify-hook-order). Başlıktaki tek seferlik tanıtım
@@ -104,7 +104,7 @@ export function RandomGamesStrip({
   const [listings, setListings] = useState<RandomListing[]>(() => stripCache.get(userId) ?? []);
   const [busyId, setBusyId] = useState<string | null>(null);
   // Sunucu en az bir kez BAŞARIYLA yanıt verdi mi (önbellek de sayılır): boş
-  // durum yalnızca o zaman "Bekleyen oyun yok" der.
+  // durum yalnızca o zaman gösterilir.
   const [loaded, setLoaded] = useState(() => stripCache.has(userId));
   const [hintOn, setHintOn] = useState(false);
   const hintDecided = useRef(false);
@@ -213,15 +213,15 @@ export function RandomGamesStrip({
       </div>
       {mode === 'empty' ? (
         // Boş durum: tek satır (kare kart DEĞİL — alttaki Devam Eden Oyunlar'ı
-        // itmesin, 4 Ekim kararı). Tamamı düğme: "Hemen aç." başlıktaki
+        // itmesin, 4 Ekim kararı). Tamamı düğme: başlıktaki
         // "Rastgele oyun aç" ile AYNI eylem (boşken o bağlantı gizli).
         <button
           type="button"
           onClick={onOpenCreate}
           className="w-full min-h-[44px] rounded-[10px] border border-border bg-panel shadow-raised px-3 py-2 text-center font-mono text-xs text-muted active:opacity-70"
         >
-          {RANDOM_EMPTY_TEXT}{' '}
           <span className="font-bold text-accent">{RANDOM_EMPTY_LINK}</span>
+          {RANDOM_EMPTY_TEXT}
         </button>
       ) : (
       <div

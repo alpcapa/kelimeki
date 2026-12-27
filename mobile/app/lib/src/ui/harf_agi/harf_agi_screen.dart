@@ -1,6 +1,6 @@
 // "Harf Ağı" ekranı — web `src/components/HarfAgi.tsx` portu (ROADMAP #57,
 // 15 Aralık 2026). 4×4 ya da 5×5 harf tahtasında komşu harfleri sürükleyerek
-// 5 dakikada kelime bul. Kelime Avı'nın kardeşi: aynı üst şerit/kart düzeni,
+// süre dolmadan kelime bul (4×4: 4 dk, 5×5: 5 dk). Kelime Avı'nın kardeşi: aynı üst şerit/kart düzeni,
 // aynı tanıtım penceresi + "bir daha gösterme" (boy seçici kısa pencerede de
 // var). Kurallar `util/harf_agi.dart`'ta; burada yalnızca çizim + akış.
 //
@@ -94,13 +94,18 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   List<String> _found = const [];
   List<int> _path = const [];
   List<int> _bad = const [];
-  int _remainingMs = kHarfAgiSeconds * 1000;
+  late int _remainingMs = kHarfAgiSeconds[_size]! * 1000;
   ({String text, _Tone tone})? _note;
   bool _leaveOpen = false;
   bool _finishOpen = false;
   bool _endByTime = true;
   bool _newRecord = false;
   bool _dragging = false;
+
+  /// Kelimeyi çizen TEK parmak (HA2-B3, 17 Ara 2026): öteki işaretçiler yok
+  /// sayılır. Yoksa ikinci parmağın hareketi yolu bozar, kalkması kelimeyi
+  /// erken gönderir. Web ikizi `HarfAgi.tsx` `pointerRef`.
+  int? _pointer;
   late final Random _rng = widget.rng ?? Random();
   DateTime _endsAt = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _ticker;
@@ -114,10 +119,35 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   bool get _canPlay =>
       _phase == HarfAgiPhase.play && !_leaveOpen && !_finishOpen;
 
+  String? get _userId => widget.auth?.user?.id;
+
   @override
   void initState() {
     super.initState();
+    // Cihaz rekorları bu oturuma bağlanır — `_best`in ilk okumasından ÖNCE
+    // (ROADMAP #58; web `claimHarfAgiFor`). `late` alanlar tembel: ilk erişim
+    // aşağıdaki `build`te, yani bu çağrıdan SONRA.
+    widget.store.claimFor(_userId);
     unawaited(_load());
+    unawaited(_syncRecords());
+  }
+
+  /// Hesaba bağlı rekor (ROADMAP #58): sunucu yavaşsa 2,5 sn sonra cihaz
+  /// değeriyle devam edilir; cihaz sunucudan ilerideyse (çevrimdışı
+  /// oynanmışsa) arka planda gönderilir. Misafirde hiçbir şey yapmaz.
+  Future<void> _syncRecords() async {
+    final g = widget.gateway;
+    if (_userId == null || g == null) return;
+    final server = await g
+        .fetchRecords()
+        .timeout(const Duration(milliseconds: 2500), onTimeout: () => null);
+    if (!_alive) return;
+    final merged = server != null
+        ? await widget.store.mergeWithServer(server)
+        : widget.store.load();
+    if (!_alive) return;
+    setState(() => _best = {...merged.best});
+    unawaited(g.reportRecords(merged.best));
   }
 
   @override
@@ -169,7 +199,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       _bad = const [];
       _note = null;
       _newRecord = false;
-      _remainingMs = kHarfAgiSeconds * 1000;
+      _remainingMs = kHarfAgiSeconds[size]! * 1000;
     });
     _loggedRound = false;
     _setPhase(HarfAgiPhase.play);
@@ -177,7 +207,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
 
   /// Geçen süre: duraklatılmışken (onay penceresi) `_remainingMs` durur.
   int get _elapsedSeconds =>
-      (kHarfAgiSeconds - (_remainingMs < 0 ? 0 : _remainingMs) / 1000).round();
+      (kHarfAgiSeconds[_size]! - (_remainingMs < 0 ? 0 : _remainingMs) / 1000)
+          .round();
 
   /// Tur sonucunu bir kez yazar (web `logRound`). Hesap kimliği/kelimeler YOK.
   void _logRound(String result, int seconds, bool newRecord) {
@@ -213,9 +244,10 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     if (isNew) {
       _best = {..._best, _size: rec};
       unawaited(widget.store.save(best: _best));
+      if (_userId != null) unawaited(widget.gateway?.reportRecords(_best));
     }
     _logRound(byTime ? 'time' : 'finish',
-        byTime ? kHarfAgiSeconds : _elapsedSeconds, isNew);
+        byTime ? kHarfAgiSeconds[_size]! : _elapsedSeconds, isNew);
     setState(() {
       _path = const [];
       _endByTime = byTime;
@@ -272,11 +304,12 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     final c = _cellAt(e.localPosition, boardW);
     if (c < 0) return;
     _dragging = true;
+    _pointer = e.pointer;
     setState(() => _path = [c]);
   }
 
   void _onMove(PointerMoveEvent e, double boardW) {
-    if (!_dragging) return;
+    if (!_dragging || e.pointer != _pointer) return;
     final c = _cellAt(e.localPosition, boardW);
     if (c < 0) return;
     final next = harfAgiExtendPath(_path, c, _size);
@@ -285,9 +318,10 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     }
   }
 
-  void _onUp() {
-    if (!_dragging) return;
+  void _onUp(PointerEvent e) {
+    if (!_dragging || e.pointer != _pointer) return;
     _dragging = false;
+    _pointer = null;
     final p = _path;
     setState(() => _path = const []);
     if (p.length < 2 || _phase != HarfAgiPhase.play) return;
@@ -428,7 +462,7 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${kHarfAgiSeconds ~/ 60} dakikada tahtadaki kelimeleri bul!',
+                '${kHarfAgiSeconds[size]! ~/ 60} dakikada tahtadaki kelimeleri bul!',
                 style: kDialogBodyStyle.copyWith(
                     fontFamily: 'SpaceGrotesk', fontWeight: FontWeight.bold),
               ),
@@ -450,6 +484,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                   ),
                 ],
               ]),
+              const SizedBox(height: 12),
+              _pointTable(size),
               const SizedBox(height: 12),
               if (!compact) ...[
                 GestureDetector(
@@ -505,13 +541,47 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     }
   }
 
+  /// Seçili boyun puan tablosu (açılış penceresi); web `PointTable`.
+  Widget _pointTable(int size) {
+    final lengths = [
+      for (final n in const [3, 4, 5, 6, 7, 8])
+        if (n >= kHarfAgiMinLen[size]!) n
+    ];
+    const label =
+        TextStyle(fontFamily: 'SpaceMono', fontSize: 12, color: kMuted);
+    const value = TextStyle(
+        fontFamily: 'SpaceMono',
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: kText);
+    TableRow row(String head, List<String> cells, TextStyle style) =>
+        TableRow(children: [
+          Text(head, style: label),
+          for (final c in cells)
+            Text(c, textAlign: TextAlign.center, style: style),
+        ]);
+    return Table(
+      key: const ValueKey('harf-agi-puanlar'),
+      children: [
+        row('Harf', [for (final n in lengths) n == 8 ? '8+' : '$n'], label),
+        row('Puan', [for (final n in lengths) '${harfAgiWordPoints(n, size)}'],
+            value),
+      ],
+    );
+  }
+
   Widget _sizeOption(int s, bool selected, VoidCallback onTap) {
     final rec = _best[s]?.score ?? 0;
     return TapTarget(
       key: ValueKey('harf-agi-boy-$s'),
       minHeight: 48,
       onTap: onTap,
+      // Web `grid grid-cols-2`: kutu satırın YARISINI doldurur. `TapTarget`
+      // çocuğu `Align(widthFactor: 1)` ile sardığından sınır gevşer ve kutu
+      // yazı genişliğine büzülürdü (16 Ara 2026, iPhone ekran görüntüsü:
+      // "Rekor 22" kenara yapışıyordu) → genişlik açıkça tam.
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
           color: selected ? kBg : kVoid,
@@ -727,8 +797,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
         behavior: HitTestBehavior.opaque,
         onPointerDown: (e) => _onDown(e, boardW),
         onPointerMove: (e) => _onMove(e, boardW),
-        onPointerUp: (_) => _onUp(),
-        onPointerCancel: (_) => _onUp(),
+        onPointerUp: _onUp,
+        onPointerCancel: _onUp,
         child: SizedBox(
           width: boardW,
           height: boardW,

@@ -45,3 +45,16 @@ Otomatik kapsam: `hamle_avi_parity_test` + `hamle_avi_screen_test`. Cihazda elle
 - [ ] **Yardım:** Nasıl Oynanır › Detaylı Kurallar'da ayrı "Kelime Avı" bölümü (iki paragraf).
 - [ ] **iPad + fiziksel klavye:** harf tuşları/Enter/Backspace tahtaya girer (sanal klavyeyle aynı doğrulama).
 - [ ] **iPad YATAY:** tahta dikeydekinden küçük, sonuç + anlam kartı açıkken klavye ilk karede tamamen görünür (kesilmez, kaydırma gerekmez).
+
+## 42. Harf Ağı + Kelime Avı rekoru hesaba bağlı (19 Aralık 2026, ROADMAP #58 — `[Sonraki sürüm]` taslak PR, Parça 278)
+
+Adımların TAMAMI (iki oturum, web ↔ uygulama, iki hesap tek cihaz, çevrimdışı, hesap silme, Gizlilik metni): kök `docs/testing-mini-oyunlar.md` → "Harf Ağı + Kelime Avı rekoru hesaba bağlı". Uygulamaya özgü ek:
+
+- [ ] Girişliyken Harf Ağı/Kelime Avı aç → açılış penceresindeki "Rekor" web'deki ile aynı (sunucu yavaşsa ≤ 2,5 sn sonra cihaz değeri).
+- [ ] Hesap değiştir (çıkış → başka hesap) → yeni hesapta rekor SIFIR; eski hesaba dönünce geri gelir.
+- [ ] Misafirken yapılan rekor girişten sonra hesapta görünür.
+- [ ] Uygulama içi Gizlilik: yeni "Harf Ağı ve Kelime Avı'nda ulaştığınız rekorlar" maddesi + tarih 19 Aralık 2026.
+
+## Harf Ağı süresi boya göre (24 Aralık 2026, Parça 279 — `[Sonraki sürüm]`)
+
+- [ ] 4×4 turu 4:00, 5×5 turu 5:00 başlıyor; açılış penceresinde boy değişince "… dakikada" cümlesi de değişiyor. Ana ekran düğmesi "4-5 dakikada …", sığıyor. Yardım → Harf Ağı: 8+ harf **10** puan.

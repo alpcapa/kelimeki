@@ -1098,7 +1098,14 @@ bağlı değil.)
     doğal oyunda hiç oluşmuyor — fixture doğrudan reducer'a konuşuyor.
     Eskiden taslak taşlar rafa da torbaya da dönmeden siliniyordu (100 →
     98 taş); kural geri alınıp yeniden üretilerek fixture'ın duyarlı
-    olduğu kanıtlandı.
+    olduğu kanıtlandı. 17 Aralık 2026'dan beri taslak `RESUME_SAVED` ile
+    kuruluyor (swap modunda `PLACE_TILE` artık no-op; Canlı'da durum hâlâ
+    `SYNC`'in `savedDraft` yolundan oluşabiliyor).
+  - `reducer_crafted_swap_guard.json` — swap modunda raf DEĞİŞMEZ (17 Ara
+    2026, hata avı 2. tur HA2-1): `PLACE_TILE`/`SHUFFLE_RACK` no-op, rafta
+    olmayan indeks (9, -1) seçilemez, `CONFIRM_SWAP` tam olarak seçilen taşı
+    atar. `swapSelection` raf İNDEKSİ tuttuğundan aksi hâlde seçilmeyen taş
+    değişirdi. Dart koruması geri alınarak duyarlılığı kanıtlandı.
   - `reducer_sync.json` — SYNC_ONLINE_STATE birleşme mantığı: aynı
     turn_count'ta taslak taşların korunması + `subtractPlacedFromRack`
     (taş çoğaltma hatasının önlemi), turn ilerleyince taslağın temizlenmesi,

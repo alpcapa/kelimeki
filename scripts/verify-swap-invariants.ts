@@ -52,6 +52,27 @@ const start = (): GameState =>
     ],
   } as Action);
 
+/**
+ * Swap modunda tahtada taslak taş: 17 Ara 2026'dan (HA2-1) beri `PLACE_TILE`
+ * swap modunda no-op, ama bu durum Canlı oyunda hâlâ oluşabiliyor
+ * (`SYNC_ONLINE_STATE` turn ilerlemeden `savedDraft`ı geri yüklerken
+ * `swapMode`u koruyor). Senaryoyu doğrudan kurar: rafın ilk `n` taşı
+ * (0,0), (0,1)… hücrelerine taslak olarak çıkar.
+ */
+function withDraft(s: GameState, n: number): GameState {
+  const me = s.players[s.current];
+  const placed: GameState['placed'] = {};
+  me.rack.slice(0, n).forEach((t, i) => {
+    placed[`0,${i}`] =
+      t.letter === '?' ? { ...t, owner: s.current, wild: true, wildLetter: 'A' } : { ...t, owner: s.current };
+  });
+  return {
+    ...s,
+    placed,
+    players: s.players.map((p, i) => (i === s.current ? { ...p, rack: p.rack.slice(n) } : p)),
+  };
+}
+
 console.log('\nTaş değiştirme değişmezleri\n');
 
 // ── 1. CONFIRM_SWAP taslak taşları YOK ETMEMELİ ──────────────────────────────
@@ -63,9 +84,8 @@ console.log('\nTaş değiştirme değişmezleri\n');
   let s = start();
   const toplam = tileTotal(s);
   s = gameReducer(s, { type: 'TOGGLE_SWAP_MODE' });
-  s = gameReducer(s, { type: 'PLACE_TILE', r: 0, c: 0, rackIndex: 0 });
-  s = gameReducer(s, { type: 'PLACE_TILE', r: 0, c: 1, rackIndex: 0 });
-  check('swap modunda taslak taş konabildi (senaryo gerçekten kuruldu)', Object.keys(s.placed).length === 2);
+  s = withDraft(s, 2);
+  check('swap modunda taslak taş var (senaryo gerçekten kuruldu)', Object.keys(s.placed).length === 2);
   s = gameReducer(s, { type: 'TOGGLE_SWAP_TILE', index: 0 });
   s = gameReducer(s, { type: 'CONFIRM_SWAP' });
   check(
@@ -82,8 +102,9 @@ console.log('\nTaş değiştirme değişmezleri\n');
 {
   let s = start();
   s = gameReducer(s, { type: 'TOGGLE_SWAP_MODE' });
-  s = gameReducer(s, { type: 'PLACE_TILE', r: 0, c: 0, rackIndex: 0 });
+  s = withDraft(s, 1);
   const before = Object.keys(s.placed).length;
+  check('senaryo kuruldu (taslak 1 taş)', before === 1);
   s = gameReducer(s, { type: 'CONFIRM_SWAP' });
   check('seçim yokken taslak yerinde duruyor', Object.keys(s.placed).length === before);
   check('seçim yokken uyarı veriliyor', s.messageType === 'err');
@@ -289,6 +310,35 @@ await preloadWordSet();
     `önce=${toplam} sonra=${tileTotal(after)}`);
   check('mesaj kaç taş değiştiğini ve turun bittiğini söylüyor',
     after.message === 'YZ 4 taş değiştirdi ve sırasını kullandı.', JSON.stringify(after.message));
+}
+
+// ── 8. Swap modunda RAF DEĞİŞMEZ (17 Ara 2026, hata avı 2. tur HA2-1) ────────
+// `swapSelection` raf İNDEKSİ tutuyor. Swap modunda `PLACE_TILE` ya da
+// `SHUFFLE_RACK` rafı değiştirirse seçim başka taşı gösterir ve
+// `CONFIRM_SWAP` kullanıcının SEÇMEDİĞİ taşı değiştirir; rafta olmayan bir
+// indeks de seçilebiliyordu. Bugün ekranların `if`i engelliyor — kural
+// reducer'ın olmalı (#1 ile aynı ders). Golden: `reducer_crafted_swap_guard`.
+{
+  let s = start();
+  s = gameReducer(s, { type: 'TOGGLE_SWAP_MODE' });
+  const rafOnce = s.players[s.current].rack.map((t) => t.letter).join('');
+  const secilen = s.players[s.current].rack[2];
+  s = gameReducer(s, { type: 'TOGGLE_SWAP_TILE', index: 2 });
+  s = gameReducer(s, { type: 'PLACE_TILE', r: 0, c: 0, rackIndex: 0 });
+  check('swap modunda PLACE_TILE no-op', Object.keys(s.placed).length === 0);
+  s = gameReducer(s, { type: 'SHUFFLE_RACK' });
+  check('swap modunda SHUFFLE_RACK rafı değiştirmiyor',
+    s.players[s.current].rack.map((t) => t.letter).join('') === rafOnce);
+  s = gameReducer(s, { type: 'TOGGLE_SWAP_TILE', index: 9 });
+  s = gameReducer(s, { type: 'TOGGLE_SWAP_TILE', index: -1 });
+  check('rafta olmayan indeks seçilemiyor', JSON.stringify(s.swapSelection) === '[2]',
+    JSON.stringify(s.swapSelection));
+  const once = s.players[s.current].rack;
+  const after = gameReducer(s, { type: 'CONFIRM_SWAP' });
+  const kalan = after.players[0].rack.slice(0, 6).map((t) => t.letter).join('');
+  const beklenen = once.filter((_, i) => i !== 2).map((t) => t.letter).join('');
+  check('CONFIRM_SWAP tam olarak SEÇİLEN taşı attı', kalan === beklenen,
+    `kalan ${kalan} ≠ ${beklenen} (seçilen ${secilen.letter})`);
 }
 
 console.log('');

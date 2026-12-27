@@ -70,4 +70,72 @@ void main() {
     });
     expect(s2.load().solved, [100001]);
   });
+
+  // HA2-W7 (17 Ara 2026) — web `verify-hamle-avi` §4 ile aynı vakalar.
+  group('deponun sahibi (claimFor)', () {
+    const a = '11111111-1111-1111-1111-111111111111';
+    const b = '22222222-2222-2222-2222-222222222222';
+
+    test('sahipsiz (eski) depo: ilk giren hesap sahiplenir, veri korunur',
+        () async {
+      final s = await _store({
+        kHamleAviStoreKey: jsonEncode({
+          'best': 5,
+          'seen': [1, 2, 3],
+          'solved': [2],
+          'introHidden': true,
+        }),
+      });
+      expect(s.claimFor(a), isFalse);
+      expect(s.load().owner, a);
+      expect(s.load().best, 5);
+      expect(s.claimFor(a), isFalse, reason: 'aynı sahip: dokunulmaz');
+      expect(s.load().seen, [1, 2, 3]);
+    });
+
+    test("başka hesap: A'nın ilerlemesi B'ye geçmez, tanıtım tercihi kalır",
+        () async {
+      final s = await _store();
+      await s.save(best: 5, seen: [1, 2], solved: [1], introHidden: true);
+      s.claimFor(a);
+      expect(s.claimFor(b), isTrue);
+      final l = s.load();
+      expect(l.owner, b);
+      expect(l.best, 0);
+      expect(l.seen, isEmpty);
+      expect(l.solved, isEmpty);
+      expect(l.introHidden, isTrue);
+      final m = await s.mergeWithServer(2, [9], const []);
+      expect(m.owner, b, reason: 'sunucu birleşimi sahibi korur');
+      expect(m.best, 2);
+    });
+
+    test(
+        'hesap deposu misafire geçmez; misafir ilerlemesi girişte hesaba geçer',
+        () async {
+      final s = await _store();
+      await s.save(best: 3, seen: [1]);
+      s.claimFor(b);
+      expect(s.claimFor(null), isTrue);
+      expect(s.load().owner, kHamleAviGuest);
+      expect(s.load().best, 0);
+      await s.save(best: 4, seen: [7]);
+      expect(s.claimFor(a), isFalse);
+      expect(s.load().owner, a);
+      expect(s.load().best, 4);
+      expect(s.claimFor(b), isTrue, reason: 'A sahiplendikten sonra B alamaz');
+    });
+
+    test('sahipsiz depo misafirce sahiplenilir, veri korunur', () async {
+      final s = await _store({
+        kHamleAviStoreKey: jsonEncode({
+          'best': 3,
+          'seen': [1],
+        }),
+      });
+      expect(s.claimFor(null), isFalse);
+      expect(s.load().owner, kHamleAviGuest);
+      expect(s.load().best, 3);
+    });
+  });
 }

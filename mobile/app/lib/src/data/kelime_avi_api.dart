@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
+import '../util/kelime_avi.dart';
 import '../util/platform.dart';
 
 /// Sunucu kısıtı `streak_before <= 5000` (web `Math.min(5000, …)` ile aynı).
@@ -23,6 +24,15 @@ abstract class KelimeAviGateway {
     required int seconds,
     required int streakBefore,
   });
+
+  /// Hesaba bağlı rekor (ROADMAP #58, migration 20261219135917; web
+  /// `fetchKelimeAviRecord`). Hesapta rekor yoksa ya da hata/ağ yoksa `null`
+  /// (cihaz değeri geçerli kalır).
+  Future<KelimeAviBest?> fetchRecord();
+
+  /// Cihaz rekorunu gönderir; sunucu yalnızca İLERİ götürür (web
+  /// `reportKelimeAviRecord`). Seri 0 ise çağrı yapılmaz (`null`).
+  Future<KelimeAviBest?> reportRecord(KelimeAviBest best);
 }
 
 class SupabaseKelimeAviGateway implements KelimeAviGateway {
@@ -47,6 +57,39 @@ class SupabaseKelimeAviGateway implements KelimeAviGateway {
           ));
     } catch (_) {
       // Telemetri akışı asla bozmaz.
+    }
+  }
+
+  KelimeAviBest? _row(Object? data) {
+    if (data is! List || data.isEmpty || data.first is! Map) return null;
+    final r = data.first as Map;
+    return KelimeAviBest(
+      streak: (r['best_streak'] as num?)?.toInt() ?? 0,
+      avgGuesses: (r['best_avg_guesses'] as num?)?.toDouble() ?? 0,
+      seconds: (r['best_seconds'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  @override
+  Future<KelimeAviBest?> fetchRecord() async {
+    try {
+      return _row(await client.rpc('kelime_avi_get'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<KelimeAviBest?> reportRecord(KelimeAviBest best) async {
+    if (best.streak <= 0) return null;
+    try {
+      return _row(await client.rpc('kelime_avi_report', params: {
+        'p_streak': best.streak,
+        'p_avg_guesses': best.avgGuesses,
+        'p_seconds': best.seconds,
+      }));
+    } catch (_) {
+      return null;
     }
   }
 }

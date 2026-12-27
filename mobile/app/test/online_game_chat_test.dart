@@ -168,6 +168,10 @@ void main() {
     Future<AppStorage>? storage,
     bool withChat = true,
     FakeChatGateway? chat,
+    // HA2-W6 (17 Ara 2026): varsayılan ESKİ bir oyun (fikstür mesajlarıyla
+    // aynı gün) — "hiç damga yok → tohum" vakaları eşikten önceki oyunlara
+    // ait. Yeni kuralı sınayan test eşikten sonraki bir tarih verir.
+    String createdAt = '2026-09-22T09:00:00Z',
   }) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final s = _baseState();
@@ -177,6 +181,7 @@ void main() {
       id: 'g1',
       myId: 'me',
       status: 'active',
+      createdAt: createdAt,
       slots: [
         slotHuman('me', name: 'Ironman', relation: 'self'),
         slotHuman('esiner', name: 'Esiner'),
@@ -521,6 +526,19 @@ void main() {
       expect(find.byKey(const ValueKey('chat-unread-badge')), findsNothing);
       expect(chatGw.markReadCalls.single,
           ('g1', '2026-09-23T07:30:00.123456+00:00'));
+      await unmount(tester);
+    });
+
+    // HA2-W6 (17 Ara 2026, web vaka 10): eşikten SONRA kurulmuş, hiç
+    // açılmamış oyun → rakibin mesajları okunmamış; tohum YAZILMAZ.
+    testWidgets('yeni oyun + sunucu kesin boş + damga yok → hepsi okunmamış',
+        (tester) async {
+      final chatGw = FakeChatGateway()..rows = threeRows();
+      await pumpScreen(tester,
+          chat: chatGw, createdAt: '2026-12-01T10:00:00Z');
+      await tester.pumpAndSettle();
+      expect(_badgeText(), '3');
+      expect(chatGw.markReadCalls, isEmpty);
       await unmount(tester);
     });
 

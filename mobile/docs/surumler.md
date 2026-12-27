@@ -82,6 +82,8 @@ dallarda bekliyordu ("Sıradaki sürüme binecekler" tablosu dört kez eksik
 yakalandı). Tren, `mobile-latest`in ezilme riskini kesim→yayın arasındaki
 birkaç güne indiriyor ve inceleme+cihaz turu emeğini ayda ikiyle sınırlıyor.
 
+- **25 Ara 2026:** #1134 (yalnız test satırı) `main`'e mobil dosya soktu → koşu 1136: `mobile-latest` 1.2.0 olarak EZİLDİ (`7abea0f`; mağazadaki 1081 paketi DEĞİL), TestFlight adımı kırmızı (1.2.0 kapalı; beklenen). Kullanıcı kararı: sürüm numarası kesim gününe kadar yükseltilmez; kesim için **Pazar 27 Ara** konuşuldu ("belki").
+
 ## SÜRÜM SENKRONU — kural (12 Eylül 2026, kullanıcı kararı)
 
 Sözleri: *"ASC'yi 665 yapayım, yarın yeni aab yükleriz Play'e, ikisi de aynı
@@ -241,6 +243,20 @@ buradaki satır sayısı bilerek tutmuyor.
 
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
+
+## 1.2.1 — KESİM (27 Aralık 2026, kullanıcı: *"Kesime başla"*)
+
+**Kesim:** `appVersion`/`pubspec` **1.2.1+1**. On taslak PR TEK entegrasyon PR'ında, tek squash (tek mobil derleme, tek TestFlight build'i): #1085 · #1081 · #1092 · #1094 · #1102 · #1120 · #1124 · #1128 · #1133 · #1135. Kaynak PR'lar "içinde" notuyla kapatılır. Çakışmalar yalnız belgelerdeydi (`ROADMAP.md`, `mobile/TESTING.md`, parça günlüğü); iki taraf da korundu.
+- **Kesim öncesi ölçüm (birleşik ağaç):** motor 6933/0 · `flutter test` 1466/1466 · `flutter analyze` hata/uyarı 0 · lint, build, tüm `verify-*` · Playwright 97/97 · golden'lar güncel.
+- **Cihazda denenmedi.** Tur listesi: `mobile/TESTING.md` §44 · §45 · §46 · "Canlı oyun formu — arkadaş şeridi" · `mobile/docs/testing-mini-oyunlar.md` (rekor, 4×4 süresi, Kelime Avı klavyesi) · iPad "← Geri".
+- **What's New / Play sürüm notu (`tr-TR`, TASLAK — mağazaya girilince "as-built" diye işaretle):**
+```
+• Canlı oyun kurarken arkadaşların artık yana kayan şeritte; Davet Gönder hep görünüyor.
+• Harf Ağı ve Kelime Avı rekorun hesabında: web ve uygulamada aynı.
+• Harf Ağı 4×4 süresi 4 dakika; açılışta puan tablosu.
+• Kelime Avı klavyesi büyüdü.
+• Canlı oyun, sohbet ve Harf Ağı'nda hata düzeltmeleri.
+```
 
 ## 1.2.0 — KESİM (16 Aralık 2026 — 21 Ara'dan ERKENE ALINDI, kullanıcı: *"21'ini beklemeden hemen göndermek istiyorum"*)
 
