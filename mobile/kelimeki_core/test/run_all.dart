@@ -646,6 +646,7 @@ void main() {
     'reducer_crafted_bingo',
     'reducer_crafted_ai_exchange',
     'reducer_crafted_swap_draft',
+    'reducer_crafted_swap_guard',
     'reducer_sync',
   ]) {
     testReducerScenario(name);

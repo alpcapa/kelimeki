@@ -444,6 +444,8 @@ class GameEngine {
       case ShuffleRackAction():
         {
           if (state.phase != GamePhase.play || state.isGameOver) return state;
+          // Swap modunda no-op — bkz. _placeTile'daki HA2-1 notu.
+          if (state.swapMode) return state;
           final me = state.players[state.current];
           if (me.isAI) return state;
           final rack = shuffleList([...me.rack], rng);
@@ -490,6 +492,9 @@ class GameEngine {
               !state.swapMode) {
             return state;
           }
+          // Rafta olmayan indeks seçilemez (HA2-1; TS ikizi aynı).
+          final rackLen = state.players[state.current].rack.length;
+          if (index < 0 || index >= rackLen) return state;
           final limit = maxSwapCount(state.bag.length);
           // Ekranda BİZİM sınır uyarımız duruyorsa seçim değişince düşsün;
           // swap modunun kendi ipucu KALSIN — koşulsuz temizlemek onu ilk
@@ -619,6 +624,9 @@ class GameEngine {
 
   GameState _placeTile(GameState state, PlaceTileAction action) {
     if (state.phase != GamePhase.play || state.isGameOver) return state;
+    // Swap modunda raf DEĞİŞMEZ (17 Ara 2026, hata avı 2. tur HA2-1):
+    // `swapSelection` raf İNDEKSİ tutuyor — bkz. gameReducer.ts PLACE_TILE.
+    if (state.swapMode) return state;
     final idx = action.rackIndex ?? state.selectedTile;
     if (idx == null) {
       return state.copyWith(

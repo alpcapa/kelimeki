@@ -18,7 +18,7 @@ import '../text/turkish.dart';
 
 // WordSource başına, havuz üst sınırına (AiSearch.maxWordLen) göre bir kez
 // hesaplanan büyük-harf havuzu (TS'teki modül-seviyesi `wordPools`
-// önbelleğinin eşleniği): Normal/Kolay 7, Zor 8.
+// önbelleğinin eşleniği): Kolay 5, Normal 7, Zor 8.
 final Expando<Map<int, List<String>>> _poolCache = Expando<Map<int, List<String>>>();
 
 List<String> _getWordPool(WordSource words, int maxLen) {

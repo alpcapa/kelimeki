@@ -45,7 +45,7 @@ extension MessageKindJson on MessageKind {
 
 /// YZ zorluk seviyesi (TS: AiLevel = 'kolay' | 'normal' | 'zor', ROADMAP #23).
 /// Normal = en yüksek puanlı hamle (N=1), Kolay = en iyi `aiLevelTopN` (8)
-/// hamleden rastgele biri, Zor = Faz 5'in yeni motoru (o güne kadar Normal).
+/// hamleden rastgele biri (havuz 2-5), Zor = GENİŞ arama, havuz 2-8 (Faz 5).
 enum AiLevel { kolay, normal, zor }
 
 extension AiLevelJson on AiLevel {

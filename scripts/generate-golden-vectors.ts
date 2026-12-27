@@ -511,15 +511,52 @@ function craftedSwapDraftScenario(): void {
   const run = new Runner(31, 1);
   const d = (a: Action) => run.dispatch(a);
   d({ type: 'START', players: [{ name: 'Taslakçı', isAI: false }, { name: 'Rakip', isAI: false }] });
-  // Swap moduna gir, sonra (UI'ın izin vermediği ama reducer'ın kabul ettiği
-  // yoldan) tahtaya iki taslak taş koy ve taş değiştir.
   d({ type: 'TOGGLE_SWAP_MODE' });
-  d({ type: 'PLACE_TILE', r: 0, c: 0, rackIndex: 0 });
-  d({ type: 'PLACE_TILE', r: 0, c: 1, rackIndex: 0 });
+  // Swap modunda tahtada taslak: 17 Ara 2026'dan (HA2-1) beri `PLACE_TILE`
+  // swap modunda no-op, ama bu durum Canlı oyunda hâlâ oluşabiliyor —
+  // `SYNC_ONLINE_STATE` turn ilerlemeden `savedDraft`ı geri yüklerken
+  // `swapMode`u KORUYOR. Fixture o durumu doğrudan `RESUME_SAVED` ile kurar:
+  // rafın ilk iki taşı (0,0)/(0,1)'e taslak olarak çıkar.
+  {
+    const s = run.state;
+    const me = s.players[s.current];
+    const asDraft = (t: Tile): Tile =>
+      t.letter === '?' ? { ...t, owner: s.current, wild: true, wildLetter: 'A' } : { ...t, owner: s.current };
+    d({
+      type: 'RESUME_SAVED',
+      state: {
+        ...s,
+        placed: { '0,0': asDraft(me.rack[0]), '0,1': asDraft(me.rack[1]) },
+        players: s.players.map((p, i) => (i === s.current ? { ...p, rack: p.rack.slice(2) } : p)),
+      },
+    });
+  }
   d({ type: 'TOGGLE_SWAP_TILE', index: 0 });
   d({ type: 'TOGGLE_SWAP_TILE', index: 2 });
   d({ type: 'CONFIRM_SWAP' });
   run.finish('reducer_crafted_swap_draft');
+}
+
+/**
+ * Swap modunda raf DEĞİŞMEZ (17 Ara 2026, hata avı 2. tur HA2-1).
+ * `swapSelection` raf İNDEKSİ tuttuğundan swap modunda `PLACE_TILE`/
+ * `SHUFFLE_RACK` seçimi başka taşa kaydırıyor, rafta olmayan bir indeks de
+ * seçilebiliyordu; `CONFIRM_SWAP` kullanıcının seçmediği taşı değiştiriyordu.
+ * Bugün ekranların `if`i engelliyor; fixture reducer'a doğrudan konuşur.
+ * Beklenen: üç eylem de no-op, `CONFIRM_SWAP` tam olarak seçilen taşı atar.
+ */
+function craftedSwapGuardScenario(): void {
+  const run = new Runner(57, 1);
+  const d = (a: Action) => run.dispatch(a);
+  d({ type: 'START', players: [{ name: 'Seçici', isAI: false }, { name: 'Rakip', isAI: false }] });
+  d({ type: 'TOGGLE_SWAP_MODE' });
+  d({ type: 'TOGGLE_SWAP_TILE', index: 2 });
+  d({ type: 'PLACE_TILE', r: 0, c: 0, rackIndex: 0 });
+  d({ type: 'SHUFFLE_RACK' });
+  d({ type: 'TOGGLE_SWAP_TILE', index: 9 });
+  d({ type: 'TOGGLE_SWAP_TILE', index: -1 });
+  d({ type: 'CONFIRM_SWAP' });
+  run.finish('reducer_crafted_swap_guard');
 }
 
 function syncScenario(): void {
@@ -964,6 +1001,7 @@ async function main(): Promise<void> {
   craftedBingoScenario();
   craftedAiExchangeScenario();
   craftedSwapDraftScenario();
+  craftedSwapGuardScenario();
   syncScenario();
   setRandomSource(); // Math.random'a geri dön
   console.log('tamam');
