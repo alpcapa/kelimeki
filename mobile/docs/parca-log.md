@@ -25,6 +25,10 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
+
+Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.
+
 ## Parça 279 — Harf Ağı süresi boya göre: 4×4 4 dk, 5×5 5 dk (24 Aralık 2026, kullanıcı, taslak PR — 1.2.1 treni, #1120'nin üzerine)
 
 `kHarfAgiSeconds` tek sayıydı, boy → saniye haritası oldu (web `HARF_AGI_SECONDS`). Ana ekran alt yazısı

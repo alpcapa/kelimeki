@@ -82,6 +82,8 @@ dallarda bekliyordu ("Sıradaki sürüme binecekler" tablosu dört kez eksik
 yakalandı). Tren, `mobile-latest`in ezilme riskini kesim→yayın arasındaki
 birkaç güne indiriyor ve inceleme+cihaz turu emeğini ayda ikiyle sınırlıyor.
 
+- **25 Ara 2026:** #1134 (yalnız test satırı) `main`'e mobil dosya soktu → koşu 1136: `mobile-latest` 1.2.0 olarak EZİLDİ (`7abea0f`; mağazadaki 1081 paketi DEĞİL), TestFlight adımı kırmızı (1.2.0 kapalı; beklenen). Kullanıcı kararı: sürüm numarası kesim gününe kadar yükseltilmez; kesim için **Pazar 27 Ara** konuşuldu ("belki").
+
 ## SÜRÜM SENKRONU — kural (12 Eylül 2026, kullanıcı kararı)
 
 Sözleri: *"ASC'yi 665 yapayım, yarın yeni aab yükleriz Play'e, ikisi de aynı

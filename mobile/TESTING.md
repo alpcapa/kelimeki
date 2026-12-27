@@ -1075,3 +1075,8 @@ Kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça". Hepsi yalnız po
 - [ ] **Harf Ağı, iki parmak:** bir parmakla kelime çizerken ikinci parmak tahtaya değip sürünse de yol BOZULMAZ; ikinci parmak kalkınca kelime GÖNDERİLMEZ; ilk parmak kalkınca kelime normal değerlendirilir.
 - [ ] **Harf Ağı, tek parmak:** sürükleme, geri dönüş ve mesajlar §43'teki gibi, değişiklik yok.
 - [ ] **Hamle Avı:** bulmacaya girip çıkmak (birkaç kez, tahta yakınlaştırılmışken de) hata ya da takılma üretmiyor.
+
+## Canlı oyun formu — arkadaş şeridi (25 Aralık 2026)
+
+- [ ] Arkadaş şeridi yana kayıyor, yarım kolon görünüyor; sayfa sonunda "Davet Gönder" görünür.
+- [ ] "+" paylaşım sayfasını açıyor (iPad dahil).

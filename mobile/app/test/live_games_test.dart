@@ -1568,50 +1568,54 @@ void main() {
     });
 
     testWidgets(
-        '"Hızlı seç": sık oynanan önde, boşluklar arkadaşla dolar; '
-        'dokunmak seçer; aramada gizlenir', (tester) async {
+        'şerit: sık oynanan önde, TÜM arkadaşlar iki satırda; dokunmak seçer; '
+        'aramada süzülür, "?" ve "+" kalır', (tester) async {
+      final rows = [
+        for (var i = 1; i <= 12; i++)
+          {'friend_id': 'f$i', 'name': 'Kişi $i', 'avatar_url': null},
+      ];
       final fgw = FakeFriendsGateway(currentUserId: 'me')..frequent = ['f3'];
-      await pumpForm(tester, friendsGateway: fgw);
+      await pumpForm(tester, friendsGateway: fgw, friendsRows: rows);
       await tester.pump();
-      // 3 arkadaş, 1 sık oynanan → dolgu var → "HIZLI SEÇ".
-      expect(find.text('HIZLI SEÇ'), findsOneWidget);
-      final ilk = tester.getTopLeft(find.byKey(const ValueKey('hizli-f3')));
-      for (final id in const ['f1', 'f2']) {
-        expect(tester.getTopLeft(find.byKey(ValueKey('hizli-$id'))).dx,
-            greaterThan(ilk.dx),
-            reason: 'sık oynanan şeridin başında');
-      }
-      await tester.tap(find.byKey(const ValueKey('hizli-f3')));
+      Rect r(String k) => tester.getRect(find.byKey(ValueKey(k)));
+      final genislik =
+          tester.getRect(find.byKey(const ValueKey('arkadas-seridi')));
+      expect(r('friend-f3').left, lessThan(r('friend-f1').left + 1));
+      expect(r('friend-f3').top, lessThan(r('friend-f1').top),
+          reason: 'sık oynanan ilk kolonun üstünde');
+      // Sağdaki kolonlardan biri yarım görünür → kaydırıldığı belli.
+      final yarim = [
+        for (var i = 1; i <= 12; i++)
+          if (find.byKey(ValueKey('friend-f$i')).evaluate().isNotEmpty &&
+              r('friend-f$i').left < genislik.right &&
+              r('friend-f$i').right > genislik.right)
+            i
+      ];
+      expect(yarim, isNotEmpty);
+      // "?" / "+" kolonu SABİT: şerit kaydırılınca yerinde kalır.
+      final sabit = r('rastgele-satir').left;
+      final ilkKisi = r('friend-f3').left;
+      await tester.drag(
+          find.byKey(const ValueKey('friend-f3')), const Offset(-60, 0));
+      await tester.pumpAndSettle();
+      expect(r('rastgele-satir').left, sabit);
+      expect(r('friend-f3').left, lessThan(ilkKisi));
+      await tester.drag(
+          find.byKey(const ValueKey('friend-f3')), const Offset(200, 0));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('friend-f3')));
       await tester.pump();
       expect(
           find.descendant(
               of: find.byKey(const ValueKey('koltuk-dolu-0')),
-              matching: find.text('Tuna')),
+              matching: find.text('Kişi 3')),
           findsOneWidget);
-      // Arama yapılırken şerit çizilmez.
-      await tester.enterText(find.byType(TextField), 'bo');
+      await tester.enterText(find.byType(TextField), 'kişi 12');
       await tester.pump();
-      expect(find.text('HIZLI SEÇ'), findsNothing);
-    });
-
-    testWidgets(
-        '5 sık oynanan → başlık "SIK OYNADIKLARIN"; arkadaş <2 → şerit yok',
-        (tester) async {
-      final rows = [
-        for (var i = 1; i <= 6; i++)
-          {'friend_id': 'f$i', 'name': 'Kişi $i', 'avatar_url': null},
-      ];
-      final fgw = FakeFriendsGateway(currentUserId: 'me')
-        ..frequent = ['f6', 'f5', 'f4', 'f3', 'f2'];
-      await pumpForm(tester, friendsGateway: fgw, friendsRows: rows);
-      await tester.pump();
-      expect(find.text('SIK OYNADIKLARIN'), findsOneWidget);
-      expect(find.byKey(const ValueKey('hizli-f1')), findsNothing);
-      await tester.pumpWidget(const SizedBox.shrink());
-
-      await pumpForm(tester, friendsRows: [rows.first]);
-      expect(find.text('HIZLI SEÇ'), findsNothing);
-      expect(find.text('SIK OYNADIKLARIN'), findsNothing);
+      expect(find.byKey(const ValueKey('friend-f12')), findsOneWidget);
+      expect(find.byKey(const ValueKey('friend-f3')), findsNothing);
+      expect(find.byKey(const ValueKey('rastgele-satir')), findsOneWidget);
+      expect(find.byKey(const ValueKey('serit-davet')), findsOneWidget);
     });
 
     testWidgets('"+ ARKADAŞINI DAVET ET" doğrudan paylaşır (pencere açmaz)',
@@ -1620,7 +1624,7 @@ void main() {
       final fgw = FakeFriendsGateway(currentUserId: 'me')..inviteToken = 'tok9';
       await pumpForm(tester,
           friendsGateway: fgw, sharer: (t, o) async => paylasilan.add(t));
-      await tester.tap(find.text('+  ARKADAŞINI DAVET ET'));
+      await tester.tap(find.byKey(const ValueKey('serit-davet')));
       await tester.pumpAndSettle();
       expect(paylasilan, hasLength(1));
       expect(paylasilan.single, contains(inviteShareText));
@@ -1652,7 +1656,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('TÜM OYUNCULAR'), findsOneWidget);
       expect(find.text(trUpper(kLiveFormToFriends)), findsOneWidget);
-      expect(find.text('HIZLI SEÇ'), findsNothing);
+      expect(find.byKey(const ValueKey('arkadas-seridi')), findsNothing);
       // Arkadaş satırı kutucukla seçilir.
       await tester.tap(find.byKey(const ValueKey('friend-f1')));
       await tester.pump();
