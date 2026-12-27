@@ -1048,3 +1048,13 @@ Kullanıcı 1.1.9'da (iPad + iPhone) "YAPAY ZEKAYA KARŞI" başlığını 2-3 sa
 - [ ] **Hız:** BAŞLA ile tahta arasında hissedilir bekleme yok (ilk açılışta sözlük ağacı kurulur; eski Android'de ölç).
 - [ ] **Düzen:** iPhone SE/mini (375 pt) ve iPad dikey+yatayda 5×5 tahta + kutu taşmadan sığar; büyük sistem yazısında (×1,3) skor kartı taşmaz.
 - [ ] **Yardım:** Detaylı Kurallar'da ayrı "Harf Ağı" bölümü; Kelime Avı paragrafı "mini oyunlar arasındaki" diyor.
+
+## 44. Hata avı 2. tur 3. parça — port yarıları (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 275)
+
+Web ikizleri `TESTING.md`'de ("Canlı ekran" ve "Hamle Avı deposunun sahibi" bölümleri); aynı adımlar cihazda.
+
+- [ ] **Açılmamış yeni oyunda mesaj rozeti (W6).** A, B'yi Canlı'ya davet etsin; B kabul etsin ama oyunu AÇMASIN; A iki mesaj yazsın → B oyunu uygulamada ilk kez açsın: Mesajlaşma rozeti **2**. Sohbeti açıp kapatınca 0; uygulamayı kapatıp açınca yine 0. Web'de aynı oyunu sonra açınca da 0 (damga sunucuya gitti).
+- [ ] **Değiştirme sonrası mod (W2).** Canlı oyunda DEĞİŞTİR → taş seç → onayla: sıra rakibe geçince değiştirme modu kapalı, raf normal (birkaç kez, tercihen rakip YZ).
+- [ ] **Üst üste senkron (W1).** Canlı oyunu aç → uygulamayı arka plana al → rakip oynasın → hemen öne dön: rakibin hamlesi tahtada kalır, bir an görünüp geri GİTMEZ.
+- [ ] **Hamle Avı hesap değişimi (W7).** A ile Hamle Avı'nda seri yap → çıkış → B ile gir → Hamle Avı: rekor B'nin kendi rekoru, A'nın bulmacaları "görülmüş" değil. B'den çık, A ile gir → A'nın rekoru sunucudan döner. Misafirken yapılan seri ilk girişte hesaba geçer. "Bir daha gösterme" tercihi hesap değişince korunur.
+
