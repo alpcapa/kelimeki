@@ -1067,3 +1067,11 @@ Kayıt: kök `ROADMAP.md` → "Hata avı 2. tur — 4. parça". Hepsi yalnız po
 - [ ] **Sohbet penceresi gönderim sürerken kapatılır (M2).** Zayıf ağ (ya da uçak modu) → Canlı oyunda Mesajlaşma → mesaj yaz → Gönder → yanıt gelmeden pencereyi kapat (dışına dokun / geri): uygulama çökmez, `client_errors`'a yeni satır düşmez. Aynısı Sohbet Ayarları → şikâyeti geri çek → onay → hemen kapat.
 - [ ] **Çıkışsız hesap değişiminde push (M3, iki hesap).** A ile girişliyken B hesabına şifre sıfırlama e-postası iste, bağlantıya cihazda dokun (oturum B'ye geçer, yeni şifre belirle). Sonra A'nın bir Canlı oyununda rakip hamle yapsın: bildirim bu cihaza GELMEZ; B'nin oyununda gelir. (`push_tokens`: cihazın satırı `user_id = B`.)
 
+
+## 46. Hata avı 2. tur 5. parça — port yarısı (17 Aralık 2026, `[Sonraki sürüm]` taslak PR, Parça 277)
+
+`flutter test` ikinci parmağı sentetik jestle sınıyor; gerçek çoklu dokunuş cihazda denenmeli. Web ikizi #1101.
+
+- [ ] **Harf Ağı, iki parmak:** bir parmakla kelime çizerken ikinci parmak tahtaya değip sürünse de yol BOZULMAZ; ikinci parmak kalkınca kelime GÖNDERİLMEZ; ilk parmak kalkınca kelime normal değerlendirilir.
+- [ ] **Harf Ağı, tek parmak:** sürükleme, geri dönüş ve mesajlar §43'teki gibi, değişiklik yok.
+- [ ] **Hamle Avı:** bulmacaya girip çıkmak (birkaç kez, tahta yakınlaştırılmışken de) hata ya da takılma üretmiyor.
