@@ -251,7 +251,7 @@ notu). Daha eskisi burada görünmez.
 - **Kesim anında cihazda denenmemişti.** Tur listesi: `mobile/TESTING.md` §44 · §45 · §46 · "Canlı oyun formu — arkadaş şeridi" · `mobile/docs/testing-mini-oyunlar.md` (rekor, 4×4 süresi, Kelime Avı klavyesi) · iPad "← Geri".
 - **`main`:** #1138 squash `216eb9d`, koşu **#1141** → build/versionCode **1141**. TestFlight yüklemesi ✅ (iOS işi 07:27 UTC bitti). `.apk`/`.aab` 07:03 UTC. Web `kelimeki.com` sha `216eb9d` (curl ile okundu). Kullanıcı: *"Testflight ok"*; Android `.apk` turu bildirilmedi.
 - 🍎 **iOS GÖNDERİLDİ — 27 Ara 11:35 TSİ:** `1.2.1 (1141)` · Waiting for Review · Submission ID `b4115d9b-e0fd-40e7-afa8-d4e780bf0572` (ASC ekran görüntüsünden OKUNDU).
-- 🤖 **Play GÖNDERİLDİ — 27 Ara 11:40 TSİ:** Production · `1.2.1 (1141)` · Start full rollout · **Submission 33** · In review (Console ekran görüntüsünden OKUNDU). SÜRÜM SENKRONU sağlandı. **Yayına kadar `main`e mobil merge YOK.**
+- 🤖 **Play GÖNDERİLDİ — 27 Ara 11:40 TSİ:** Production · `1.2.1 (1141)` · Start full rollout · **Submission 33** · In review (Console ekran görüntüsünden OKUNDU). SÜRÜM SENKRONU sağlandı. → ✅ **Play YAYINDA — 27 Ara 12:00 TSİ** (Console ekran görüntüsünden OKUNDU; gönderimden 20 dk). iOS incelemede. **Yayına kadar `main`e mobil merge YOK.**
 - **What's New / Play sürüm notu (`tr-TR`, TASLAK — mağazaya girilince "as-built" diye işaretle):**
 ```
 • Canlı oyun kurarken arkadaşların artık yana kayan şeritte; Davet Gönder hep görünüyor.
