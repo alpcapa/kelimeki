@@ -248,7 +248,10 @@ notu). Daha eskisi burada görünmez.
 
 **Kesim:** `appVersion`/`pubspec` **1.2.1+1**. On taslak PR TEK entegrasyon PR'ında, tek squash (tek mobil derleme, tek TestFlight build'i): #1085 · #1081 · #1092 · #1094 · #1102 · #1120 · #1124 · #1128 · #1133 · #1135. Kaynak PR'lar "içinde" notuyla kapatılır. Çakışmalar yalnız belgelerdeydi (`ROADMAP.md`, `mobile/TESTING.md`, parça günlüğü); iki taraf da korundu.
 - **Kesim öncesi ölçüm (birleşik ağaç):** motor 6933/0 · `flutter test` 1466/1466 · `flutter analyze` hata/uyarı 0 · lint, build, tüm `verify-*` · Playwright 97/97 · golden'lar güncel.
-- **Cihazda denenmedi.** Tur listesi: `mobile/TESTING.md` §44 · §45 · §46 · "Canlı oyun formu — arkadaş şeridi" · `mobile/docs/testing-mini-oyunlar.md` (rekor, 4×4 süresi, Kelime Avı klavyesi) · iPad "← Geri".
+- **Kesim anında cihazda denenmemişti.** Tur listesi: `mobile/TESTING.md` §44 · §45 · §46 · "Canlı oyun formu — arkadaş şeridi" · `mobile/docs/testing-mini-oyunlar.md` (rekor, 4×4 süresi, Kelime Avı klavyesi) · iPad "← Geri".
+- **`main`:** #1138 squash `216eb9d`, koşu **#1141** → build/versionCode **1141**. TestFlight yüklemesi ✅ (iOS işi 07:27 UTC bitti). `.apk`/`.aab` 07:03 UTC. Web `kelimeki.com` sha `216eb9d` (curl ile okundu). Kullanıcı: *"Testflight ok"*; Android `.apk` turu bildirilmedi.
+- 🍎 **iOS GÖNDERİLDİ — 27 Ara 11:35 TSİ:** `1.2.1 (1141)` · Waiting for Review · Submission ID `b4115d9b-e0fd-40e7-afa8-d4e780bf0572` (ASC ekran görüntüsünden OKUNDU).
+- 🤖 **Play GÖNDERİLDİ — 27 Ara 11:40 TSİ:** Production · `1.2.1 (1141)` · Start full rollout · **Submission 33** · In review (Console ekran görüntüsünden OKUNDU). SÜRÜM SENKRONU sağlandı. **Yayına kadar `main`e mobil merge YOK.**
 - **What's New / Play sürüm notu (`tr-TR`, TASLAK — mağazaya girilince "as-built" diye işaretle):**
 ```
 • Canlı oyun kurarken arkadaşların artık yana kayan şeritte; Davet Gönder hep görünüyor.
