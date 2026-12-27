@@ -1513,12 +1513,12 @@ export default function App() {
 
   // ── Kelime Avı ─────────────────────────────────────────────────────────────
   if (kelimeAviOpen) {
-    return <KelimeAvi onExit={() => setKelimeAviOpen(false)} />;
+    return <KelimeAvi userId={user?.id ?? null} onExit={() => setKelimeAviOpen(false)} />;
   }
 
   // ── Harf Ağı (ROADMAP #57) ────────────────────────────────────────────────
   if (harfAgiOpen) {
-    return <HarfAgi onExit={() => setHarfAgiOpen(false)} />;
+    return <HarfAgi userId={user?.id ?? null} onExit={() => setHarfAgiOpen(false)} />;
   }
 
   // ── Tanıtım ekranı ("Oynayarak öğren") ────────────────────────────────────

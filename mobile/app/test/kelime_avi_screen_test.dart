@@ -49,6 +49,13 @@ class _FakeGateway implements KelimeAviGateway {
       'before': streakBefore,
     });
   }
+
+  // Rekor senkronu (ROADMAP #58): bu ekran testleri ölçümü sınıyor; senkron
+  // `rekor_hesap_test.dart`ta.
+  @override
+  Future<KelimeAviBest?> fetchRecord() async => null;
+  @override
+  Future<KelimeAviBest?> reportRecord(KelimeAviBest best) async => null;
 }
 
 Future<({bool Function() exited, KelimeAviStore store})> pumpScreen(

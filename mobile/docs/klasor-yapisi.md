@@ -296,7 +296,7 @@ mobile/
                              # setup_screen (`_MiniOyunlar`).
       util/harf_agi.dart     # saf mantık (web harfAgi.ts ikizi: puan tablosu, yol, trie
                              # çözücü, aralıklı tahta üretici, rekor sırası)
-      storage/harf_agi_store.dart # cihaz deposu (boy başına rekor/son boy/tanıtım tercihi)
+      storage/harf_agi_store.dart # cihaz deposu (boy başına rekor/son boy/tanıtım tercihi) + hesaba bağlı rekor: `owner`/`claimFor`/`mergeWithServer` (#58)
       data/harf_agi_api.dart # tur sonucu ölçümü (`harf_agi_events`, #57): gateway + saf satır
                              # üretici; web harfAgiApi.ts ikizi (`harf_agi_parity_test` kilitler)
       ui/tutorial/           # ilk OYUNDA açılan "oynayarak öğren" tanıtımı

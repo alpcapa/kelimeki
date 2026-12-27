@@ -32,12 +32,12 @@ import {
   type BoardSize,
   type HarfAgiRecord,
 } from '../utils/harfAgi';
-import { loadHarfAgi, saveHarfAgi } from '../utils/harfAgiStore';
+import { claimHarfAgiFor, loadHarfAgi, mergeHarfAgiWithServer, saveHarfAgi } from '../utils/harfAgiStore';
 import { LogoMark } from './LogoMark';
 import { MeaningModal } from './MeaningModal';
 import { Modal } from './Modal';
 import { UserMenu } from './UserMenu';
-import { logHarfAgiEvent, type HarfAgiResult } from '../lib/harfAgiApi';
+import { fetchHarfAgiRecords, logHarfAgiEvent, reportHarfAgiRecords, type HarfAgiResult } from '../lib/harfAgiApi';
 
 type Phase = 'loading' | 'intro' | 'play' | 'done';
 type Tone = 'ok' | 'bad' | 'info';
@@ -88,7 +88,11 @@ function WordItem({ word, size, onOpen, muted }: { word: string; size: BoardSize
   );
 }
 
-export function HarfAgi({ onExit }: { onExit: () => void }) {
+export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: string | null }) {
+  // Cihaz rekoru bu oturuma bağlanır — aşağıdaki ilk okumalardan (`best`) ÖNCE (ROADMAP #58). Tembel başlatıcı
+  // yalnız ilk render'da koşar; idempotent (StrictMode'un çift çağrısı zararsız). Açıkken hesap değişirse
+  // aşağıdaki effect yeniden bağlanır. Bkz. `claimHarfAgiFor`.
+  useState(() => claimHarfAgiFor(userId));
   const [phase, setPhase] = useState<Phase>('loading');
   const [ready, setReady] = useState(isWordSetReady());
   const [loadError, setLoadError] = useState(false);
@@ -218,13 +222,36 @@ export function HarfAgi({ onExit }: { onExit: () => void }) {
         const next = { ...bestRef.current, [size]: rec };
         saveHarfAgi({ best: next });
         setBest(next);
+        if (userId) void reportHarfAgiRecords(next);
       }
       setNewRecord(isNew);
       logRound(reason, reason === 'time' ? HARF_AGI_SECONDS : elapsedSeconds(), isNew);
       setPhase('done');
     },
-    [size],
+    [size, userId],
   );
+
+  // ── Hesaba bağlı rekor (ROADMAP #58) ─────────────────────────────────────
+  // Bağımlılık `userId` (user NESNESİ değil). Sunucu yavaşsa 2,5 sn sonra cihaz değeriyle devam edilir;
+  // cihaz sunucudan ilerideyse (çevrimdışı oynanmışsa) arka planda gönderilir.
+  useEffect(() => {
+    if (claimHarfAgiFor(userId)) setBest(loadHarfAgi().best);
+    if (!userId) return;
+    let iptal = false;
+    (async () => {
+      const server = await Promise.race([
+        fetchHarfAgiRecords(),
+        new Promise<null>((r) => setTimeout(() => r(null), 2500)),
+      ]);
+      if (iptal) return;
+      const merged = server ? mergeHarfAgiWithServer(server) : loadHarfAgi();
+      setBest(merged.best);
+      void reportHarfAgiRecords(merged.best);
+    })();
+    return () => {
+      iptal = true;
+    };
+  }, [userId]);
 
   // ── Geri sayım ────────────────────────────────────────────────────────────
   // Yalnızca 'play' evresinde ve hiçbir onay penceresi açık değilken akar.

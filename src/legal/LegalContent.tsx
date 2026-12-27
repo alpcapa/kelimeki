@@ -44,7 +44,7 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
       <div className="flex flex-col gap-5">
         <P>
           Kelimeki olarak gizliliğinize önem veriyoruz. Bu politika, hangi verileri topladığımızı,
-          nasıl kullandığımızı ve haklarınızı açıklar. Son güncelleme: 15 Aralık 2026</P>
+          nasıl kullandığımızı ve haklarınızı açıklar. Son güncelleme: 19 Aralık 2026</P>
 
         <Section title="1. Veri Sorumlusu">
           <P>
@@ -83,6 +83,14 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
               çözdüğünüz bulmaca sayınızı cihazlarınız arasında taşımak için. Bu bilgi yalnızca size görünür; k-lig'e ya da
               lider tablosuna yansımaz. Üye değilseniz yalnızca cihazınızda tutulur, sunucuya
               gönderilmez
+            </li>
+            <li>
+              Harf Ağı ve Kelime Avı'nda ulaştığınız rekorlar (Harf Ağı'nda her tahta boyutu için
+              puan, kelime sayısı ve en uzun kelimenizin harf sayısı; Kelime Avı'nda en uzun seri,
+              seri içindeki ortalama tahmin sayısı ve toplam süre) — rekorunuzu cihazlarınız arasında
+              taşımak için. Bulduğunuz kelimeler ve cevaplar kaydedilmez. Bu bilgi yalnızca size
+              görünür; k-lig'e ya da lider tablosuna yansımaz. Üye değilseniz yalnızca cihazınızda
+              tutulur, sunucuya gönderilmez
             </li>
             <li>
               Arkadaşlık bağlantıları (kiminle arkadaş olduğunuz, gönderdiğiniz/aldığınız
@@ -205,8 +213,8 @@ export function PrivacyBody({ contact }: { contact: ReactNode }) {
             <strong> Hesap Ayarları &rsaquo; Hesabımı Sil</strong> adımıyla kendiniz
             silebilirsiniz; bu işlem onayladığınız anda uygulanır, geri alınamaz ve
             hesabınıza bağlı tüm kişisel verilerinizi (profiliniz, oyun kayıtlarınız ve
-            istatistikleriniz, k-lig puanınız, Hamle Avı rekorunuz ile görülen ve çözdüğünüz bulmaca
-            listeniz, arkadaşlık bağlarınız, gönderdiğiniz oyun içi
+            istatistikleriniz, k-lig puanınız, Hamle Avı, Harf Ağı ve Kelime Avı rekorlarınız ile görülen ve çözdüğünüz
+            Hamle Avı bulmaca listeniz, arkadaşlık bağlarınız, gönderdiğiniz oyun içi
             mesajlar, davetleriniz, geri bildirimleriniz ve profil fotoğrafınız) kapsar.
             Tek istisna, birlikte oynadığınız diğer oyuncuların bitmiş oyun kayıtlarıdır:
             onlar başka kullanıcıların kendi verisi olduğu için silinmez, ancak o kayıtlarda

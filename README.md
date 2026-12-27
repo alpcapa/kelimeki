@@ -106,8 +106,8 @@ src/
 │   ├── LogoMark.tsx             # "kelimeki" logosu — statik SVG path (üretilmiş, bkz. scripts/generate-logo-paths.mjs), font bağımsız
 │   ├── UserMenu.tsx             # hesap menüsü (giriş / hesap ayarları / skor kartı)
 │   ├── TutorialGame.tsx         # ilk oyunda açılan "oynayarak öğren" tanıtımı — raylı, 4 sahne, gerçek motorla oynanır (kendi useReducer'ı; kayıt/telemetri/k-lig ÇALIŞMAZ). "Nasıl oynanır?" penceresinden TEKRAR de oynanır (o modda kapanışta oyun başlamaz)
-│   ├── HarfAgi.tsx              # "Harf Ağı" ekranı (4×4/5×5 harf tahtası, 5 dk, komşu harfleri sürükleyerek kelime; boy başına rekor; motora/sunucuya dokunmaz)
-│   ├── KelimeAvi.tsx            # "Kelime Avı" ekranı (5 dk, 6 hamlede 5 harfli kelimeyi bul; sanal 29 harfli klavye; kendi state'i, motora/sunucuya dokunmaz)
+│   ├── HarfAgi.tsx              # "Harf Ağı" ekranı (4×4/5×5 harf tahtası, 5 dk, komşu harfleri sürükleyerek kelime; boy başına rekor, girişliyse hesaba bağlı (#58); motora dokunmaz)
+│   ├── KelimeAvi.tsx            # "Kelime Avı" ekranı (5 dk, 6 hamlede 5 harfli kelimeyi bul; sanal 29 harfli klavye; kendi state'i, rekor girişliyse hesaba bağlı (#58); motora dokunmaz)
 │   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup ana sayfasında `HamleAviButton.tsx` (mini oyun kartları) + `SetupModeCards.tsx` (iki asıl oyun kartı) + `KIcon.tsx` (favicon'dan altı çizgili "k") + `SetupLogo.tsx` (alt ekranlarda logo + "← Geri")
 │   ├── HelpModal.tsx            # nasıl oynanır sayfası (artık kendiliğinden AÇILMIYOR — tanıtım onun yerini aldı; Yardım linkinden ve /nasil-oynanir/ten erişilir)
 │   ├── AuthModal.tsx            # giriş / kayıt / şifre sıfırlama
@@ -202,8 +202,8 @@ src/
 │   ├── onboarding.ts   # ilk açılış / tanıtım / zoom balonu bayrakları + bağlamsal ipuçlarının kararı (pickOnboardingHint)
 │   ├── dragFeel.ts     # sürükleme jestinin "hissi" (eşikler, parmağın üstünde kaldırma, hayalet görseli) — App + OnlineGameScreen + TutorialGame ortak
 │   ├── tutorialScript.ts # tanıtımın senaryosu: 4 sahne + rakibin 4 cevabı, senaryolu torba/raf, beklenen puanlar (npm run verify-tutorial-script kilitler)
-│   ├── harfAgi.ts / harfAgiStore.ts # Harf Ağı saf mantığı (puan tablosu, komşuluk/yol, sözlük ağacıyla çözücü, kelime aralıklı tahta üretici, rekor) + cihaz deposu; `npm run verify-harf-agi`
-│   ├── kelimeAvi.ts / kelimeAviStore.ts # Kelime Avı saf mantığı (havuz, boyama, klavye rengi, seri/rekor/pas) + cihaz deposu; `npm run verify-kelime-avi`
+│   ├── harfAgi.ts / harfAgiStore.ts # Harf Ağı saf mantığı (puan tablosu, komşuluk/yol, sözlük ağacıyla çözücü, kelime aralıklı tahta üretici, rekor) + cihaz deposu (+ hesap sahibi/birleştirme, #58); `npm run verify-harf-agi` · `verify-rekor-hesap`
+│   ├── kelimeAvi.ts / kelimeAviStore.ts # Kelime Avı saf mantığı (havuz, boyama, klavye rengi, seri/rekor/pas) + cihaz deposu (+ hesap sahibi/birleştirme, #58); `npm run verify-kelime-avi` · `verify-rekor-hesap`
 │   ├── hamleAvi.ts / hamleAviStore.ts # Hamle Avı saf mantığı (doğru/yanlış, seri-rekor, görülenler) + cihaz deposu; banka `data/hamleAviBank.json` (npm run generate-hamle-avi-bank; npm run verify-hamle-avi bankayı motorla yeniden çözer)
 │   ├── visitTracking.ts # anonim misafir ziyaret kimliği, cihaz/standalone tespiti, UTM kaynağı
 │   ├── deviceLabels.ts # admin cihaz tablolarının saf etiketleyicileri: model KODUNDAN marka (SM- → Samsung), platform/OS sürümü etiketleri + iki açılır ağaç (marka→model, cihaz→OS sürümü) (npm run verify-device-labels kilitler)
@@ -270,8 +270,8 @@ src/
 └── lib/
     ├── supabase.ts        # Supabase istemcisi
     ├── api.ts             # saveGame, fetchLeaderboard, auth, fetchMeaning
-    ├── kelimeAviApi.ts    # Kelime Avı tur sonucu ölçümü (kelime_avi_events; anonim, cevap kelimesi yok)
-    ├── harfAgiApi.ts      # Harf Ağı tur sonucu ölçümü (harf_agi_events; anonim, bulunan kelimeler yok)
+    ├── kelimeAviApi.ts    # Kelime Avı tur sonucu ölçümü (kelime_avi_events; anonim) + hesaba bağlı rekor (kelime_avi_stats RPC'leri, #58)
+    ├── harfAgiApi.ts      # Harf Ağı tur sonucu ölçümü (harf_agi_events; anonim) + hesaba bağlı rekor (harf_agi_stats RPC'leri, #58)
     ├── pwa.ts             # PWA/service worker yardımcıları
     └── database.types.ts  # şema tipleri
 

@@ -133,13 +133,20 @@ void main() {
           'tanımadan ölçebiliyoruz',
       "(9) Hamle Avı'nda bir bulmacayı bulduğunuzda, süre dolduğunda ya da "
           'bulmaca sürerken çıktığınızda',
+      // Gizlilik §2 + §5 (19 Aralık 2026, ROADMAP #58): Harf Ağı + Kelime Avı rekoru hesaba bağlı
+      "Harf Ağı ve Kelime Avı'nda ulaştığınız rekorlar (Harf Ağı'nda her tahta "
+          "boyutu için puan, kelime sayısı ve en uzun kelimenizin harf sayısı; "
+          "Kelime Avı'nda en uzun seri, seri içindeki ortalama tahmin sayısı ve "
+          'toplam süre)',
+      'Bulduğunuz kelimeler ve cevaplar kaydedilmez',
+      'Hamle Avı, Harf Ağı ve Kelime Avı rekorlarınız ile görülen ve çözdüğünüz '
+          'Hamle Avı bulmaca listeniz',
       // Gizlilik §2 + §5: Hamle Avı rekoru / görülen bulmacalar
       'Hamle Avı bulmacalarında ulaştığınız en yüksek seri (rekor)',
       'Üye değilseniz yalnızca cihazınızda tutulur, sunucuya gönderilmez',
       // 27 Kasım 2026, ROADMAP #51 ön adımı: ÇÖZÜLEN bulmaca kümesi (sayaç).
       've bunlardan doğru hamlesini bulduklarınızın numaraları '
           '(çözdüğünüz bulmaca sayısı)',
-      'Hamle Avı rekorunuz ile görülen ve çözdüğünüz bulmaca listeniz',
       '(8) Siteyi (web) girişsiz (misafir) ziyaret ederken',
       'reklamdan gelenlerin kaçının mağazaya gittiğini kişileri tanımadan '
           'sayabiliyoruz',
