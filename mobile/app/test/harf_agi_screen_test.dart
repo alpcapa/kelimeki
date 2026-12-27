@@ -140,6 +140,17 @@ void main() {
     expect(find.byKey(const ValueKey('harf-agi-boy-4')), findsOneWidget);
     expect(find.byKey(const ValueKey('harf-agi-boy-5')), findsOneWidget);
     expect(find.text('Rekor —'), findsNWidgets(2));
+    // Web `grid-cols-2`: iki boy kutusu AYNI genişlikte ve satırı doldurur
+    // (16 Ara 2026: uygulamada yazı genişliğine büzülüyordu). ⚠ Dokunma
+    // kutusunu (`TapTarget`) DEĞİL, çizilen kutuyu (`Container`) ölç —
+    // dokunma kutusu baştan genişti, görünen kutu büzülüyordu.
+    Rect kutu(int s) => tester.getRect(find
+        .descendant(
+            of: find.byKey(ValueKey('harf-agi-boy-$s')),
+            matching: find.byType(Container))
+        .first);
+    expect(kutu(4).width, closeTo(kutu(5).width, 0.5));
+    expect(kutu(4).width, greaterThan(120), reason: 'boy kutusu büzülmüş');
     await tester.pump(const Duration(seconds: 30));
     expect(find.text('5:00'), findsOneWidget, reason: 'tanıtımda süre akmaz');
     await tester.tap(find.text('VAZGEÇ'));
