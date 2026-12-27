@@ -244,6 +244,20 @@ buradaki satır sayısı bilerek tutmuyor.
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
 
+## 1.2.1 — KESİM (27 Aralık 2026, kullanıcı: *"Kesime başla"*)
+
+**Kesim:** `appVersion`/`pubspec` **1.2.1+1**. On taslak PR TEK entegrasyon PR'ında, tek squash (tek mobil derleme, tek TestFlight build'i): #1085 · #1081 · #1092 · #1094 · #1102 · #1120 · #1124 · #1128 · #1133 · #1135. Kaynak PR'lar "içinde" notuyla kapatılır. Çakışmalar yalnız belgelerdeydi (`ROADMAP.md`, `mobile/TESTING.md`, parça günlüğü); iki taraf da korundu.
+- **Kesim öncesi ölçüm (birleşik ağaç):** motor 6933/0 · `flutter test` 1466/1466 · `flutter analyze` hata/uyarı 0 · lint, build, tüm `verify-*` · Playwright 97/97 · golden'lar güncel.
+- **Cihazda denenmedi.** Tur listesi: `mobile/TESTING.md` §44 · §45 · §46 · "Canlı oyun formu — arkadaş şeridi" · `mobile/docs/testing-mini-oyunlar.md` (rekor, 4×4 süresi, Kelime Avı klavyesi) · iPad "← Geri".
+- **What's New / Play sürüm notu (`tr-TR`, TASLAK — mağazaya girilince "as-built" diye işaretle):**
+```
+• Canlı oyun kurarken arkadaşların artık yana kayan şeritte; Davet Gönder hep görünüyor.
+• Harf Ağı ve Kelime Avı rekorun hesabında: web ve uygulamada aynı.
+• Harf Ağı 4×4 süresi 4 dakika; açılışta puan tablosu.
+• Kelime Avı klavyesi büyüdü.
+• Canlı oyun, sohbet ve Harf Ağı'nda hata düzeltmeleri.
+```
+
 ## 1.2.0 — KESİM (16 Aralık 2026 — 21 Ara'dan ERKENE ALINDI, kullanıcı: *"21'ini beklemeden hemen göndermek istiyorum"*)
 
 **Kesim:** `appVersion`/`pubspec` **1.2.0+1** (1.1.9 iki mağazada yayında → numara yükseltildi; #1052 dalında). Dört PR ayrı squash, kalanlar iki entegrasyon PR'ında: **#1052** (`09bc765`, Setup başlık tek satır + sürüm) · **#1055** (`52beb04`, Kelime Avı sonuç ölçümü + admin kartları) · **#1058** (`68faacb`, Harf Ağı portu + Hamle Avı "Kelimeki oyna"ya) · **#1061** (`79be478`, Yardım: rafta kalan joker −10) · **#1076** (`8557c9e`: #1065 Bitenler sekmesi · #1068 Zorluk 12 · #1070 arkadaş listesi alttan hizalı · #1073 Hamle Avı "YENİ" etiketi kalktı · #1075 ayırıcı başlıklar 11) · **#1077** (`8db2ca9`: #1062 + #1063 Harf Ağı sonuç ölçümü, sunucu istemcisi + admin kartı + port ikizi + Gizlilik §6 (13) birlikte). Kaynak PR'lar (#1065 #1068 #1070 #1073 #1075 #1062 #1063) "içinde" notuyla kapatıldı.
