@@ -772,7 +772,7 @@ class _LiveGamesTabState extends State<LiveGamesTab>
                 children: [
                   if (_notice != null) _noticeBox(_notice!),
                   // Rastgele Oyunlar şeridi: Devam Eden Oyunlar'ın ÜSTÜNDE. Artık
-                  // liste boşken de görünür ("Bekleyen oyun yok. Hemen aç.",
+                  // liste boşken de görünür ("Rastgele oyun aç, isteyen katılsın.",
                   // 12 Ekim 2026); ilk çekim sürerken/ağ hatasında gizli kalır.
                   RandomGamesStrip(
                     key: ValueKey('rastgele-serit-${user.id}'),

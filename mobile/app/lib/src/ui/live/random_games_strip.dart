@@ -12,7 +12,7 @@
 // (20) — offset sayfalaması kayar, id ile tekilleştirilir.
 //
 // ⚠ Liste boşken şerit artık GİZLENMEZ (12 Ekim 2026, kullanıcı): sunucu
-// BAŞARIYLA boş dediyse tek satır "Bekleyen oyun yok. Hemen aç." çıkar
+// BAŞARIYLA boş dediyse tek satır "Rastgele oyun aç, isteyen katılsın." çıkar
 // (`randomStripMode`); ilk çekim sürerken/ağ hatasında gizli kalır (yalan
 // "yok" demesin). Widget her durumda BAĞLI (yoklama sürsün). Başlıktaki
 // tek seferlik tanıtım balonu (`kRandomHintText`) bu hep-görünür başlığa
@@ -142,7 +142,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
   int _last = 0;
   Timer? _timer;
   // Sunucu en az bir kez BAŞARIYLA yanıt verdi mi (önbellek de sayılır): boş
-  // durum yalnızca o zaman "Bekleyen oyun yok" der.
+  // durum yalnızca o zaman gösterilir.
   late bool _loaded = _stripCache.containsKey(widget.userId);
   bool _hintOn = false;
   bool _hintDecided = false;
@@ -316,12 +316,12 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
           const SizedBox(height: 4),
           if (mode == RandomStripMode.empty)
             // Boş durum: tek satır (kare kart DEĞİL — alttaki Devam Eden
-            // Oyunlar'ı itmesin, 4 Ekim kararı). Tamamı düğme: "Hemen aç."
+            // Oyunlar'ı itmesin, 4 Ekim kararı). Tamamı düğme:
             // başlıktaki "Rastgele oyun aç" ile AYNI eylem (boşken o bağlantı
             // gizli). Web: `min-h-[44px] rounded-[10px] border bg-panel`.
             Semantics(
               button: true,
-              label: '$kRandomEmptyText $kRandomEmptyLink',
+              label: '$kRandomEmptyLink$kRandomEmptyText',
               excludeSemantics: true,
               child: TapTarget(
                 key: const Key('random-strip-empty'),
@@ -344,7 +344,6 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                       style: const TextStyle(
                           fontFamily: 'SpaceMono', fontSize: 12, color: _muted),
                       children: [
-                        const TextSpan(text: '$kRandomEmptyText '),
                         TextSpan(
                           text: kRandomEmptyLink,
                           style: const TextStyle(
@@ -352,6 +351,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                             color: _accent,
                           ),
                         ),
+                        const TextSpan(text: kRandomEmptyText),
                       ],
                     ),
                     textAlign: TextAlign.center,
