@@ -14,7 +14,7 @@
 | Kayıt | Misafir→kayıt (oyun sonu çağrısı, 1.1.8+) | İZLEME | ajan | Kohort: 1.1.8+ ilk bitiren 15 cihaz, 7 gün içinde `signup`; en geç 15 Oca 2027. ≥4 işliyor · 2-3 belirsiz · ≤1 önce görülme ölç | acik-ayrintilar |
 | #731 | Yarım oyun hatırlatması: izin isteme yeri | KARAR BEKLİYOR | kullanıcı | 8 Ara ölçümü: izin kartı Android %17, iOS %6 kabul. İzin yerine karar | ROADMAP "sürüme binecekler" → acik-ayrintilar |
 | P90 | Play bellek (P90) + DEX | TARİH BEKLİYOR | ajan | Ocak sonu Android vitals'a tekrar bak; SON TARİH 15 Şub 2027. DEX muaf (1,09 MB) | acik-ayrintilar |
-| #50 | iOS 27 SDK zorunluluğu (ITMS-90725) | DENEME GEÇTİ, merge bekliyor | ajan | SON TARİH Nisan 2027. **28 Ara:** `xcode-27` (Xcode 27.1) ile iOS derlemesi GEÇTİ (#1143, taslak); kalan: merge + TestFlight yüklemesi ve cihaz denemesi | acik-ayrintilar #50 |
+| #50 | iOS 27 SDK zorunluluğu (ITMS-90725) | DENEME GEÇTİ, 1.2.2'de merge | ajan | SON TARİH Nisan 2027. **28 Ara:** `xcode-27` (Xcode 27.1) ile iOS derlemesi GEÇTİ (#1143, taslak); kalan: merge + TestFlight yüklemesi ve cihaz denemesi | acik-ayrintilar #50 |
 | iOS-yayın | iOS yayını: "Automatically release" seç | KARAR UYGULANACAK | kullanıcı | Sonraki iOS gönderiminde işaretle; sonra satırı sil, `console-formlari.md`'ye işle | acik-ayrintilar |
 | Admin-RPC | Admin RPC'leri 8 sn timeout sınırında | İZLEME | ajan | Sık görülürse kaynak bölüm adını hata kutusuna ekle + `retention_cohorts_v2` / `active_players_series` iyileştir | acik-ayrintilar |
 | #46-1 | Parça 218 `land` kanalı + Play Data safety formu | TARİH BEKLİYOR | kullanıcı | "Daha sonra bakarım" (30 Eki); adımlar `testing-olcum.md` §33 | acik-ayrintilar |

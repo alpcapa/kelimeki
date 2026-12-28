@@ -244,6 +244,10 @@ buradaki satır sayısı bilerek tutmuyor.
 ⚠ Console'un kaydı **1 Mayıs 2026'dan itibaren** tutuluyor (sayfanın kendi
 notu). Daha eskisi burada görünmez.
 
+## 1.2.2 — BEKLEYEN (28 Aralık 2026, kullanıcı: *"Evet 1.2.2 olacak"*)
+
+- **#1143** `[Sonraki sürüm]` (taslak): iOS derlemesi `xcode-27` runner'ında (ROADMAP #50) + `appVersion`/`pubspec` **1.2.2+1**. Merge sonrası bak: imzalı TestFlight yüklemesi (PR'da koşmaz) ve iOS 27 cihaz denemesi.
+
 ## 1.2.1 — KESİM (27 Aralık 2026, kullanıcı: *"Kesime başla"*)
 
 **Kesim:** `appVersion`/`pubspec` **1.2.1+1**. On taslak PR TEK entegrasyon PR'ında, tek squash (tek mobil derleme, tek TestFlight build'i): #1085 · #1081 · #1092 · #1094 · #1102 · #1120 · #1124 · #1128 · #1133 · #1135. Kaynak PR'lar "içinde" notuyla kapatılır. Çakışmalar yalnız belgelerdeydi (`ROADMAP.md`, `mobile/TESTING.md`, parça günlüğü); iki taraf da korundu.
