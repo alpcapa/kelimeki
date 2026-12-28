@@ -405,7 +405,7 @@ jobs:
     # Android DÜŞERSE iOS yine koşar ve bu doğru — `needs` yalnızca
     # `gh release create` çakışmasını önlemek için var (aşağı bkz.).
     if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.ios) }}
-    # ⚠ DENEME (ROADMAP #50, ITMS-90725): Nisan 2027'den itibaren App Store
+    # ⚠ ROADMAP #50 (ITMS-90725): Nisan 2027'den itibaren App Store
     # iOS 27 SDK istiyor. `macos-latest`te Xcode 27 YOK (24 Aralık 2026'da
     # ölçüldü), ayrı imajda.
     runs-on: xcode-27
