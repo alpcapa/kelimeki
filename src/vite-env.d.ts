@@ -17,6 +17,8 @@ interface ImportMeta {
  * "sekmede hangi commit çalışıyor?" sorusu devtools'tan yanıtlanabilsin.
  */
 declare const __KELIMEKI_BUILD__: string;
+/** Derleme anı (`GG.AA SS:DD`, UTC) — ana sayfanın sürüm satırı. */
+declare const __KELIMEKI_BUILD_TIME__: string;
 
 interface Window {
   __KELIMEKI_BUILD__?: string;

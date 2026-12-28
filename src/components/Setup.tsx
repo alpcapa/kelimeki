@@ -1076,6 +1076,11 @@ export function Setup({
           <p className="font-mono text-[10px] text-muted" style={{ margin: 0 }}>
             © Kelimeki
           </p>
+          {/* Sürüm satırı — port'un teşhis satırının sade ikizi: ekran görüntüsünden
+              hangi derlemenin açık olduğu okunsun. */}
+          <p className="-mt-1 font-mono text-[9px] text-muted" style={{ marginBottom: 0 }}>
+            Derleme {__KELIMEKI_BUILD__} · {__KELIMEKI_BUILD_TIME__}
+          </p>
         </div>
       </div>
     </>

@@ -211,9 +211,9 @@ sunucu davranışı değişmiş olabilir.
 
 **Derleme kimliği:** web'de `<meta name="kelimeki-build">` +
 `window.__KELIMEKI_BUILD__` (`vite.config.ts`, Vercel
-`VERCEL_GIT_COMMIT_SHA`; yerelde `yerel`) — görünmez, çünkü normal
-kullanıcıya sha göstermenin anlamı yok, devtools/`view-source` yeter.
-Mobilde GÖRÜNÜR karşılığı Setup teşhis satırındaki `Derleme a1b2c3d · …`
+`VERCEL_GIT_COMMIT_SHA`; yerelde `yerel`); ayrıca ana sayfanın (Setup)
+en altında görünür `Derleme a1b2c3d · GG.AA SS:DD` satırı (UTC, 28 Ara 2026,
+kullanıcı isteği). Mobildeki karşılığı Setup teşhis satırındaki `Derleme a1b2c3d · …`
 (`mobile/app/lib/src/config/env.dart`, CI `--dart-define` ile veriyor).
 **Bir düzeltmenin kullanıcıda görüneceğini söylemeden önce o sha'yı iste
 ya da ekran görüntüsünden oku** — eşleşmiyorsa tartışılacak bir hata yok,
