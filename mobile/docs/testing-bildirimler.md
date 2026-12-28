@@ -818,6 +818,9 @@ geçici olarak öne çekme; aşağıdaki maddeler ayrılış saatini seçerek ko
       olarak YZ oyununda en az 2 tur oyna, logoyla çık → *"Oyunun yarım
       kaldı — Yarın akşam bir kez hatırlatalım mı?"* kartı. **ŞİMDİ DEĞİL**
       sistem diyaloğunu AÇMAZ; **HATIRLAT** açar.
+- [ ] **Oyun sonu kartı (Parça 282, 1.2.2):** uygulamayı silip kur, ilk oyunu BİTİR → oyun sonu penceresini
+      kapat → *"Bildirimleri açalım mı?"*. BİLDİRİMLERİ AÇ sistem diyaloğunu açar (Android 13+ ve iOS),
+      ŞİMDİ DEĞİL açmaz. İkinci oyunun sonunda ÇIKMAZ. Daha önce herhangi bir izin kartı görmüş cihazda ÇIKMAZ.
 - [ ] **Hiç oynanmamış oyun (turnCount < 2)** çıkışında kart ÇIKMAZ.
 - [ ] **"Bildirimler kapalı" kartı (2 Ekim 2026, 1.1.3):** telefon
       ayarlarından Kelimeki bildirimlerini KAPAT → yarım oyundan logoyla çık →

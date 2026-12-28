@@ -23,12 +23,21 @@ void main() {
   final sql =
       readRepoFile('supabase/migrations/20261011155133_reminder_events.sql');
 
+  // Kart check'i sonradan genişletildi; geçerli liste EN SON migration'da.
+  final cardSql = readRepoFile(
+      'supabase/migrations/20261228120000_reminder_events_son_card.sql');
+
   test('olay adları migration check\'iyle BİREBİR (sıra dahil)', () {
     expect(kReminderEvents, _sqlList(sql, 'event'));
   });
 
   test('kart adları migration check\'iyle BİREBİR', () {
-    expect(kReminderCards, _sqlList(sql, 'card'));
+    final m = RegExp(r'card in \(([^)]*)\)').firstMatch(cardSql);
+    expect(m, isNotNull);
+    expect(kReminderCards, [
+      for (final x in RegExp("'([a-z_]+)'").allMatches(m!.group(1)!))
+        x.group(1)!
+    ]);
   });
 
   test('istemci kimlik göndermiyor (tabloda da kimlik kolonu yok)', () {

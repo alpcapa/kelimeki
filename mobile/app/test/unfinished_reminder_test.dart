@@ -1,12 +1,19 @@
 // Yarım kalan oyun hatırlatması — saf kurallar + akış (1 Ekim 2026).
 // Platform ucu sahte; adların Kotlin/Swift paritesi ayrı dosyada
 // (`unfinished_reminder_parity_test.dart`).
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kelimeki/src/data/push_repo.dart';
 import 'package:kelimeki/src/data/unfinished_game_reminder.dart';
 import 'package:kelimeki/src/storage/app_storage.dart';
+import 'package:kelimeki/src/storage/flags_store.dart';
+import 'package:kelimeki/src/game/game_controller.dart';
+import 'package:kelimeki/src/ui/game/game_screen.dart';
 import 'package:kelimeki/src/ui/push/push_permission_flow.dart';
+import 'package:kelimeki/src/ui/theme.dart';
 import 'package:kelimeki/src/util/unfinished_reminder.dart';
 import 'package:kelimeki_core/kelimeki_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -535,5 +542,120 @@ void main() {
       await calistir(tester, PushPermission.granted, ios: true);
       expect(olaylar, isEmpty);
     });
+  });
+
+  group('oyunSonuIzniAkisi — ilk biten oyun (#46)', () {
+    final olaylar = <String>[];
+    late FlagsStore flags;
+
+    setUp(() async {
+      olaylar.clear();
+      SharedPreferences.setMockInitialValues({});
+      flags = FlagsStore(await SharedPreferences.getInstance());
+    });
+
+    Future<bool?> calistir(WidgetTester tester, PushMessaging m,
+        {bool ios = false, String? dokun}) async {
+      bool? sonuc;
+      await tester.pumpWidget(MaterialApp(
+        theme: kelimekiTheme(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              sonuc = await oyunSonuIzniAkisi(context,
+                  messaging: m,
+                  flags: flags,
+                  ios: ios,
+                  olay: (e, {card}) => olaylar.add('$e:${card ?? '-'}'));
+            },
+            child: const Text('git'),
+          ),
+        ),
+      ));
+      await tester.tap(find.text('git'));
+      await tester.pumpAndSettle();
+      if (dokun != null) {
+        await tester.tap(find.text(dokun));
+        await tester.pumpAndSettle();
+      }
+      return sonuc;
+    }
+
+    testWidgets('Android (denied = hiç sorulmamış): kart çıkar, izin istenir',
+        (tester) async {
+      final m = _VerenMessaging()..izin = PushPermission.denied;
+      expect(await calistir(tester, m, dokun: 'BİLDİRİMLERİ AÇ'), isTrue);
+      expect(olaylar, ['card_shown:son', 'card_accept:son', 'os_granted:son']);
+      expect(flags.pushSorulmaSayisi, 1);
+    });
+
+    testWidgets('ŞİMDİ DEĞİL sistem diyaloğunu açmaz', (tester) async {
+      final m = _VerenMessaging();
+      await calistir(tester, m, ios: true, dokun: 'ŞİMDİ DEĞİL');
+      expect(olaylar, ['card_shown:son', 'card_decline:son']);
+    });
+
+    testWidgets('daha önce bir kart görüldüyse çıkmaz', (tester) async {
+      await flags.pushSorulduIsaretle(DateTime(2026, 1, 1));
+      final m = _FakeMessaging(PushPermission.notDetermined);
+      expect(await calistir(tester, m), isFalse);
+      expect(find.text(kOyunSonuKartMetni), findsNothing);
+    });
+
+    for (final (ad, izin, ios) in [
+      ('izin açık', PushPermission.granted, false),
+      ('Android kalıcı ret', PushPermission.permanentlyDenied, false),
+      ('iOS ret', PushPermission.denied, true),
+    ]) {
+      testWidgets('$ad: kart çıkmaz, sayaç artmaz', (tester) async {
+        expect(await calistir(tester, _FakeMessaging(izin), ios: ios), isFalse);
+        expect(find.text(kOyunSonuKartMetni), findsNothing);
+        expect(flags.pushSorulmaSayisi, 0);
+      });
+    }
+
+    for (final (ad, kartli) in [('kart çıkar', true), ('kart çıkmaz', false)]) {
+      testWidgets('oyun ekranı: GameOver kapanınca $ad', (tester) async {
+        tester.view.physicalSize = const Size(420, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final golden = jsonDecode(
+          File('../kelimeki_core/test/goldens/reducer_ai4.json')
+              .readAsStringSync(),
+        ) as Map<String, dynamic>;
+        final bitmis = gameStateFromJson(
+            (((golden['steps'] as List).last as Map)['state'] as Map)
+                .cast<String, Object?>());
+        final words = SetWordSource(const ['ab']);
+        final c =
+            GameController(words: words, autoPlayAi: false, nowIso: () => '');
+        c.restore(bitmis);
+        sqfliteFfiInit();
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final storage = (await tester.runAsync(() => AppStorage.open(
+              factory: databaseFactoryFfi,
+              path: inMemoryDatabasePath,
+              prefs: prefs,
+            )))!;
+        if (!kartli) {
+          await storage.flags.pushSorulduIsaretle(DateTime(2026, 1, 1));
+        }
+        await tester.pumpWidget(MaterialApp(
+          theme: kelimekiTheme(),
+          home: GameScreen(
+              controller: c,
+              words: words,
+              storage: Future.value(storage),
+              pushMessaging: _FakeMessaging(PushPermission.denied)),
+        ));
+        await tester.pumpAndSettle();
+        expect(find.text(kOyunSonuKartMetni), findsNothing);
+        await tester.tap(find.byTooltip('Kapat'));
+        await tester.pumpAndSettle();
+        expect(find.text(kOyunSonuKartMetni),
+            kartli ? findsOneWidget : findsNothing);
+      });
+    }
   });
 }

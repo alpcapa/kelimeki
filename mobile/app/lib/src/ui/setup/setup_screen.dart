@@ -944,6 +944,7 @@ class _SetupScreenState extends State<SetupScreen>
         chat: widget.services.chat,
         leagueRewards: widget.services.leagueRewards,
         onlineStatus: widget.services.onlineStatus,
+        pushMessaging: widget.services.pushMessaging,
       ),
     ));
     _gameRouteOpen = false;

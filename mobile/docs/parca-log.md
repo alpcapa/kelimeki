@@ -25,6 +25,14 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 282 — ilk biten oyunun sonunda bildirim izni kartı (28 Aralık 2026, ROADMAP #46, taslak PR — 1.2.2 treni)
+
+`oyunSonuIzniAkisi` GameOver modalı kapanınca çalışır: yalnızca cihazda HİÇ izin kartı gösterilmemişse, izin
+açık/kalıcı ret (iOS'ta ret) değilse ve oyuncu teslim olmadıysa. Sayaç öteki kartlarla ORTAK, yani ardından yarım
+oyun kartı 7 gün bekler. Kart çıkınca puan isteği o sefer atlanır. Ölçüm `reminder_events` `card='son'` —
+⚠ `20261228120000_reminder_events_son_card.sql` canlıya UYGULANMADI; sürümden ÖNCE uygulanmazsa bu satırlar
+sessizce düşer. **SINIR:** cihazda denenmedi.
+
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 
 Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.
