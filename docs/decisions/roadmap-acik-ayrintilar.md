@@ -342,8 +342,10 @@ Kıyas (bulmaca, Android, AppsFlyer 2022, ikincil kaynak): D1 %28–32 · D7 %9�
 
 ### 25 Aralık 2026 — elde tutma planı (ajan önerisi; **28 Aralık: kullanıcı ONAYLADI**)
 
-**28 Ara:** adım 2 kodlandı (taslak PR, Parça 281). Sessiz izinde `push_tokens`e yazılmıyor, yalnız yerel
-hatırlatma çalışıyor. Sessizden tam izne geçişte sistem diyaloğunun açıldığı cihazda DOĞRULANMADI
+**28 Ara:** adım 2 kodlandı (taslak #1146; sessiz izinde `push_tokens`e yazılmıyor). Kullanıcı ek istedi: ilk
+biten oyunun sonunda izin kartı (taslak #1147). `reminder_events.card` check'ine `son` eklendi: migration
+`20261228123555_reminder_events_son_card` CANLIDA (kullanıcı onayıyla), dosyası #1147 ile `main`'e girecek.
+Sessizden tam izne geçişte sistem diyaloğunun açıldığı cihazda DOĞRULANMADI
 (`mobile/docs/testing-bildirimler.md` §34).
 
 **Ölçüm (canlı `funnel_events`, `land` 2 Eki–16 Ara, `mevcut` hariç, yalnız iOS+Android, 517 cihaz; test cihazları
