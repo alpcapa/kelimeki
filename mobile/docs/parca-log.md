@@ -25,6 +25,13 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 281 — iOS sessiz (provisional) bildirim izni (28 Aralık 2026, ROADMAP #46, taslak PR — 1.2.2 treni)
+
+Yarım oyundan ayrılırken iOS'ta izin hiç sorulmamışsa diyalog açmadan sessiz izin istenir (`requestProvisional`),
+hatırlatma Bildirim Merkezi'ne düşer. `PushPermission.provisional` AYRI durum: izin kartları yine sorulur,
+`push_tokens`e YAZILMAZ (gizlilik metni adresi "izin verirseniz" saklıyor). Karttan "ŞİMDİ DEĞİL" diyen de sessiz
+hatırlatma alır. `reminder_events`te `set` sessiz ve tam izni AYIRMAZ. Android değişmedi. **SINIR:** cihazda denenmedi.
+
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 
 Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.

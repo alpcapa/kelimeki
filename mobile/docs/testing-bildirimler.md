@@ -860,5 +860,12 @@ geçici olarak öne çekme; aşağıdaki maddeler ayrılış saatini seçerek ko
       hatırlatma silinir — hata DEĞİL, bilinçli (BOOT_COMPLETED alıcısı yok).
 - [ ] **iOS:** aynı maddeler; uygulama ÖNDEYKEN zamanı gelirse iOS bildirimi
       göstermez (beklenen — kullanıcı zaten oyunda).
+- [ ] **iOS sessiz izin (Parça 281, 1.2.2):** uygulamayı SİLİP yeniden kur (izin hiç sorulmamış olsun) →
+      yarım oyundan uygulamayı arka plana alarak ayrıl: sistem diyaloğu AÇILMAZ, 19:00'da bildirim afişsiz ve
+      sessiz olarak Bildirim Merkezi'ne düşer (Ayarlar → Kelimeki → Bildirimler: "Sessizce teslim et").
+- [ ] **Sessizden tama geçiş (iOS, ŞART):** aynı cihazda yarım oyundan logoyla çık → kart yine çıkar →
+      **HATIRLAT** sistem diyaloğunu GERÇEKTEN açar. Açmıyorsa merge sonrası bildir: kart işlevsiz demektir.
+      Canlı sekmesindeki *"Bildirimleri açalım mı?"* kartında da aynı.
+- [ ] **Sessiz izinde Canlı push GELMEZ** (token yazılmaz); tam izin verilince gelir.
 - [ ] **Ölçüm satırları (11 Ekim 2026):** kart/izin/kurma/izinsiz-düşme olayları
       `reminder_events`e düşer — maddeler `mobile/docs/testing-olcum.md` §34.

@@ -64,6 +64,15 @@ class _FakeMessaging implements PushMessaging {
   Future<PushPermission> permission() async => izin;
   @override
   Future<PushPermission> requestPermission() async => izin;
+
+  int sessizIstek = 0;
+
+  @override
+  Future<PushPermission> requestProvisional() async {
+    sessizIstek += 1;
+    return izin = PushPermission.provisional;
+  }
+
   @override
   Future<String?> token() async => null;
   @override
@@ -191,6 +200,43 @@ void main() {
       expect(zamanlayici.baslik, kYarimOyunBaslik);
       expect(zamanlayici.govde, kYarimOyunGovde);
       expect(storage.flags.yarimOyunKurulanOyun, _oyun().startedAt);
+    });
+
+    YarimOyunHatirlatici iosHatirlatici() => YarimOyunHatirlatici(
+          storage: Future.value(storage),
+          zamanlayici: zamanlayici,
+          messaging: messaging,
+          saat: () => simdi,
+          olay: (e, {card}) => olaylar.add(e),
+          ios: true,
+        );
+
+    test('iOS: izin sorulmamışsa sessiz izin alınır ve kurulur', () async {
+      messaging.izin = PushPermission.notDetermined;
+      await iosHatirlatici().oyundanAyrildi(_oyun());
+      expect(messaging.sessizIstek, 1);
+      expect(zamanlayici.kurulanlar, hasLength(1));
+      expect(olaylar, ['set']);
+    });
+
+    test('iOS: uygun olmayan ayrılışta sessiz izin İSTENMEZ', () async {
+      messaging.izin = PushPermission.notDetermined;
+      await iosHatirlatici().oyundanAyrildi(_oyun(turnCount: 1));
+      expect(messaging.sessizIstek, 0);
+    });
+
+    test('iOS: reddedilmiş izin için sessiz izin İSTENMEZ', () async {
+      messaging.izin = PushPermission.denied;
+      await iosHatirlatici().oyundanAyrildi(_oyun());
+      expect(messaging.sessizIstek, 0);
+      expect(zamanlayici.kurulanlar, isEmpty);
+    });
+
+    test('Android: sessiz yol yok', () async {
+      messaging.izin = PushPermission.notDetermined;
+      await h.oyundanAyrildi(_oyun());
+      expect(messaging.sessizIstek, 0);
+      expect(zamanlayici.kurulanlar, isEmpty);
     });
 
     test('izin yoksa hiçbir şey kurulmaz', () async {
