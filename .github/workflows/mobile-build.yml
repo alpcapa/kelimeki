@@ -405,7 +405,10 @@ jobs:
     # Android DÜŞERSE iOS yine koşar ve bu doğru — `needs` yalnızca
     # `gh release create` çakışmasını önlemek için var (aşağı bkz.).
     if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.ios) }}
-    runs-on: macos-latest
+    # ⚠ DENEME (ROADMAP #50, ITMS-90725): Nisan 2027'den itibaren App Store
+    # iOS 27 SDK istiyor. `macos-latest`te Xcode 27 YOK (24 Aralık 2026'da
+    # ölçüldü), ayrı imajda.
+    runs-on: xcode-27
     permissions:
       contents: write
     # Android işi release'i oluşturuyor; ikisi aynı anda `gh release create`
@@ -431,6 +434,11 @@ jobs:
       # `--no-codesign`: sertifika/profil GEREKTİRMEZ, yalnızca derlemenin
       # (pod install dahil) çalıştığını kanıtlar. Apple üyeliği olmadan da
       # koşar. Podfile depoda yok; flutter tooling burada üretir.
+      # Hangi Xcode/SDK ile derlendiği logdan okunabilsin.
+      - name: Xcode sürümü
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
       - name: iOS derle
         working-directory: mobile/app
         run: |
