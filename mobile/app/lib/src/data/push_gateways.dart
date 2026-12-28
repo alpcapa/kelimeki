@@ -12,13 +12,12 @@ import 'push_taps.dart';
 
 /// `AuthorizationStatus` → bizim üç durumumuz.
 ///
-/// `provisional` (yalnız iOS: sessiz teslim, kullanıcı sonradan onaylıyor)
-/// VERİLMİŞ sayılıyor — bildirim gerçekten gidiyor, yalnızca sessiz kutuda.
-/// Bunu `denied` saymak, izni olan kullanıcıya tekrar tekrar sormak olurdu.
+/// `provisional` (yalnız iOS: diyalogsuz, sessiz teslim) AYRI bir durum
+/// (ROADMAP #46): `granted` sayılsaydı izin kartları bu kullanıcıya bir daha
+/// hiç sorulmazdı; `denied` sayılsaydı sessiz hatırlatma kurulmazdı.
 PushPermission izinDurumu(AuthorizationStatus s) => switch (s) {
-      AuthorizationStatus.authorized ||
-      AuthorizationStatus.provisional =>
-        PushPermission.granted,
+      AuthorizationStatus.authorized => PushPermission.granted,
+      AuthorizationStatus.provisional => PushPermission.provisional,
       AuthorizationStatus.denied => PushPermission.denied,
       AuthorizationStatus.deniedPermanently => PushPermission.permanentlyDenied,
       AuthorizationStatus.notDetermined => PushPermission.notDetermined,
@@ -42,6 +41,10 @@ class FirebasePushMessaging implements PushMessaging {
   @override
   Future<PushPermission> requestPermission() async =>
       izinDurumu((await _fm.requestPermission()).authorizationStatus);
+
+  @override
+  Future<PushPermission> requestProvisional() async => izinDurumu(
+      (await _fm.requestPermission(provisional: true)).authorizationStatus);
 }
 
 /// Bildirime dokunma akışının gerçek ucu (Faz 3) — bkz. push_taps.dart.

@@ -16,11 +16,12 @@ import 'package:kelimeki/src/data/push_gateways.dart';
 import 'package:kelimeki/src/data/push_repo.dart';
 
 void main() {
-  test('provisional VERİLMİŞ sayılır', () {
+  test('provisional ayrı bir durum', () {
     // iOS'un sessiz teslim modu: bildirim GERÇEKTEN gidiyor, yalnızca sessiz
     // kutuda. `denied` saymak, izni olan kullanıcıya tekrar tekrar sormak
     // olurdu.
-    expect(izinDurumu(AuthorizationStatus.provisional), PushPermission.granted);
+    expect(izinDurumu(AuthorizationStatus.provisional),
+        PushPermission.provisional);
     expect(izinDurumu(AuthorizationStatus.authorized), PushPermission.granted);
   });
 

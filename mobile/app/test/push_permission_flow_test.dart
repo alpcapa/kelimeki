@@ -92,6 +92,19 @@ void main() {
         reason: 'izin verilince token yazılmalı');
   });
 
+  testWidgets('sessiz (provisional) izinde kart YİNE sorulur', (tester) async {
+    final m = SayanMessaging(durum: PushPermission.provisional)
+      ..istekSonucu = PushPermission.granted;
+    final s = FakeStore();
+    await akisiCalistir(tester, m: m, s: s, flags: await yeniFlags());
+    expect(s.yazilanlar, isEmpty);
+
+    await tester.tap(find.text('BİLDİRİMLERİ AÇ'));
+    await tester.pumpAndSettle();
+    expect(m.istekSayisi, 1);
+    expect(s.yazilanlar, hasLength(1));
+  });
+
   testWidgets('KALICI reddedilmişse kart HİÇ gösterilmez', (tester) async {
     // Gösterseydik kullanıcı "Aç"a basar ve HİÇBİR ŞEY olmazdı — gözünde
     // bozuk bir buton.

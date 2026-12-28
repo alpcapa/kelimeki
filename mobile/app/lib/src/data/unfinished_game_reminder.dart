@@ -130,6 +130,9 @@ class YarimOyunHatirlatici {
   /// POST_NOTIFICATIONS / iOS UNAuthorization). null ise izin yok sayılır.
   final PushMessaging? messaging;
 
+  /// iOS'ta izin hiç sorulmamışsa diyalogsuz sessiz izin istenir (#46).
+  final bool _ios;
+
   final DateTime Function() _saat;
 
   /// Ölçüm (11 Ekim 2026, `reminder_events`): hatırlatma kuruldu / uygun
@@ -148,14 +151,23 @@ class YarimOyunHatirlatici {
     required this.messaging,
     DateTime Function()? saat,
     ReminderEventLogger? olay,
+    bool? ios,
   })  : _saat = saat ?? DateTime.now,
-        _olay = olay ?? reminderEvents.log;
+        _olay = olay ?? reminderEvents.log,
+        _ios = ios ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<bool> _izinVar() async {
     final m = messaging;
     if (m == null) return false;
     try {
-      return await m.permission() == PushPermission.granted;
+      var izin = await m.permission();
+      // Yalnızca uygun bir ayrılışta buraya gelinir, yani istek hatırlatma
+      // kurulacağı anda yapılır. Diyalog açılmaz.
+      if (_ios && izin == PushPermission.notDetermined) {
+        izin = await m.requestProvisional();
+      }
+      return izin == PushPermission.granted ||
+          izin == PushPermission.provisional;
     } catch (_) {
       return false;
     }

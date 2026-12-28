@@ -340,7 +340,11 @@ DAU/MAU %25–40 varsayımıyla ≈0,75–2,4 M aylık. Dış rakamlar arama öz
 bitiren 81 (%27); üye olan 65 (%37). Birlikte görülme, neden-sonuç kanıtı değil.
 Kıyas (bulmaca, Android, AppsFlyer 2022, ikincil kaynak): D1 %28–32 · D7 %9–12.
 
-### 25 Aralık 2026 — elde tutma planı (ajan ÖNERİSİ, kullanıcı ONAYLAMADI)
+### 25 Aralık 2026 — elde tutma planı (ajan önerisi; **28 Aralık: kullanıcı ONAYLADI**)
+
+**28 Ara:** adım 2 kodlandı (taslak PR, Parça 281). Sessiz izinde `push_tokens`e yazılmıyor, yalnız yerel
+hatırlatma çalışıyor. Sessizden tam izne geçişte sistem diyaloğunun açıldığı cihazda DOĞRULANMADI
+(`mobile/docs/testing-bildirimler.md` §34).
 
 **Ölçüm (canlı `funnel_events`, `land` 2 Eki–16 Ara, `mevcut` hariç, yalnız iOS+Android, 517 cihaz; test cihazları
 ayıklanmadı; dönüş = ilk günden sonraki 7 günde `visit`/`game_start`/`game_finish`):**

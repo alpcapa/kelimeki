@@ -34,7 +34,16 @@ import '../util/push_rules.dart';
 /// ⚠ Apple'da `deniedPermanently` KULLANILMIYOR (kalıcı ret de `denied`
 /// olarak geliyor) — iOS günü geldiğinde bu ayrımın orada çalışmadığı
 /// hatırlanmalı. Bugün etkisi yok: yayınlanan tek platform Android.
-enum PushPermission { granted, denied, permanentlyDenied, notDetermined }
+///
+/// `provisional` yalnız iOS: diyalog açmadan alınan sessiz izin. Yalnızca
+/// telefondaki yarım oyun hatırlatması kullanır; token YAZILMAZ.
+enum PushPermission {
+  granted,
+  provisional,
+  denied,
+  permanentlyDenied,
+  notDetermined,
+}
 
 /// FCM tarafı (platform eklentisi).
 abstract class PushMessaging {
@@ -45,6 +54,10 @@ abstract class PushMessaging {
   /// Sistem diyaloğunu AÇAR. Yalnızca kullanıcı kendi sayfamızda "Aç"
   /// dedikten sonra çağrılmalı — gerekçe `util/push_rules.dart`.
   Future<PushPermission> requestPermission();
+
+  /// Yalnız iOS: diyalog AÇMADAN sessiz (provisional) izin ister. Bildirim
+  /// Bildirim Merkezi'ne afişsiz ve sessiz düşer.
+  Future<PushPermission> requestProvisional();
 }
 
 /// `push_tokens` tablosu.
@@ -120,6 +133,10 @@ class PushRepo {
   ///
   /// `notDetermined`da HİÇBİR ŞEY yapılmaz: henüz sorulmamış demektir,
   /// silinecek bir satır da yoktur.
+  ///
+  /// `provisional`da da HİÇBİR ŞEY yapılmaz: kullanıcı izin vermedi, gizlilik
+  /// metni ise bildirim adresini "izin verirseniz" saklıyor. Sunucu push'u
+  /// gitmez.
   Future<void> senkronize({
     required String userId,
     required PushPermission izin,
@@ -133,6 +150,7 @@ class PushRepo {
         // buraya hiç gelinmez (çağıran yakalar) — bir ağ/eklenti hatasının
         // çalışan bir token'ı silmesi kabul edilemez.
         await temizle();
+      case PushPermission.provisional:
       case PushPermission.notDetermined:
         break;
     }

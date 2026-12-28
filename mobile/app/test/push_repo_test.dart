@@ -37,6 +37,8 @@ class FakeMessaging implements PushMessaging {
 
   @override
   Future<PushPermission> requestPermission() async => izin;
+  @override
+  Future<PushPermission> requestProvisional() async => izin;
 }
 
 class FakeStore implements PushTokenStore {
@@ -129,6 +131,15 @@ void main() {
       expect(s.yazilanlar, isEmpty, reason: '$p için yazılmamalı');
       expect(m.tokenCagrisi, 0, reason: '$p için token bile sorulmamalı');
     }
+  });
+
+  test('iOS sessiz (provisional) izinde token YAZILMAZ', () async {
+    // Gizlilik metni bildirim adresini "izin verirseniz" saklıyor.
+    final s = FakeStore();
+    await repo(FakeMessaging(), s)
+        .senkronize(userId: 'kisi-1', izin: PushPermission.provisional);
+    expect(s.yazilanlar, isEmpty);
+    expect(s.silinenler, isEmpty);
   });
 
   test('token null/boşsa yazılmaz', () async {

@@ -48,6 +48,8 @@ class FakeMessaging implements PushMessaging {
   Future<PushPermission> permission() async => izin;
   @override
   Future<PushPermission> requestPermission() async => izin;
+  @override
+  Future<PushPermission> requestProvisional() async => izin;
 }
 
 class FakeStore implements PushTokenStore {
