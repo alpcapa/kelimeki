@@ -7,7 +7,7 @@
 | # | İş | Durum | Sahip | Sıradaki adım (tarih) | Gövde |
 |---|---|---|---|---|---|
 | HA2 | Hata avı 2. tur: 7+ gün kimsenin uğramadığı Canlı oyunlar için süpürme cron'u | KARAR BEKLİYOR | kullanıcı | Kod düzeltmeleri 1.2.1'de yayında (27 Ara) | acik-ayrintilar "Hata avı 2. tur" |
-| #23 | Kolay YZ saha okuması | KOŞULA BAĞLI | ajan | ≥40 oyun olunca oku (18 Ara ölçüm: **37**; 2 Kas+, 2 kişilik, teslimsiz). Hedef insan ~%65; tutmuyorsa kadran `ai-levels.md` §9. Eski "100 oyun, >%40" ölçütü kaldırıldı (çelişiyordu) | ai-levels §9 |
+| #23 | Kolay YZ saha okuması | KOŞULA BAĞLI | ajan | ≥40 oyun olunca karar (**28 Ara: 38**, 7 kişi, insan %42 = 16/38; 2 Kas+, 2 kişilik, teslimsiz). Hedef insan ~%65; tutmuyorsa kadran `ai-levels.md` §9 | ai-levels §9 |
 | #46 | MAU 1.200 (11 Eki 2027) | İZLEME | ajan | Tanım: 28 gün benzersiz `game_starts` cihaz. **24 Ara: 67** (18 Ara 74; 11 Eki 317; reklam kapalı). 24 Ara: elde tutma D1 %15 / D7 %3,7 (uygulama), yatırımcı raporu yazıldı. **25 Ara:** elde tutma planı ÖNERİLDİ (onay bekliyor): 3 kişi izle → iOS sessiz izin (1.2.2) → `move_5` okuması | acik-ayrintilar #46 |
 | Meta | Meta reklamı | TARİH BEKLİYOR | kullanıcı | KAPALI; Ocak 2027'de ≤₺500 tek değişkenli test (ölçüt web `move_5`; reklam hep ana sayfaya). Eşik önceden yazılır | `marketing/buyume-yol-haritasi-kasim-2026.md` |
 | HA-dönüş | Hamle Avı 2./3. gün dönüş | KARAR BEKLİYOR | ajan okur, kullanıcı karar | Kohort: ilk oyunu 9 Ara+ cihazlar, 15 cihaz + 7 gün, en geç 15 Oca 2027. ≥%30 kanca · %15-30 elde tutma · <%15 harcama yok | yol haritası §3c |
@@ -26,9 +26,6 @@
 | #26 | Web→mağaza yönlendirme: kalan iki satır | KOŞULA BAĞLI | ajan | Android'de uygulaması yüklü misafir (`asset_statements`) · manifest `related_applications` (ÖLÇMEDEN AÇMA) | acik-ayrintilar #26 |
 | #43 | Passkey: web Android Chrome + masaüstü turu; PORT yarısı | KISMEN | ajan / kullanıcı | Web tur `TESTING.md`; port sonraya (ayrı tren) | acik-ayrintilar #43 |
 | #51 | k-lig "Hamle Avı" sekmesi + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı | acik-ayrintilar #51 |
-| #56 | Kelime Avı sonuç ölçümü + admin kartı | KISMEN | ajan | Sunucu canlı (15 Ara). Web istemcisi + Gizlilik §6 (12) → port → admin kartı → TESTING. **İstemci durumu doğrulanmadı** | acik-ayrintilar #56 |
-| #57 | Harf Ağı sonuç ölçümü/admin kartı | KISMEN | ajan | Web yayında, port `main`'de (1.2.0). Ölçüm #56 kalıbıyla | product-backlog.md |
-| #58 | Harf Ağı + Kelime Avı rekoru hesaba bağlansın (web ↔ uygulama aynı rekor) | KOD PR'DA | ajan / kullanıcı (migration onayı) | **19 Ara:** kullanıcı onayı "ikisini de yap"; taslak PR #1120 (sunucu + web + port + Gizlilik ikizi, TEK PR: Gizlilik metni web↔port kilitli). **19 Ara: migration CANLIYA UYGULANDI** (kullanıcı onayı; versiyon `20261219135917`, tablolar RLS açık/istemci grant yok, işlevlerde `anon` yok, geri alınan işlemle sınandı, tablolar boş). Kesimde SON sırada (#1102'den sonra), `mobile/docs/surumler.md` senkronu | acik-ayrintilar #58 |
 | #18 | `submit_move` puan hakemliği | İZLEME | ajan | Gölge fazı; `move_shadow_diffs` payda ile oku. **Bu turda ölçülmedi** | acik-ayrintilar #18 |
 | #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | Auth ayarları Dashboard'da elle | ROADMAP §21 |
 | #22 | `feedback` hız sınırı XFF ile atlanabilir | KARAR BEKLİYOR | ajan | Ölçülmedi; canlıda çalışan kontrol | ROADMAP §22 |
