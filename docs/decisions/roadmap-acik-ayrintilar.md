@@ -376,7 +376,7 @@ birikimli kohort, taban 7 gün dönüşü ~%22; ~120 cihazda belirsizlik ±7 pua
 5. **Sonra:** arkadaş daveti; ücretli trafik yukarıdakiler ölçülmeden açılmaz.
 
 **28 Ara, kullanıcı ek istedi:** ilk biten oyunun sonunda bildirim izni kartı (taslak PR, Parça 282, 1.2.2).
-Sürümden ÖNCE `reminder_events_son_card` migration'ı canlıya uygulanmalı.
+`reminder_events_son_card` migration'ı canlıya 28 Aralık'ta uygulandı (kullanıcı onayıyla).
 
 ## 44. Takım Ligi — 2'şer kişilik takım oyunu — **TASARIM ONAYLANDI · PARKTA · İLERİKİ SÜRÜMLERE KAYDIRILDI (13 Ekim 2026; eski hedef: 19 Ekim treni)**
 

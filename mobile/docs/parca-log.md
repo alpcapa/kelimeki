@@ -30,8 +30,8 @@
 `oyunSonuIzniAkisi` GameOver modalı kapanınca çalışır: yalnızca cihazda HİÇ izin kartı gösterilmemişse, izin
 açık/kalıcı ret (iOS'ta ret) değilse ve oyuncu teslim olmadıysa. Sayaç öteki kartlarla ORTAK, yani ardından yarım
 oyun kartı 7 gün bekler. Kart çıkınca puan isteği o sefer atlanır. Ölçüm `reminder_events` `card='son'` —
-⚠ `20261228120000_reminder_events_son_card.sql` canlıya UYGULANMADI; sürümden ÖNCE uygulanmazsa bu satırlar
-sessizce düşer. **SINIR:** cihazda denenmedi.
+`20261228123555_reminder_events_son_card.sql` canlıya 28 Aralık 2026'da uygulandı.
+**SINIR:** cihazda denenmedi.
 
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 

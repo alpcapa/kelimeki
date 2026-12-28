@@ -25,7 +25,7 @@ void main() {
 
   // Kart check'i sonradan genişletildi; geçerli liste EN SON migration'da.
   final cardSql = readRepoFile(
-      'supabase/migrations/20261228120000_reminder_events_son_card.sql');
+      'supabase/migrations/20261228123555_reminder_events_son_card.sql');
 
   test('olay adları migration check\'iyle BİREBİR (sıra dahil)', () {
     expect(kReminderEvents, _sqlList(sql, 'event'));
