@@ -24,10 +24,16 @@ declare const process: { env: Record<string, string | undefined> };
 const BUILD_ID =
   (process.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) || 'yerel';
 
+// `GG.AA SS:DD` (UTC) — port'un `buildLabel` biçimiyle aynı.
+const BUILD_TIME = new Date()
+  .toISOString()
+  .replace(/^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d).*$/, '$2.$1 $3');
+
 // https://vitejs.dev/config/
 export default defineConfig({
   define: {
     __KELIMEKI_BUILD__: JSON.stringify(BUILD_ID),
+    __KELIMEKI_BUILD_TIME__: JSON.stringify(BUILD_TIME),
   },
   plugins: [
     react(),
