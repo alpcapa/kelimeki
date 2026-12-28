@@ -18,7 +18,7 @@
 
 ## Teknoloji
 
-- [Vite 5](https://vitejs.dev/)
+- [Vite 6](https://vite.dev/)
 - [React 18](https://react.dev/) + TypeScript
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Supabase](https://supabase.com/) — opsiyonel (auth, lider tablosu, istatistikler)

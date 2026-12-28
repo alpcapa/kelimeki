@@ -11,7 +11,7 @@ Türkçe kelime oyunu. 13×13 tahtada köşe bölgeleriyle oynanan özgün bir m
 ## Tech Stack
 
 - **UI:** React 18 + TypeScript
-- **Build:** Vite 5
+- **Build:** Vite 6
 - **Stil:** Tailwind CSS (nömorfik tasarım dili)
 - **Backend (opsiyonel):** Supabase (auth, lider tablosu, istatistik, kelime anlamları)
 - **Deploy:** Vercel
