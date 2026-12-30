@@ -26,7 +26,7 @@
 // dizisinden çıkıp rozet kendiliğinden 1'e iner, sıfıra inmeden rozet asla
 // erken kaybolmaz (yalnızca gerçekten 0 olunca `tab.badge > 0` koşuluyla
 // gizlenir).
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import {
   blockUser,
@@ -619,6 +619,8 @@ function PendingSection({ title, games }: { title: string; games: OnlineGame[] }
 }
 
 interface LiveGamesTabProps {
+  /** Üstteki "← Geri": kurulum formu açıkken buraya formu kapatan işlev yazılır. */
+  backRef?: MutableRefObject<(() => void) | null>;
   /** `status==='active'` bir oyuna tıklanınca gerçek oyun ekranını açmak için (Faz 3, 4. adım). */
   onOpenGame: (game: OnlineGame) => void;
   /**
@@ -726,6 +728,7 @@ export function LiveGamesTab({
   onFinishesSeen,
   onSwitchToAi,
   onActionCount,
+  backRef,
 }: LiveGamesTabProps) {
   const { user, loading: authLoading } = useAuth();
   const online = useOnlineStatus();
@@ -1213,6 +1216,21 @@ export function LiveGamesTab({
       cancelled = true;
     };
   }, [subTab, newlyFinishedIds, onFinishesSeen]);
+
+  // "← Geri" formdayken ana sayfaya DEĞİL listeye döner (30 Aralık 2026,
+  // kullanıcı). `reload`: onay ekranındayken basılırsa yeni davet listede görünsün.
+  useEffect(() => {
+    if (!creating || !backRef) return;
+    backRef.current = () => {
+      setCreating(false);
+      setStartRandom(false);
+      setPreset(null);
+      reload();
+    };
+    return () => {
+      backRef.current = null;
+    };
+  });
 
   if (authLoading) return null;
 

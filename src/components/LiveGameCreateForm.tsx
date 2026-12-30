@@ -563,7 +563,7 @@ export function LiveGameCreateForm({
           <button
             onClick={onCancel}
             disabled={busy}
-            className="flex-1 btn-raised-neutral min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="flex-1 btn-raised-neutral min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             Vazgeç
           </button>
