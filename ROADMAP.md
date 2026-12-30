@@ -25,7 +25,7 @@
 | #47 | `web_sessions.anon_id` doğrulaması | KISMEN | ajan | **18 Ara ölçüm:** son 7 günde 54/54 satırda `anon_id` dolu, ilk dolu 18 Eki 15:51. Kalan: admin "Mağaza (cihaz)" > 0 teyidi (`testing-admin.md` §9.23) | funnel-v2.md |
 | #26 | Web→mağaza yönlendirme: kalan iki satır | KOŞULA BAĞLI | ajan | Android'de uygulaması yüklü misafir (`asset_statements`) · manifest `related_applications` (ÖLÇMEDEN AÇMA) | acik-ayrintilar #26 |
 | #43 | Passkey: web Android Chrome + masaüstü turu; PORT yarısı | KISMEN | ajan / kullanıcı | Web tur `TESTING.md`; port sonraya (ayrı tren) | acik-ayrintilar #43 |
-| #51 | k-lig "Hamle Avı" sekmesi + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı | acik-ayrintilar #51 |
+| #51 | k-lig mini oyun sekmeleri (Hamle Avı · Kelime Avı · Harf Ağı) + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı. **30 Ara: Kelime Avı ve Harf Ağı eklendi** (rekorlu üye 2 · 2; Hamle Avı 9) | acik-ayrintilar #51 |
 | #18 | `submit_move` puan hakemliği | İZLEME | ajan | Gölge fazı; `move_shadow_diffs` payda ile oku. **Bu turda ölçülmedi** | acik-ayrintilar #18 |
 | #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | Auth ayarları Dashboard'da elle | ROADMAP §21 |
 | #22 | `feedback` hız sınırı XFF ile atlanabilir | KARAR BEKLİYOR | ajan | Ölçülmedi; canlıda çalışan kontrol | ROADMAP §22 |
