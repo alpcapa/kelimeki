@@ -570,3 +570,5 @@ boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 
 güncellenmeden bu değişiklik `main`'e giremez (web CI düşer).
 
 **Port ikizi YAZILDI** (Parça 283, taslak PR, 1.2.2 treni): yukarıdaki "portta henüz yok" notları o PR merge olunca kapanır.
+
+**Saha doğrulaması (30 Aralık 2026, kullanıcı):** canlı web'de (#1157) 2 ve 4 kişilik ilan açılıp yeni kart doğrulandı.
