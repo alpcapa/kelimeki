@@ -580,3 +580,6 @@ Web önce gider; port ikizi 1.2.2 treninde.
 
 "← Geri" (aynı gün, kullanıcı): kurulum formu açıkken Arkadaşınla listesine döner, ana sayfaya değil
 (`LiveGamesTab.backRef`).
+
+Kurulum formunun "Vazgeç"i (aynı gün, kullanıcı: "sönük kalıyor"): beyaz zemin, 2 px koyu (`text`) çerçeve.
+Kırmızı ve koyu gri dolgu elendi.
