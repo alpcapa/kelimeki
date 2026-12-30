@@ -330,6 +330,14 @@ void main() {
       expect(find.byKey(const ValueKey('koltuk-rastgele-0')), findsOneWidget,
           reason: 'şeritten açılan formda "?" koltuğu SEÇİLİ gelir');
       expect(find.text('×1'), findsOneWidget);
+
+      // 4 kişiye geçince koltuklar boşalmaz: üçü de "?" (30 Aralık 2026).
+      await tester.tap(find.text('4 KİŞİ'));
+      await tester.pumpAndSettle();
+      expect(find.text('×3'), findsOneWidget);
+      await tester.tap(find.text('2 KİŞİ'));
+      await tester.pumpAndSettle();
+      expect(find.text('×1'), findsOneWidget);
       await bitir(tester);
     });
 

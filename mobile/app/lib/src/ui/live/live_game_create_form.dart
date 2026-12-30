@@ -236,8 +236,12 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
     if (n == _playerCount) return;
     setState(() {
       _playerCount = n;
-      // 2↔4 kuralı tamamen farklı — seçimler sıfırlanır (web).
+      // 2↔4 kuralı tamamen farklı — seçimler sıfırlanır (web). "Rastgele oyun
+      // aç"tan gelindiyse sıfır hâli BOŞ değil, tüm rakip koltukları "?".
       _selected.clear();
+      if (widget.initialRandom) {
+        _selected.addAll(List.filled(n - 1, kRandomSeat));
+      }
     });
   }
 
