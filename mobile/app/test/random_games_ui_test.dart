@@ -88,7 +88,11 @@ void main() {
       of: find.byType(RandomWaitingRow), matching: find.text(t));
   // "Devam Edenler" satırındaki Ayrıl (şerit kartındakiyle karışmasın).
   final satirdaAyril = find.descendant(
-      of: find.byType(RandomWaitingRow), matching: find.text('Ayrıl'));
+      of: find.byType(RandomWaitingRow), matching: find.text('Vazgeç'));
+
+  /// Kart içindeki "N / koltuk / kaldı" metni (mini tahtanın sağı).
+  Finder kartKalan(String id, int n) =>
+      find.descendant(of: kart(id), matching: find.text('$n\nkoltuk\nkaldı'));
 
   group('şerit', () {
     testWidgets(
@@ -114,13 +118,13 @@ void main() {
       expect(kart('b'), findsOneWidget);
       expect(find.text('Ayşe'), findsOneWidget);
       expect(find.text('Can'), findsOneWidget);
-      expect(find.text('2 kişi'), findsOneWidget);
-      expect(find.text('4 kişi'), findsOneWidget);
+      // Kişi sayısı yazıyla değil, tahtadaki köşe sayısıyla (2 ↔ 4).
+      expect(find.textContaining('kişi'), findsNothing);
       // "N koltuk kaldı" — saat/gün YOK.
-      expect(find.text('1 koltuk kaldı'), findsOneWidget);
-      expect(find.text('2 koltuk kaldı'), findsOneWidget);
+      expect(kartKalan('a', 1), findsOneWidget);
+      expect(kartKalan('b', 2), findsOneWidget);
       expect(find.textContaining('saat'), findsNothing);
-      // Koltuk noktaları: 2 kişilikte 1 dolu + 1 boş; 4 kişilikte 2 dolu + 2 boş.
+      // Köşe noktaları: 2 kişilikte 1 dolu + 1 boş; 4 kişilikte 2 dolu + 2 boş.
       expect(
           find.descendant(
               of: kart('a'),
@@ -354,7 +358,7 @@ void main() {
           (id) => gw.randomRows.removeWhere((r) => r['id'] == id);
       await pumpTab(tester, servis('kabul1', gw));
       await tester.tap(find.descendant(
-          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KABUL')));
+          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
       expect(gw.acceptedRandom, ['a']);
       expect(find.text('Kabul ettin. Diğer oyuncular bekleniyor.'),
@@ -370,7 +374,7 @@ void main() {
         'seat': 1,
       };
       await tester.tap(find.descendant(
-          of: kart('b'), matching: find.widgetWithText(NeoButton, 'KABUL')));
+          of: kart('b'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
       expect(find.text('Kabul ettin. Oyun başladı.'), findsOneWidget);
       await bitir(tester);
@@ -386,7 +390,7 @@ void main() {
       await pumpTab(tester, servis('kabul-red', gw));
       final once = gw.randomListCalls;
       await tester.tap(find.descendant(
-          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KABUL')));
+          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
       expect(find.text('Bu oyun doldu.'), findsOneWidget);
       expect(find.textContaining('PostgrestException'), findsNothing);
@@ -403,7 +407,7 @@ void main() {
             message: '{"message":"Gateway Timeout"}', code: '504');
       await pumpTab(tester, servis('kabul-504', gw));
       await tester.tap(find.descendant(
-          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KABUL')));
+          of: kart('a'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Gateway Timeout'), findsNothing);
       expect(
@@ -432,26 +436,23 @@ void main() {
       expect(
           find.descendant(
               of: kart('m1'),
-              matching: find.widgetWithText(NeoButton, 'KABUL')),
+              matching: find.widgetWithText(NeoButton, 'KATIL')),
           findsNothing);
       expect(find.descendant(of: kart('m1'), matching: find.text('BEKLİYOR')),
           findsNothing);
-      expect(
-          find.descendant(
-              of: kart('m1'), matching: find.text('1 koltuk kaldı')),
-          findsOneWidget);
-      expect(find.descendant(of: kart('m1'), matching: find.text('İptal')),
+      expect(kartKalan('m1', 1), findsOneWidget);
+      expect(find.descendant(of: kart('m1'), matching: find.text('İPTAL')),
           findsOneWidget);
       // Başkasınınki eskisi gibi.
       expect(
           find.descendant(
               of: kart('o1'),
-              matching: find.widgetWithText(NeoButton, 'KABUL')),
+              matching: find.widgetWithText(NeoButton, 'KATIL')),
           findsOneWidget);
-      // Dokunma hedefi >= 32.
+      // Buton 26 px (30 Aralık 2026, kullanıcı).
       final hedef = tester.getSize(find.descendant(
           of: kart('m1'), matching: find.byKey(const Key('ilan-benim-eylem'))));
-      expect(hedef.height, greaterThanOrEqualTo(32));
+      expect(hedef.height, closeTo(26, 0.01));
       expect(hedef.width, greaterThanOrEqualTo(32));
       // "Devam Edenler"deki bekleyen satır da DURUR (yinelenme bilinçli).
       expect(satirKalan('1 koltuk kaldı'), findsOneWidget);
@@ -467,7 +468,7 @@ void main() {
       await pumpTab(tester, servis('benim-iptal', gw));
       expect(find.text('RASTGELE OYUNLAR · 1'), findsOneWidget);
       await tester
-          .tap(find.descendant(of: kart('m1'), matching: find.text('İptal')));
+          .tap(find.descendant(of: kart('m1'), matching: find.text('İPTAL')));
       await tester.pumpAndSettle();
       expect(gw.cancelledRandom, ['m1']);
       expect(gw.leftRandom, isEmpty);
@@ -492,10 +493,10 @@ void main() {
         ];
       gw.onLeaveRandom = (id) => gw.myRandomRows.clear();
       await pumpTab(tester, servis('benim-ayril', gw));
-      expect(find.descendant(of: kart('r1'), matching: find.text('İptal')),
+      expect(find.descendant(of: kart('r1'), matching: find.text('İPTAL')),
           findsNothing);
       await tester
-          .tap(find.descendant(of: kart('r1'), matching: find.text('Ayrıl')));
+          .tap(find.descendant(of: kart('r1'), matching: find.text('VAZGEÇ')));
       await tester.pumpAndSettle();
       expect(gw.leftRandom, ['r1']);
       expect(gw.cancelledRandom, isEmpty);
@@ -516,7 +517,7 @@ void main() {
       expect(find.text('RASTGELE OYUNLAR · 1'), findsOneWidget);
       expect(
           find.descendant(
-              of: kart('x'), matching: find.widgetWithText(NeoButton, 'KABUL')),
+              of: kart('x'), matching: find.widgetWithText(NeoButton, 'KATIL')),
           findsNothing);
       await bitir(tester);
     });
@@ -608,10 +609,7 @@ void main() {
           ]),
         ];
       await pumpTab(tester, servis('karma-ui', gw));
-      expect(
-          find.descendant(
-              of: kart('karma'), matching: find.text('1 koltuk kaldı')),
-          findsOneWidget);
+      expect(kartKalan('karma', 1), findsOneWidget);
       expect(satirKalan('1 koltuk kaldı'), findsOneWidget);
       expect(find.textContaining('0 koltuk'), findsNothing);
       expect(find.text(kRandomWaitingFriend), findsOneWidget);

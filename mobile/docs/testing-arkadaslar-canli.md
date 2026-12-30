@@ -607,13 +607,17 @@
       görünür. Şerit yüksekliği ilan sayısıyla UZAMAZ; yazı ölçeği büyütülünce
       kart içeriği taşmaz/kesilmez.
 - [ ] **Benim ilanım şeritte (4 Ekim 2026, §15)**: ilan açınca şeritte BENİM
-      kartım ilk sırada (başkalarınınki sağında), soluk accent zemin; "Kabul"
-      YOK, "BEKLİYOR" etiketi ("N koltuk kaldı" yerine) + altta kırmızı altı
-      çizili "İptal" (kurucu) / "Ayrıl" (ilandan oturan). Yalnız benim ilanım
+      kartım ilk sırada (başkalarınınki sağında), soluk accent zemin; "KATIL"
+      YOK, mini tahta + "N koltuk kaldı" + altta kırmızı "İPTAL" (kurucu) /
+      "VAZGEÇ" (ilandan oturan) butonu. Yalnız benim ilanım
       varken de şerit görünür; başlık sayısı benimkini sayar. İptal/Ayrıl:
       "İlan iptal edildi." / "Ayrıldın. Koltuk yeniden açıldı."; kart kalkar.
       "Devam Edenler"deki "Bekliyor n/N" satırı da durur (yinelenme bilinçli).
       Kart eni/yüksekliği diğerleriyle aynı; 320 px'te taşmaz.
+- [ ] **Mini tahta (30 Aralık 2026)**: 2 kişilikte çapraz iki köşe, 4 kişilikte
+      dört köşe; dolu = dolu nokta, boş = ince halka, renkler oyundaki köşe
+      renkleri (web ile yan yana bak). "KATIL"/"İPTAL"/"VAZGEÇ" 26 px, rahat
+      basılıyor mu?
 - [ ] **Kare kart + şerit stili (4 Ekim 2026, §17)**: kartlar KARE (390 px'te
       ~105×108); 3 tam kart + dördüncünün ~1/4'ü görünür (kaydırma ipucu);
       320/375/390 px'te ve en büyük yazı ölçeğinde taşma/kesilme YOK; şerit

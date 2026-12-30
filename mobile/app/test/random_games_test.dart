@@ -600,6 +600,11 @@ void main() {
           reason: '"Rastgele oyun aç" stili ayrıştı');
       expect(webSerit.contains('text-center font-mono text-[9px]'), isTrue,
           reason: 'durum mesajı ortalı olmalı');
+      // Mini tahta + 26 px buton (30 Aralık 2026) — port aynı sayıları taşır.
+      expect(webSerit.contains('className="w-9 h-9 shrink-0"'), isTrue);
+      expect(webSerit.contains('r={full ? 1.3 : 1.15}'), isTrue);
+      expect(webSerit.contains('strokeWidth={full ? undefined : 0.3}'), isTrue);
+      expect(webSerit.contains('min-h-[26px]'), isTrue);
       final webTab = readRepoFile('src/components/LiveGamesTab.tsx');
       expect(webTab.contains('bg-[#EEF4FF]'), isTrue);
       expect(webTab.contains('border-l-[3px] border-l-accent'), isTrue);

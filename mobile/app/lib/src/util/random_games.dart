@@ -406,12 +406,12 @@ const String kRandomHintText =
 
 /// Üç cümle 4 sn'de okunmaz (web `RANDOM_HINT_MS` = 7000).
 const Duration kRandomHintDuration = Duration(milliseconds: 7000);
-const String kRandomAcceptLabel = 'Kabul';
+const String kRandomAcceptLabel = 'Katıl';
 const String kRandomWaitingSeat = 'Rastgele oyuncu bekleniyor';
 const String kRandomWaitingFriend = 'Arkadaş yanıtı bekleniyor';
 const String kRandomWaitingStarting = 'Oyun başlıyor';
 const String kRandomCancelLabel = 'İlanı iptal et';
-const String kRandomLeaveLabel = 'Ayrıl';
+const String kRandomLeaveLabel = 'Vazgeç';
 const String kRandomMineCancel = 'İptal';
 const String kRandomCancelledNotice = 'İlan iptal edildi.';
 const String kRandomLeftNotice = 'Ayrıldın. Koltuk yeniden açıldı.';

@@ -568,3 +568,5 @@ boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 
 **Aynı gün, etiketler (kullanıcı):** "Kabul" → **"Katıl"**, "Ayrıl" → **"Vazgeç"** (kart + Devam Edenler satırı). Kurucunun
 "İptal" / "İlanı iptal et"i aynı. ⚠ Port parite testi (`random_games_test.dart`) etiketi web kaynağından okuyor: port
 güncellenmeden bu değişiklik `main`'e giremez (web CI düşer).
+
+**Port ikizi YAZILDI** (Parça 283, taslak PR, 1.2.2 treni): yukarıdaki "portta henüz yok" notları o PR merge olunca kapanır.
