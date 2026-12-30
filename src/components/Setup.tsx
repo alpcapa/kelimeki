@@ -270,8 +270,8 @@ interface SetupProps {
    */
   mainView: "home" | "local" | "live";
   onMainViewChange: (view: "home" | "local" | "live") => void;
-  /** `LiveGamesTab.backRef` — üstteki "← Geri" App'te. */
-  liveBackRef?: MutableRefObject<(() => void) | null>;
+  /** Üstteki "← Geri" (App'te): açık kurulum formu buraya kapatma işlevini yazar. */
+  formBackRef?: MutableRefObject<(() => void) | null>;
   // "Devam Eden" bir Canlı oyuna tıklanınca (LiveGamesTab), gerçek oyun
   // ekranını açmak için App.tsx'e iletilir (Faz 3, 4. adım).
   onOpenLiveGame: (game: OnlineGame) => void;
@@ -307,7 +307,7 @@ export function Setup({
   onStart,
   mainView,
   onMainViewChange,
-  liveBackRef,
+  formBackRef,
   onOpenLiveGame,
   savedGame,
   onResumeGame,
@@ -440,6 +440,15 @@ export function Setup({
   // olduğundan form zaten doğrudan gösteriliyor (aşağıya bkz.).
   const [creatingLocal, setCreatingLocal] = useState(false);
   const online = useOnlineStatus();
+  // "← Geri" = Vazgeç (30 Aralık 2026, kullanıcı): YZ kurulum formundayken
+  // ana sayfaya değil, devam eden oyunlar listesine döner.
+  useEffect(() => {
+    if (mainView !== "local" || !creatingLocal || !formBackRef) return;
+    formBackRef.current = () => setCreatingLocal(false);
+    return () => {
+      formBackRef.current = null;
+    };
+  }, [mainView, creatingLocal, formBackRef]);
   // "Yapay Zeka ile" liste görünümünün Devam Edenler/Son Oynananlar tabı —
   // `LiveGamesTab`'daki (Arkadaşınla) BİREBİR AYNI çözüm, buraya da aynı
   // gerekçeyle taşındı: çok sayıda devam eden YZ oyunu olan biri için "Son
@@ -739,7 +748,7 @@ export function Setup({
             onFinishesSeen={handleFinishesSeen}
             onSwitchToAi={() => onMainViewChange("home")}
             onActionCount={setLiveActionCount}
-            backRef={liveBackRef}
+            backRef={formBackRef}
           />
         ) : !user && savedGame ? (
           // Misafir, tekil localStorage kaydı — yeni oyun bu bitene/teslim
@@ -976,7 +985,7 @@ export function Setup({
                 {creatingLocal && (
                   <button
                     onClick={() => setCreatingLocal(false)}
-                    className="flex-1 btn-raised-neutral py-3.5 rounded-md font-sans text-sm font-bold uppercase tracking-[2px] bg-void border border-border text-text active:scale-[0.97] transition-transform"
+                    className="flex-1 btn-raised-neutral py-3.5 rounded-md font-sans text-sm font-bold uppercase tracking-[2px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform"
                   >
                     Vazgeç
                   </button>
