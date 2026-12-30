@@ -269,7 +269,7 @@ export function RandomGamesStrip({
               // KARE kart (4 Ekim 2026, kullanıcı: dikey uzun kart alttaki asıl Devam Eden
               // Oyunlar'ı iter): 3 tam kart + 4.'nün ~1/4'ü görünür (devamı olduğu belli olsun).
               // eni = (şerit − 3 aralık) / 3.25, en çok 7rem (geniş ekranda daha çok kart sığar).
-              className={`snap-start shrink-0 min-w-[84px] basis-[min(7rem,calc((100%-24px)/3.25))] aspect-square flex flex-col gap-0.5 rounded-[10px] border p-1.5 shadow-raised ${
+              className={`snap-start shrink-0 min-w-[84px] basis-[min(7rem,calc((100%-24px)/3.25))] aspect-square min-h-[108px] flex flex-col gap-0.5 rounded-[10px] border p-1.5 shadow-raised ${
                 mine ? 'border-accent/30 bg-accent/5' : 'border-border bg-panel'
               }`}
             >
@@ -281,7 +281,7 @@ export function RandomGamesStrip({
               </div>
               {/* Mini tahta + kalan koltuk (HER kartta). Benim kartımda sayı dolmamış koltuk
                   (açık + yanıtı beklenen davetli) — bkz. `unfilledSeatCount`. */}
-              <div className="flex items-center gap-0.5 min-w-0">
+              <div className="my-auto flex items-center gap-0.5 min-w-0">
                 <SeatBoard seats={l.seats} />
                 <p className="flex-1 min-w-0 text-center font-mono text-[9px] leading-tight text-muted">
                   <span className="block text-[15px] font-bold leading-none text-text">{cardSeatsLeft(l)}</span>{' '}
@@ -295,7 +295,7 @@ export function RandomGamesStrip({
                   onClick={() => myGame && onLeaveMine(myGame)}
                   disabled={!myGame || busyRandomId === l.id}
                   aria-label={mine === 'creator' ? 'İlanı iptal et' : 'İlandan ayrıl'}
-                  className="mt-auto w-full min-h-[32px] text-[11px] text-red underline underline-offset-[3px] active:opacity-70 disabled:opacity-50"
+                  className="w-full min-h-[26px] btn-raised bg-red text-white rounded-md text-[11px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
                 >
                   {mine === 'creator' ? 'İptal' : 'Ayrıl'}
                 </button>
@@ -305,7 +305,7 @@ export function RandomGamesStrip({
                   onClick={() => void accept(l)}
                   disabled={busyId !== null}
                   aria-label={`${l.creator_name ?? 'Oyuncu'} ilanını kabul et`}
-                  className="mt-auto w-full min-h-[32px] btn-raised bg-accent text-white rounded-md text-[11px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
+                  className="w-full min-h-[26px] btn-raised bg-accent text-white rounded-md text-[11px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
                 >
                   Kabul
                 </button>
