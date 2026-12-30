@@ -11,6 +11,7 @@
 // gerçek `PLAY` reducer'ından geçer (vergi dahil net puan = skor farkı).
 // Sürükleme jesti `TutorialGame`'inkinin sadeleştirilmiş eşi (taslak taş geri
 // sürükleme, ıskalama kurtarma, zoom YOK; seçim + dokunma + sürükle var).
+import { ActionIcon, ACTION_BAR_BTN } from './ActionIcons';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { PLAYER_COLORS, SIZE } from '../game/constants';
 import { gameReducer, isFirstMove } from '../game/gameReducer';
@@ -794,22 +795,24 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
               pasif (tek hamlelik bulmaca; torba yok); Geri Al + Karıştır aktif. */}
           <div className="flex gap-1.5" data-hamle-avi-butonlar="">
             {[
-              { label: 'Pas Geç', on: false, act: () => {} },
-              { label: 'Değiştir', on: false, act: () => {} },
-              { label: 'Karıştır', on: canAct, act: () => dispatch({ type: 'SHUFFLE_RACK' }) },
+              { label: 'Pas Geç', icon: 'pas' as const, on: false, act: () => {} },
+              { label: 'Değiştir', icon: 'degistir' as const, on: false, act: () => {} },
+              { label: 'Karıştır', icon: 'karistir' as const, on: canAct, act: () => dispatch({ type: 'SHUFFLE_RACK' }) },
               {
                 label: 'Geri Al',
+                icon: 'geriAl' as const,
                 on: canAct && Object.keys(state.placed).length > 0,
                 act: () => dispatch({ type: 'RECALL_ALL' }),
               },
-              { label: 'Torba', on: false, act: () => {} },
+              { label: 'Torba', icon: 'torba' as const, on: false, act: () => {} },
             ].map((b) => (
               <button
                 key={b.label}
                 disabled={!b.on}
                 onClick={b.act}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className={`btn-raised-neutral ${ACTION_BAR_BTN} disabled:opacity-35 disabled:cursor-not-allowed`}
               >
+                <ActionIcon name={b.icon} />
                 {b.label}
               </button>
             ))}
