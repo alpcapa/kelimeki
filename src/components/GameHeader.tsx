@@ -36,17 +36,16 @@ const SCORE_FONT_SIZE = 'clamp(13px, calc(-7.83px + 5.56vw), 18px)';
 // puntosunda değil, skor satırını dolduran büyüklükte. Satır yüksekliği
 // SCORE_FONT_SIZE'a sabitlenir ki teslim kutusu diğerleriyle BİREBİR aynı
 // boyda kalsın. %45 soluklaştırma bilinçli olarak DURUYOR.
-// 30 Aralık 2026 — punto kutunun İÇ GENİŞLİĞİNDEN hesaplanıyor. Elle
-// yazılmış clamp 390px'te "TESL…" diye kırpıyordu: Space Mono 0.612em/karakter
+// 30 Aralık 2026 — punto kutunun İÇ GENİŞLİĞİNDEN hesaplanıyor (yalnız insan
+// kutusu: YZ koltuğu teslim olmaz). Elle yazılmış clamp 390px'te "TESL…" diye kırpıyordu: Space Mono 0.612em/karakter
 // (0.6 değil), yani 6 harf = 3.68em. Port'ta `FittedBox` aynı işi yapıyor.
-const teslimFontSize = (boxWidth: string) =>
-  `min(16px, calc((${boxWidth} - 2 * ${BOX_PADDING_X}) / 3.75))`;
 // 31 Temmuz 2026 — hem kutu genişliği hem yatay dolgu daraltıldı (kullanıcı
 // geri bildirimi: isim/puan kenarlara çok uzak duruyordu). Aynı 375/465 uç
 // noktalı sistemin içinde kalınarak eskisinin (6-8px) yaklaşık yarısına
 // indirildi, sonra ikinci bir geri bildirimle bir kez daha (1.5-3.5px'e)
 // daraltıldı.
 const BOX_PADDING_X = 'clamp(1.5px, calc(-6.83px + 2.22vw), 3.5px)';
+const TESLIM_FONT_SIZE = `min(16px, calc((${PLAYER_BOX_WIDTH} - 2 * ${BOX_PADDING_X}) / 3.75))`;
 // 1 Ağustos 2026 — kutu genişliğiyle aynı gerekçeyle daraltıldı.
 const BOX_GAP = 'clamp(4px, calc(-4.33px + 2.22vw), 6px)';
 // Sabit py-0.5 (2px) kullanıldığında kutu, Giriş butonundan (UserMenu.tsx —
@@ -232,7 +231,7 @@ export function GameHeader({ state, onLogoClick, onPlayerClick, menuHint = false
                       ? {
                           // Satır yüksekliği skor satırıyla birebir aynı —
                           // teslim kutusu diğerleriyle aynı boyda kalır.
-                          fontSize: teslimFontSize(p.isAI ? YZ_BOX_WIDTH : PLAYER_BOX_WIDTH),
+                          fontSize: TESLIM_FONT_SIZE,
                           lineHeight: SCORE_FONT_SIZE,
                           color: col.base,
                         }
