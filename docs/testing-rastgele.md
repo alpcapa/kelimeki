@@ -51,7 +51,7 @@ yalnızca saf kuralları sınar: `npm run verify-random-games`.
 - [ ] Yabancıyla biten oyunda "Tekrar Oyna" (rövanş): sunucu "Yalnızca arkadaşlarını davet edebilirsin" diyebilir — davranışı not et (karar bekliyor, `random-opponent.md` §7).
 
 ## Boş şerit + tanıtım balonu (12 Ekim 2026, `random-opponent.md` §22)
-- [ ] Hiç ilan yokken Canlı → Devam Edenler: "RASTGELE OYUNLAR" başlığı + tek satır **"Rastgele oyun aç, isteyen katılsın."** ("Rastgele oyun aç" mavi) (başlıkta "Rastgele oyun aç" bağlantısı YOK).
+- [ ] Hiç ilan yokken Canlı → Devam Edenler: "RASTGELE OYUNLAR" başlığı + tek satır **"Rastgele oyun aç, isteyen katılsın."** ("Rastgele oyun aç" turuncu) (başlıkta "Rastgele oyun aç" bağlantısı YOK).
 - [ ] Satıra dokun → kurulum ekranı açılır, Rastgele Oyuncu zaten seçili (başlıktaki bağlantıyla AYNI).
 - [ ] Uçak modu/ağ yokken ilk açılışta boş durum satırı ÇIKAMAZ (gizli kalır); ağ gelince ilan yoksa satır belirir.
 - [ ] Bir ilan düşünce (başka hesaptan) satır kaybolur, kartlar + "Rastgele oyun aç" bağlantısı gelir.

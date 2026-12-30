@@ -300,7 +300,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                   minHeight: 36,
                   minWidth: 36,
                   // Başlıkla AYNI boy/yazı (10 px mono, büyük harf, harf
-                  // aralıklı), mavi + kalın, altı çizili DEĞİL — Arkadaşlar
+                  // aralıklı), turuncu + kalın, altı çizili DEĞİL — Arkadaşlar
                   // penceresinin "Tüm oyuncular →" bağlantısıyla aynı desen.
                   child: Text(
                     trUpper(kRandomStripCreate),
@@ -309,7 +309,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                       fontSize: 10,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.bold,
-                      color: _accent,
+                      color: kOrange,
                     ),
                   ),
                 ),
@@ -350,7 +350,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                           text: kRandomEmptyLink,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: _accent,
+                            color: kOrange,
                           ),
                         ),
                         const TextSpan(text: kRandomEmptyText),

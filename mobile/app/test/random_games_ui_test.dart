@@ -1198,7 +1198,7 @@ void main() {
     });
 
     testWidgets(
-        '"Rastgele oyun aç": başlıkla AYNI boy/yazı, accent + kalın, '
+        '"Rastgele oyun aç": başlıkla AYNI boy/yazı, turuncu + kalın, '
         'altı ÇİZİLİ DEĞİL', (tester) async {
       final gw = FakeOnlineGamesGateway()
         ..randomRows = [randomListingRow(id: 'a')];
@@ -1210,7 +1210,7 @@ void main() {
       expect(link.style!.fontFamily, baslik.style!.fontFamily);
       expect(link.style!.letterSpacing, baslik.style!.letterSpacing);
       expect(link.style!.fontWeight, FontWeight.bold);
-      expect(link.style!.color, kAccent);
+      expect(link.style!.color, kOrange);
       expect(link.style!.decoration, isNot(TextDecoration.underline));
       await bitir(tester);
     });

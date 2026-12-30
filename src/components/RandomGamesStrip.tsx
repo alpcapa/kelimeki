@@ -235,7 +235,7 @@ export function RandomGamesStrip({
           <button
             type="button"
             onClick={onOpenCreate}
-            className="shrink-0 min-h-[36px] pl-2.5 text-[10px] uppercase tracking-[1.5px] font-mono font-bold text-accent active:opacity-70"
+            className="shrink-0 min-h-[36px] pl-2.5 text-[10px] uppercase tracking-[1.5px] font-mono font-bold text-orange active:opacity-70"
           >
             Rastgele oyun aç
           </button>
@@ -250,7 +250,7 @@ export function RandomGamesStrip({
           onClick={onOpenCreate}
           className="w-full min-h-[44px] rounded-[10px] border border-border bg-panel shadow-raised px-3 py-2 text-center font-mono text-xs text-muted active:opacity-70"
         >
-          <span className="font-bold text-accent">{RANDOM_EMPTY_LINK}</span>
+          <span className="font-bold text-orange">{RANDOM_EMPTY_LINK}</span>
           {RANDOM_EMPTY_TEXT}
         </button>
       ) : (
