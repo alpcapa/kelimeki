@@ -414,6 +414,6 @@ const String kRandomCancelLabel = 'İlanı iptal et';
 const String kRandomLeaveLabel = 'Vazgeç';
 const String kRandomMineCancel = 'İptal';
 const String kRandomCancelledNotice = 'İlan iptal edildi.';
-const String kRandomLeftNotice = 'Ayrıldın. Koltuk yeniden açıldı.';
+const String kRandomLeftNotice = 'Vazgeçtin. Koltuk yeniden açıldı.';
 const String kRandomLeaveFallback = 'İşlem tamamlanamadı.';
 const String kRandomAcceptFallback = 'Kabul edilemedi.';

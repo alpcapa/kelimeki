@@ -611,7 +611,7 @@
       YOK, mini tahta + "N koltuk kaldı" + altta kırmızı "İPTAL" (kurucu) /
       "VAZGEÇ" (ilandan oturan) butonu. Yalnız benim ilanım
       varken de şerit görünür; başlık sayısı benimkini sayar. İptal/Ayrıl:
-      "İlan iptal edildi." / "Ayrıldın. Koltuk yeniden açıldı."; kart kalkar.
+      "İlan iptal edildi." / "Vazgeçtin. Koltuk yeniden açıldı."; kart kalkar.
       "Devam Edenler"deki "Bekliyor n/N" satırı da durur (yinelenme bilinçli).
       Kart eni/yüksekliği diğerleriyle aynı; 320 px'te taşmaz.
 - [ ] **Mini tahta (30 Aralık 2026)**: 2 kişilikte çapraz iki köşe, 4 kişilikte

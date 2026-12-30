@@ -500,7 +500,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(gw.leftRandom, ['r1']);
       expect(gw.cancelledRandom, isEmpty);
-      expect(find.text('Ayrıldın. Koltuk yeniden açıldı.'), findsOneWidget);
+      expect(find.text('Vazgeçtin. Koltuk yeniden açıldı.'), findsOneWidget);
       await bitir(tester);
     });
 
@@ -724,7 +724,7 @@ void main() {
       await tester.tap(satirdaAyril);
       await tester.pumpAndSettle();
       expect(gw.leftRandom, ['r1']);
-      expect(find.text('Ayrıldın. Koltuk yeniden açıldı.'), findsOneWidget);
+      expect(find.text('Vazgeçtin. Koltuk yeniden açıldı.'), findsOneWidget);
       await bitir(tester);
     });
 
