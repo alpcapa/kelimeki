@@ -361,8 +361,8 @@ void main() {
           of: kart('a'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
       expect(gw.acceptedRandom, ['a']);
-      expect(find.text('Kabul ettin. Diğer oyuncular bekleniyor.'),
-          findsOneWidget);
+      expect(
+          find.text('Katıldın. Diğer oyuncular bekleniyor.'), findsOneWidget);
       expect(kart('a'), findsNothing);
       expect(kart('b'), findsOneWidget);
 
@@ -376,7 +376,7 @@ void main() {
       await tester.tap(find.descendant(
           of: kart('b'), matching: find.widgetWithText(NeoButton, 'KATIL')));
       await tester.pumpAndSettle();
-      expect(find.text('Kabul ettin. Oyun başladı.'), findsOneWidget);
+      expect(find.text('Katıldın. Oyun başladı.'), findsOneWidget);
       await bitir(tester);
     });
 

@@ -355,8 +355,8 @@ List<NewGameSlot> buildRandomSlots(
 
 /// Kabul sonrası ileti. Web `acceptNotice`.
 String acceptNotice({required bool started}) => started
-    ? 'Kabul ettin. Oyun başladı.'
-    : 'Kabul ettin. Diğer oyuncular bekleniyor.';
+    ? 'Katıldın. Oyun başladı.'
+    : 'Katıldın. Diğer oyuncular bekleniyor.';
 
 /// "Davet Gönder" sonrası başlık + açıklama (onay ekranı). Web
 /// `createdNotice`.

@@ -631,8 +631,8 @@
       Arkadaş daveti oyunu ve YZ'li Setup kartı AYNI (beyaz) kalır; karma
       kadro (arkadaş + rastgele) işaretli. Eski oyunlar için `via` yoksa
       işaret çıkmaz (bilinen).
-- [ ] **Kabul**: tek dokunuş, onay YOK; satır içi ileti ("Kabul ettin. Diğer
-      oyuncular bekleniyor." / 2 kişilikte "Kabul ettin. Oyun başladı.") 5 sn
+- [ ] **Kabul**: tek dokunuş, onay YOK; satır içi ileti ("Katıldın. Diğer
+      oyuncular bekleniyor." / 2 kişilikte "Katıldın. Oyun başladı.") 5 sn
       sonra kalkar; kabul edilen kart şeritten hemen kaybolur. Çift dokunuşta
       ikinci istek atılmaz (düğme meşgulken pasif).
 - [ ] **Yoklama (Realtime YOK)**: T2 şeride bakarken T1 ilan açar → en geç ~40

@@ -437,9 +437,9 @@ void main() {
 
   group('metinler', () {
     test('acceptNotice', () {
-      expect(acceptNotice(started: true), 'Kabul ettin. Oyun başladı.');
+      expect(acceptNotice(started: true), 'Katıldın. Oyun başladı.');
       expect(acceptNotice(started: false),
-          'Kabul ettin. Diğer oyuncular bekleniyor.');
+          'Katıldın. Diğer oyuncular bekleniyor.');
     });
 
     test('createdNotice: ilan açıldı ↔ var olana katılındı', () {
@@ -612,8 +612,8 @@ void main() {
 
     test('metinler web ile BİREBİR', () {
       for (final t in [
-        'Kabul ettin. Oyun başladı.',
-        'Kabul ettin. Diğer oyuncular bekleniyor.',
+        'Katıldın. Oyun başladı.',
+        'Katıldın. Diğer oyuncular bekleniyor.',
         'Oyuna katıldın',
         'Uygun bir ilan vardı, ona katıldın. Oyun başladı.',
         'Uygun bir ilan vardı, ona katıldın. Diğer oyuncular bekleniyor.',
