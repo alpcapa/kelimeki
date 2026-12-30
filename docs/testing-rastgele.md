@@ -53,6 +53,7 @@ yalnızca saf kuralları sınar: `npm run verify-random-games`.
 ## Boş şerit + tanıtım balonu (12 Ekim 2026, `random-opponent.md` §22)
 - [ ] Hiç ilan yokken Canlı → Devam Edenler: "RASTGELE OYUNLAR" başlığı + tek satır **"Rastgele oyun aç, isteyen katılsın."** ("Rastgele oyun aç" turuncu) (başlıkta "Rastgele oyun aç" bağlantısı YOK).
 - [ ] Satıra dokun → kurulum ekranı açılır, Rastgele Oyuncu zaten seçili (başlıktaki bağlantıyla AYNI).
+- [ ] "Rastgele oyun aç"tan gelen formda **4 Kişilik**'e geç → üç rakip koltuğu da "?" (Yapay Zeka yok); 2'ye dön → "?" dolu. "Yeni Oyun Başlat"tan gelen formda 2 ↔ 4 geçişinde tüm koltuklar BOŞ.
 - [ ] Uçak modu/ağ yokken ilk açılışta boş durum satırı ÇIKAMAZ (gizli kalır); ağ gelince ilan yoksa satır belirir.
 - [ ] Bir ilan düşünce (başka hesaptan) satır kaybolur, kartlar + "Rastgele oyun aç" bağlantısı gelir.
 - [ ] Balon: cihazda İLK kez bu ekran → başlığın ÜSTÜNDE mavi balon ("Rastgele oyun ile herkesle oynayabilirsin. Oyun aç, isteyen katılsın. Önce gelen koltuğu kapar."), ~7 sn sonra kendiliğinden kapanır; sekmeden çıkıp dönünce BİR DAHA ÇIKMAZ. Balon altındaki satırı/kartı örtmez, dokunuşu engellemez.

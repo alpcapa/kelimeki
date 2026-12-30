@@ -172,11 +172,13 @@ export function LiveGameCreateForm({
 
   // 2↔4 arası kural tamamen farklı (YZ izni yok / var) — sekme değişince
   // seçimleri sıfırlıyoruz ki eski bir seçim yeni kuralda geçersiz kalmasın.
+  // "Rastgele oyun aç"tan gelindiyse sıfır hâli BOŞ değil, tüm rakip koltukları
+  // "?" (30 Aralık 2026, kullanıcı).
   useEffect(() => {
     if (oncekiSayiRef.current === playerCount) return;
     oncekiSayiRef.current = playerCount;
-    setSelected([]);
-  }, [playerCount]);
+    setSelected(initialRandom ? Array<string>(playerCount - 1).fill(RANDOM_SEAT) : []);
+  }, [playerCount, initialRandom]);
 
   const toggleFriend = (friendId: string) => {
     setSelected((s) => toggleFriendSeat(s, friendId, playerCount));
