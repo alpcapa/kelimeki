@@ -1,7 +1,7 @@
 // Kelimeki — oyun kurulum ekranı: oyuncu sayısı (2/4) seçimi
 import { HarfAgiButton, KelimeAviButton } from "./HamleAviButton";
 import { SetupModeCards, SubScreenTitle } from "./SetupModeCards";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type MutableRefObject } from "react";
 import { GUEST_PLAYER_NAME } from "../game/constants";
 import type { PlayerSetup } from "../game/gameReducer";
 import type { AiLevel } from "../game/types";
@@ -270,6 +270,8 @@ interface SetupProps {
    */
   mainView: "home" | "local" | "live";
   onMainViewChange: (view: "home" | "local" | "live") => void;
+  /** `LiveGamesTab.backRef` — üstteki "← Geri" App'te. */
+  liveBackRef?: MutableRefObject<(() => void) | null>;
   // "Devam Eden" bir Canlı oyuna tıklanınca (LiveGamesTab), gerçek oyun
   // ekranını açmak için App.tsx'e iletilir (Faz 3, 4. adım).
   onOpenLiveGame: (game: OnlineGame) => void;
@@ -305,6 +307,7 @@ export function Setup({
   onStart,
   mainView,
   onMainViewChange,
+  liveBackRef,
   onOpenLiveGame,
   savedGame,
   onResumeGame,
@@ -736,6 +739,7 @@ export function Setup({
             onFinishesSeen={handleFinishesSeen}
             onSwitchToAi={() => onMainViewChange("home")}
             onActionCount={setLiveActionCount}
+            backRef={liveBackRef}
           />
         ) : !user && savedGame ? (
           // Misafir, tekil localStorage kaydı — yeni oyun bu bitene/teslim

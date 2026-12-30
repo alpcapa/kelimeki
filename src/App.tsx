@@ -1039,6 +1039,7 @@ export default function App() {
   // 2/4 kişilik seçicisinin içine değil, onun yanına ayrı bir sekme olarak
   // eklendi — iki mod farklı zihinsel modeller taşıyor (bkz. proje notları).
   const [mainView, setMainView] = useState<'home' | 'local' | 'live'>('home');
+  const liveBackRef = useRef<(() => void) | null>(null);
   // Çıkışta (ve doğrudan hesap değişiminde) sekme seçimi varsayılana döner.
   // Bu bileşen çıkışta unmount OLMADIĞINDAN `mainView` aksi halde bir sonraki
   // oturuma taşınıyordu: Canlı sekmesindeyken çıkıp başka bir hesapla giren
@@ -1579,7 +1580,13 @@ export default function App() {
             görünmez kaldı (SEO/ekran okuyucu). Port ikizi: `setup_screen.dart`. */}
           {/* 12 Aralık 2026: alt ekranlarda (Yapay Zekaya Karşı / Arkadaşınla Canlı)
             logo bir düğme olur ve altında "← Geri" yazar → ana sayfa (`SetupLogo`). */}
-          <SetupLogo onBack={mainView === 'home' ? undefined : () => setMainView('home')} />
+          <SetupLogo
+            onBack={
+              mainView === 'home'
+                ? undefined
+                : () => (liveBackRef.current ? liveBackRef.current() : setMainView('home'))
+            }
+          />
           {/* Karşılama sayfasına dönüş oku (`<`, `?tanitim=1`) 2 Ekim 2026'da
             kaldırıldı (kullanıcı isteği). `?tanitim=1` kapısı DURUYOR — adrese
             elle yazılınca katman yine açılır. Tarihçe: docs/decisions/landing-page.md. */}
@@ -1589,6 +1596,7 @@ export default function App() {
           <Setup
             mainView={mainView}
             onMainViewChange={setMainView}
+            liveBackRef={liveBackRef}
             onOpenLiveGame={setOnlineGame}
             savedGame={savedGame}
             onResumeGame={handleResumeSavedGame}

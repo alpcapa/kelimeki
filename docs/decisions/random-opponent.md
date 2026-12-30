@@ -577,3 +577,6 @@ mobil derleme tetiklenmesin diye merge `[skip ci]` ile yapıldı (kullanıcı on
 "Rastgele oyun aç"tan (ve `?rastgele=1`den) gelen formda 2↔4 geçişi koltukları boşaltmaz: tüm rakip
 koltukları "?" olur (4 kişide 3 × "?", YZ yok). "Yeni Oyun Başlat"tan gelen formda 2 de 4 de BOŞ gelir.
 Web önce gider; port ikizi 1.2.2 treninde.
+
+"← Geri" (aynı gün, kullanıcı): kurulum formu açıkken Arkadaşınla listesine döner, ana sayfaya değil
+(`LiveGamesTab.backRef`).
