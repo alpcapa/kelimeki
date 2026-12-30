@@ -1039,7 +1039,7 @@ export default function App() {
   // 2/4 kişilik seçicisinin içine değil, onun yanına ayrı bir sekme olarak
   // eklendi — iki mod farklı zihinsel modeller taşıyor (bkz. proje notları).
   const [mainView, setMainView] = useState<'home' | 'local' | 'live'>('home');
-  const liveBackRef = useRef<(() => void) | null>(null);
+  const formBackRef = useRef<(() => void) | null>(null);
   // Çıkışta (ve doğrudan hesap değişiminde) sekme seçimi varsayılana döner.
   // Bu bileşen çıkışta unmount OLMADIĞINDAN `mainView` aksi halde bir sonraki
   // oturuma taşınıyordu: Canlı sekmesindeyken çıkıp başka bir hesapla giren
@@ -1584,7 +1584,7 @@ export default function App() {
             onBack={
               mainView === 'home'
                 ? undefined
-                : () => (liveBackRef.current ? liveBackRef.current() : setMainView('home'))
+                : () => (formBackRef.current ? formBackRef.current() : setMainView('home'))
             }
           />
           {/* Karşılama sayfasına dönüş oku (`<`, `?tanitim=1`) 2 Ekim 2026'da
@@ -1596,7 +1596,7 @@ export default function App() {
           <Setup
             mainView={mainView}
             onMainViewChange={setMainView}
-            liveBackRef={liveBackRef}
+            formBackRef={formBackRef}
             onOpenLiveGame={setOnlineGame}
             savedGame={savedGame}
             onResumeGame={handleResumeSavedGame}

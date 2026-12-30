@@ -583,3 +583,5 @@ Web önce gider; port ikizi 1.2.2 treninde.
 
 Kurulum formunun "Vazgeç"i (aynı gün, kullanıcı: "sönük kalıyor"): beyaz zemin, 2 px koyu (`text`) çerçeve.
 Kırmızı ve koyu gri dolgu elendi.
+
+Yapay Zekaya Karşı kurulum formu da aynı (aynı gün, kullanıcı): aynı Vazgeç görünümü, "← Geri" = Vazgeç.
