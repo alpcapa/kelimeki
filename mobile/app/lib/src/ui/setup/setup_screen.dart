@@ -1427,6 +1427,13 @@ class _SetupScreenState extends State<SetupScreen>
                                             false) {
                                           return;
                                         }
+                                        // YZ kurulum formunda "← Geri" = Vazgeç.
+                                        if (_formDurumu()
+                                            case (form: true, cancel: true)) {
+                                          setState(
+                                              () => _creatingLocal = false);
+                                          return;
+                                        }
                                         setState(
                                             () => _mainView = _MainView.home);
                                       }),
@@ -2100,7 +2107,7 @@ class _SetupScreenState extends State<SetupScreen>
               height: 52,
               child: NeoButton(
                 label: 'VAZGEÇ',
-                variant: NeoButtonVariant.neutral,
+                variant: NeoButtonVariant.outline,
                 fontSize: 14,
                 letterSpacing: 2,
                 onPressed: () => setState(() => _creatingLocal = false),
