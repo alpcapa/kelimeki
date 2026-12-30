@@ -886,6 +886,9 @@ sayılmaz). Sayılar İstanbul GÜNÜNE göre; "2+ Gün" ertesi gün kontrol edi
       sonrası:** gizli sekmede YZ oyunu başlat, 5 hamle yap → 5. Hamle +1,
       yüzdesi Başlatan'a göre (%100'ü AŞMAMALI); aynı sekmede yeni oyunda
       tekrar 5 hamle → HÂLÂ +1 (cihaz başına bir kez).
+- [ ] **Mini oyun sütunları (30 Ara 2026):** Kişi görünümünde `Kelime Avı`nın yanında `Hamle Avı` ve
+      `Harf Ağı` var; yüzdeleri Land'e göre ve hiçbiri Land'i aşmıyor. CSV'de iki sütun da var, başlıklarla
+      değerler kaymamış.
 
 ## 9.24. Admin — "Kanal → Üye Kalitesi" tablosu (24 Eylül 2026)
 

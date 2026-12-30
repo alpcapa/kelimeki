@@ -3174,12 +3174,14 @@ export async function fetchAdminFunnel(days = 30): Promise<AdminFunnelRow[]> {
   const { data, error } = await supabase.rpc('admin_funnel', { p_days: days });
   if (error) rethrowSupabase(error);
   // `store_devices` 18 Ekim 2026, `moved5` 11 Aralık, `kelime_avi` 12 Aralık 2026
-  // migration'ıyla geldi; eski RPC'de yok → 0.
+  // migration'ıyla, `hamle_avi` + `harf_agi` 30 Aralık'ta geldi; eski RPC'de yok → 0.
   return ((data as AdminFunnelRow[]) ?? []).map((r) => ({
     ...r,
     store_devices: r.store_devices ?? 0,
     moved5: r.moved5 ?? 0,
     kelime_avi: r.kelime_avi ?? 0,
+    hamle_avi: r.hamle_avi ?? 0,
+    harf_agi: r.harf_agi ?? 0,
   }));
 }
 
