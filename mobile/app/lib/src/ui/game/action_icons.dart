@@ -82,10 +82,9 @@ class ActionIconPainter extends CustomPainter {
           ..lineTo(18.5, 19.5);
       case ActionIconKind.geriAl:
         p
-          ..moveTo(9, 5)
-          ..lineTo(4, 10)
-          ..lineTo(9, 15)
-          // Web: ikinci yol translate(0 -2) ile.
+          ..moveTo(9, 3)
+          ..lineTo(4, 8)
+          ..lineTo(9, 13)
           ..moveTo(4, 8)
           ..lineTo(14, 8);
         arc(14, 20, 6);
