@@ -10,6 +10,7 @@
 // bitirir". Web ikizi: `tests/smoke.spec.ts` → "tahta zoom".
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kelimeki/src/ui/game/neo_button.dart';
 import 'package:kelimeki/src/data/auth_service.dart';
 import 'package:kelimeki/src/game/game_controller.dart';
 import 'package:kelimeki/src/storage/app_storage.dart';
@@ -126,7 +127,9 @@ void main() {
     expect(find.text(metin), findsOneWidget);
     expect(storage.flags.hintShown(OnboardingHintId.torba), 1);
     final balon = tester.getRect(find.byKey(const ValueKey('hint-bubble')));
-    final torba = tester.getRect(find.textContaining('TORBA'));
+    // Yazı ikonun ALTINDA olduğundan ölçü düğmenin kendisinden alınır.
+    final torba = tester.getRect(find.byWidgetPredicate(
+        (w) => w is NeoButton && w.label.startsWith('TORBA')));
     expect(balon.bottom, lessThanOrEqualTo(torba.top));
     expect(balon.bottom, greaterThan(torba.top - 30));
     await tester
