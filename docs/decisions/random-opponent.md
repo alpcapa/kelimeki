@@ -571,3 +571,9 @@ boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 
 Başlat" düğmesiyle aynı renk, ikisi de oyun açar. "Kabul" butonları mavi kaldı. **Port ikizi henüz YOK** (sürüm treni:
 `random_games_strip.dart`, 1.2.2 taslağı). Web stilini arayan `random_games_test.dart` satırı web ile birlikte güncellendi;
 mobil derleme tetiklenmesin diye merge `[skip ci]` ile yapıldı (kullanıcı onayı).
+
+## 25. 2↔4 geçişinde "?" koltukları korunur (30 Aralık 2026, kullanıcı)
+
+"Rastgele oyun aç"tan (ve `?rastgele=1`den) gelen formda 2↔4 geçişi koltukları boşaltmaz: tüm rakip
+koltukları "?" olur (4 kişide 3 × "?", YZ yok). "Yeni Oyun Başlat"tan gelen formda 2 de 4 de BOŞ gelir.
+Web önce gider; port ikizi 1.2.2 treninde.

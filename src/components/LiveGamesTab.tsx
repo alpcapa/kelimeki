@@ -794,6 +794,7 @@ export function LiveGamesTab({
     const al = () => {
       const r = takeLiveGameRequest();
       if (!r) return;
+      setStartRandom(false);
       setPreset({ ...r, onKey: Date.now() });
       setCreating(true);
     };
