@@ -564,3 +564,7 @@ oyuncunun renginde (`PLAYER_COLORS`): dolu = dolu nokta, boş = **ince** halka (
 elendi). Kendi kartındaki "İptal"/"Ayrıl" altı çizili kırmızı yazı yerine **kırmızı dolu buton**, Kabul ile aynı boy. Kart
 boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 390 px'te 108. Devam Edenler'deki "Ayrıl" /
 "İlanı iptal et" satır bağlantısı DEĞİŞMEDİ. Portta hâlâ 32 px + yazı bağlantısı.
+
+**Aynı gün, etiketler (kullanıcı):** "Kabul" → **"Katıl"**, "Ayrıl" → **"Vazgeç"** (kart + Devam Edenler satırı). Kurucunun
+"İptal" / "İlanı iptal et"i aynı. ⚠ Port parite testi (`random_games_test.dart`) etiketi web kaynağından okuyor: port
+güncellenmeden bu değişiklik `main`'e giremez (web CI düşer).

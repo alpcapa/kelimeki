@@ -25,8 +25,8 @@ yalnızca saf kuralları sınar: `npm run verify-random-games`.
 - [ ] Şerit yoklaması (Realtime YOK, RLS): T2 şeride bakarken T1 yeni ilan açar → en geç ~30 sn içinde belirir; sekme arka plandayken istek ATILMAZ (ağ sekmesinden bak), öne dönünce bir kez yoklar.
 
 **13.10.3 Kabul / ayrıl / iptal**
-- [ ] T2 "Kabul": onay sorulmaz. 2 kişilikte "Kabul ettin. Oyun başladı." ve oyun Devam Edenler'de normal oyun (sıra T1'de); 4 kişilikte "Kabul ettin. Diğer oyuncular bekleniyor." + T2'de "Bekliyor 2/4" ve "Ayrıl". T1 tarafında koltuk dolar (Realtime ya da öne dönüş).
-- [ ] T2 "Ayrıl" → koltuk yeniden açılır, ilan şeride geri döner, ceza YOK (k-lig puanına bak). T1 "İlanı iptal et" → satır ve şerit kartı kalkar.
+- [ ] T2 "Katıl" (web; portta henüz "Kabul"): onay sorulmaz. 2 kişilikte "Kabul ettin. Oyun başladı." ve oyun Devam Edenler'de normal oyun (sıra T1'de); 4 kişilikte "Kabul ettin. Diğer oyuncular bekleniyor." + T2'de "Bekliyor 2/4" ve "Ayrıl". T1 tarafında koltuk dolar (Realtime ya da öne dönüş).
+- [ ] T2 "Vazgeç" (web; portta henüz "Ayrıl") → koltuk yeniden açılır, ilan şeride geri döner, ceza YOK (k-lig puanına bak). T1 "İlanı iptal et" → satır ve şerit kartı kalkar.
 - [ ] ESZAMANLI KABUL: T2 ve T3 aynı ilanda aynı anda Kabul → biri kazanır, öteki "Bu oyun doldu." benzeri sunucu metnini görür (ham hata YOK), şerit tazelenir.
 - [ ] 3 SINIRI: T1 eşzamanlı 3 rastgele (açtığı + kabul edip beklediği) oyunla dördüncüyü açar/kabul eder → sunucunun Türkçe reddi ekranda (ham `err.message` değil).
 - [ ] "ÖNCE BİR OYUN BİTİR" KAPISI: hiç bitmiş oyunu olmayan yeni hesap ilan açar/kabul eder → sunucu reddi gösterilir.
