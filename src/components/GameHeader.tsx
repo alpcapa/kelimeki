@@ -33,14 +33,14 @@ const LABEL_FONT_SIZE = 'clamp(6px, calc(-2.33px + 2.22vw), 8px)';
 const SCORE_FONT_SIZE = 'clamp(13px, calc(-7.83px + 5.56vw), 18px)';
 // 6 Ağustos 2026 — teslim gösterimi netleştirildi (kullanıcı kararı, Flutter
 // portundaki GameHeader çalışmasıyla birlikte): "Teslim" artık etiket
-// puntosunda değil, skor satırını dolduran büyüklükte. Skor puntosunun
-// kendisi kullanılamıyor çünkü 6 karakterlik TESLİM insan kutusuna sığmıyor
-// (Space Mono ~0.6em/karakter: 375px'te içerik 40px → 11px, 465px'te 59px →
-// 16px; aynı 375/465 uç noktalı sistem). Satır yüksekliği SCORE_FONT_SIZE'a
-// sabitlenir ki teslim kutusu diğerleriyle BİREBİR aynı boyda kalsın
-// (önceden etiket puntosuyla ~10px daha kısaydı). %45 soluklaştırma
-// bilinçli olarak DURUYOR — kutu tasarımı aynı, yalnızca solgun.
-const TESLIM_FONT_SIZE = 'clamp(11px, calc(-9.83px + 5.56vw), 16px)';
+// puntosunda değil, skor satırını dolduran büyüklükte. Satır yüksekliği
+// SCORE_FONT_SIZE'a sabitlenir ki teslim kutusu diğerleriyle BİREBİR aynı
+// boyda kalsın. %45 soluklaştırma bilinçli olarak DURUYOR.
+// 30 Aralık 2026 — punto kutunun İÇ GENİŞLİĞİNDEN hesaplanıyor. Elle
+// yazılmış clamp 390px'te "TESL…" diye kırpıyordu: Space Mono 0.612em/karakter
+// (0.6 değil), yani 6 harf = 3.68em. Port'ta `FittedBox` aynı işi yapıyor.
+const teslimFontSize = (boxWidth: string) =>
+  `min(16px, calc((${boxWidth} - 2 * ${BOX_PADDING_X}) / 3.75))`;
 // 31 Temmuz 2026 — hem kutu genişliği hem yatay dolgu daraltıldı (kullanıcı
 // geri bildirimi: isim/puan kenarlara çok uzak duruyordu). Aynı 375/465 uç
 // noktalı sistemin içinde kalınarak eskisinin (6-8px) yaklaşık yarısına
@@ -232,7 +232,7 @@ export function GameHeader({ state, onLogoClick, onPlayerClick, menuHint = false
                       ? {
                           // Satır yüksekliği skor satırıyla birebir aynı —
                           // teslim kutusu diğerleriyle aynı boyda kalır.
-                          fontSize: TESLIM_FONT_SIZE,
+                          fontSize: teslimFontSize(p.isAI ? YZ_BOX_WIDTH : PLAYER_BOX_WIDTH),
                           lineHeight: SCORE_FONT_SIZE,
                           color: col.base,
                         }
