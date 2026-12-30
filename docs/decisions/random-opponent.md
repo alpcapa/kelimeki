@@ -585,3 +585,4 @@ Kurulum formunun "Vazgeç"i (aynı gün, kullanıcı: "sönük kalıyor"): beyaz
 Kırmızı ve koyu gri dolgu elendi.
 
 Yapay Zekaya Karşı kurulum formu da aynı (aynı gün, kullanıcı): aynı Vazgeç görünümü, "← Geri" = Vazgeç.
+Butonlar Canlı formla aynı oranda: Oyunu Başlat / Vazgeç = 3:2 (aynı gün, kullanıcı).
