@@ -942,6 +942,10 @@ export interface AdminFunnelRow {
   moved5: number;
   /** Kelime Avı'nı en az bir kez başlatan kohort cihazı (≤ land; migration 12 Aralık 2026). */
   kelime_avi: number;
+  /** Hamle Avı'nda sonucu kaydedilen en az bir bulmacası olan kohort cihazı (≤ land; `hamle_avi_events`). */
+  hamle_avi: number;
+  /** Harf Ağı'nda sonucu kaydedilen en az bir turu olan kohort cihazı (≤ land; `harf_agi_events`). */
+  harf_agi: number;
 }
 
 /**

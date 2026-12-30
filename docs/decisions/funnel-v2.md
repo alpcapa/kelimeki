@@ -432,3 +432,12 @@ Canlı veri okundu (yalnızca toplamlar). **Rakamlar tutarlı, iki sütun FARKLI
 **Doğrulayıcı:** `verify-funnel-events`in unique-index kontrolü artık TÜM migration'ları tarar (index, olayı ekleyen dosyada durur; en yeni dosyada olmayabilir).
 
 **İstemci yarısı (12 Ara 2026):** web `funnelKelimeAvi` (`KelimeAvi.tsx` `startPlaying` içinde; cihaz başına bir kez, bayrak `funnel-v2:kelime-avi` yalnızca başarıda) · port `FunnelRepo.kelimeAvi` + `FlagsStore.funnelKelimeAviSent` (ekrandan çağrı `kelime_avi_screen.dart`ta, #1040 ile gelir) · gizlilik 6. bölüme **(11)** maddesi ("on durum" → "on bir durum", "Son güncelleme: 12 Aralık 2026") `LegalContent.tsx` + `legal_modals.dart`; `legal_text_test` + `verify-funnel-events` kilitler. Kullanıcı gizlilik maddesini onayladı (12 Ara 2026). ⚠ Bu PR #1034'ün ve #1041'in üstünde: sırayla merge (#1041 → #1034 → bu).
+
+## Hamle Avı + Harf Ağı sütunları (30 Aralık 2026)
+
+Kullanıcı: *"Hamle Avı ve Harf Ağı kolonlarını ekle"*. **Sunucu (canlıda, `20261230100243_funnel_hamle_avi_harf_agi.sql`):**
+`admin_funnel` iki sütun döndürür (`hamle_avi`, `harf_agi`). Yeni olay, istemci yazımı ve gizlilik değişikliği YOK:
+kaynak zaten yazılan anonim tur tabloları (`hamle_avi_events`, `harf_agi_events`), kohorta `anon_id` ile bağlanır,
+hesap kimliği karışmaz; geçmişe dönük dolar (3 Kas · 16 Ara'dan beri). Sayım: sonucu kaydedilen ≥1 turu olan
+cihaz, `source='prod'`, taban Land. ⚠ `kelime_avi` FARKLI ölçer (`funnel_events`, ilk başlatma). Web admin tek
+tüketici (port ikizi yok). Ölçüm (30 Gün): land 183 · Hamle 14 · Kelime 14 · Harf 9.
