@@ -441,3 +441,8 @@ kaynak zaten yazılan anonim tur tabloları (`hamle_avi_events`, `harf_agi_event
 hesap kimliği karışmaz; geçmişe dönük dolar (3 Kas · 16 Ara'dan beri). Sayım: sonucu kaydedilen ≥1 turu olan
 cihaz, `source='prod'`, taban Land. ⚠ `kelime_avi` FARKLI ölçer (`funnel_events`, ilk başlatma). Web admin tek
 tüketici (port ikizi yok). Ölçüm (30 Gün): land 183 · Hamle 14 · Kelime 14 · Harf 9.
+
+**Oyun görünümüne mini oyunların biten turları — ERTELENDİ (30 Aralık 2026, kullanıcı: *"Şimdilik kalsın. sayılar
+arttığı zaman bakarız"*).** Öneri, dönülürse: üç sütun, hücrede `tur · kişi`; biten = Hamle/Kelime Avı'nda
+buldu/bulamadı, Harf Ağı'nda süre doldu/Bitir (pas ve yarıda çıkma sayılmaz); başlatma kaydı yok. O gün 30 günlük
+kohort: Hamle 174 tur (~2 cihaz) · Kelime 382 · Harf 42.
