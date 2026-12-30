@@ -14,6 +14,7 @@
 // içinde hamle yapmazsa `check_turn_timeout` RPC'si onu otomatik teslim
 // eder (bkz. CLAUDE.md "Canlı Oyun — Faz 3.6", checkOnlineGameTurnTimeout
 // aşağıdaki refresh() döngüsünden çağrılır).
+import { ActionIcon, ACTION_BAR_BTN } from './ActionIcons';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useModalA11y } from '../hooks/useModalA11y';
 import type { MouseEvent as ReactMouseEvent } from 'react';
@@ -1861,14 +1862,14 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
               <button
                 disabled={!canAct || busy || state.swapSelection.length === 0}
                 onClick={() => { void handleConfirmSwap(); }}
-                className="btn-raised-gold flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-gold text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className="btn-raised-gold flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-gold text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 Değiştir{state.swapSelection.length > 0 ? ` (${state.swapSelection.length})` : ''}
               </button>
               <button
                 disabled={!canAct}
                 onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-muted border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className="btn-raised-neutral flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-muted border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 Vazgeç
               </button>
@@ -1878,36 +1879,43 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
               <button
                 disabled={!canAct || busy}
                 onClick={() => setShowPassConfirm(true)}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className={`btn-raised-neutral ${ACTION_BAR_BTN} disabled:opacity-35 disabled:cursor-not-allowed`}
               >
+                <ActionIcon name="pas" />
                 Pas Geç
               </button>
               <button
                 disabled={!canAct || state.bag.length === 0}
                 onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className={`btn-raised-neutral ${ACTION_BAR_BTN} disabled:opacity-35 disabled:cursor-not-allowed`}
               >
+                <ActionIcon name="degistir" />
                 Değiştir
               </button>
               <button
                 disabled={!canEdit}
                 onClick={() => dispatch({ type: 'SHUFFLE_RACK' })}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className={`btn-raised-neutral ${ACTION_BAR_BTN} disabled:opacity-35 disabled:cursor-not-allowed`}
               >
+                <ActionIcon name="karistir" />
                 Karıştır
               </button>
               <button
                 disabled={!canEdit}
                 onClick={() => dispatch({ type: 'RECALL_ALL' })}
-                className="btn-raised-neutral flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+                className={`btn-raised-neutral ${ACTION_BAR_BTN} disabled:opacity-35 disabled:cursor-not-allowed`}
               >
+                <ActionIcon name="geriAl" />
                 Geri Al
               </button>
               <button
                 onClick={() => setShowTiles(true)}
-                className="btn-raised-neutral relative flex-1 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-text border border-border active:scale-[0.97] transition-transform"
+                className={`btn-raised-neutral relative ${ACTION_BAR_BTN}`}
               >
-                Torba <span className="text-[13px] text-accent">{state.bag.length}</span>
+                <ActionIcon name="torba" />
+                <span>
+                  Torba <span className="text-[11px] text-accent">{state.bag.length}</span>
+                </span>
                 {hint?.id === 'torba' && (
                   <HintBubble text={ONBOARDING_HINT_TEXTS.torba} yon="ust" hiza="son" />
                 )}

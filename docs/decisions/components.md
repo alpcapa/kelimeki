@@ -309,3 +309,9 @@ Tüm fontlar (`src/fonts/*.css`, `main.tsx`'te import edilir) kendi sunucumuzdan
   bak, layout/CSS hesaplarına dalmadan önce. Vaka kaydı:
   `docs/decisions/components.md` → "Space Mono 700 — yanlış teşhis".
 - **Diğer ağırlıklar (Space Grotesk 400/500/600) ve Nunito (taş harfi fontu)** — henüz raporlanmadığından ve kritik ilk-boyama yolunda olmadığından dokunulmadı, hâlâ eski `./files/` + yalnızca-swap yolunda. Aynı şikayet başka bir ağırlıkta/yerde görülürse aynı desen uygulanmalı: dosyayı `public/fonts/`'a taşı, `index.html`'e `<link rel="preload">` ekle, `vite.config.ts`'teki `includeAssets`'e ekle (PWA precache için).
+
+## Alt buton satırına ikon (30 Aralık 2026)
+
+Kullanıcı isteği ve seçimi (mockup'lardan): ikon ÜSTTE (18 px, mavi, ince çizgi), yazı altta (10 px); satır `h-12`.
+Ortak parça `ActionIcons.tsx` (`ActionIcon` + `ACTION_BAR_BTN`): `App.tsx` · `OnlineGameScreen.tsx` ·
+`HamleAvi.tsx`. Takas kipi satırı da `h-12` (kip değişince zıplamasın). `OYNA` ikonsuz. Port ikizi 1.2.2'de.
