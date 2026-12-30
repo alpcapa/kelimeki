@@ -569,4 +569,5 @@ boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 
 
 Şeritteki iki bağlantı (başlığın sağı + boş durum satırı) mavi (`text-accent`) yerine turuncu (`text-orange`): "Yeni Oyun
 Başlat" düğmesiyle aynı renk, ikisi de oyun açar. "Kabul" butonları mavi kaldı. **Port ikizi henüz YOK** (sürüm treni:
-`random_games_strip.dart`, 1.2.2 taslağı).
+`random_games_strip.dart`, 1.2.2 taslağı). Web stilini arayan `random_games_test.dart` satırı web ile birlikte güncellendi;
+mobil derleme tetiklenmesin diye merge `[skip ci]` ile yapıldı (kullanıcı onayı).

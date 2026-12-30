@@ -595,7 +595,7 @@ void main() {
       expect(webSerit.contains('shadow-raised'), isTrue);
       expect(
           webSerit.contains(
-              'text-[10px] uppercase tracking-[1.5px] font-mono font-bold text-accent'),
+              'text-[10px] uppercase tracking-[1.5px] font-mono font-bold text-orange'),
           isTrue,
           reason: '"Rastgele oyun aç" stili ayrıştı');
       expect(webSerit.contains('text-center font-mono text-[9px]'), isTrue,
