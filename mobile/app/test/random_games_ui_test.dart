@@ -59,14 +59,15 @@ void main() {
       );
 
   Future<void> pumpTab(WidgetTester tester, AppServices s,
-      {Size size = const Size(420, 900)}) async {
+      {Size size = const Size(420, 900), LiveFormBack? formBack}) async {
     await setPhoneViewSize(tester, size);
     await tester.pumpWidget(MaterialApp(
       theme: kelimekiTheme(),
       home: Scaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(12),
-          child: LiveGamesTab(services: s, onFinishesSeen: () {}),
+          child: LiveGamesTab(
+              services: s, onFinishesSeen: () {}, formBack: formBack),
         ),
       ),
     ));
@@ -338,6 +339,21 @@ void main() {
       await tester.tap(find.text('2 KİŞİ'));
       await tester.pumpAndSettle();
       expect(find.text('×1'), findsOneWidget);
+      await bitir(tester);
+    });
+
+    testWidgets('"← Geri" formu kapatır; listede iken ana sayfaya bırakır',
+        (tester) async {
+      final geri = LiveFormBack();
+      final gw = FakeOnlineGamesGateway()
+        ..randomRows = [randomListingRow(id: 'a')];
+      await pumpTab(tester, servis('serit-geri', gw), formBack: geri);
+      expect(geri.tryClose!(), isFalse);
+      await tester.tap(find.text('RASTGELE OYUN AÇ'));
+      await tester.pumpAndSettle();
+      expect(geri.tryClose!(), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.byType(LiveGameCreateForm), findsNothing);
       await bitir(tester);
     });
 

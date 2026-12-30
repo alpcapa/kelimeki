@@ -250,6 +250,7 @@ class _SetupScreenState extends State<SetupScreen>
   // state'i: kurulum formu yalnızca "+ Yeni Yapay Zeka Oyunu Aç" ile açılır.
   List<CloudSave>? _cloudSaves;
   bool _creatingLocal = false;
+  final _liveFormBack = LiveFormBack();
   // Misafir kaydını hesaba taşıyan akışın mükerrer-çalışma kilidi (web
   // migratingSavedGameRef).
   bool _migratingGuest = false;
@@ -1420,8 +1421,15 @@ class _SetupScreenState extends State<SetupScreen>
                                     43.2),
                                 onBack: _mainView == _MainView.home
                                     ? null
-                                    : () => setState(
-                                        () => _mainView = _MainView.home)),
+                                    : () {
+                                        // Canlı kurulum formu açıksa önce o kapanır.
+                                        if (_liveFormBack.tryClose?.call() ??
+                                            false) {
+                                          return;
+                                        }
+                                        setState(
+                                            () => _mainView = _MainView.home);
+                                      }),
                             if (auth.configured)
                               // Alt ekranda logo birimi "← Geri" bandı kadar
                               // uzuyor (`kSetupBackExtra`); hesap düğmesi
@@ -1482,6 +1490,7 @@ class _SetupScreenState extends State<SetupScreen>
                             // `ui/route_observer.dart`.
                             LiveGamesTab(
                               services: widget.services,
+                              formBack: _liveFormBack,
                               newlyFinishedIds: _finishedUnseen,
                               onFinishesSeen: () {
                                 if (mounted) {
