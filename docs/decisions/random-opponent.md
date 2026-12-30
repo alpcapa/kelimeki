@@ -564,3 +564,10 @@ oyuncunun renginde (`PLAYER_COLORS`): dolu = dolu nokta, boş = **ince** halka (
 elendi). Kendi kartındaki "İptal"/"Ayrıl" altı çizili kırmızı yazı yerine **kırmızı dolu buton**, Kabul ile aynı boy. Kart
 boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 390 px'te 108. Devam Edenler'deki "Ayrıl" /
 "İlanı iptal et" satır bağlantısı DEĞİŞMEDİ. Portta hâlâ 32 px + yazı bağlantısı.
+
+## 24. "Rastgele oyun aç" turuncu (30 Aralık 2026, kullanıcı)
+
+Şeritteki iki bağlantı (başlığın sağı + boş durum satırı) mavi (`text-accent`) yerine turuncu (`text-orange`): "Yeni Oyun
+Başlat" düğmesiyle aynı renk, ikisi de oyun açar. "Kabul" butonları mavi kaldı. **Port ikizi henüz YOK** (sürüm treni:
+`random_games_strip.dart`, 1.2.2 taslağı). Web stilini arayan `random_games_test.dart` satırı web ile birlikte güncellendi;
+mobil derleme tetiklenmesin diye merge `[skip ci]` ile yapıldı (kullanıcı onayı).
