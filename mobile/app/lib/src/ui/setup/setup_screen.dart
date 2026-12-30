@@ -2085,7 +2085,9 @@ class _SetupScreenState extends State<SetupScreen>
     final hazir = words != null && !widget.services.auth.accountPending;
     return Row(
       children: [
+        // Web `flex-[1.5]` ↔ `flex-1` → 3:2 (Canlı formla aynı).
         Expanded(
+          flex: 3,
           child: SizedBox(
             height: 52,
             child: NeoButton(
@@ -2103,13 +2105,14 @@ class _SetupScreenState extends State<SetupScreen>
         if (cancel) ...[
           const SizedBox(width: 8),
           Expanded(
+            flex: 2,
             child: SizedBox(
               height: 52,
               child: NeoButton(
                 label: 'VAZGEÇ',
                 variant: NeoButtonVariant.outline,
                 fontSize: 14,
-                letterSpacing: 2,
+                letterSpacing: 1,
                 onPressed: () => setState(() => _creatingLocal = false),
               ),
             ),
