@@ -18,8 +18,8 @@ const PATHS = {
   ),
   geriAl: (
     <>
-      <path d="M9 5L4 10l5 5" />
-      <path d="M4 10h10a6 6 0 010 12h-3" transform="translate(0 -2)" />
+      <path d="M9 3L4 8l5 5" />
+      <path d="M4 8h10a6 6 0 010 12h-3" />
     </>
   ),
   torba: (
