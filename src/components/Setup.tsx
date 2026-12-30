@@ -968,7 +968,7 @@ export function Setup({
                 <button
                   onClick={handleStart}
                   disabled={!wordsReady || accountPending}
-                  className={`flex-1 btn-raised btn-raised-orange min-h-[52px] rounded-md font-sans text-base font-bold uppercase tracking-[1px] bg-orange text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed`}
+                  className={`flex-[1.5] btn-raised btn-raised-orange min-h-[52px] rounded-md font-sans text-base font-bold uppercase tracking-[1px] bg-orange text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed`}
                 >
                   {/* accountPending iken de "Hazırlanıyor…" gösterilir — girişli
                     kullanıcı için profil gelmeden basılırsa oyuncu adı kısa
@@ -985,7 +985,7 @@ export function Setup({
                 {creatingLocal && (
                   <button
                     onClick={() => setCreatingLocal(false)}
-                    className="flex-1 btn-raised-neutral py-3.5 rounded-md font-sans text-sm font-bold uppercase tracking-[2px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform"
+                    className="flex-1 btn-raised-neutral min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform"
                   >
                     Vazgeç
                   </button>
