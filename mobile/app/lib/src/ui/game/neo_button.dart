@@ -36,6 +36,10 @@ class NeoButton extends StatelessWidget {
   /// değerini geçer (bkz. Parça 37); null iken davranış tamamen değişmez.
   final double? lineHeight;
 
+  /// Yazının ÜSTÜNDEKİ ikon (alt buton satırı, `action_icons.dart`); null
+  /// iken davranış tamamen değişmeden yalnızca etiket basılır.
+  final Widget? icon;
+
   const NeoButton({
     super.key,
     required this.label,
@@ -46,6 +50,7 @@ class NeoButton extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
     this.richLabel,
     this.lineHeight,
+    this.icon,
   });
 
   @override
@@ -134,16 +139,16 @@ class NeoButton extends StatelessWidget {
             // Varsayılan 1.2 — ölçülerek eşlenen yerler kendi değerini geçer.
             height: lineHeight ?? 1.2,
           );
-          if (richLabel != null) {
-            return Text.rich(
-              TextSpan(style: baseStyle, children: richLabel),
-              textAlign: TextAlign.center,
-            );
-          }
-          return Text(
-            label,
-            textAlign: TextAlign.center,
-            style: baseStyle,
+          final Widget text = richLabel != null
+              ? Text.rich(
+                  TextSpan(style: baseStyle, children: richLabel),
+                  textAlign: TextAlign.center,
+                )
+              : Text(label, textAlign: TextAlign.center, style: baseStyle);
+          if (icon == null) return text;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [icon!, const SizedBox(height: 3), text],
           );
         }(),
       ),

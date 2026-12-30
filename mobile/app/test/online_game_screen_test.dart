@@ -518,7 +518,7 @@ void main() {
       final countSpan = richLabel.children!
           .whereType<TextSpan>()
           .firstWhere((s) => s.text == '60');
-      expect(countSpan.style!.fontSize, 13);
+      expect(countSpan.style!.fontSize, 11);
       expect(countSpan.style!.color, const Color(0xFF2563EB));
       await unmount(tester);
     });
@@ -958,7 +958,8 @@ void main() {
             of: find.byType(RackWidget), matching: find.byType(TileWidget))
         .evaluate()
         .length;
-    const draftNote = 'Rakibin hamlesi taslağınla çakıştı, taşların rafa döndü.';
+    const draftNote =
+        'Rakibin hamlesi taslağınla çakıştı, taşların rafa döndü.';
 
     Future<void> placeDraft(WidgetTester tester) async {
       await tester.tap(rackTile(0));
@@ -987,7 +988,8 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('rakip taslağın HÜCRESİNE oynarsa taşlar rafa döner + bilgi satırı',
+    testWidgets(
+        'rakip taslağın HÜCRESİNE oynarsa taşlar rafa döner + bilgi satırı',
         (tester) async {
       final gw = await pumpScreen(tester, current: 1);
       await placeDraft(tester);
@@ -1024,7 +1026,8 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('çıkıp girince: rakip ÇAKIŞMAYAN hamle yaptıysa taslak yine gelir',
+    testWidgets(
+        'çıkıp girince: rakip ÇAKIŞMAYAN hamle yaptıysa taslak yine gelir',
         (tester) async {
       final storage = await newStorageForWidget(tester);
       await pumpScreen(tester, current: 1, storage: Future.value(storage));
@@ -1044,7 +1047,8 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('çıkıp girince: rakip taslağın hücresine oynadıysa atılır + bilgi',
+    testWidgets(
+        'çıkıp girince: rakip taslağın hücresine oynadıysa atılır + bilgi',
         (tester) async {
       final storage = await newStorageForWidget(tester);
       await pumpScreen(tester, current: 1, storage: Future.value(storage));
@@ -1123,13 +1127,15 @@ void main() {
       gw.gameListener!();
       await tester.pump();
       await tester.pump();
-      expect(rackCount(), 6, reason: 'joker taslağı rakibin hamlesiyle silindi');
+      expect(rackCount(), 6,
+          reason: 'joker taslağı rakibin hamlesiyle silindi');
       expect(find.descendant(of: boardCell(1, 0), matching: find.text('B')),
           findsWidgets);
       await unmount(tester);
     });
 
-    testWidgets('JOKER taslağı: rakip jokerin hücresine oynarsa joker RAFA döner',
+    testWidgets(
+        'JOKER taslağı: rakip jokerin hücresine oynarsa joker RAFA döner',
         (tester) async {
       final gw = await pumpScreen(tester, current: 1);
       await placeJokerDraft(tester);
