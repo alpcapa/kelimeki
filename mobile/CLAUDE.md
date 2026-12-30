@@ -543,6 +543,8 @@ Bütçeyi `npm run check-doc-size` ölçüyor, sınıra gelince yeni cilt açıl
 | Web derlemesi (test ortamı), Appetize, Play Store imzalama/.aab, karşılama katmanının web'e özgü ayrışması | `mobile/docs/build-and-distribution-log.md` |
 | **Web ↔ Uygulama Arasındaki Kabul Edilmiş Farklar — Parça günlüğü** (BEŞ cilt, yukarıdaki tabloya bak) | `mobile/docs/parca-log.md` + `-139-174` + `-110-138` + `-49-109` + `-1-48` |
 | FAZ A1 — cihaz testi tur durumu | `mobile/docs/cihaz-testi-log.md` |
+| Cihaz testi — hesap (auth) ve Hesap Ayarları (§2, §12) | `mobile/docs/testing-hesap.md` |
+| Cihaz testi — tarihli sürüm turları (§36 ve sonrası) | `mobile/docs/testing-surum-turlari.md` |
 | Cihaz testi — Arkadaşlar + Canlı oyun bölümleri (iki gerçek oturum ister) | `mobile/docs/testing-arkadaslar-canli.md` |
 | Cihaz testi — web ile yan yana GÖRSEL karşılaştırma (parite denetimi, §0.5) | `mobile/docs/testing-gorsel-karsilastirma.md` |
 | Cihaz testi — etkileşim/görünüm turları (tarihli: dokunma hedefleri, sürükleme eşiği, yazı boyutu, akıcılık, zoom) | `mobile/docs/testing-ux-turlari.md` |
