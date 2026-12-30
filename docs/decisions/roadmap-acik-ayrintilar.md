@@ -344,7 +344,7 @@ Kıyas (bulmaca, Android, AppsFlyer 2022, ikincil kaynak): D1 %28–32 · D7 %9�
 
 **28 Ara:** adım 2 kodlandı (taslak #1146; sessiz izinde `push_tokens`e yazılmıyor). Kullanıcı ek istedi: ilk
 biten oyunun sonunda izin kartı (taslak #1147). `reminder_events.card` check'ine `son` eklendi: migration
-`20261228123555_reminder_events_son_card` CANLIDA (kullanıcı onayıyla), dosyası #1147 ile `main`'e girecek.
+`20261228123555_reminder_events_son_card` CANLIDA (kullanıcı onayıyla). 30 Aralık: dosyası, #1147 beklenmeden ayrı PR ile `main`'e alındı.
 
 **Ölçüm (canlı `funnel_events`, `land` 2 Eki–16 Ara, `mevcut` hariç, yalnız iOS+Android, 517 cihaz; test cihazları
 ayıklanmadı; dönüş = ilk günden sonraki 7 günde `visit`/`game_start`/`game_finish`):**
