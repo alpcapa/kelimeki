@@ -17,6 +17,7 @@
 // `return`ün ÜSTÜNDE (verify-hook-order). Başlıktaki tek seferlik tanıtım
 // balonu (`RANDOM_HINT_TEXT`) bu hep-görünür başlığa çapalı.
 import { useEffect, useRef, useState } from 'react';
+import { CORNER, PLAYER_COLORS, cornersFor } from '../game/constants';
 import { acceptRandomGame, fetchRandomGames } from '../lib/api';
 import type { MyRandomGame, RandomGameResult, RandomListing } from '../lib/database.types';
 import { friendlyErrorMessage } from '../utils/errorMessage';
@@ -43,22 +44,51 @@ import { PlayerAvatarRow } from './PlayerAvatarRow';
 /** `user.id` → son çekilen ilanlar. Sekme değişince yeniden mount'ta şerit boş başlamasın. */
 const stripCache = new Map<string, RandomListing[]>();
 
-/** Dolu koltuk = yeşil nokta; boş (açık / henüz yanıtlamamış davetli) = içi boş halka. */
-function SeatDots({ seats }: { seats: RandomListing['seats'] }) {
+/** Köşe indeksinin (0 sol-üst · 1 sağ-üst · 2 sol-alt · 3 sağ-alt) 13 birimlik mini tahtadaki yeri. */
+const MINI_CORNERS = [
+  [0, 0],
+  [13 - CORNER, 0],
+  [0, 13 - CORNER],
+  [13 - CORNER, 13 - CORNER],
+] as const;
+
+/**
+ * Koltuk göstergesi = mini tahta (30 Aralık 2026, kullanıcı): koltuk `i`, oyunda
+ * oturacağı köşede ve o oyuncunun renginde. 2 kişilikte yalnız çapraz iki köşe,
+ * 4 kişilikte dördü — kişi sayısı ayrıca yazılmaz. Dolu = dolu nokta; boş (açık /
+ * henüz yanıtlamamış davetli) = ince halka.
+ */
+function SeatBoard({ seats }: { seats: RandomListing['seats'] }) {
+  const corners = cornersFor(seats.length);
   const dolu = seats.filter((s) => s === 'creator' || s === 'filled' || s === 'ai').length;
   return (
-    <span className="flex gap-[2px]" role="img" aria-label={`${seats.length} koltuktan ${dolu} dolu`}>
-      {seats.map((s, i) => (
-        <span
-          key={i}
-          className={`w-2 h-2 rounded-full border-[1.5px] ${
-            s === 'creator' || s === 'filled' || s === 'ai'
-              ? 'bg-green border-green'
-              : 'border-muted bg-transparent'
-          }`}
-        />
-      ))}
-    </span>
+    <svg
+      viewBox="-0.3 -0.3 13.6 13.6"
+      className="w-9 h-9 shrink-0"
+      role="img"
+      aria-label={`${seats.length} kişilik, ${dolu} koltuk dolu`}
+    >
+      <rect width="13" height="13" rx="1.2" className="fill-white stroke-tile-border" strokeWidth="0.45" />
+      <rect x="4.4" y="4.4" width="4.2" height="4.2" rx="0.6" className="fill-void" />
+      {seats.map((s, i) => {
+        const [x, y] = MINI_CORNERS[corners[i][0]];
+        const color = PLAYER_COLORS[i];
+        const full = s === 'creator' || s === 'filled' || s === 'ai';
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={CORNER} height={CORNER} rx="0.8" fill={color.tint} />
+            <circle
+              cx={x + CORNER / 2}
+              cy={y + CORNER / 2}
+              r={full ? 1.3 : 1.15}
+              fill={full ? color.base : '#fff'}
+              stroke={full ? undefined : color.base}
+              strokeWidth={full ? undefined : 0.3}
+            />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -239,34 +269,25 @@ export function RandomGamesStrip({
               // KARE kart (4 Ekim 2026, kullanıcı: dikey uzun kart alttaki asıl Devam Eden
               // Oyunlar'ı iter): 3 tam kart + 4.'nün ~1/4'ü görünür (devamı olduğu belli olsun).
               // eni = (şerit − 3 aralık) / 3.25, en çok 7rem (geniş ekranda daha çok kart sığar).
-              className={`snap-start shrink-0 min-w-[84px] basis-[min(7rem,calc((100%-24px)/3.25))] aspect-square flex flex-col gap-1 rounded-[10px] border p-1.5 shadow-raised ${
+              className={`snap-start shrink-0 min-w-[84px] basis-[min(7rem,calc((100%-24px)/3.25))] aspect-square flex flex-col gap-0.5 rounded-[10px] border p-1.5 shadow-raised ${
                 mine ? 'border-accent/30 bg-accent/5' : 'border-border bg-panel'
               }`}
             >
               <div className="flex items-center gap-1 min-w-0">
-                <Avatar url={l.creator_avatar_url} name={l.creator_name} size={22} />
+                <Avatar url={l.creator_avatar_url} name={l.creator_name} size={20} />
                 <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-text">
                   {l.creator_name ?? 'Oyuncu'}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5 min-w-0">
-                <span
-                  className={`shrink-0 rounded-full border px-1 py-[1px] font-mono text-[10px] font-bold leading-tight ${
-                    l.player_count === 2
-                      ? 'text-[#0A6076] bg-[#E7F6FA] border-[#A9E4EF]'
-                      : 'text-[#4A1A90] bg-[#F3ECFE] border-[#DCC8FC]'
-                  }`}
-                >
-                  {l.player_count} kişi
-                </span>
-                <SeatDots seats={l.seats} />
-              </div>
-              {/* "N koltuk kaldı" HER kartta (12 Ekim 2026, kullanıcı: "bekliyor yerine x koltuk
-                  kaldı daha etkili"; sonra "her yerde"). Benim kartımda sayı dolmamış koltuk
+              {/* Mini tahta + kalan koltuk (HER kartta). Benim kartımda sayı dolmamış koltuk
                   (açık + yanıtı beklenen davetli) — bkz. `unfilledSeatCount`. */}
-              <span className="truncate text-center font-mono text-[9px] leading-tight text-muted">
-                {seatsLeftLabel(cardSeatsLeft(l))}
-              </span>
+              <div className="flex items-center gap-0.5 min-w-0">
+                <SeatBoard seats={l.seats} />
+                <p className="flex-1 min-w-0 text-center font-mono text-[9px] leading-tight text-muted">
+                  <span className="block text-[15px] font-bold leading-none text-text">{cardSeatsLeft(l)}</span>{' '}
+                  koltuk<br />kaldı
+                </p>
+              </div>
               {mine ? (
                 // Benim ilanım (§15): "Kabul" YOK; küçük eylem (kurucu İptal, kabul eden Ayrıl).
                 <button

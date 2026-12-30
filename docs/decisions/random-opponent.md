@@ -551,3 +551,11 @@ karar, birbirini çözer: şerit hep görünürse balonun çapası da hep vardı
   Kartın "benim ilanım" ayrışması değişmedi: accent tonlu zemin + kırmızı "İptal"/"Ayrıl".
   ⚠ Mobil `random_games_test.dart`ın web kaynağında aradığı `>Bekliyor<` kalıbı bu yüzden o testte `cardSeatsLeft(`e
   çevrildi (web PR'ında; mobil derlemeyi tetikler, port PR'ıyla AYNI GÜN gider).
+
+## 23. Şerit kartında mini tahta (30 Aralık 2026, kullanıcı)
+
+"2/4 kişi" rozeti ve yan yana koltuk noktaları KALKTI; yerine köşelerinde koltukları gösteren mini tahta (36 px) ve
+sağında ortalı kalan koltuk sayısı ("1 / koltuk kaldı"). Koltuk `i` oyunda oturacağı köşede (`cornersFor`) ve o
+oyuncunun renginde (`PLAYER_COLORS`): dolu = dolu nokta, boş = **ince** halka (mockup turunda "1 · ince halka" seçildi;
+"ince ve küçük" elendi, dolu/boş ayrımı zorlaşıyordu). Kart boyu korundu: ölçüm (gerçek bileşen, Chromium) 390 px →
+103×107,5 (önce 107,8) · 320 px → 84×107,5 (önce 117,8). **Port ikizi henüz YOK** (sürüm treni, taslak PR).
