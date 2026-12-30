@@ -744,7 +744,7 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
               height: 52,
               child: NeoButton(
                 label: 'VAZGEÇ',
-                variant: NeoButtonVariant.neutral,
+                variant: NeoButtonVariant.outline,
                 fontSize: 14,
                 letterSpacing: 1,
                 onPressed: _busy ? null : widget.onCancel,

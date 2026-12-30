@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'neo_box.dart';
 import '../tokens.dart';
 
-enum NeoButtonVariant { accent, neutral, gold, orange, red }
+enum NeoButtonVariant { accent, neutral, outline, gold, orange, red }
 
 class NeoButton extends StatelessWidget {
   final String label;
@@ -98,6 +98,16 @@ class NeoButton extends StatelessWidget {
           CssShadow(color: Color(0xB3FFFFFF), offset: Offset(-2, -2), blur: 6),
           CssShadow(color: Color(0x59647489), offset: Offset(0, 6), blur: 14),
         ];
+      case NeoButtonVariant.outline:
+        // web `bg-bg border-2 border-text` + .btn-raised-neutral — ikincil
+        // eylem sönük kalmasın diye (kurulum formunun Vazgeç'i).
+        bg = Colors.white;
+        fg = kText;
+        borderColor = kText;
+        shadows = const [
+          CssShadow(color: Color(0x80A3B1C6), offset: Offset(2, 2), blur: 6),
+          CssShadow(color: Color(0xD9FFFFFF), offset: Offset(-2, -2), blur: 5),
+        ];
       case NeoButtonVariant.neutral:
         bg = kPanel; // web bg-panel
         fg = kText; // web text-text
@@ -120,7 +130,9 @@ class NeoButton extends StatelessWidget {
       foregroundDecoration: borderColor == null
           ? null
           : BoxDecoration(
-              border: Border.all(color: borderColor),
+              border: Border.all(
+                  color: borderColor,
+                  width: variant == NeoButtonVariant.outline ? 2 : 1),
               borderRadius: BorderRadius.circular(6),
             ),
       child: FittedBox(
