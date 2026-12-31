@@ -5,8 +5,8 @@
 ## 11. Karşılama katmanı (18 Ağustos 2026)
 
 Otomatik testler (`npm run test`, `tests/smoke.spec.ts`, **18 test**) katmanın
-tüm yollarını kapsıyor (kapı dalları + geçiş + öznitelikle bağlama + logo
-park efekti + `<` düğmesiyle geri dönüş + hukuki pencereler + tahta
+tüm yollarını kapsıyor (kapı dalları + geçiş + öznitelikle bağlama + sol üst
+logo + `<` düğmesiyle geri dönüş + hukuki pencereler + tahta
 şeridi + `FAQPage` JSON-LD/`h1` tekilliği + oturum anahtarı varken katmanın
 HİÇ görünmemesi) ve `.github/workflows/web-ci.yml`
 ile her PR'da/`main`e push'ta otomatik koşuyor — burada YALNIZCA bu ortamdan
@@ -30,23 +30,14 @@ doğrulanamayan ya da gözle bakılması gereken maddeler var (bkz. `CLAUDE.md`
       3. Setup'taki `<` düğmesine dokun → katman geri gelmeli;
          oradan "Hemen Oyna"ya bas → tekrar Setup'a dönmeli.
 
-- [ ] **Başlık kilitli kalıyor + logo park efekti gerçek parmakla akıcı.**
-      Katmanı gördüğün bir cihazda sayfayı yavaşça aşağı kaydır: GİRİŞ
-      düğmesini taşıyan şerit ekranın EN ÜSTÜNDE sabit kalmalı (sayfa
-      geri kalanı onun altından akmalı, `position: sticky`) — kaydırma
-      boyunca hiç kaybolmamalı ya da titrememeli. Aynı kaydırmada kelimeki
-      logosu şeridin altına girdiği anda şeridin ORTASINDA küçülmüş hâli
-      belirmeli, yukarı dönünce kaybolmalı. Düğmeler bu sırada YERİNDEN
-      OYNAMAMALI. Otomatik test sınıfın eklendiğini/kalktığını ve
-      `opacity`yi ölçüyor ama gerçek dokunmatik kaydırmanın akıcılığını
-      ölçemez.
+- [ ] **Başlık kilitli, logo SOL ÜSTTE, GİRİŞ sağda** (31 Aralık 2026).
+      Katmanı gördüğün bir cihazda sayfayı yavaşça aşağı kaydır: şerit
+      ekranın EN ÜSTÜNDE sabit kalmalı, içerik altından akmalı, logo ve
+      GİRİŞ yerinden OYNAMAMALI. "Hemen Oyna"ya basınca logo ana sayfada
+      aynı yerde ve boyda durmalı.
 
-- [ ] **Şeritte YALNIZCA GİRİŞ var, logo TAM ORTADA.** Başlıktaki OYNA
-      düğmesi 18 Ağustos 2026'da kaldırıldı (kahramandaki "HEMEN OYNA"
-      dururken ikincisi gereksizdi) — şeridin sağında GİRİŞ, ortasında
-      (park ettiğinde) logo olmalı. Logonun yatay merkezi sayfanın gerçek
-      ortasında durmalı, GİRİŞ'ten arta kalan alanın ortasında DEĞİL; park
-      hâlindeki logo GİRİŞ ile aynı yükseklikte görünmeli.
+- [ ] **İlk ekranda TEK "Hemen Oyna".** Mağaza rozetleri görünürken alttaki
+      sabit şerit gizli olmalı, kaydırınca çıkmalı.
 
 - [ ] **Tanıtım tahtası GERÇEK oyunla birebir aynı görünüyor.** "Oyun tam
       olarak böyle görünüyor" bölümündeki tahtada KELİME/IRMAK/ZAMAN/
