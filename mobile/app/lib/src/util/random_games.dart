@@ -355,8 +355,8 @@ List<NewGameSlot> buildRandomSlots(
 
 /// Kabul sonrası ileti. Web `acceptNotice`.
 String acceptNotice({required bool started}) => started
-    ? 'Kabul ettin. Oyun başladı.'
-    : 'Kabul ettin. Diğer oyuncular bekleniyor.';
+    ? 'Katıldın. Oyun başladı.'
+    : 'Katıldın. Diğer oyuncular bekleniyor.';
 
 /// "Davet Gönder" sonrası başlık + açıklama (onay ekranı). Web
 /// `createdNotice`.
@@ -406,7 +406,7 @@ const String kRandomHintText =
 
 /// Üç cümle 4 sn'de okunmaz (web `RANDOM_HINT_MS` = 7000).
 const Duration kRandomHintDuration = Duration(milliseconds: 7000);
-const String kRandomAcceptLabel = 'Kabul';
+const String kRandomAcceptLabel = 'Katıl';
 const String kRandomWaitingSeat = 'Rastgele oyuncu bekleniyor';
 const String kRandomWaitingFriend = 'Arkadaş yanıtı bekleniyor';
 const String kRandomWaitingStarting = 'Oyun başlıyor';

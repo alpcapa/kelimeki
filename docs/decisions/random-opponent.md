@@ -565,11 +565,21 @@ elendi). Kendi kartındaki "İptal"/"Ayrıl" altı çizili kırmızı yazı yeri
 boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 390 px'te 108. Devam Edenler'deki "Ayrıl" /
 "İlanı iptal et" satır bağlantısı DEĞİŞMEDİ. Portta hâlâ 32 px + yazı bağlantısı.
 
+**Aynı gün, etiketler (kullanıcı):** "Kabul" → **"Katıl"**, "Ayrıl" → **"Vazgeç"** (kart + Devam Edenler satırı). Kurucunun
+"İptal" / "İlanı iptal et"i aynı. ⚠ Port parite testi (`random_games_test.dart`) etiketi web kaynağından okuyor: port
+güncellenmeden bu değişiklik `main`'e giremez (web CI düşer).
+
+**31 Aralık 2026 (kullanıcı): "Vazgeç" geri alındı → "Ayrıl"** (kart + Devam Edenler satırı; bildirim "Ayrıldın. Koltuk
+yeniden açıldı."). "Katıl" / "Katıldın." duruyor. Gerekçe: "Vazgeç" pencerelerde "işlemi yapma" demek; oyundan çıkmak ayrı kelime.
+
+**Port ikizi YAZILDI** (Parça 283, taslak PR, 1.2.2 treni): yukarıdaki "portta henüz yok" notları o PR merge olunca kapanır.
+
+**Saha doğrulaması (30 Aralık 2026, kullanıcı):** canlı web'de (#1157) 2 ve 4 kişilik ilan açılıp yeni kart doğrulandı.
+
 ## 24. "Rastgele oyun aç" turuncu (30 Aralık 2026, kullanıcı)
 
 Şeritteki iki bağlantı (başlığın sağı + boş durum satırı) mavi (`text-accent`) yerine turuncu (`text-orange`): "Yeni Oyun
-Başlat" düğmesiyle aynı renk, ikisi de oyun açar. "Kabul" butonları mavi kaldı. **Port ikizi henüz YOK** (sürüm treni:
-`random_games_strip.dart`, 1.2.2 taslağı). Web stilini arayan `random_games_test.dart` satırı web ile birlikte güncellendi;
+Başlat" düğmesiyle aynı renk, ikisi de oyun açar. "Kabul" butonları mavi kaldı. **Port ikizi YAZILDI** (#1158, 1.2.2 treni; iki bağlantı `kOrange`). Web stilini arayan `random_games_test.dart` satırı web ile birlikte güncellendi;
 mobil derleme tetiklenmesin diye merge `[skip ci]` ile yapıldı (kullanıcı onayı).
 
 ## 25. 2↔4 geçişinde "?" koltukları korunur (30 Aralık 2026, kullanıcı)

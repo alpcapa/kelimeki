@@ -331,7 +331,7 @@ export function buildRandomSlots(
 
 /** Kabul sonrası ileti. */
 export function acceptNotice(r: Pick<RandomGameResult, 'started'>): string {
-  return r.started ? 'Kabul ettin. Oyun başladı.' : 'Kabul ettin. Diğer oyuncular bekleniyor.';
+  return r.started ? 'Katıldın. Oyun başladı.' : 'Katıldın. Diğer oyuncular bekleniyor.';
 }
 
 /** "Davet Gönder" sonrası başlık + açıklama (onay ekranı). */
