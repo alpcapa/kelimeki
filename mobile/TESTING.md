@@ -103,9 +103,9 @@ karar 14 — beş slayt kalktı). **Temiz bir kurulum gerekiyor:** uygulamayı
 silip yeniden kur — bayrak (`seen_intro`) bir kez yazıldıktan sonra ekran
 bir daha ÇIKMAZ.
 
-- [ ] **İlk açılışta Setup'tan ÖNCE tek bir ekran çıkıyor:** logo ·
+- [ ] **İlk açılışta Setup'tan ÖNCE tek bir ekran çıkıyor:** logo (SOL ÜSTTE) ·
       `TÜRKÇE KELİME OYUNU` · "Kelimeyi bilmek yetmez. Nereye koyduğun
-      kazandırır." · kural cümlesi · 7×5 tahta kesiti · **HEMEN OYNA** ·
+      kazandırır." · kural cümlesi · 7×5 tahta kesiti · turuncu **HEMEN OYNA** ·
       "Ücretsiz · Reklam yok · Üyelik gerekmez" · **NASIL OYNANIR?**.
       Slayt, nokta, DEVAM YOK. kelimeki.com'un telefondaki ilk ekranıyla
       yan yana koy — metinler ve kesit aynı olmalı (mağaza rozetleri
