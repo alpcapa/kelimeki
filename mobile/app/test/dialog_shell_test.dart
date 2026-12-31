@@ -212,11 +212,11 @@ void main() {
               ]),
               content: const Text('Deneme', style: kDialogBodyStyle),
               actions: [
+                kDialogButton(label: 'KAPAT', onPressed: () {}),
                 kDialogButton(
                     label: 'CEVAP VER',
                     variant: NeoButtonVariant.accent,
                     onPressed: () {}),
-                kDialogButton(label: 'KAPAT', onPressed: () {}),
               ],
             ),
           ),
