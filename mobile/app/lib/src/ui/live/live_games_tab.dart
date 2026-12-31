@@ -83,6 +83,12 @@ void resetLiveGamesCaches() {
   resetRandomStripCache();
 }
 
+/// Üstteki "← Geri" için: kurulum formu açıksa kapatır ve `true` döner
+/// (web `LiveGamesTab.backRef`).
+class LiveFormBack {
+  bool Function()? tryClose;
+}
+
 class LiveGamesTab extends StatefulWidget {
   final AppServices services;
 
@@ -116,6 +122,8 @@ class LiveGamesTab extends StatefulWidget {
   /// Web ikizi `onSwitchToAi`. Verilmezse pencere yalnızca kapanır.
   final VoidCallback? onSwitchToAi;
 
+  final LiveFormBack? formBack;
+
   const LiveGamesTab({
     super.key,
     required this.services,
@@ -123,6 +131,7 @@ class LiveGamesTab extends StatefulWidget {
     required this.onFinishesSeen,
     this.onActionCount,
     this.onSwitchToAi,
+    this.formBack,
   });
 
   @override
@@ -199,6 +208,7 @@ class _LiveGamesTabState extends State<LiveGamesTab>
   @override
   void initState() {
     super.initState();
+    widget.formBack?.tryClose = _closeForm;
     _rankScores = RankScores(services.stats)..addListener(_onRankScores);
     final user = services.auth.user;
     _lastUserId = user?.id;
@@ -253,9 +263,20 @@ class _LiveGamesTabState extends State<LiveGamesTab>
     _autoRetryTimer?.cancel();
     _noticeTimer?.cancel();
     _unsubscribe?.call();
+    widget.formBack?.tryClose = null;
     _rankScores.removeListener(_onRankScores);
     _rankScores.dispose();
     super.dispose();
+  }
+
+  bool _closeForm() {
+    if (!_creating || !mounted) return false;
+    setState(() {
+      _creating = false;
+      _istek = null;
+    });
+    _reload();
+    return true;
   }
 
   void _takeLiveRequest() {
