@@ -965,6 +965,18 @@ export function Setup({
                 Bu sırayla 390×844'te ilk ekranda. */}
             <div>
               <div className="flex gap-2">
+                {/* Yalnızca girişli kullanıcı için (creatingLocal) — LiveGameCreateForm'un
+                  "Vazgeç" butonuyla BİREBİR AYNI, Devam Eden Oyunlar listesine
+                  dönmeyi sağlar. Misafirde bu form zaten tek/koşulsuz gösterilen
+                  yol olduğundan (dönülecek bir liste yok) hiç render edilmez. */}
+                {creatingLocal && (
+                  <button
+                    onClick={() => setCreatingLocal(false)}
+                    className="flex-1 btn-cancel min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  >
+                    Vazgeç
+                  </button>
+                )}
                 <button
                   onClick={handleStart}
                   disabled={!wordsReady || accountPending}
@@ -978,18 +990,6 @@ export function Setup({
                     ? "Oyunu Başlat"
                     : "Hazırlanıyor…"}
                 </button>
-                {/* Yalnızca girişli kullanıcı için (creatingLocal) — LiveGameCreateForm'un
-                  "Vazgeç" butonuyla BİREBİR AYNI, Devam Eden Oyunlar listesine
-                  dönmeyi sağlar. Misafirde bu form zaten tek/koşulsuz gösterilen
-                  yol olduğundan (dönülecek bir liste yok) hiç render edilmez. */}
-                {creatingLocal && (
-                  <button
-                    onClick={() => setCreatingLocal(false)}
-                    className="flex-1 btn-raised-neutral min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform"
-                  >
-                    Vazgeç
-                  </button>
-                )}
               </div>
             </div>
             {!user && (

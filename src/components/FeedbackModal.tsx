@@ -119,16 +119,16 @@ export function FeedbackModal({ onClose, source, relatedTo, fromEmailLink = fals
               </p>
               <div className="flex gap-2">
                 <button
+                  onClick={onClose}
+                  className="btn-cancel rounded-md py-2.5 px-5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform"
+                >
+                  Hayır
+                </button>
+                <button
                   onClick={() => setShowSignup(true)}
                   className="btn-raised bg-accent text-white rounded-md py-2.5 px-5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform"
                 >
                   Evet
-                </button>
-                <button
-                  onClick={onClose}
-                  className="btn-raised-neutral bg-panel border border-border text-text rounded-md py-2.5 px-5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform"
-                >
-                  Hayır
                 </button>
               </div>
             </>

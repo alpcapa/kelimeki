@@ -130,6 +130,9 @@ export function FriendModerationModal({
                 : `${target.name} hakkındaki şikayetiniz geri çekilecek. Dilerseniz daha sonra tekrar şikayet edebilirsiniz.`}
             </p>
             <div className="flex gap-2">
+              <button type="button" disabled={busy} className="btn-cancel flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50" onClick={() => setView('menu')}>
+                Vazgeç
+              </button>
               <button
                 type="button"
                 disabled={busy}
@@ -144,9 +147,6 @@ export function FriendModerationModal({
                 }
               >
                 {busy ? '...' : view === 'unmute-confirm' ? 'Engeli Kaldır' : 'Geri Çek'}
-              </button>
-              <button type="button" disabled={busy} className={btnNeutral + ' flex-1'} onClick={() => setView('menu')}>
-                Vazgeç
               </button>
             </div>
           </>

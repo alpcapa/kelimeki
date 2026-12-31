@@ -1860,18 +1860,18 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
           {state.swapMode ? (
             <div className="flex gap-1.5">
               <button
+                disabled={!canAct}
+                onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
+                className="btn-cancel flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+              >
+                Vazgeç
+              </button>
+              <button
                 disabled={!canAct || busy || state.swapSelection.length === 0}
                 onClick={() => { void handleConfirmSwap(); }}
                 className="btn-raised-gold flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-gold text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 Değiştir{state.swapSelection.length > 0 ? ` (${state.swapSelection.length})` : ''}
-              </button>
-              <button
-                disabled={!canAct}
-                onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
-                className="btn-raised-neutral flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-muted border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
-              >
-                Vazgeç
               </button>
             </div>
           ) : (
@@ -1948,6 +1948,12 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setInvasionConfirm(null)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={() => {
                   const cb = invasionConfirm.onConfirm;
                   setInvasionConfirm(null);
@@ -1956,12 +1962,6 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Oyna
-              </button>
-              <button
-                onClick={() => setInvasionConfirm(null)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -1984,6 +1984,12 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setShowPassConfirm(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={() => {
                   setShowPassConfirm(false);
                   void handlePass();
@@ -1991,12 +1997,6 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Pas Geç
-              </button>
-              <button
-                onClick={() => setShowPassConfirm(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -2019,7 +2019,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 <p className="text-sm text-text font-sans leading-relaxed">Kadro kontrol ediliyor…</p>
                 <button
                   onClick={() => setRematch(null)}
-                  className="btn-raised-neutral py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  className="btn-cancel py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                 >
                   Vazgeç
                 </button>
@@ -2056,16 +2056,16 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 </p>
                 <div className="flex gap-2 mt-1">
                   <button
+                    onClick={() => setRematch(null)}
+                    className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
                     onClick={() => setShowBlockedSettings(true)}
                     className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                   >
                     Engel Ayarları
-                  </button>
-                  <button
-                    onClick={() => setRematch(null)}
-                    className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-                  >
-                    Vazgeç
                   </button>
                 </div>
               </>
@@ -2074,7 +2074,7 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 <p className="text-sm text-red font-sans leading-relaxed">{rematch.message}</p>
                 <button
                   onClick={() => setRematch(null)}
-                  className="btn-raised-neutral py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  className="btn-cancel py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                 >
                   Kapat
                 </button>
@@ -2087,17 +2087,17 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 <div className="flex gap-2 mt-1">
                   <button
                     disabled={rematch.phase === 'busy'}
+                    onClick={() => setRematch(null)}
+                    className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    disabled={rematch.phase === 'busy'}
                     onClick={() => void handleRematch()}
                     className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
                   >
                     {rematch.phase === 'busy' ? 'Gönderiliyor…' : 'Tekrar Oyna'}
-                  </button>
-                  <button
-                    disabled={rematch.phase === 'busy'}
-                    onClick={() => setRematch(null)}
-                    className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
-                  >
-                    Vazgeç
                   </button>
                 </div>
               </>
@@ -2181,6 +2181,12 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
             <p className="text-sm text-text font-sans leading-relaxed break-words">{newMessagePopup.message}</p>
             <div className="flex gap-2">
               <button
+                onClick={() => closeMessagePopup()}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Kapat
+              </button>
+              <button
                 onClick={() => {
                   closeMessagePopup();
                   setShowChat(true);
@@ -2188,12 +2194,6 @@ export function OnlineGameScreen({ game, myUserId, onBack }: OnlineGameScreenPro
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Cevap Ver
-              </button>
-              <button
-                onClick={() => closeMessagePopup()}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Kapat
               </button>
             </div>
           </div>

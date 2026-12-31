@@ -185,6 +185,7 @@ jobs:
       # sanılmaz, açık ilan rozetleri/giriş sekmesini ŞİŞİRMEZ. Kural saf
       # (`utils/randomGames.ts`); duman testiyle sınanamaz (oturum ister).
       - run: npm run verify-random-games
+      - run: npm run verify-cancel-buttons
 
       # `subscribeMyOnlineGames` PAYLAŞILAN kanal değişmezi (5 Eylül 2026,
       # incelemenin performans geçişi): üç çağıran → TEK Realtime aboneliği.

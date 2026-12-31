@@ -44,6 +44,7 @@ npm run verify-error-messages    # kullanıcıya gösterilen hata metni: ham mak
 npm run verify-auth-user-identity # oturum kimliği: aynı içerik → aynı nesne + `null` olay DEPOYA sorulmadan çıkış sayılmaz + KAYNAK TARAMASI (hiçbir effect bağımlılığı bare `user` değil — port'un `AccountScope` değişmezi)
 npm run verify-rekor-hesap     # Harf Ağı + Kelime Avı rekoru HESABA bağlı (ROADMAP #58): cihaz deposu SAHİP kuralı (A'nın rekoru B'ye geçmez) + birleştirme sırası + çağrı yerleri + migration'daki rekor sırası (kaynak taraması)
 npm run verify-sw-update-loop    # service worker güncellemesi: yeniden yükleme DÖNGÜSÜ kapısı (derleme değişmediyse ikinci kez yükleme YOK) + çağrı yerinin kaynak taraması
+npm run verify-cancel-buttons   # onay çiftleri: Vazgeç/Reddet SOLDA + `btn-cancel`, eylem SAĞDA
 npm run verify-chunk-reload     # eski derlemeden kalan sayfa: silinmiş JS parçası (`text/html` MIME hatası) → TEK kendiliğinden yeniden yükleme; döngü sınırı derleme kimliğiyle `localStorage`da (`utils/chunkReload.ts`)
 npm run verify-invite-queue      # davet kuyruğu: token RPC'den ÖNCE alınıyor mu (çift çağrı) + geçici arızada geri konuyor mu + ÇİFT YOL duruyor mu
 npm run verify-store-badges      # mağaza rozetleri + Smart App Banner (app-id tek kaynak `storeLinks.ts`): sıra/yükseklik/clear space/`?ref=` taşıma — kuralların tam listesi `docs/decisions/marketing-assets.md` → "verify-store-badges neyi kilitler"

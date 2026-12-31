@@ -107,18 +107,18 @@ function ConfirmDialog({
         <p className="text-sm text-text font-sans leading-relaxed">{message}</p>
         <div className="flex gap-2 mt-1">
           <button
+            onClick={onCancel}
+            disabled={busy}
+            className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+          >
+            Vazgeç
+          </button>
+          <button
             onClick={onConfirm}
             disabled={busy}
             className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             {busy ? '...' : confirmLabel}
-          </button>
-          <button
-            onClick={onCancel}
-            disabled={busy}
-            className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
-          >
-            Vazgeç
           </button>
         </div>
       </div>
@@ -172,7 +172,7 @@ const PILL: Record<PillKind, { label: string; cls: string }> = {
   oyna: { label: 'Oyna', cls: 'bg-accent border-accent text-white' },
   ekle: { label: 'Ekle', cls: 'bg-[#EEF4FF] border-accent text-accent' },
   gonderildi: { label: 'İstek gitti', cls: 'bg-panel border-border text-muted' },
-  kabul: { label: 'Kabul et', cls: 'bg-orange border-orange text-white' },
+  kabul: { label: 'Kabul et', cls: 'bg-accent border-accent text-white' },
   geriAl: { label: 'Geri al', cls: 'bg-panel border-border text-text' },
 };
 
@@ -461,7 +461,7 @@ export function FriendsModal({ onClose, initialTab = 'friends' }: FriendsModalPr
                     type="button"
                     disabled={busyId === r.requester_id}
                     onClick={() => void handleRespond(r.requester_id, false)}
-                    className="flex-1 min-h-[42px] rounded-md btn-raised-neutral bg-panel border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
+                    className="flex-1 min-h-[42px] rounded-md btn-cancel text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
                   >
                     Reddet
                   </button>
@@ -469,7 +469,7 @@ export function FriendsModal({ onClose, initialTab = 'friends' }: FriendsModalPr
                     type="button"
                     disabled={busyId === r.requester_id}
                     onClick={() => void handleRespond(r.requester_id, true)}
-                    className="flex-[1.5] min-h-[42px] rounded-md btn-raised btn-raised-orange bg-orange text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
+                    className="flex-1 min-h-[42px] rounded-md btn-raised bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
                   >
                     Kabul et
                   </button>

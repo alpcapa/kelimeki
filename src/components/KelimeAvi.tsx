@@ -587,7 +587,7 @@ export function KelimeAvi({ onExit, userId }: { onExit: () => void; userId?: str
             <div className="flex gap-2">
               <button
                 onClick={leaveIntro}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Vazgeç
               </button>
@@ -619,17 +619,17 @@ export function KelimeAvi({ onExit, userId }: { onExit: () => void; userId?: str
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setPassOpen(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={confirmPass}
                 data-kelime-avi-pas-onay=""
                 className="btn-raised btn-raised-orange flex-1 py-2.5 rounded-md bg-orange text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Pas
-              </button>
-              <button
-                onClick={() => setPassOpen(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -652,16 +652,16 @@ export function KelimeAvi({ onExit, userId }: { onExit: () => void; userId?: str
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setLeaveOpen(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Devam
+              </button>
+              <button
                 onClick={confirmLeave}
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Çık
-              </button>
-              <button
-                onClick={() => setLeaveOpen(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Devam
               </button>
             </div>
           </div>

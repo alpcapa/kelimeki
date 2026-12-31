@@ -170,7 +170,7 @@ export function DeleteAccountModal({ onClose }: DeleteAccountModalProps) {
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="btn-raised-neutral flex-1 bg-panel border border-border text-text rounded-md py-2.5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
+            className="btn-cancel flex-1 rounded-md py-2.5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             Vazgeç
           </button>

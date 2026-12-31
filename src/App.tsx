@@ -2156,18 +2156,18 @@ export default function App() {
         {state.swapMode ? (
           <div className="flex gap-1.5">
             <button
+              disabled={!canAct}
+              onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
+              className="btn-cancel flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
+            >
+              Vazgeç
+            </button>
+            <button
               disabled={!canAct || state.swapSelection.length === 0}
               onClick={() => dispatch({ type: 'CONFIRM_SWAP' })}
               className="btn-raised-gold flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-gold text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
             >
               Değiştir{state.swapSelection.length > 0 ? ` (${state.swapSelection.length})` : ''}
-            </button>
-            <button
-              disabled={!canAct}
-              onClick={() => dispatch({ type: 'TOGGLE_SWAP_MODE' })}
-              className="btn-raised-neutral flex-1 h-12 py-2.5 px-1.5 rounded-md font-sans text-[11px] font-bold uppercase tracking-[1.2px] bg-panel text-muted border border-border active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
-            >
-              Vazgeç
             </button>
           </div>
         ) : (
@@ -2247,6 +2247,12 @@ export default function App() {
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setInvasionConfirm(null)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={() => {
                   const skip = pendingSkipWordCheck.current;
                   pendingSkipWordCheck.current = false;
@@ -2256,12 +2262,6 @@ export default function App() {
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Oyna
-              </button>
-              <button
-                onClick={() => setInvasionConfirm(null)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -2284,6 +2284,12 @@ export default function App() {
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setShowPassConfirm(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={() => {
                   setShowPassConfirm(false);
                   dispatch({ type: 'PASS' });
@@ -2291,12 +2297,6 @@ export default function App() {
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Pas Geç
-              </button>
-              <button
-                onClick={() => setShowPassConfirm(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -2313,6 +2313,12 @@ export default function App() {
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setShowRematchConfirm(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={() => {
                   setShowRematchConfirm(false);
                   // Aynı kadro: biten oyunun oyuncu adları/YZ bayrakları
@@ -2325,12 +2331,6 @@ export default function App() {
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Tekrar Oyna
-              </button>
-              <button
-                onClick={() => setShowRematchConfirm(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
