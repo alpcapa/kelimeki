@@ -328,4 +328,4 @@ onayladı. Öncesi: ~25 çiftte eylem solda, 5'inde Vazgeç solda; Vazgeç'in be
 - **Genişlik:** pencerelerde eşit; iki kurulum formunda Vazgeç / eylem = 2:3.
 - **Kelime:** "Vazgeç" = işlemi yapma. Katıldığın rastgele oyundan çıkmak "Ayrıl".
 
-Kapı: `npm run verify-cancel-buttons` (sıra + sınıf, web CI). Port ikizi: Parça 284 (#YENI, taslak, 1.2.2).
+Kapı: `npm run verify-cancel-buttons` (sıra + sınıf, web CI). Port ikizi: Parça 284 (#1166, taslak, 1.2.2).
