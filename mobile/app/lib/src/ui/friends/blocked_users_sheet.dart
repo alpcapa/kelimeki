@@ -266,26 +266,26 @@ class _BlockedUsersSheetState extends State<_BlockedUsersSheet> {
                 fontSize: 12, fontWeight: FontWeight.bold, color: kRed)),
       ],
       const SizedBox(height: 12),
-      // Kabul butonu SOLDA (Parça 25 kuralı).
+      // Eylem SAĞDA, Vazgeç solda (Parça 284).
       Row(children: [
         Expanded(
           child: NeoButton(
-            variant: NeoButtonVariant.accent,
-            label: _busy ? '...' : (unblock ? 'Engeli Kaldır' : 'Geri Çek'),
-            onPressed: _busy ? null : _confirm,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: NeoButton(
             label: 'Vazgeç',
-            variant: NeoButtonVariant.neutral,
+            variant: NeoButtonVariant.outline,
             onPressed: _busy
                 ? null
                 : () => setState(() {
                       _pending = null;
                       _actionError = null;
                     }),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: NeoButton(
+            variant: NeoButtonVariant.accent,
+            label: _busy ? '...' : (unblock ? 'Engeli Kaldır' : 'Geri Çek'),
+            onPressed: _busy ? null : _confirm,
           ),
         ),
       ]),

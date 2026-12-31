@@ -1538,23 +1538,23 @@ class _PendingGameCard extends StatelessWidget {
             Row(children: [
               Expanded(
                 child: NeoButton(
+                  label: busy ? '…' : 'REDDET',
+                  variant: NeoButtonVariant.outline,
+                  fontSize: 10,
+                  letterSpacing: 0.5,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  onPressed: busy ? null : () => onRespond!(false),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: NeoButton(
                   label: busy ? '…' : 'KABUL ET',
                   variant: NeoButtonVariant.accent,
                   fontSize: 10,
                   letterSpacing: 0.5,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   onPressed: busy ? null : () => onRespond!(true),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: NeoButton(
-                  label: busy ? '…' : 'REDDET',
-                  variant: NeoButtonVariant.neutral,
-                  fontSize: 10,
-                  letterSpacing: 0.5,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  onPressed: busy ? null : () => onRespond!(false),
                 ),
               ),
             ]),

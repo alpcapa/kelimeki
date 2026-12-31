@@ -519,7 +519,7 @@ class _GameHistoryModalState extends State<GameHistoryModal> {
     }
     if (!mounted) return;
 
-    // Kabul butonu SOLDA (Parça 25 kuralı) — showKConfirm bunu garanti eder.
+    // Eylem SAĞDA, Vazgeç solda (Parça 284) — showKConfirm bunu garanti eder.
     // Arkadaş planında adlar geçmiş kartındaki isimlerdir (ham kadro isim
     // taşımaz) — bugünkü cümle BİREBİR korunur.
     final ok = await showKConfirm(

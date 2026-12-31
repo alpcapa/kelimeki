@@ -143,7 +143,7 @@ class _FriendSuggestModalState extends State<FriendSuggestModal> {
                   Row(children: [
                     Expanded(
                       child: NeoButton(
-                        label: 'VAZGEÇ',
+                        label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
                         fontSize: 11,
                         letterSpacing: 1,
                         padding: const EdgeInsets.symmetric(vertical: 10),

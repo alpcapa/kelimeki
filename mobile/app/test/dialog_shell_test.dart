@@ -129,8 +129,8 @@ void main() {
   });
 
   testWidgets(
-      'kabul butonu SOLDA ve accent, vazgeç sağda ve neutral '
-      '(Parça 25 kuralı kabuğa gömüldü)', (tester) async {
+      'eylem SAĞDA ve accent, vazgeç SOLDA ve outline '
+      '(Parça 284 kuralı kabuğa gömüldü)', (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     addTearDown(() => tester.view.reset());
 
@@ -155,9 +155,9 @@ void main() {
 
     final ok = find.widgetWithText(NeoButton, 'ONAYLA');
     final cancel = find.widgetWithText(NeoButton, 'VAZGEÇ');
-    expect(tester.getTopLeft(ok).dx, lessThan(tester.getTopLeft(cancel).dx));
+    expect(tester.getTopLeft(cancel).dx, lessThan(tester.getTopLeft(ok).dx));
     expect(tester.widget<NeoButton>(ok).variant, NeoButtonVariant.accent);
-    expect(tester.widget<NeoButton>(cancel).variant, NeoButtonVariant.neutral);
+    expect(tester.widget<NeoButton>(cancel).variant, NeoButtonVariant.outline);
     // Web'de satır `align-items: stretch` — kenarlıklı neutral kardeşi
     // yüzünden İKİSİ de aynı yükseklikte çiziliyor.
     expect(tester.getSize(ok).height, tester.getSize(cancel).height);

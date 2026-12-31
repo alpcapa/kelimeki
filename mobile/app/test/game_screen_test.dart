@@ -661,7 +661,7 @@ void main() {
   });
 
   testWidgets(
-      'Pas Geç onayı: web metni birebir + kabul butonu VAZGEÇ\'in solunda',
+      'Pas Geç onayı: web metni birebir + eylem butonu VAZGEÇ\'in SAĞINDA',
       (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final controller = await pumpGame(tester, GlobalKey());
@@ -678,7 +678,7 @@ void main() {
       findsOneWidget,
     );
 
-    // Buton sırası web'le aynı: kabul (PAS GEÇ) solda, VAZGEÇ sağda —
+    // Buton sırası web'le aynı: VAZGEÇ solda, eylem (PAS GEÇ) sağda —
     // KDialogCard actions'ı liste sırasıyla soldan sağa diziyor. Butonlar
     // artık Material değil NeoButton (web `btn-raised`/`btn-raised-neutral`,
     // 15 Ağustos 2026 diyalog kabuğu) ve kabul olanın accent varyantı
@@ -694,11 +694,11 @@ void main() {
     expect(
         tester.widget<NeoButton>(acceptBtn).variant, NeoButtonVariant.accent);
     expect(
-        tester.widget<NeoButton>(cancelBtn).variant, NeoButtonVariant.neutral);
+        tester.widget<NeoButton>(cancelBtn).variant, NeoButtonVariant.outline);
     expect(
-      tester.getTopLeft(acceptBtn).dx,
-      lessThan(tester.getTopLeft(cancelBtn).dx),
-      reason: 'PAS GEÇ (kabul) VAZGEÇ\'in solunda olmalı — web düzeni',
+      tester.getTopLeft(cancelBtn).dx,
+      lessThan(tester.getTopLeft(acceptBtn).dx),
+      reason: 'VAZGEÇ, PAS GEÇ (eylem) butonunun solunda olmalı — web düzeni',
     );
 
     await tester.tap(cancelBtn);

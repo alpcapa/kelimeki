@@ -101,22 +101,22 @@ class _BlockConfirmSheetState extends State<_BlockConfirmSheet> {
                     fontSize: 12, fontWeight: FontWeight.bold, color: kRed)),
           ],
           const SizedBox(height: 12),
-          // Kabul butonu SOLDA (Parça 25 kuralı).
+          // Eylem SAĞDA, Vazgeç solda (Parça 284).
           Row(children: [
             Expanded(
               child: NeoButton(
-                variant: NeoButtonVariant.accent,
-                label: _busy ? '...' : kBlockConfirmLabel,
-                onPressed: _busy ? null : _run,
+                label: kBlockCancelLabel,
+                variant: NeoButtonVariant.outline,
+                onPressed:
+                    _busy ? null : () => Navigator.of(context).pop(false),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: NeoButton(
-                label: kBlockCancelLabel,
-                variant: NeoButtonVariant.neutral,
-                onPressed:
-                    _busy ? null : () => Navigator.of(context).pop(false),
+                variant: NeoButtonVariant.accent,
+                label: _busy ? '...' : kBlockConfirmLabel,
+                onPressed: _busy ? null : _run,
               ),
             ),
           ]),

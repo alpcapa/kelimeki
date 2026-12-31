@@ -25,6 +25,14 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 284 — Onay butonları: Vazgeç solda, eylem sağda (31 Aralık 2026, kullanıcı, taslak PR — 1.2.2 treni)
+
+Web #1165'in ikizi; **Parça 25'in "kabul SOLDA" kuralını TERSİNE çevirir.** Tüm onay çiftlerinde Vazgeç / Reddet / Hayır /
+"Devam" (çıkış penceresi) SOLDA ve `NeoButtonVariant.outline` (beyaz, 2 px koyu çerçeve; `kDialogButton` varsayılanı artık
+bu), eylem SAĞDA. `showKConfirm` ve `KDialogCard.actions` sırası: önce vazgeç, sonra eylem. Arkadaşlık isteğinde "Kabul et"
+turuncu → mavi, genişlikler eşit; `KPill` "Kabul et" de mavi. Mobil'e özgü bildirim izni kartları (`showKConfirm`)
+kendiliğinden aynı düzende. #1153, #1158 ve #1161'in üzerine kurulu. Cihazda bakılmadı.
+
 ## Parça 283 — Rastgele oyun kartı: mini tahta (30 Aralık 2026, kullanıcı, taslak PR — 1.2.2 treni)
 
 Web #1157'nin ikizi + adlar. "2/4 kişi" rozeti ve yeşil noktalar kalktı: `_SeatBoard` (36 px; koltuk `i` oyundaki

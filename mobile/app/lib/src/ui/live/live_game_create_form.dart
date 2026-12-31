@@ -725,20 +725,6 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
         Row(children: [
           // Web `flex-[1.5]` ↔ `flex-1` → 3:2.
           Expanded(
-            flex: 3,
-            child: SizedBox(
-              height: 52,
-              child: NeoButton(
-                label: _busy ? 'GÖNDERİLİYOR…' : 'DAVET GÖNDER',
-                variant: NeoButtonVariant.orange,
-                fontSize: 16,
-                letterSpacing: 1,
-                onPressed: (!_canSubmit || _busy) ? null : _handleSubmit,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
             flex: 2,
             child: SizedBox(
               height: 52,
@@ -748,6 +734,20 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
                 fontSize: 14,
                 letterSpacing: 1,
                 onPressed: _busy ? null : widget.onCancel,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: SizedBox(
+              height: 52,
+              child: NeoButton(
+                label: _busy ? 'GÖNDERİLİYOR…' : 'DAVET GÖNDER',
+                variant: NeoButtonVariant.orange,
+                fontSize: 16,
+                letterSpacing: 1,
+                onPressed: (!_canSubmit || _busy) ? null : _handleSubmit,
               ),
             ),
           ),

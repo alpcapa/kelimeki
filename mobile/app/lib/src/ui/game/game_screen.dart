@@ -804,7 +804,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// `_saveId`'yi null'ladığından yeni oyun kendiliğinden yeni bir id alır —
   /// burada ek bir şey yapmak gerekmiyor.
   Future<void> _handleRematch() async {
-    // Kabul butonu SOLDA (Parça 25 kuralı) — showKConfirm bunu garanti eder.
+    // Eylem SAĞDA, Vazgeç solda (Parça 284) — showKConfirm bunu garanti eder.
     final ok = await showKConfirm(
       context,
       title: 'Tekrar Oyna',
@@ -1792,6 +1792,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                         child: NeoButton(
                                                           letterSpacing: 1.2,
                                                           lineHeight: 1.5,
+                                                          label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
+                                                          onPressed: _canAct
+                                                              ? () => controller
+                                                                  .dispatch(
+                                                                      const ToggleSwapModeAction())
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
                                                           label: state
                                                                   .swapSelection
                                                                   .isNotEmpty
@@ -1807,19 +1820,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                               ? () => controller
                                                                   .dispatch(
                                                                       const ConfirmSwapAction())
-                                                              : null,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      Expanded(
-                                                        child: NeoButton(
-                                                          letterSpacing: 1.2,
-                                                          lineHeight: 1.5,
-                                                          label: 'VAZGEÇ',
-                                                          onPressed: _canAct
-                                                              ? () => controller
-                                                                  .dispatch(
-                                                                      const ToggleSwapModeAction())
                                                               : null,
                                                         ),
                                                       ),

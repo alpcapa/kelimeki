@@ -468,20 +468,20 @@ class _ChatSettingsModalState extends State<ChatSettingsModal> {
         Row(children: [
           Expanded(
             child: _NeoTextButton(
+              label: 'VAZGEÇ',
+              style: _NeoButtonStyle.cancel,
+              onPressed: () => setState(() => _view = _DetailView(p)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _NeoTextButton(
               label: 'DEVAM ET',
               style: _NeoButtonStyle.danger,
               onPressed: _reasonController.text.trim().isEmpty
                   ? null
                   : () => setState(() => _view =
                       _ReportConfirmView(p, _reasonController.text.trim())),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _NeoTextButton(
-              label: 'VAZGEÇ',
-              style: _NeoButtonStyle.neutral,
-              onPressed: () => setState(() => _view = _DetailView(p)),
             ),
           ),
         ]),
@@ -529,19 +529,19 @@ class _ChatSettingsModalState extends State<ChatSettingsModal> {
         Row(children: [
           Expanded(
             child: _NeoTextButton(
-              label: _busy ? '...' : 'ŞİKAYET ET',
-              style: _NeoButtonStyle.danger,
-              onPressed: _busy ? null : () => _submitReport(p, reason),
+              label: 'VAZGEÇ',
+              style: _NeoButtonStyle.cancel,
+              onPressed: _busy
+                  ? null
+                  : () => setState(() => _view = _ReportReasonView(p)),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _NeoTextButton(
-              label: 'VAZGEÇ',
-              style: _NeoButtonStyle.neutral,
-              onPressed: _busy
-                  ? null
-                  : () => setState(() => _view = _ReportReasonView(p)),
+              label: _busy ? '...' : 'ŞİKAYET ET',
+              style: _NeoButtonStyle.danger,
+              onPressed: _busy ? null : () => _submitReport(p, reason),
             ),
           ),
         ]),
@@ -655,17 +655,17 @@ class _ConfirmView extends StatelessWidget {
         Row(children: [
           Expanded(
             child: _NeoTextButton(
-              label: busy ? '...' : confirmLabel,
-              style: _NeoButtonStyle.accent,
-              onPressed: busy ? null : () => onConfirm(),
+              label: 'VAZGEÇ',
+              style: _NeoButtonStyle.cancel,
+              onPressed: busy ? null : onCancel,
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: _NeoTextButton(
-              label: 'VAZGEÇ',
-              style: _NeoButtonStyle.neutral,
-              onPressed: busy ? null : onCancel,
+              label: busy ? '...' : confirmLabel,
+              style: _NeoButtonStyle.accent,
+              onPressed: busy ? null : () => onConfirm(),
             ),
           ),
         ]),
@@ -674,7 +674,7 @@ class _ConfirmView extends StatelessWidget {
   }
 }
 
-enum _NeoButtonStyle { accent, neutral, danger }
+enum _NeoButtonStyle { accent, neutral, cancel, danger }
 
 /// Bu modalın butonları web'in `btn-raised`/`btn-raised-neutral` küçük
 /// varyantları — genel `NeoButton`'ın büyük punto/padding'i bu yoğun
@@ -692,6 +692,7 @@ class _NeoTextButton extends StatelessWidget {
       _NeoButtonStyle.accent => (_accent, Colors.white, null),
       _NeoButtonStyle.danger => (_red, Colors.white, null),
       _NeoButtonStyle.neutral => (_void, _text, _border),
+      _NeoButtonStyle.cancel => (Colors.white, _text, _text),
     };
     return ElevatedButton(
       onPressed: onPressed,
@@ -700,7 +701,8 @@ class _NeoTextButton extends StatelessWidget {
         foregroundColor: fg,
         disabledBackgroundColor: bg.withValues(alpha: 0.5),
         disabledForegroundColor: fg.withValues(alpha: 0.7),
-        side: border != null ? BorderSide(color: border) : null,
+        side: border != null ? BorderSide(
+                color: border, width: style == _NeoButtonStyle.cancel ? 2 : 1) : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         padding: const EdgeInsets.symmetric(vertical: 10),
       ),

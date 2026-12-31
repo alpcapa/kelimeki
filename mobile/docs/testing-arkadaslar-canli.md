@@ -291,8 +291,8 @@
       `get_my_online_rack` çağrılır).
 - [ ] **Hamle.** Sıra sendeyken kelime kur → OYNA: hamle web tarafında
       anında görünmeli, skor/torba/raf iki tarafta da tutmalı. Bölge
-      vergisi varsa önce "Sınır İhlali!" onayı çıkmalı (kabul butonu
-      solda, VAZGEÇ sağda — bkz. mobile/CLAUDE.md Parça 25; metin bölüm
+      vergisi varsa önce "Sınır İhlali!" onayı çıkmalı (VAZGEÇ
+      solda, OYNA sağda — Parça 284; metin bölüm
       1'deki gibi renkli vurgulu) ve kabul edilen pay rakibin skoruna
       geçmeli.
 - [ ] **Bingo bonusu Canlı'da da yazıyor (17 Ağustos 2026).** 7 taşı birden
@@ -398,7 +398,7 @@
 - [ ] **Oyun bitince "TEKRAR OYNA" (Parça 59).** Bir Canlı oyunu sonuna
       kadar bitir: raf satırındaki buton "TEKRAR OYNA" olmalı ("CANLI
       LİSTESİ" DEĞİL). Dokun → onay ("… ile aynı kadroda yeni bir oyun
-      açılacak … Emin misin?", kabul butonu SOLDA). VAZGEÇ hiçbir şey
+      açılacak … Emin misin?", eylem butonu SAĞDA). VAZGEÇ hiçbir şey
       göndermemeli. Onayla → "Davetiniz gönderilmiştir." → TAMAM listeye
       dönmeli ve yeni oyun "Rakip Bekleniyor"da görünmeli; KARŞI hesapta
       yeni bir davet + `notify-game-invite` e-postası olmalı.
@@ -505,8 +505,8 @@
       sohbet tanıtımı, "Pas Geçiyorsun!", "Tekrar Oyna", "Sınır İhlali!" ve
       arkadaşlık onayları — HEPSİ web'in kartıyla aynı görünmeli: panel
       zemini, yumuşak düşen gölge, yuvarlatılmış köşe, altta MAVİ dolgulu
-      kabul + gri nötr vazgeç butonu (Material'ın beyaz kartı ve mavi METİN
-      butonları DEĞİL). Kabul butonu her zaman SOLDA. Dar bir telefonda kart
+      kabul + beyaz zeminli koyu çerçeveli vazgeç butonu (Material'ın beyaz kartı ve mavi METİN
+      butonları DEĞİL). Vazgeç her zaman SOLDA, eylem SAĞDA. Dar bir telefonda kart
       ekranın iki yanında yalnızca 16px boşluk bırakmalı (eskiden 40'tı).
       Referans görüntü: `mobile/app/build/screenshots/dialog_message_popup.png`.
 - [ ] **Popup kapanınca rozet temizlenir (HATA DEĞİL).** Popup çıktıysa

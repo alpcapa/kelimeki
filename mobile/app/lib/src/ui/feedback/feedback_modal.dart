@@ -188,6 +188,16 @@ class _FeedbackModalState extends State<FeedbackModal> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               NeoButton(
+                label: 'HAYIR',
+                variant: NeoButtonVariant.outline,
+                fontSize: 12,
+                letterSpacing: 1.5,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              const SizedBox(width: 8),
+              NeoButton(
                 label: 'EVET',
                 variant: NeoButtonVariant.accent,
                 fontSize: 12,
@@ -195,16 +205,6 @@ class _FeedbackModalState extends State<FeedbackModal> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 onPressed: _openSignup,
-              ),
-              const SizedBox(width: 8),
-              NeoButton(
-                label: 'HAYIR',
-                variant: NeoButtonVariant.neutral,
-                fontSize: 12,
-                letterSpacing: 1.5,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),

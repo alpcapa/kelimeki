@@ -102,20 +102,20 @@ class _ChatRulesModalState extends State<ChatRulesModal> {
           const SizedBox(height: 4),
           Row(
             children: [
-              // Kabul SOLDA — web'in düz flex sırası (Parça 25).
-              Expanded(
-                child: kDialogButton(
-                  label: trUpper(kChatRulesAccept),
-                  variant: NeoButtonVariant.accent,
-                  onPressed: _busy ? null : _accept,
-                ),
-              ),
-              const SizedBox(width: 8),
+              // Eylem SAĞDA, Vazgeç solda (Parça 284).
               Expanded(
                 child: kDialogButton(
                   label: trUpper(kChatRulesCancel),
                   onPressed:
                       _busy ? null : () => Navigator.of(context).pop(false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: kDialogButton(
+                  label: trUpper(kChatRulesAccept),
+                  variant: NeoButtonVariant.accent,
+                  onPressed: _busy ? null : _accept,
                 ),
               ),
             ],

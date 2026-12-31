@@ -897,11 +897,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
         ])),
         actions: [
           kDialogButton(
+              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
+          kDialogButton(
               label: 'ÇIK',
               variant: NeoButtonVariant.accent,
               onPressed: () => Navigator.of(ctx).pop(true)),
-          kDialogButton(
-              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );
@@ -1091,11 +1091,6 @@ class _HamleAviScreenState extends State<HamleAviScreen>
               style: kDialogBodyStyle.copyWith(fontFamily: 'SpaceGrotesk'),
               children: body)),
           actions: [
-            if (phase != HamleAviPhase.exhausted)
-              kDialogButton(
-                  label: 'SONRAKİ',
-                  variant: NeoButtonVariant.orange,
-                  onPressed: () => Navigator.of(ctx).pop('sonraki')),
             kDialogButton(
                 label: phase == HamleAviPhase.exhausted
                     ? 'TAMAM'
@@ -1104,6 +1099,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                         : 'ÇIK',
                 onPressed: () => Navigator.of(ctx)
                     .pop(phase == HamleAviPhase.missed ? 'kapat' : 'cik')),
+            if (phase != HamleAviPhase.exhausted)
+              kDialogButton(
+                  label: 'SONRAKİ',
+                  variant: NeoButtonVariant.orange,
+                  onPressed: () => Navigator.of(ctx).pop('sonraki')),
           ],
         ),
       ),

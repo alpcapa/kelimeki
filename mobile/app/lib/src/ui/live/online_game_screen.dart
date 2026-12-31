@@ -881,13 +881,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             content: Text(popup?.message ?? '', style: kDialogBodyStyle),
             actions: [
               kDialogButton(
+                label: 'KAPAT',
+                onPressed: () => Navigator.of(context).pop('close'),
+              ),
+              kDialogButton(
                 label: 'CEVAP VER',
                 variant: NeoButtonVariant.accent,
                 onPressed: () => Navigator.of(context).pop('reply'),
-              ),
-              kDialogButton(
-                label: 'KAPAT',
-                onPressed: () => Navigator.of(context).pop('close'),
               ),
             ],
           );
@@ -1215,7 +1215,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     }
     if (!mounted) return;
     final plan = buildRematchPlan(widget.game.slots, widget.myUserId, friends);
-    // Kabul butonu SOLDA (Parça 25 kuralı) — showKConfirm bunu garanti eder.
+    // Eylem SAĞDA, Vazgeç solda (Parça 284) — showKConfirm bunu garanti eder.
     final ok = await showKConfirm(
       context,
       title: 'Tekrar Oyna',
@@ -2477,6 +2477,19 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                         child: NeoButton(
                                                           letterSpacing: 1.2,
                                                           lineHeight: 1.5,
+                                                          label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
+                                                          onPressed: _canAct
+                                                              ? () => _controller
+                                                                  .dispatch(
+                                                                      const ToggleSwapModeAction())
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
                                                           label: state
                                                                   .swapSelection
                                                                   .isNotEmpty
@@ -2491,19 +2504,6 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                                       .swapSelection
                                                                       .isNotEmpty
                                                               ? _handleConfirmSwap
-                                                              : null,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      Expanded(
-                                                        child: NeoButton(
-                                                          letterSpacing: 1.2,
-                                                          lineHeight: 1.5,
-                                                          label: 'VAZGEÇ',
-                                                          onPressed: _canAct
-                                                              ? () => _controller
-                                                                  .dispatch(
-                                                                      const ToggleSwapModeAction())
                                                               : null,
                                                         ),
                                                       ),
