@@ -45,18 +45,18 @@ export function ChatRulesModal({ onAccept, onCancel, busy, error }: ChatRulesMod
           {error && <p className="text-[10px] font-mono text-red">{error}</p>}
           <div className="flex gap-2 mt-1">
             <button
+              onClick={onCancel}
+              disabled={busy}
+              className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
+            >
+              {CHAT_RULES_CANCEL}
+            </button>
+            <button
               onClick={onAccept}
               disabled={busy}
               className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
             >
               {CHAT_RULES_ACCEPT}
-            </button>
-            <button
-              onClick={onCancel}
-              disabled={busy}
-              className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-40"
-            >
-              {CHAT_RULES_CANCEL}
             </button>
           </div>
         </div>

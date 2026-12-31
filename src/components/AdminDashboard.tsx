@@ -5367,16 +5367,16 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setFeedbackToDelete(null)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={confirmRemoveFeedback}
                 className="btn-raised-red flex-1 py-2.5 rounded-md bg-red text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Sil
-              </button>
-              <button
-                onClick={() => setFeedbackToDelete(null)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -5413,6 +5413,13 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
             {banError && <p className="text-red text-[10px] font-mono">{banError}</p>}
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setBanTarget(null)}
+                disabled={banBusy}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+              >
+                Vazgeç
+              </button>
+              <button
                 onClick={confirmSetUserBanned}
                 disabled={banBusy}
                 className={`flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50 ${
@@ -5420,13 +5427,6 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
                 }`}
               >
                 {banBusy ? '...' : banTarget.banned ? 'Hesabı Dondur' : 'Dondurmayı Kaldır'}
-              </button>
-              <button
-                onClick={() => setBanTarget(null)}
-                disabled={banBusy}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
-              >
-                Vazgeç
               </button>
             </div>
           </div>
@@ -5453,7 +5453,7 @@ export function AdminDashboard({ onClose, initialTab }: AdminDashboardProps) {
             <div className="text-[13px] text-text font-sans leading-relaxed">{HINTS[hint].body}</div>
             <button
               onClick={() => setHint(null)}
-              className="btn-raised-neutral mt-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:opacity-70 transition-opacity"
+              className="btn-cancel mt-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:opacity-70 transition-opacity"
             >
               Kapat
             </button>

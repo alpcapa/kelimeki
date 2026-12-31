@@ -85,21 +85,21 @@ export function BlockedUsersModal({ onClose }: { onClose: (changed: boolean) => 
               <button
                 type="button"
                 disabled={busy}
-                className="btn-raised flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
-                onClick={() => void confirm()}
-              >
-                {busy ? '...' : pending.kind === 'unblock' ? 'Engeli Kaldır' : 'Geri Çek'}
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                className={btnNeutral + ' flex-1'}
+                className="btn-cancel flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
                 onClick={() => {
                   setPending(null);
                   setActionError(null);
                 }}
               >
                 Vazgeç
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn-raised flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+                onClick={() => void confirm()}
+              >
+                {busy ? '...' : pending.kind === 'unblock' ? 'Engeli Kaldır' : 'Geri Çek'}
               </button>
             </div>
           </>

@@ -554,18 +554,18 @@ export function LiveGameCreateForm({
       <div className="flex flex-col gap-2">
         <div className="flex gap-2">
           <button
+            onClick={onCancel}
+            disabled={busy}
+            className="flex-1 btn-cancel min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+          >
+            Vazgeç
+          </button>
+          <button
             onClick={handleSubmit}
             disabled={!canSubmit || busy}
             className="flex-[1.5] btn-raised btn-raised-orange min-h-[52px] rounded-md font-sans text-base font-bold uppercase tracking-[1px] bg-orange text-white active:scale-[0.97] transition-transform disabled:opacity-35 disabled:cursor-not-allowed"
           >
             {busy ? 'Gönderiliyor…' : 'Davet Gönder'}
-          </button>
-          <button
-            onClick={onCancel}
-            disabled={busy}
-            className="flex-1 btn-raised-neutral min-h-[52px] rounded-md font-sans text-sm font-bold uppercase tracking-[1px] bg-bg border-2 border-text text-text active:scale-[0.97] transition-transform disabled:opacity-50"
-          >
-            Vazgeç
           </button>
         </div>
         <p className="text-center text-[11px] text-muted font-mono" style={{ margin: 0 }}>

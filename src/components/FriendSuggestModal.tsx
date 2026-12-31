@@ -102,7 +102,7 @@ export function FriendSuggestModal({ candidates, onDone }: FriendSuggestModalPro
               <button
                 onClick={onDone}
                 disabled={busy}
-                className="btn-raised flex-1 py-2.5 rounded-md bg-bg text-muted text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
               >
                 Vazgeç
               </button>

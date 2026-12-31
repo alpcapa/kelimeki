@@ -395,18 +395,18 @@ function PendingGameCard({
       {onRespond && (
         <div className="flex gap-1.5">
           <button
+            onClick={() => onRespond(false)}
+            disabled={busy}
+            className="flex-1 btn-cancel rounded-md py-1.5 text-[10px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
+          >
+            Reddet
+          </button>
+          <button
             onClick={() => onRespond(true)}
             disabled={busy}
             className="flex-1 btn-raised bg-accent text-white rounded-md py-1.5 text-[10px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
           >
             Kabul Et
-          </button>
-          <button
-            onClick={() => onRespond(false)}
-            disabled={busy}
-            className="flex-1 btn-raised-neutral bg-panel border border-border text-muted rounded-md py-1.5 text-[10px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
-          >
-            Reddet
           </button>
         </div>
       )}

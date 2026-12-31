@@ -579,18 +579,18 @@ export function PlayerScoreCard({ member, onClose, isAdminView }: PlayerScoreCar
                   <p className="text-sm text-text font-sans leading-relaxed">{copy.message}</p>
                   <div className="flex gap-2 mt-1">
                     <button
+                      onClick={() => setShowFriendConfirm(false)}
+                      disabled={friendBusy}
+                      className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+                    >
+                      Vazgeç
+                    </button>
+                    <button
                       onClick={handleFriendAction}
                       disabled={friendBusy}
                       className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
                     >
                       {friendBusy ? '...' : copy.action}
-                    </button>
-                    <button
-                      onClick={() => setShowFriendConfirm(false)}
-                      disabled={friendBusy}
-                      className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
-                    >
-                      Vazgeç
                     </button>
                   </div>
                 </div>

@@ -84,8 +84,8 @@ const DIALOG =
   'w-full max-w-sm bg-panel border border-[#B8C2D1] rounded-2xl shadow-[0_20px_45px_rgba(15,23,42,0.5)] p-6 flex flex-col gap-4 outline-none';
 const BTN_OR =
   'btn-raised btn-raised-orange flex-1 py-2.5 rounded-md bg-orange text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform';
-const BTN_NEUTRAL =
-  'btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform';
+const BTN_CANCEL =
+  'btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform';
 
 /** Kelime + soluk küçük puan: `İNANÇ (2)` (kullanıcı kararı, 15 Ara 2026). */
 function WordItem({ word, size, onOpen, muted }: { word: string; size: BoardSize; onOpen?: () => void; muted?: boolean }) {
@@ -659,7 +659,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
               </label>
             )}
             <div className="flex gap-2">
-              <button onClick={onExit} className={BTN_NEUTRAL}>
+              <button onClick={onExit} className={BTN_CANCEL}>
                 Vazgeç
               </button>
               <button onClick={startPlaying} data-harf-agi-basla="" className={BTN_OR}>
@@ -678,6 +678,9 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
               Puanın sayılır: <strong>{score}</strong> puan, {found.length} kelime.
             </p>
             <div className="flex gap-2 mt-1">
+              <button onClick={() => setFinishOpen(false)} className={BTN_CANCEL}>
+                Devam
+              </button>
               <button
                 onClick={() => {
                   setFinishOpen(false);
@@ -687,9 +690,6 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
                 className={BTN_OR}
               >
                 Bitir
-              </button>
-              <button onClick={() => setFinishOpen(false)} className={BTN_NEUTRAL}>
-                Devam
               </button>
             </div>
           </div>
@@ -704,14 +704,14 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
               Çıkarsan bu tur sayılmaz (<strong>{score}</strong> puan). Rekorun ({best[size].score}) korunur.
             </p>
             <div className="flex gap-2 mt-1">
+              <button onClick={() => setLeaveOpen(false)} className={BTN_CANCEL}>
+                Devam
+              </button>
               <button
                 onClick={confirmLeave}
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Çık
-              </button>
-              <button onClick={() => setLeaveOpen(false)} className={BTN_NEUTRAL}>
-                Devam
               </button>
             </div>
           </div>
