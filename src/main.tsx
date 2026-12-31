@@ -156,28 +156,6 @@ function yolculukKur(): void {
   katman.addEventListener('scroll', olc, { passive: true });
 }
 
-function logoParkiKur(): void {
-  const katman = document.getElementById('karsilama');
-  const serit = document.getElementById('karsilama-serit');
-  const logo = document.getElementById('karsilama-logo');
-  if (!katman || !serit || !logo) return;
-  if (typeof IntersectionObserver === 'undefined') return;
-
-  let gozlemci: IntersectionObserver | null = null;
-  const kur = (): void => {
-    gozlemci?.disconnect();
-    gozlemci = new IntersectionObserver(
-      (girisler) => {
-        for (const g of girisler) katman.classList.toggle('logo-parkli', !g.isIntersecting);
-      },
-      { root: katman, rootMargin: `-${serit.offsetHeight}px 0px 0px 0px`, threshold: 0 },
-    );
-    gozlemci.observe(logo);
-  };
-  kur();
-  window.addEventListener('resize', kur);
-}
-
 /**
  * Tanıtım tahtası şeridinin altındaki iki nokta (18 Ağustos 2026, kullanıcı
  * isteği: "altta 2 nokta olsun ki kaydığı anlaşılsın").
@@ -340,9 +318,9 @@ function cihazZiyaretiBildir(): void {
  *    Android → Google Play. Masaüstünde (şerit zaten `lg:hidden`, ama dar
  *    bir pencerede görünebilir) rozet hiç gösterilmez. İki rozet yan yana
  *    düğmeye yer bırakmıyordu (360 px'te ~290 px rozet).
- * 2) İlk ekrandaki düğme+rozet bloğu (`#karsilama-ilk-cta`) TAMAMEN
- *    görünürken şerit saklanır — aynı düğme iki kez durmasın. Eşik 0.98:
- *    alt piksel yuvarlaması 1.0'ı hiç göstermeyebiliyor.
+ * 2) İlk ekrandaki mağaza rozetleri (`#karsilama-ilk-rozetler`) görünürken
+ *    şerit saklanır — aynı düğme iki kez durmasın. Eşik 0.85: rozetin
+ *    altından birkaç piksel kesilen telefonlarda da saklansın.
  */
 function altSeridiKur(): void {
   const serit = document.getElementById('karsilama-alt-serit');
@@ -355,14 +333,15 @@ function altSeridiKur(): void {
   });
   if (!istenen) document.getElementById('karsilama-alt-serit-magaza')?.remove();
 
-  const cta = document.getElementById('karsilama-ilk-cta');
-  if (!cta || typeof IntersectionObserver === 'undefined') return;
+  // Rozetler bloğun ALTINDA: onlar görünüyorsa "Hemen Oyna" da görünüyordur.
+  const rozetler = document.getElementById('karsilama-ilk-rozetler');
+  if (!rozetler || typeof IntersectionObserver === 'undefined') return;
   new IntersectionObserver(
     (girisler) => {
-      for (const g of girisler) serit.classList.toggle('alt-serit-gizli', g.intersectionRatio >= 0.98);
+      for (const g of girisler) serit.classList.toggle('alt-serit-gizli', g.intersectionRatio >= 0.85);
     },
-    { root: katman, threshold: [0, 0.5, 0.98, 1] },
-  ).observe(cta);
+    { root: katman, threshold: [0, 0.5, 0.85, 1] },
+  ).observe(rozetler);
 }
 
 function magazaLinkleriniKur(): void {
@@ -417,7 +396,6 @@ if (document.documentElement.classList.contains('uygulama-modu')) {
   bagla('data-kelimeki-giris', 'giris');
   bagla('data-kelimeki-kosullar', 'kosullar');
   bagla('data-kelimeki-gizlilik', 'gizlilik');
-  logoParkiKur();
   tahtaNoktalariKur();
   paylasiKur();
   magazaLinkleriniKur();

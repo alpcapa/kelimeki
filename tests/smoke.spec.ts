@@ -605,9 +605,9 @@ test('Yarım kalmış yerel oyun (kelimeki:game-state) varsa katman görünmez',
   await expect(page.getByText('OYUNU BAŞLAT')).toBeVisible();
 });
 
-// ── Bölüm 3: içerik + logo park efekti ────────────────────────────────────
+// ── Bölüm 3: içerik + sol üst logo ────────────────────────────────────────
 // Yukarıdaki testler BORUYU (kapı → geçiş → yönlendirme) kanıtlıyor; bu ikisi
-// Bölüm 3'te eklenen İÇERİĞİN ve efektin gerçekten çalıştığını kanıtlıyor.
+// Bölüm 3'te eklenen İÇERİĞİN ve başlığın gerçekten çalıştığını kanıtlıyor.
 
 test('Sayfa sonundaki OYNA da uygulamaya geçirir (öznitelikle bağlama)', async ({ page }) => {
   await page.goto('/');
@@ -628,29 +628,36 @@ test('Sayfa sonundaki OYNA da uygulamaya geçirir (öznitelikle bağlama)', asyn
   await expect(page.locator('#karsilama')).toHaveCount(0);
 });
 
-test('Kaydırınca logo kilitli başlığa park eder, tepede park etmez', async ({ page }) => {
+test('Logo sol üstte, GİRİŞ sağda; kaydırınca ikisi de yerinde kalır', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
 
-  const katman = page.locator('#karsilama');
-  const parkYuvasi = page.locator('#karsilama-logo-yuvasi svg');
-
-  // Tepedeyken kahraman logo görünür — park eden kopya gizli.
-  await expect(katman).not.toHaveClass(/logo-parkli/);
-  await expect(parkYuvasi).toHaveCSS('opacity', '0');
+  const logo = page.locator('#karsilama-logo svg');
+  await expect(page.locator('#karsilama h1')).toHaveCount(1);
+  const once = (await logo.boundingBox())!;
+  const giris = (await page.locator('#karsilama-giris').boundingBox())!;
+  expect(once.x).toBeLessThan(20);
+  expect(once.x + once.width).toBeLessThan(giris.x);
 
   // Gerçek kaydırma kabı `#karsilama` (belge değil — bkz. index.css).
   await page.evaluate(() => {
     document.getElementById('karsilama')!.scrollTop = 900;
   });
+  await expect(logo).toBeInViewport();
+  const sonra = (await logo.boundingBox())!;
+  expect(sonra.x).toBeCloseTo(once.x, 0);
+  expect(sonra.y).toBeCloseTo(once.y, 0);
+});
 
-  await expect(katman).toHaveClass(/logo-parkli/);
-  await expect(parkYuvasi).toHaveCSS('opacity', '1');
-
-  // Geri dönünce efekt geri alınır (tek yönlü bir bayrak değil).
+test('Telefonda ilk ekranda tek "Hemen Oyna": rozetler görünürken alt şerit gizli', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // iPhone Safari
+  await page.goto('/');
+  const serit = page.locator('#karsilama-alt-serit');
+  await expect(serit).toHaveClass(/alt-serit-gizli/);
   await page.evaluate(() => {
-    document.getElementById('karsilama')!.scrollTop = 0;
+    document.getElementById('karsilama')!.scrollTop = 900;
   });
-  await expect(katman).not.toHaveClass(/logo-parkli/);
+  await expect(serit).not.toHaveClass(/alt-serit-gizli/);
 });
 
 test('?tanitim=1 karşılama katmanını yeniden açar (dönüş oku YOK)', async ({ page }) => {
