@@ -1172,3 +1172,9 @@ tarayıcılara ÖZEL olmalı (`storeLinks.ts`teki UA kalıbı) — `body` kural�
 iOS'taki çekip-yenileme koruması, herkes için değiştirilmez — ve Vercel
 Preview linki Instagram DM'inden açılarak denenmeli (ajan Instagram'ı
 göremiyor).
+
+## Oyna düğmeleri turuncu (31 Aralık 2026)
+
+Kullanıcı: *"misafir karşılama ekranındaki Hemen Oyna'yı da turuncu yapalım"*. `Oyna` bileşeni mavi → turuncu: üstteki
+ve alt şeritteki "Hemen Oyna" ile sayfa sonundaki "Oyuna Başla" (aynı eylem). Oyun başlatan düğmelerin rengiyle aynı.
+Başlıktaki GİRİŞ mavi kalır. Port ikizi (`intro_screen.dart`) mavi, karar bekliyor.

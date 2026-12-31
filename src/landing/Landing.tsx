@@ -161,7 +161,7 @@ function Oyna({ etiket, id, buyuk = false }: { etiket: string; id?: string; buyu
       id={id}
       type="button"
       data-kelimeki-oyna=""
-      className={`w-full btn-raised bg-accent border border-accent text-white font-bold uppercase tracking-[1px] leading-none active:scale-[0.97] transition-transform ${
+      className={`w-full btn-raised btn-raised-orange bg-orange border border-orange text-white font-bold uppercase tracking-[1px] leading-none active:scale-[0.97] transition-transform ${
         buyuk ? 'font-sans rounded-md min-h-[54px] px-5 text-[16px]' : 'font-mono rounded-xl px-5 py-3.5 text-[13px]'
       }`}
     >
