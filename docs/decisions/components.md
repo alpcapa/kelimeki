@@ -329,3 +329,5 @@ onayladı. Öncesi: ~25 çiftte eylem solda, 5'inde Vazgeç solda; Vazgeç'in be
 - **Kelime:** "Vazgeç" = işlemi yapma. Katıldığın rastgele oyundan çıkmak "Ayrıl".
 
 Kapı: `npm run verify-cancel-buttons` (sıra + sınıf, web CI). Port ikizi: Parça 284 (#1166, taslak, 1.2.2).
+
+**Saha doğrulaması (31 Aralık 2026, kullanıcı):** canlı web (#1165, `869f732`) kontrol edildi, sorun yok. Mobil cihazda bakılmadı.
