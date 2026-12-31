@@ -283,6 +283,14 @@ export function ChatSettingsModal({
             <button
               type="button"
               disabled={busy}
+              onClick={() => setView({ kind: 'detail', participant: view.participant })}
+              className="flex-1 btn-cancel rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="button"
+              disabled={busy}
               onClick={async () => {
                 await handleToggleMute(view.participant);
                 setView({ kind: 'detail', participant: view.participant });
@@ -290,14 +298,6 @@ export function ChatSettingsModal({
               className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
             >
               {busy ? '...' : view.nextMuted ? 'Engelle' : 'Engeli Kaldır'}
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => setView({ kind: 'detail', participant: view.participant })}
-              className="flex-1 btn-raised-neutral rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform disabled:opacity-50"
-            >
-              Vazgeç
             </button>
           </div>
         </div>
@@ -316,18 +316,18 @@ export function ChatSettingsModal({
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleWithdraw(view.participant)}
-              className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+              onClick={() => setView({ kind: 'detail', participant: view.participant })}
+              className="flex-1 btn-cancel rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
             >
-              {busy ? '...' : 'Şikayeti Geri Çek'}
+              Vazgeç
             </button>
             <button
               type="button"
               disabled={busy}
-              onClick={() => setView({ kind: 'detail', participant: view.participant })}
-              className="flex-1 btn-raised-neutral rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform disabled:opacity-50"
+              onClick={() => void handleWithdraw(view.participant)}
+              className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
             >
-              Vazgeç
+              {busy ? '...' : 'Şikayeti Geri Çek'}
             </button>
           </div>
         </div>
@@ -353,18 +353,18 @@ export function ChatSettingsModal({
           <div className="flex gap-2">
             <button
               type="button"
+              onClick={() => setView({ kind: 'detail', participant: view.participant })}
+              className="flex-1 btn-cancel rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+            >
+              Vazgeç
+            </button>
+            <button
+              type="button"
               disabled={reasonDraft.trim().length === 0}
               onClick={() => setView({ kind: 'report-confirm', participant: view.participant, reason: reasonDraft.trim() })}
               className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-red text-white active:scale-[0.97] transition-transform disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Devam Et
-            </button>
-            <button
-              type="button"
-              onClick={() => setView({ kind: 'detail', participant: view.participant })}
-              className="flex-1 btn-raised-neutral rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform"
-            >
-              Vazgeç
             </button>
           </div>
         </div>
@@ -386,18 +386,18 @@ export function ChatSettingsModal({
             <button
               type="button"
               disabled={busy}
-              onClick={() => void handleSubmitReport(view.participant, view.reason)}
-              className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-red text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+              onClick={() => setView({ kind: 'report-reason', participant: view.participant })}
+              className="flex-1 btn-cancel rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
             >
-              {busy ? '...' : 'Şikayet Et'}
+              Vazgeç
             </button>
             <button
               type="button"
               disabled={busy}
-              onClick={() => setView({ kind: 'report-reason', participant: view.participant })}
-              className="flex-1 btn-raised-neutral rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform disabled:opacity-50"
+              onClick={() => void handleSubmitReport(view.participant, view.reason)}
+              className="flex-1 btn-raised rounded-md py-2.5 text-xs font-bold uppercase tracking-[1px] bg-red text-white active:scale-[0.97] transition-transform disabled:opacity-50"
             >
-              Vazgeç
+              {busy ? '...' : 'Şikayet Et'}
             </button>
           </div>
         </div>

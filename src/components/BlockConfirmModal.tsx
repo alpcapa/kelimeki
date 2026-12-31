@@ -49,18 +49,18 @@ export function BlockConfirmModal({
           <button
             type="button"
             disabled={busy}
-            onClick={() => void run()}
-            className="btn-raised flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
+            onClick={onClose}
+            className="btn-cancel flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            {busy ? '...' : 'Engelle'}
+            Vazgeç
           </button>
           <button
             type="button"
             disabled={busy}
-            onClick={onClose}
-            className="btn-raised-neutral flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] bg-void border border-border text-text active:scale-[0.97] transition-transform disabled:opacity-50"
+            onClick={() => void run()}
+            className="btn-raised flex-1 rounded-md py-2 text-xs font-bold uppercase tracking-[1px] bg-accent text-white active:scale-[0.97] transition-transform disabled:opacity-50"
           >
-            Vazgeç
+            {busy ? '...' : 'Engelle'}
           </button>
         </div>
       </div>

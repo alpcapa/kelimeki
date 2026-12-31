@@ -315,3 +315,17 @@ Tüm fontlar (`src/fonts/*.css`, `main.tsx`'te import edilir) kendi sunucumuzdan
 Kullanıcı isteği ve seçimi (mockup'lardan): ikon ÜSTTE (18 px, mavi, ince çizgi), yazı altta (10 px); satır `h-12`.
 Ortak parça `ActionIcons.tsx` (`ActionIcon` + `ACTION_BAR_BTN`): `App.tsx` · `OnlineGameScreen.tsx` ·
 `HamleAvi.tsx`. Takas kipi satırı da `h-12` (kip değişince zıplamasın). `OYNA` ikonsuz. Port ikizi 1.2.2'de.
+
+## Onay butonları: "yapma" solda, eylem sağda (31 Aralık 2026)
+
+Kullanıcı bildirdi (*"bazısında vazgeç solda, bazısında sağda"*), yönü seçti (*"eylem sağda, vazgeç solda"*) ve görselleri
+onayladı. Öncesi: ~25 çiftte eylem solda, 5'inde Vazgeç solda; Vazgeç'in beş ayrı görünümü vardı.
+
+- **Sıra:** Vazgeç / Reddet / Hayır / Kapat ve çıkış pencerelerindeki "Devam" SOLDA, eylem SAĞDA.
+- **Görünüm:** "yapma" butonu her yerde `.btn-cancel` (`index.css`: beyaz zemin, 2 px koyu çerçeve).
+- **Renk:** onay ve kabul mavi (arkadaşlık isteğindeki "Kabul et" turuncudan maviye döndü) · oyun başlatma / davet gönderme
+  turuncu · silme / şikayet kırmızı · taş değiştirme altın.
+- **Genişlik:** pencerelerde eşit; iki kurulum formunda Vazgeç / eylem = 2:3.
+- **Kelime:** "Vazgeç" = işlemi yapma. Katıldığın rastgele oyundan çıkmak "Ayrıl".
+
+Kapı: `npm run verify-cancel-buttons` (sıra + sınıf, web CI). Port ikizi: Parça 284 (#YENI, taslak, 1.2.2).

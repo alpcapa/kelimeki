@@ -1149,7 +1149,7 @@ export function GameHistoryModal({
                 <p className="text-sm text-text font-sans leading-relaxed">Kadro kontrol ediliyor…</p>
                 <button
                   onClick={() => setRematch(null)}
-                  className="btn-raised-neutral py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  className="btn-cancel py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                 >
                   Vazgeç
                 </button>
@@ -1186,16 +1186,16 @@ export function GameHistoryModal({
                 </p>
                 <div className="flex gap-2 mt-1">
                   <button
+                    onClick={() => setRematch(null)}
+                    className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
                     onClick={() => setShowBlockedSettings(true)}
                     className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                   >
                     Engel Ayarları
-                  </button>
-                  <button
-                    onClick={() => setRematch(null)}
-                    className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-                  >
-                    Vazgeç
                   </button>
                 </div>
               </>
@@ -1204,7 +1204,7 @@ export function GameHistoryModal({
                 <p className="text-sm text-red font-sans leading-relaxed">{rematch.message}</p>
                 <button
                   onClick={() => setRematch(null)}
-                  className="btn-raised-neutral py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                  className="btn-cancel py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
                 >
                   Kapat
                 </button>
@@ -1226,17 +1226,17 @@ export function GameHistoryModal({
                 <div className="flex gap-2 mt-1">
                   <button
                     disabled={rematch.phase === 'busy'}
+                    onClick={() => setRematch(null)}
+                    className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
+                  >
+                    Vazgeç
+                  </button>
+                  <button
+                    disabled={rematch.phase === 'busy'}
                     onClick={() => void handleRematch()}
                     className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
                   >
                     {rematch.phase === 'busy' ? 'Gönderiliyor…' : 'Tekrar Oyna'}
-                  </button>
-                  <button
-                    disabled={rematch.phase === 'busy'}
-                    onClick={() => setRematch(null)}
-                    className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform disabled:opacity-35"
-                  >
-                    Vazgeç
                   </button>
                 </div>
               </>

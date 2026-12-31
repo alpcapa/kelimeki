@@ -856,7 +856,7 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
             <div className="flex gap-2">
               <button
                 onClick={leaveIntro}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Vazgeç
               </button>
@@ -912,16 +912,16 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
             </p>
             <div className="flex gap-2 mt-1">
               <button
+                onClick={() => setLeaveOpen(false)}
+                className="btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                Devam
+              </button>
+              <button
                 onClick={confirmLeave}
                 className="btn-raised flex-1 py-2.5 rounded-md bg-accent text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
               >
                 Çık
-              </button>
-              <button
-                onClick={() => setLeaveOpen(false)}
-                className="btn-raised-neutral flex-1 py-2.5 rounded-md bg-void border border-border text-text text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                Devam
               </button>
             </div>
           </div>
@@ -966,6 +966,13 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
               </>
             )}
             <div className="flex gap-2 mt-2">
+              <button
+                onClick={phase === 'missed' ? showSolution : onExit}
+                data-hamle-avi-kapat={phase === 'missed' ? '' : undefined}
+                className="btn-cancel flex-1 min-h-[48px] rounded-md text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
+              >
+                {phase === 'exhausted' ? 'Tamam' : phase === 'missed' ? 'Kapat' : 'Çık'}
+              </button>
               {phase !== 'exhausted' && (
                 <button
                   onClick={() => loadNext(true)}
@@ -974,13 +981,6 @@ export function HamleAvi({ playerName, userId, onExit }: HamleAviProps) {
                   Sonraki
                 </button>
               )}
-              <button
-                onClick={phase === 'missed' ? showSolution : onExit}
-                data-hamle-avi-kapat={phase === 'missed' ? '' : undefined}
-                className="btn-raised-neutral flex-1 min-h-[48px] rounded-md bg-void border border-border text-text text-sm font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform"
-              >
-                {phase === 'exhausted' ? 'Tamam' : phase === 'missed' ? 'Kapat' : 'Çık'}
-              </button>
             </div>
           </div>
         </div>
