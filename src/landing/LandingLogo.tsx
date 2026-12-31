@@ -1,10 +1,10 @@
-// Kelimeki — karşılama katmanında logoyu ÜÇ kez çizmek için SVG sprite'ı.
+// Kelimeki — karşılama katmanında logoyu İKİ kez çizmek için SVG sprite'ı.
 //
 // NEDEN VAR (ÖLÇÜM): `LogoMark` her çağrıda "kelimeki" glyph'lerinin tam
-// path verisini (11.760 bayt) HTML'e yazar. Karşılama sayfasında logo üç
-// yerde geçiyor (kilitli başlıktaki park yuvası, kahraman, sayfa sonu) ve
+// path verisini (11.760 bayt) HTML'e yazar. Karşılama sayfasında logo iki
+// yerde geçiyor (kilitli başlık, sayfa sonu; 31 Aralık 2026'ya kadar üçtü) ve
 // gzip bu kopyaları BİRLEŞTİREMİYOR — aralarındaki mesafe deflate'in 32 KB
-// penceresini aşıyor. Ölçüldü: üç kopya `dist/index.html`in gzip boyutunun
+// penceresini aşıyor. Üç kopyayla ölçüldü: kopyalar `dist/index.html`in gzip boyutunun
 // **10.377 baytını** (yani neredeyse yarısını) tek başına yiyordu.
 //
 // Çözüm, vektörü ikinci kez tanımlamak DEĞİL: path verisi hâlâ TEK KAYNAKTAN,

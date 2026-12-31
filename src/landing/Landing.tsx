@@ -71,12 +71,9 @@ const BUTON_TABAN =
 // hizalı kalsın diye.
 const BASLIK_BUTON = `${BUTON_TABAN} btn-raised bg-accent border-accent text-white`;
 
-// Park eden logo, GİRİŞ düğmesiyle TAM AYNI yükseklikte (kullanıcı isteği,
-// 18 Ağustos 2026: "kelimeki logosunu giriş butonuna eşit yüksekliğe
-// çekebiliriz"). Sabit bir piksel YAZILMIYOR — düğmenin kendi akışkan
-// formülünden türetiliyor (2 × dikey dolgu + punto + 2 × 1 px çerçeve), yani
-// `GIRIS_*` sabitleri değişirse logo kendiliğinden takip eder.
-const PARK_LOGO_HEIGHT = `calc(2 * ${GIRIS_PADDING_Y} + ${GIRIS_FONT_SIZE} + 2px)`;
+// Sol üst logo, uygulamanın ana sayfasıyla (`GameHeader.tsx` →
+// `SETUP_LOGO_HEIGHT`) AYNI boyda (31 Aralık 2026) — biri değişirse öteki de.
+const LOGO_HEIGHT = 'clamp(33.6px, calc(-6.4px + 10.67vw), 43.2px)';
 
 // `src/data/words.ts` bugün 63.896 madde taşıyor; yuvarlanmış hâli hem burada
 // hem SSS'te kullanılıyor. Liste büyürse İKİSİ de tek yerden değişsin diye
@@ -359,10 +356,10 @@ export function Landing() {
     <div id="karsilama">
       <LandingLogoDefs />
       <div className="min-h-[100dvh] w-full flex flex-col items-center">
-        {/* ── Kilitli başlık (üç yuva) ─────────────────────────────────────
+        {/* ── Kilitli başlık (solda logo, sağda GİRİŞ) ─────────────────────
             Taban: `App.tsx`'in kurulum başlığı satırı (`w-full max-w-[460px]
-            flex items-center justify-end px-3.5 pt-3`) — burada `justify-end`
-            yerine üç yuva var ve şerit `sticky`. Kullanıcı isteği (18 Ağustos
+            flex items-center justify-between px-3.5 pt-3`); burada şerit
+            `sticky`. Kullanıcı isteği (18 Ağustos
             2026): "header'ı kilitle, sayfa altına girsin … kaydırdıkça
             içerikler aksın".
 
@@ -370,38 +367,16 @@ export function Landing() {
             tek elemanda birleştirmek şeridi ekranın soluna yapıştırırdı. */}
         <div id="karsilama-serit" className="sticky top-0 z-20 w-full flex justify-center bg-bg">
           <div className="relative w-full max-w-[460px] lg:max-w-[1080px] flex items-center px-3.5 py-3">
-            {/* LOGO YUVASI — logonun "park ettiği" yer. Kullanıcı isteği (18
-                Ağustos 2026): "Kelimeki logosu … kaybolduğu anda … küçülmüş
-                olarak yerleşsin."
-
-                Şeritte BİR TEK giriş düğmesi var: sayfanın tepesindeki büyük
-                "HEMEN OYNA" dururken başlıkta ikinci bir OYNA gereksizdi
-                (kullanıcı isteği, aynı gün) — kaldırıldı.
-
-                ⚠ Yuva AKIŞTA DEĞİL, `absolute inset-0`: `flex-1` ile
-                konulduğunda logo şeridin GİRİŞ'ten ARTA KALAN alanının
-                ortasında duruyordu, yani sayfanın gerçek ortasının
-                (GİRİŞ genişliği ÷ 2) kadar solunda — kullanıcı bunu "tam
-                ortalı durmuyor" diye bildirdi. Mutlak konumla logo şeridin
-                TAMAMINA göre ortalanıyor; şeridin yüksekliğini yine yalnızca
-                düğme belirliyor (logo onunla aynı boyda) ve
-                `pointer-events-none` dokunuşların altındaki alana geçmesini
-                sağlıyor.
-
-                Logo BURADA HER ZAMAN VAR (statik HTML); yalnızca görünürlüğü
-                CSS'te (`index.css` → `.logo-parkli`). `main.tsx`'teki
-                `IntersectionObserver`, kahraman logo şeridin altına girdiği an
-                sınıfı ekliyor. Sabit bir kaydırma eşiği ("120 px sonra")
-                YANLIŞ olurdu: şerit yüksekliği akışkan, yani eşik ekran
-                genişliğine göre değişir — `rootMargin` bu yüzden çalışma
-                zamanında şeridin `offsetHeight`'inden okunuyor. */}
-            <div
-              id="karsilama-logo-yuvasi"
-              className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              aria-hidden="true"
-            >
-              <LandingLogo height={PARK_LOGO_HEIGHT} className="block" />
-            </div>
+            {/* Logo SOL ÜSTTE, uygulamanın ana sayfası gibi (31 Aralık 2026,
+                kullanıcı). Şerit kilitli olduğundan kaydırırken de görünür;
+                eski büyük orta logo ve park efekti kaldırıldı. Sayfanın tek
+                `h1`i bu (SEO başlığı `sr-only` metinde). */}
+            <h1 id="karsilama-logo" className="shrink-0" style={{ margin: 0 }}>
+              <LandingLogo height={LOGO_HEIGHT} className="block" />
+              <span className="sr-only">
+                Kelimeki — Ücretsiz Online Türkçe Stratejik Kelime Bulmaca Oyunu
+              </span>
+            </h1>
 
             <button
               id="karsilama-giris"
@@ -433,17 +408,7 @@ export function Landing() {
               (tuvaldeki "Karşılama, masaüstü" ekranı). Mobildeki sıra
               (metin → kesit → düğme) `flex-col`un doğal sırası; ızgara
               yerleşimi yalnızca `lg:` sınıflarında. */}
-          <div className="w-full max-w-[460px] px-4 min-h-[min(calc(100dvh-72px),760px)] flex flex-col gap-3.5 pb-4 lg:gap-5 lg:min-h-[calc(100dvh-72px)] lg:max-w-[1080px] lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr_auto_auto_1fr] lg:gap-x-20 lg:gap-y-0">
-            {/* Logo `h1` olarak KALIR (SEO başlığı `sr-only` metinde) ve park
-                efektinin izlediği öğe bu (`#karsilama-logo`, bkz. şeritteki
-                not). `-mt-3`: şerit ile logo arasını daraltır. */}
-            <h1 id="karsilama-logo" className="flex flex-col items-center -mt-3 lg:col-span-2" style={{ margin: 0 }}>
-              <LandingLogo height={40} className="block" />
-              <span className="sr-only">
-                Kelimeki — Ücretsiz Online Türkçe Stratejik Kelime Bulmaca Oyunu
-              </span>
-            </h1>
-
+          <div className="w-full max-w-[460px] px-4 min-h-[min(calc(100dvh-72px),760px)] flex flex-col gap-2.5 pb-4 lg:gap-5 lg:min-h-[calc(100dvh-72px)] lg:max-w-[1080px] lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:grid-rows-[auto_1fr_auto_auto_1fr] lg:gap-x-20 lg:gap-y-0">
             <div className="flex flex-col gap-2 lg:gap-2.5 lg:pt-1 lg:col-start-1 lg:row-start-3">
               <span className="font-mono text-[10px] font-bold uppercase tracking-[1.5px] text-accent">
                 Türkçe kelime oyunu
@@ -460,11 +425,11 @@ export function Landing() {
               </p>
             </div>
 
-            <div className="lg:pt-2 lg:col-start-2 lg:row-start-3 lg:row-span-2 lg:self-center">
+            <div className="pt-2 lg:col-start-2 lg:row-start-3 lg:row-span-2 lg:self-center">
               <BolgeKesiti />
             </div>
 
-            <div className="flex-1 lg:hidden" aria-hidden="true" />
+            <div className="flex-1 -mt-2.5 lg:hidden" aria-hidden="true" />
 
             <div id="karsilama-ilk-cta" className="w-full flex flex-col gap-2.5 lg:col-start-1 lg:row-start-4 lg:max-w-[380px] lg:pt-8">
               <Oyna etiket="Hemen Oyna" buyuk />
@@ -478,7 +443,7 @@ export function Landing() {
               {/* Mağaza rozeti — `Setup.tsx`in footer'ıyla AYNI bileşen,
                   yani sıra/genişlik/boşluk kuralları ve "yayında değilse
                   çizme" kapısı tek kaynaktan. */}
-              <div className="pt-1">
+              <div id="karsilama-ilk-rozetler" className="pt-1">
                 <StoreBadges />
               </div>
               <a
