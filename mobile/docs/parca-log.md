@@ -25,6 +25,15 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 283 — Rastgele oyun kartı: mini tahta (30 Aralık 2026, kullanıcı, taslak PR — 1.2.2 treni)
+
+Web #1157'nin ikizi + adlar. "2/4 kişi" rozeti ve yeşil noktalar kalktı: `_SeatBoard` (36 px; koltuk `i` oyundaki
+köşesinde ve renginde, boş = ince halka) + ortalı "N / koltuk / kaldı". Butonlar 26 px (`_CardButton`); İptal/Ayrıl
+kırmızı `NeoButton` (yazı bağlantısı kalktı, dokunma hedefi artık 26 px, web ile aynı). "Kabul" → **"Katıl"**,
+"Ayrıl" → **"Vazgeç"** (kart + Devam Edenler satırı; web tarafı da bu PR'da). Bildirim metinleri ("Kabul ettin…",
+"Ayrıldın…") DEĞİŞMEDİ. Doğrulama: `flutter test` 1466 yeşil; **cihazda/görselde bakılmadı.**
+31 Aralık 2026 (kullanıcı): "Vazgeç" geri alındı, etiket yine **"Ayrıl"**, bildirim "Ayrıldın. Koltuk yeniden açıldı."; "Katıl" / "Katıldın." duruyor.
+
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 
 Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.

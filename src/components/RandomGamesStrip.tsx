@@ -103,7 +103,7 @@ interface RandomGamesStripProps {
   myRandom: readonly MyRandomGame[] | null;
   /** İptal/Ayrıl sürerken o ilanın id'si (düğme kilitli). */
   busyRandomId: string | null;
-  /** Kartımdaki "İptal" (kurucu) / "Ayrıl" (kabul eden) — `LiveGamesTab.handleLeaveRandom`. */
+  /** Kartımdaki "İptal" (kurucu) / "Ayrıl" (katılan) — `LiveGamesTab.handleLeaveRandom`. */
   onLeaveMine: (game: MyRandomGame) => void;
   /** Başlıktaki "Rastgele oyun aç" — "Yeni Oyun Başlat" ile AYNI: kurulum ekranını açar. */
   onOpenCreate: () => void;
@@ -289,7 +289,7 @@ export function RandomGamesStrip({
                 </p>
               </div>
               {mine ? (
-                // Benim ilanım (§15): "Kabul" YOK; küçük eylem (kurucu İptal, kabul eden Ayrıl).
+                // Benim ilanım (§15): "Katıl" YOK; küçük eylem (kurucu İptal, katılan Ayrıl).
                 <button
                   type="button"
                   onClick={() => myGame && onLeaveMine(myGame)}
@@ -304,10 +304,10 @@ export function RandomGamesStrip({
                   type="button"
                   onClick={() => void accept(l)}
                   disabled={busyId !== null}
-                  aria-label={`${l.creator_name ?? 'Oyuncu'} ilanını kabul et`}
+                  aria-label={`${l.creator_name ?? 'Oyuncu'} ilanına katıl`}
                   className="w-full min-h-[26px] btn-raised bg-accent text-white rounded-md text-[11px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
                 >
-                  Kabul
+                  Katıl
                 </button>
               )}
             </div>
@@ -322,7 +322,7 @@ export function RandomGamesStrip({
 /**
  * Benim bekleyen ilanım ("Devam Edenler" listesinde, oyun satırlarının
  * altında): koltuk avatarları (dolu = avatar, açık = kesik çerçeveli "?"),
- * "Bekliyor n/N", kurucu için "İlanı iptal et", kabul eden için "Ayrıl"
+ * "Bekliyor n/N", kurucu için "İlanı iptal et", katılan için "Ayrıl"
  * (ceza yok). Satıra dokunmak bir şey açmaz — oyun henüz başlamadı.
  */
 export function RandomWaitingRow({

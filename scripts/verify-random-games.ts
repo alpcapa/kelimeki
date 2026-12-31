@@ -313,8 +313,8 @@ async function main() {
 
   // ── 6) Metinler ───────────────────────────────────────────────────────────
   console.log('\nMetinler');
-  check('kabul + başladı', acceptNotice({ started: true }) === 'Kabul ettin. Oyun başladı.');
-  check('kabul + bekliyor', acceptNotice({ started: false }) === 'Kabul ettin. Diğer oyuncular bekleniyor.');
+  check('kabul + başladı', acceptNotice({ started: true }) === 'Katıldın. Oyun başladı.');
+  check('kabul + bekliyor', acceptNotice({ started: false }) === 'Katıldın. Diğer oyuncular bekleniyor.');
   check('uygun ilana katılma metni', createdNotice({ joined: true, started: false }).body.startsWith('Uygun bir ilan vardı, ona katıldın.'));
   check(
     'yeni ilan metni (7 gün, ceza yok)',

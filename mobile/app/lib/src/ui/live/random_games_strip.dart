@@ -25,7 +25,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:kelimeki_core/kelimeki_core.dart' show trUpper;
+import 'package:kelimeki_core/kelimeki_core.dart'
+    show cornerSize, cornersFor, trUpper;
 
 import '../../data/online_games_api.dart';
 import '../../storage/flags_store.dart';
@@ -36,6 +37,7 @@ import '../auth/k_avatar.dart';
 import '../game/neo_box.dart';
 import '../game/hint_bubble.dart';
 import '../game/neo_button.dart';
+import '../game/player_colors.dart';
 import '../game/player_avatar_row.dart';
 import '../tap_target.dart';
 import '../tokens.dart';
@@ -45,7 +47,7 @@ const Color _muted = kMuted;
 const Color _accent = kAccent;
 const Color _border = kBorder;
 const Color _panel = kPanel;
-const Color _green = kGreen;
+const Color _tileBorder = Color(0xFFC7D0DC);
 
 /// `user.id` → son çekilen ilanlar. Sekme değişince yeniden mount'ta şerit
 /// boş başlamasın (web `stripCache`).
@@ -298,7 +300,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                   minHeight: 36,
                   minWidth: 36,
                   // Başlıkla AYNI boy/yazı (10 px mono, büyük harf, harf
-                  // aralıklı), mavi + kalın, altı çizili DEĞİL — Arkadaşlar
+                  // aralıklı), turuncu + kalın, altı çizili DEĞİL — Arkadaşlar
                   // penceresinin "Tüm oyuncular →" bağlantısıyla aynı desen.
                   child: Text(
                     trUpper(kRandomStripCreate),
@@ -307,7 +309,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                       fontSize: 10,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.bold,
-                      color: _accent,
+                      color: kOrange,
                     ),
                   ),
                 ),
@@ -348,7 +350,7 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
                           text: kRandomEmptyLink,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: _accent,
+                            color: kOrange,
                           ),
                         ),
                         const TextSpan(text: kRandomEmptyText),
@@ -402,39 +404,79 @@ class _RandomGamesStripState extends State<RandomGamesStrip>
   }
 }
 
-/// Dolu koltuk = yeşil nokta; boş (açık / henüz yanıtlamamış davetli) = içi
-/// boş halka (web `SeatDots`).
-class _SeatDots extends StatelessWidget {
+/// Koltuk göstergesi = mini tahta (web `SeatBoard`): koltuk `i`, oyunda
+/// oturacağı köşede (`cornersFor`) ve o oyuncunun renginde. Dolu = dolu nokta;
+/// boş (açık / henüz yanıtlamamış davetli) = ince halka. Ölçüler web SVG'sinin
+/// birimleriyle: 13×13 tahta + her yanda 0,3 pay = 13,6.
+class _SeatBoard extends StatelessWidget {
   final List<String> seats;
-  const _SeatDots({required this.seats});
+  const _SeatBoard({required this.seats});
+
+  static const double _size = 36; // web `w-9 h-9`
+  static const double _u = _size / 13.6;
+
+  Widget _square(double x, double y, double w, Color color, double radius,
+          {Color? border, double borderWidth = 0}) =>
+      Positioned(
+        left: (x + 0.3) * _u,
+        top: (y + 0.3) * _u,
+        width: w * _u,
+        height: w * _u,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(radius * _u),
+            border: border == null
+                ? null
+                : Border.all(color: border, width: borderWidth * _u),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final dolu = seats.where(seatDotFilled).length;
+    final corners = cornersFor(seats.length);
+    const far = 13.0 - cornerSize;
+    final children = <Widget>[
+      // Web'de çizgi kenarın ORTASINDA (0,45): kutu yarım çizgi dışa taşar.
+      _square(-0.225, -0.225, 13.45, Colors.white, 1.4,
+          border: _tileBorder, borderWidth: 0.45),
+      _square(4.4, 4.4, 4.2, kVoid, 0.6),
+    ];
+    for (var i = 0; i < seats.length; i++) {
+      final corner = corners[i].first;
+      final x = corner.isOdd ? far : 0.0;
+      final y = corner >= 2 ? far : 0.0;
+      final color = playerColors[i];
+      final full = seatDotFilled(seats[i]);
+      const d = 2.6; // dolu r=1,3 · boş r=1,15 + yarım çizgi
+      children
+        ..add(_square(x, y, cornerSize.toDouble(), color.tint, 0.8))
+        ..add(Positioned(
+          left: (x + cornerSize / 2 - d / 2 + 0.3) * _u,
+          top: (y + cornerSize / 2 - d / 2 + 0.3) * _u,
+          width: d * _u,
+          height: d * _u,
+          child: DecoratedBox(
+            key: ValueKey('nokta-$i-${full ? 'dolu' : 'bos'}'),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: full ? color.base : Colors.white,
+              border:
+                  full ? null : Border.all(color: color.base, width: 0.3 * _u),
+            ),
+          ),
+        ));
+    }
     return Semantics(
-      label: '${seats.length} koltuktan $dolu dolu',
+      label: '${seats.length} kişilik, $dolu koltuk dolu',
       image: true,
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < seats.length; i++) ...[
-            if (i > 0) const SizedBox(width: 2),
-            Container(
-              key: ValueKey(
-                  'nokta-$i-${seatDotFilled(seats[i]) ? 'dolu' : 'bos'}'),
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: seatDotFilled(seats[i]) ? _green : Colors.transparent,
-                border: Border.all(
-                    color: seatDotFilled(seats[i]) ? _green : _muted,
-                    width: 1.5),
-              ),
-            ),
-          ],
-        ],
+      child: SizedBox(
+        width: _size,
+        height: _size,
+        child: Stack(clipBehavior: Clip.none, children: children),
       ),
     );
   }
@@ -457,7 +499,6 @@ class _ListingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = listing;
-    final iki = l.playerCount == 2;
     final ad = l.creatorName ?? 'Oyuncu';
     final mine = l.mine;
     return Container(
@@ -474,7 +515,7 @@ class _ListingCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(children: [
-            KAvatar(url: l.creatorAvatarUrl, name: l.creatorName, size: 22),
+            KAvatar(url: l.creatorAvatarUrl, name: l.creatorName, size: 20),
             const SizedBox(width: 4),
             Expanded(
               child: Text(ad,
@@ -484,91 +525,61 @@ class _ListingCard extends StatelessWidget {
                       fontSize: 11, fontWeight: FontWeight.bold, color: _text)),
             ),
           ]),
-          // Rozet + koltuk noktaları; dar kartta SARABİLİR (web flex-wrap).
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 4,
-            runSpacing: 2,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                  color:
-                      iki ? const Color(0xFFE7F6FA) : const Color(0xFFF3ECFE),
-                  border: Border.all(
-                      color: iki
-                          ? const Color(0xFFA9E4EF)
-                          : const Color(0xFFDCC8FC)),
-                  borderRadius: BorderRadius.circular(999),
+          // Mini tahta + kalan koltuk (HER kartta). Benim ilanımda dolmamış
+          // koltuk sayısı (`cardSeatsLeft`/`unfilledSeatCount`), başkasınınkinde
+          // açık koltuk. Büyük yazı ölçeğinde metin küçülür, taşmaz.
+          Row(children: [
+            _SeatBoard(seats: l.seats),
+            const SizedBox(width: 2),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: '${cardSeatsLeft(l)}\n',
+                        style: const TextStyle(
+                            fontSize: 15,
+                            height: 1,
+                            fontWeight: FontWeight.bold,
+                            color: _text)),
+                    const TextSpan(text: 'koltuk\nkaldı'),
+                  ]),
+                  key: const Key('ilan-kalan'),
+                  semanticsLabel: seatsLeftLabel(cardSeatsLeft(l)),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontFamily: 'SpaceMono',
+                      fontSize: 9,
+                      height: 1.25,
+                      color: _muted),
                 ),
-                child: Text('${l.playerCount} kişi',
-                    style: TextStyle(
-                        fontFamily: 'SpaceMono',
-                        fontSize: 10,
-                        height: 1.2,
-                        fontWeight: FontWeight.bold,
-                        color: iki
-                            ? const Color(0xFF0A6076)
-                            : const Color(0xFF4A1A90))),
               ),
-              _SeatDots(seats: l.seats),
-            ],
-          ),
-          // Durum mesajı ORTALI (web `text-center`). "N koltuk kaldı" HER kartta
-          // (12 Ekim 2026): benim ilanımda dolmamış koltuk sayısı
-          // (`cardSeatsLeft`/`unfilledSeatCount`), başkasınınkinde açık koltuk.
-          Text(seatsLeftLabel(cardSeatsLeft(l)),
-              key: const Key('ilan-kalan'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontFamily: 'SpaceMono',
-                  fontSize: 9,
-                  height: 1.25,
-                  color: _muted)),
+            ),
+          ]),
           if (mine != null)
-            // Benim ilanım (§15): "Kabul" YOK; küçük eylem.
+            // Benim ilanım (§15): "Katıl" YOK; kırmızı buton.
             Semantics(
               button: true,
               label: mine == 'creator' ? kRandomCancelLabel : 'İlandan ayrıl',
               excludeSemantics: true,
-              child: TapTarget(
+              child: _CardButton(
                 key: const Key('ilan-benim-eylem'),
-                onTap: leaveBusy ? null : onLeave,
-                minHeight: 32,
-                minWidth: 32,
-                child: Opacity(
-                  opacity: leaveBusy ? 0.5 : 1,
-                  child: Text(
+                label:
                     mine == 'creator' ? kRandomMineCancel : kRandomLeaveLabel,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: kRed,
-                      decoration: TextDecoration.underline,
-                      decorationColor: kRed,
-                    ),
-                  ),
-                ),
+                variant: NeoButtonVariant.red,
+                onPressed: leaveBusy ? null : onLeave,
               ),
             )
           else
             Semantics(
               button: true,
-              label: '$ad ilanını kabul et',
+              label: '$ad ilanına katıl',
               excludeSemantics: true,
-              child: SizedBox(
-                width: double.infinity,
-                height: 32,
-                child: NeoButton(
-                  label: trUpper(kRandomAcceptLabel),
-                  variant: NeoButtonVariant.accent,
-                  fontSize: 11,
-                  letterSpacing: 0.5,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  onPressed: busy ? null : onAccept,
-                ),
+              child: _CardButton(
+                label: kRandomAcceptLabel,
+                variant: NeoButtonVariant.accent,
+                onPressed: busy ? null : onAccept,
               ),
             ),
         ],
@@ -577,9 +588,35 @@ class _ListingCard extends StatelessWidget {
   }
 }
 
+/// Kart butonu: web `w-full min-h-[26px]` (yazı ölçeğinde uzar).
+class _CardButton extends StatelessWidget {
+  final String label;
+  final NeoButtonVariant variant;
+  final VoidCallback? onPressed;
+  const _CardButton(
+      {super.key,
+      required this.label,
+      required this.variant,
+      required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints:
+            const BoxConstraints(minWidth: double.infinity, minHeight: 26),
+        child: NeoButton(
+          label: trUpper(label),
+          variant: variant,
+          fontSize: 11,
+          letterSpacing: 0.5,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          onPressed: onPressed,
+        ),
+      );
+}
+
 /// Benim bekleyen ilanım ("Devam Edenler" listesinde, oyun satırlarının
 /// altında): koltuk avatarları (dolu = avatar, açık = kesik çerçeveli "?"),
-/// "N koltuk kaldı" (eskiden "Bekliyor n/N"), kurucu için "İlanı iptal et", kabul eden için "Ayrıl"
+/// "N koltuk kaldı" (eskiden "Bekliyor n/N"), kurucu için "İlanı iptal et", katılan için "Ayrıl"
 /// (ceza yok). Satıra dokunmak bir şey açmaz — oyun henüz başlamadı. Web
 /// `RandomWaitingRow`.
 class RandomWaitingRow extends StatelessWidget {
