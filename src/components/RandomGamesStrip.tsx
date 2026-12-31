@@ -103,7 +103,7 @@ interface RandomGamesStripProps {
   myRandom: readonly MyRandomGame[] | null;
   /** İptal/Ayrıl sürerken o ilanın id'si (düğme kilitli). */
   busyRandomId: string | null;
-  /** Kartımdaki "İptal" (kurucu) / "Vazgeç" (katılan) — `LiveGamesTab.handleLeaveRandom`. */
+  /** Kartımdaki "İptal" (kurucu) / "Ayrıl" (katılan) — `LiveGamesTab.handleLeaveRandom`. */
   onLeaveMine: (game: MyRandomGame) => void;
   /** Başlıktaki "Rastgele oyun aç" — "Yeni Oyun Başlat" ile AYNI: kurulum ekranını açar. */
   onOpenCreate: () => void;
@@ -289,15 +289,15 @@ export function RandomGamesStrip({
                 </p>
               </div>
               {mine ? (
-                // Benim ilanım (§15): "Katıl" YOK; küçük eylem (kurucu İptal, katılan Vazgeç).
+                // Benim ilanım (§15): "Katıl" YOK; küçük eylem (kurucu İptal, katılan Ayrıl).
                 <button
                   type="button"
                   onClick={() => myGame && onLeaveMine(myGame)}
                   disabled={!myGame || busyRandomId === l.id}
-                  aria-label={mine === 'creator' ? 'İlanı iptal et' : 'İlandan vazgeç'}
+                  aria-label={mine === 'creator' ? 'İlanı iptal et' : 'İlandan ayrıl'}
                   className="w-full min-h-[26px] btn-raised bg-red text-white rounded-md text-[11px] font-bold uppercase tracking-[0.5px] active:scale-[0.97] transition-transform disabled:opacity-50"
                 >
-                  {mine === 'creator' ? 'İptal' : 'Vazgeç'}
+                  {mine === 'creator' ? 'İptal' : 'Ayrıl'}
                 </button>
               ) : (
                 <button
@@ -322,7 +322,7 @@ export function RandomGamesStrip({
 /**
  * Benim bekleyen ilanım ("Devam Edenler" listesinde, oyun satırlarının
  * altında): koltuk avatarları (dolu = avatar, açık = kesik çerçeveli "?"),
- * "Bekliyor n/N", kurucu için "İlanı iptal et", katılan için "Vazgeç"
+ * "Bekliyor n/N", kurucu için "İlanı iptal et", katılan için "Ayrıl"
  * (ceza yok). Satıra dokunmak bir şey açmaz — oyun henüz başlamadı.
  */
 export function RandomWaitingRow({
@@ -370,7 +370,7 @@ export function RandomWaitingRow({
           disabled={busy}
           className="shrink-0 min-h-[36px] pl-2 text-xs text-red underline underline-offset-[3px] active:opacity-70 disabled:opacity-50"
         >
-          {creator ? 'İlanı iptal et' : 'Vazgeç'}
+          {creator ? 'İlanı iptal et' : 'Ayrıl'}
         </button>
       </div>
     </div>

@@ -88,7 +88,7 @@ void main() {
       of: find.byType(RandomWaitingRow), matching: find.text(t));
   // "Devam Edenler" satırındaki Ayrıl (şerit kartındakiyle karışmasın).
   final satirdaAyril = find.descendant(
-      of: find.byType(RandomWaitingRow), matching: find.text('Vazgeç'));
+      of: find.byType(RandomWaitingRow), matching: find.text('Ayrıl'));
 
   /// Kart içindeki "N / koltuk / kaldı" metni (mini tahtanın sağı).
   Finder kartKalan(String id, int n) =>
@@ -496,11 +496,11 @@ void main() {
       expect(find.descendant(of: kart('r1'), matching: find.text('İPTAL')),
           findsNothing);
       await tester
-          .tap(find.descendant(of: kart('r1'), matching: find.text('VAZGEÇ')));
+          .tap(find.descendant(of: kart('r1'), matching: find.text('AYRIL')));
       await tester.pumpAndSettle();
       expect(gw.leftRandom, ['r1']);
       expect(gw.cancelledRandom, isEmpty);
-      expect(find.text('Vazgeçtin. Koltuk yeniden açıldı.'), findsOneWidget);
+      expect(find.text('Ayrıldın. Koltuk yeniden açıldı.'), findsOneWidget);
       await bitir(tester);
     });
 
@@ -724,7 +724,7 @@ void main() {
       await tester.tap(satirdaAyril);
       await tester.pumpAndSettle();
       expect(gw.leftRandom, ['r1']);
-      expect(find.text('Vazgeçtin. Koltuk yeniden açıldı.'), findsOneWidget);
+      expect(find.text('Ayrıldın. Koltuk yeniden açıldı.'), findsOneWidget);
       await bitir(tester);
     });
 

@@ -561,7 +561,7 @@ class _ListingCard extends StatelessWidget {
             // Benim ilanım (§15): "Katıl" YOK; kırmızı buton.
             Semantics(
               button: true,
-              label: mine == 'creator' ? kRandomCancelLabel : 'İlandan vazgeç',
+              label: mine == 'creator' ? kRandomCancelLabel : 'İlandan ayrıl',
               excludeSemantics: true,
               child: _CardButton(
                 key: const Key('ilan-benim-eylem'),
@@ -616,7 +616,7 @@ class _CardButton extends StatelessWidget {
 
 /// Benim bekleyen ilanım ("Devam Edenler" listesinde, oyun satırlarının
 /// altında): koltuk avatarları (dolu = avatar, açık = kesik çerçeveli "?"),
-/// "N koltuk kaldı" (eskiden "Bekliyor n/N"), kurucu için "İlanı iptal et", katılan için "Vazgeç"
+/// "N koltuk kaldı" (eskiden "Bekliyor n/N"), kurucu için "İlanı iptal et", katılan için "Ayrıl"
 /// (ceza yok). Satıra dokunmak bir şey açmaz — oyun henüz başlamadı. Web
 /// `RandomWaitingRow`.
 class RandomWaitingRow extends StatelessWidget {

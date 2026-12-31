@@ -569,6 +569,9 @@ boyu korundu (`min-h-[108px]`, tahta satırı dikeyde ortalı); ölçüm 320 ve 
 "İptal" / "İlanı iptal et"i aynı. ⚠ Port parite testi (`random_games_test.dart`) etiketi web kaynağından okuyor: port
 güncellenmeden bu değişiklik `main`'e giremez (web CI düşer).
 
+**31 Aralık 2026 (kullanıcı): "Vazgeç" geri alındı → "Ayrıl"** (kart + Devam Edenler satırı; bildirim "Ayrıldın. Koltuk
+yeniden açıldı."). "Katıl" / "Katıldın." duruyor. Gerekçe: "Vazgeç" pencerelerde "işlemi yapma" demek; oyundan çıkmak ayrı kelime.
+
 **Port ikizi YAZILDI** (Parça 283, taslak PR, 1.2.2 treni): yukarıdaki "portta henüz yok" notları o PR merge olunca kapanır.
 
 **Saha doğrulaması (30 Aralık 2026, kullanıcı):** canlı web'de (#1157) 2 ve 4 kişilik ilan açılıp yeni kart doğrulandı.

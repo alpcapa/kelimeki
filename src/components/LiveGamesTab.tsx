@@ -1304,7 +1304,7 @@ export function LiveGamesTab({
     try {
       if (g.my_role === 'creator') await cancelRandomGame(g.id);
       else await leaveRandomGame(g.id);
-      showNotice(g.my_role === 'creator' ? 'İlan iptal edildi.' : 'Vazgeçtin. Koltuk yeniden açıldı.');
+      showNotice(g.my_role === 'creator' ? 'İlan iptal edildi.' : 'Ayrıldın. Koltuk yeniden açıldı.');
     } catch (err) {
       showNotice(
         friendlyErrorMessage(err, { surface: 'rastgele-ayril', fallback: 'İşlem tamamlanamadı.' }),

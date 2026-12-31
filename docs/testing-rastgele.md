@@ -26,7 +26,7 @@ yalnızca saf kuralları sınar: `npm run verify-random-games`.
 
 **13.10.3 Kabul / ayrıl / iptal**
 - [ ] T2 "Katıl": onay sorulmaz. 2 kişilikte "Katıldın. Oyun başladı." ve oyun Devam Edenler'de normal oyun (sıra T1'de); 4 kişilikte "Katıldın. Diğer oyuncular bekleniyor." + T2'de "Bekliyor 2/4" ve "Ayrıl". T1 tarafında koltuk dolar (Realtime ya da öne dönüş).
-- [ ] T2 "Vazgeç" → koltuk yeniden açılır, ilan şeride geri döner, ceza YOK (k-lig puanına bak). T1 "İlanı iptal et" → satır ve şerit kartı kalkar.
+- [ ] T2 "Ayrıl" → koltuk yeniden açılır, ilan şeride geri döner, ceza YOK (k-lig puanına bak). T1 "İlanı iptal et" → satır ve şerit kartı kalkar.
 - [ ] ESZAMANLI KABUL: T2 ve T3 aynı ilanda aynı anda Kabul → biri kazanır, öteki "Bu oyun doldu." benzeri sunucu metnini görür (ham hata YOK), şerit tazelenir.
 - [ ] 3 SINIRI: T1 eşzamanlı 3 rastgele (açtığı + kabul edip beklediği) oyunla dördüncüyü açar/kabul eder → sunucunun Türkçe reddi ekranda (ham `err.message` değil).
 - [ ] "ÖNCE BİR OYUN BİTİR" KAPISI: hiç bitmiş oyunu olmayan yeni hesap ilan açar/kabul eder → sunucu reddi gösterilir.
