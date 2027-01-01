@@ -111,6 +111,7 @@ src/
 │   ├── HamleAvi.tsx             # "Hamle Avı" bulmaca ekranı (3 dk, en iyi hamleyi bul; kendi useReducer'ı — kayıt/k-lig ÇALIŞMAZ); Setup ana sayfasında `HamleAviButton.tsx` (mini oyun kartları) + `SetupModeCards.tsx` (iki asıl oyun kartı) + `KIcon.tsx` (favicon'dan altı çizgili "k") + `SetupLogo.tsx` (alt ekranlarda logo + "← Geri")
 │   ├── HelpModal.tsx            # nasıl oynanır sayfası (artık kendiliğinden AÇILMIYOR — tanıtım onun yerini aldı; Yardım linkinden ve /nasil-oynanir/ten erişilir)
 │   ├── AuthModal.tsx            # giriş / kayıt / şifre sıfırlama
+│   ├── PasswordResetPage.tsx    # sifre.kelimeki.com sayfası: web'den istenen sıfırlama linki (neden ayrı adres: utils/passwordHost.ts; açılışı bootPassword.tsx)
 │   ├── ResetPasswordModal.tsx   # şifre sıfırlama e-postasındaki bağlantıdan sonra yeni şifre belirleme
 │   ├── AccountSettingsModal.tsx # profil düzenleme (avatar, kullanıcı adı) + "Hesabımı Sil" girişi
 │   ├── DeleteAccountModal.tsx   # hesabı uygulama içinden silme onayı (açılışta kuru çalıştırma raporu)

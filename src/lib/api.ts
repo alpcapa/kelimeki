@@ -17,6 +17,7 @@
 // somut, gerçek hataları olan fonksiyonlar (bkz. yukarıdaki High/Medium
 // fix'ler) tek tek düzeltildi; kalan tekrar yalnızca bir okunabilirlik
 // notu, ayrı bir davranış riski taşımıyor.
+import { passwordResetRedirect } from '../utils/passwordHost';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { HeadToHead } from '../utils/headToHead';
@@ -4122,11 +4123,11 @@ export async function updateEmail(email: string) {
   return supabase.auth.updateUser({ email });
 }
 
-/** Şifre sıfırlama e-postası gönderir. Bağlantı tıklanınca uygulamanın köküne döner. */
+/** Şifre sıfırlama e-postası gönderir. Bağlantı canlıda `sifre.kelimeki.com`a döner (neden: `utils/passwordHost.ts`). */
 export async function sendPasswordReset(email: string) {
   if (!supabase) throw new Error('Supabase yapılandırılmadı.');
   return supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin,
+    redirectTo: passwordResetRedirect(window.location.origin),
   });
 }
 

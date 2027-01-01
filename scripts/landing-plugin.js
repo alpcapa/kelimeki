@@ -138,6 +138,9 @@ function kapiScript(bootHref) {
     : '';
   return `(function(){try{` +
     `var d=document.documentElement,l=localStorage,g=function(){d.classList.add('uygulama-modu');${preload}};` +
+    // 0) Şifre sıfırlama adresi (`src/utils/passwordHost.ts`, önek ELLE senkron):
+    //    katman görünmez, oyun paketi de önden indirilmez.
+    `if(location.hostname.indexOf('sifre.')===0){d.classList.add('uygulama-modu');return;}` +
     // 1) Ana sayfa dışındaki her yol: /game/:id, /davet/:token — katman hiç görünmez.
     `if(location.pathname!=='/')return g();` +
     // 2) `?tanitim=1` — kurulum ekranındaki ev düğmesinin bilinçli geri
