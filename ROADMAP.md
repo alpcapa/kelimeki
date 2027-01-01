@@ -27,7 +27,8 @@
 | #43 | Passkey: web Android Chrome + masaüstü turu; PORT yarısı | KISMEN | ajan / kullanıcı | Web tur `TESTING.md`; port sonraya (ayrı tren) | acik-ayrintilar #43 |
 | #51 | k-lig mini oyun sekmeleri (Hamle Avı · Kelime Avı · Harf Ağı) + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı. **30 Ara: Kelime Avı ve Harf Ağı eklendi** (rekorlu üye 2 · 2; Hamle Avı 9) | acik-ayrintilar #51 |
 | #18 | `submit_move` puan hakemliği | İZLEME | ajan | Gölge fazı; `move_shadow_diffs` payda ile oku. **Bu turda ölçülmedi** | acik-ayrintilar #18 |
-| #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | Auth ayarları Dashboard'da elle | ROADMAP §21 |
+| Reset-web | Web'den istenen şifre sıfırlama linki, uygulama kuruluysa uygulamayı açıyor; "Yeni Şifre Belirle" GELMİYOR | AÇIK | ajan | **1 Oca 2027, iPhone (kullanıcı):** link `https://kelimeki.com`a dönüyor (`api.ts` `sendPasswordReset`), universal link uygulamayı açıyor, uygulama eski oturumuyla geliyor. Sunucu kaydı: `/verify` 303 → 1 sn sonra uygulamadan `refresh_token`, `GET /user` YOK (recovery linki işlenmemiş; neden tokenın uygulamaya ulaşmadığı ölçülmedi). Android aynı riskte, denenmedi. Geçici yol: sıfırlamayı uygulamanın İÇİNDEN iste (`kelimeki://reset`) | `testing-bildirimler.md` §4 |
+| CAPTCHA | Kayıt/giriş/şifre sıfırlamada CAPTCHA | FİKİR | kullanıcı | ⚠ Dashboard'dan TEK BAŞINA AÇMA: web ve mağazadaki uygulamalar `captchaToken` göndermiyor, e-postayla giriş kırılır. Sıra: web + port kodu → kullanıcıların çoğu yeni sürümde → anahtar. 1.2.2'ye girmesi önerilmedi | `supabase-ops.md` → "Güvenlik turu" |
 | #22 | `feedback` hız sınırı XFF ile atlanabilir | KARAR BEKLİYOR | ajan | Ölçülmedi; canlıda çalışan kontrol | ROADMAP §22 |
 | #14 | Uzun modal listeleri tembel inşa | İZLEME | ajan | Eşiğe bağlı | acik-ayrintilar #14 |
 | #32 | E-posta onayı kullanıcı kaybı kapısı | ERTELENDİ | kullanıcı | "Daha sonra bakalım" (20 Eyl) | acik-ayrintilar #32 |
@@ -430,34 +431,6 @@ yazımı"* · *"20. `CRON_SECRET` fail-open"*.
 önce onlar okunmalı: limit gerekirse IP'ye DEĞİL `anon_id`'ye anahtarlanır;
 `CRON_SECRET` bir gün tanımlanırsa koddaki `if (CRON_SECRET && ...)`
 satırlarına "koruma iddia sütunlarından geliyor" notu düşülmeli.
-
-### 21. Advisor gürültüsü + Auth ayarları — **KISMEN YAPILDI**
-
-**✅ Trigger fonksiyonlarının REST erişimi KAPATILDI** (5 Eylül 2026,
-migration `20260905055111_revoke_trigger_function_execute`, canlıya
-uygulandı). Dört fonksiyon (`trg_award_league_rewards`,
-`handle_friend_request_insert`, `keep_signup_utm_source`,
-`_game_finishes_strip_anon_id`) `anon`+`authenticated`e açıktı; ötekiler
-zaten yalnızca `service_role`'du, yani sekizin dördü kuruluştaki örtük
-grant'i temizlemeyi atlamıştı. Sonra sondalandı: sekiz trigger
-fonksiyonunun sekizinde de `anon`/`authenticated` kapalı, `service_role`
-açık, her biri bir trigger'a bağlı. Advisor'ın dört uyarısı kapandı.
-
-⚠ Sömürülebilir oldukları GÖSTERİLMEDİ (Postgres trigger fonksiyonunun
-doğrudan çağrılmasını reddeder); bu derinlemesine savunmaydı. Trigger'ların
-bozulmayacağı ise ölçüldü: aynı işlem `feedback_rate_limit_check` için
-22 Temmuz 2026'da yapılmış ve o tarihten sonra `feedback`e 18 satır girmiş
-— her biri o BEFORE INSERT trigger'ından geçerek. **EXECUTE izni
-`create trigger` anında kontrol edilir, trigger ateşlenirken değil.**
-
-**⬜ Kalan iki kalem — ikisi de Dashboard, kod işi değil:**
-
-- **Authentication → OTP süresi uzun** ve **sızmış-parola koruması kapalı**
-  (advisor WARN). İkisi de tek tık.
-- **`pg_net` public şemada** (advisor WARN). ⚠ **YAPILMASI ÖNERİLMİYOR:**
-  şema taşımak çalışan cron zincirine (`net.http_post` çağıran üç iş)
-  dokunur ve kazancı bir uyarı satırını silmekten ibaret. Advisor'ın
-  kırmızısını temizlemek için çalışan bir zinciri riske atma.
 
 ### 22. `feedback` hız sınırı XFF ile atlanabilir — **AÇIK, ölçülmedi**
 
