@@ -250,6 +250,7 @@ class _SetupScreenState extends State<SetupScreen>
   // state'i: kurulum formu yalnızca "+ Yeni Yapay Zeka Oyunu Aç" ile açılır.
   List<CloudSave>? _cloudSaves;
   bool _creatingLocal = false;
+  final _liveFormBack = LiveFormBack();
   // Misafir kaydını hesaba taşıyan akışın mükerrer-çalışma kilidi (web
   // migratingSavedGameRef).
   bool _migratingGuest = false;
@@ -1420,8 +1421,22 @@ class _SetupScreenState extends State<SetupScreen>
                                     43.2),
                                 onBack: _mainView == _MainView.home
                                     ? null
-                                    : () => setState(
-                                        () => _mainView = _MainView.home)),
+                                    : () {
+                                        // Canlı kurulum formu açıksa önce o kapanır.
+                                        if (_liveFormBack.tryClose?.call() ??
+                                            false) {
+                                          return;
+                                        }
+                                        // YZ kurulum formunda "← Geri" = Vazgeç.
+                                        if (_formDurumu()
+                                            case (form: true, cancel: true)) {
+                                          setState(
+                                              () => _creatingLocal = false);
+                                          return;
+                                        }
+                                        setState(
+                                            () => _mainView = _MainView.home);
+                                      }),
                             if (auth.configured)
                               // Alt ekranda logo birimi "← Geri" bandı kadar
                               // uzuyor (`kSetupBackExtra`); hesap düğmesi
@@ -1482,6 +1497,7 @@ class _SetupScreenState extends State<SetupScreen>
                             // `ui/route_observer.dart`.
                             LiveGamesTab(
                               services: widget.services,
+                              formBack: _liveFormBack,
                               newlyFinishedIds: _finishedUnseen,
                               onFinishesSeen: () {
                                 if (mounted) {
@@ -2069,7 +2085,9 @@ class _SetupScreenState extends State<SetupScreen>
     final hazir = words != null && !widget.services.auth.accountPending;
     return Row(
       children: [
+        // Web `flex-[1.5]` ↔ `flex-1` → 3:2 (Canlı formla aynı).
         Expanded(
+          flex: 3,
           child: SizedBox(
             height: 52,
             child: NeoButton(
@@ -2087,13 +2105,14 @@ class _SetupScreenState extends State<SetupScreen>
         if (cancel) ...[
           const SizedBox(width: 8),
           Expanded(
+            flex: 2,
             child: SizedBox(
               height: 52,
               child: NeoButton(
                 label: 'VAZGEÇ',
-                variant: NeoButtonVariant.neutral,
+                variant: NeoButtonVariant.outline,
                 fontSize: 14,
-                letterSpacing: 2,
+                letterSpacing: 1,
                 onPressed: () => setState(() => _creatingLocal = false),
               ),
             ),
