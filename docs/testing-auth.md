@@ -12,14 +12,16 @@ kopyanın da güncellendiğini doğrula.
 
 - [ ] Kayıt onayı, şifre sıfırlama, e-posta değişikliği — üçü de marka kartıyla
       gelmeli, gönderen "Kelimeki &lt;noreply@kelimeki.com&gt;" olmalı.
-- [ ] **Web'den şifre sıfırlama, uygulaması KURULU telefonda** (1 Ocak 2027):
+- [x] **Web'den şifre sıfırlama, uygulaması KURULU telefonda** (1 Ocak 2027):
       Safari/Chrome'da kelimeki.com → "Şifremi unuttum" → maildeki link
       **tarayıcıda** `sifre.kelimeki.com`u açmalı (uygulamayı DEĞİL), logo ve
       "Yeni Şifre Belirle" gelmeli; kaydedince "Giriş Yap" → kelimeki.com.
-      iPhone ve Android ayrı ayrı (**iPhone ✓ 1 Ocak 2027**, Android bekliyor).
+      iPhone ve Android ayrı ayrı (**iPhone ✓ · Android ✓, 1 Ocak 2027**).
       "Giriş Yap" uygulamayı açabilir; uygulama eski oturumla en fazla ~1 saat
       girişli görünür (sunucuda oturum hemen silinir). Kullanılmış linke ikinci kez basınca
-      "Bu bağlantı geçersiz ya da süresi dolmuş" çıkmalı.
+      "Bu bağlantı geçersiz ya da süresi dolmuş" çıkmalı. ⚠ Gmail aynı konulu
+      mailleri tek konuşmada toplar: EN ALTTAKİ (en yeni) maile bas. İstek
+      uygulamadan DEĞİL siteden yapılmalı; uygulamanınki `kelimeki://reset`e döner.
 - [ ] **Güvenlik bildirimleri** (1 Ocak 2027; Dashboard'da açıldıktan sonra):
       "Şifremi unuttum" ile şifreyi değiştir → *"Şifren değiştirildi"* maili
       Türkçe ve marka kartıyla gelmeli. E-posta değiştir → *"E-posta adresin
@@ -68,7 +70,9 @@ uydurma bir Türkçe cümleyle gizlemek hata ayıklamayı imkânsız kılardı.
       OS penceresi AÇILMAZ, "Passkey'i giriş yaptıktan sonra Hesap
       Ayarları'ndan ekleyebilirsin." + "Bu cihazda passkey'im var, devam et"
       (o bağlantı töreni açar). Üç ortam: iPhone Safari (iCloud Keychain), masaüstü
-      Chrome, Android Chrome. WebAuthn'suz tarayıcıda iki yüzey de HİÇ
+      Chrome, Android Chrome (**Android Chrome ✓ 1 Ocak 2027**: giriş çalıştı,
+      ikinci ekleme "Bu cihazda bu hesap için zaten bir passkey var." dedi;
+      silme ve iptal denenmedi). WebAuthn'suz tarayıcıda iki yüzey de HİÇ
       çizilmez.
 - [ ] **Çıkış yalnızca O cihazı kapatır (web, 2 Ekim 2026).** İki cihazda
       (ör. iPad + Android Chrome) aynı hesapla girişli ol. Android'de Çıkış

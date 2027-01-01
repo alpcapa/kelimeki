@@ -590,3 +590,14 @@ bozulmayacağı ise ölçüldü: aynı işlem `feedback_rate_limit_check` için
   şema taşımak çalışan cron zincirine (`net.http_post` çağıran üç iş)
   dokunur ve kazancı bir uyarı satırını silmekten ibaret. Advisor'ın
   kırmızısını temizlemek için çalışan bir zinciri riske atma.
+
+## Reset-web: web'den şifre sıfırlama uygulamayı açıyordu — KAPANDI (1 Ocak 2027)
+
+`ROADMAP.md`'deki satır, değişmeden:
+
+| Reset-web | Web'den istenen şifre sıfırlama linki, uygulama kuruluysa uygulamayı açıyor; "Yeni Şifre Belirle" GELMİYOR | iPhone'DA ÇALIŞIYOR, ANDROID TESTİ BEKLİYOR | kullanıcı | **1 Oca 2027, iPhone (kullanıcı):** link `https://kelimeki.com`a dönüyor (`api.ts` `sendPasswordReset`), universal link uygulamayı açıyor, uygulama eski oturumuyla geliyor. Sunucu kaydı: `/verify` 303 → 1 sn sonra uygulamadan `refresh_token`, `GET /user` YOK (recovery linki işlenmemiş; neden tokenın uygulamaya ulaşmadığı ölçülmedi). Android aynı riskte, denenmedi. **Çözüm:** link canlıda `https://sifre.kelimeki.com`a döner (uygulama alt alan adını üstlenmez). Canlıda (#1170, #1171; Vercel + GoDaddy + Supabase Redirect URLs kuruldu). iPhone'da uygulama girişliyken denendi: form tarayıcıda açıldı, şifre değişti. "Giriş Yap" sonra uygulamayı açıyor (beklenen). Kalan: aynı deneme Android'de. Geçici yol: sıfırlamayı uygulamanın İÇİNDEN iste (`kelimeki://reset`) | `testing-bildirimler.md` §4 |
+
+**Kapanış:** Android'de de doğrulandı (uygulama kurulu Galaxy M32, Gmail → varsayılan
+tarayıcı Samsung Internet): yeni link "Yeni Şifre Belirle"yi, kullanılmış link
+"geçersiz ya da süresi dolmuş" ekranını tarayıcıda açtı. Şifre Android'de
+kaydedilmedi; kaydetme iPhone'da denendi, sayfa aynı.
