@@ -2,6 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { acArkadas, acYapayZeka } from './setupNav';
 import { readFileSync } from 'node:fs';
 import { tanitimiAtla } from './gameOverFixture';
+import { passwordResetRedirect } from '../src/utils/passwordHost';
 import { preloadWordSet } from '../src/data/wordSetLoader';
 import { isAdjacent, solveBoard, type BoardSize } from '../src/utils/harfAgi';
 
@@ -2813,4 +2814,11 @@ test('Şifre adresi karşılama yerine sıfırlama sayfasını açar', async ({ 
   await page.goto('http://sifre.localhost:5173/');
   await expect(page.getByText('Bu bağlantı geçersiz ya da süresi dolmuş', { exact: false })).toBeVisible();
   await expect(page.locator('#karsilama')).toHaveCount(0);
+});
+
+// Supabase izinli adresle birebir karşılaştırıyor: sondaki `/` düşerse link
+// sessizce kelimeki.com'a döner ve uygulaması kurulu telefonda form açılmaz.
+test('Şifre sıfırlama linki canlıda şifre adresine, başka yerde kendi köküne döner', () => {
+  expect(passwordResetRedirect('https://kelimeki.com')).toBe('https://sifre.kelimeki.com/');
+  expect(passwordResetRedirect('http://localhost:5173')).toBe('http://localhost:5173');
 });

@@ -223,7 +223,8 @@ uygulama açılıyor, yeni şifre ekranı gelmiyordu. Link artık canlıda ayrı
 alan adına dönüyor (`src/utils/passwordHost.ts`, `PasswordResetPage.tsx`).
 Uygulamanın içinden istenen sıfırlama (`kelimeki://reset`) değişmedi.
 Alan adı, Vercel projesine bağlı bir CNAME ve Supabase Redirect URLs satırı
-ister. Redirect satırı silinirse Supabase sessizce Site URL'e düşer, hata geri
+ister (satır `https://sifre.kelimeki.com/`, 1 Oca'da eklendi; sondaki `/` koddakiyle
+birebir aynı olmalı). Redirect satırı silinirse Supabase sessizce Site URL'e düşer, hata geri
 gelir. Uygulamanın link kapsamına `*.kelimeki.com` EKLEME.
 
 ### Güvenlik turu — 1 Ocak 2027 (Supabase'in genel uyarı maili üzerine)
