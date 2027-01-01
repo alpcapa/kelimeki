@@ -16,7 +16,9 @@ kopyanın da güncellendiğini doğrula.
       Safari/Chrome'da kelimeki.com → "Şifremi unuttum" → maildeki link
       **tarayıcıda** `sifre.kelimeki.com`u açmalı (uygulamayı DEĞİL), logo ve
       "Yeni Şifre Belirle" gelmeli; kaydedince "Giriş Yap" → kelimeki.com.
-      iPhone ve Android ayrı ayrı. Kullanılmış linke ikinci kez basınca
+      iPhone ve Android ayrı ayrı (**iPhone ✓ 1 Ocak 2027**, Android bekliyor).
+      "Giriş Yap" uygulamayı açabilir; uygulama eski oturumla en fazla ~1 saat
+      girişli görünür (sunucuda oturum hemen silinir). Kullanılmış linke ikinci kez basınca
       "Bu bağlantı geçersiz ya da süresi dolmuş" çıkmalı.
 - [ ] **Güvenlik bildirimleri** (1 Ocak 2027; Dashboard'da açıldıktan sonra):
       "Şifremi unuttum" ile şifreyi değiştir → *"Şifren değiştirildi"* maili
