@@ -12,7 +12,9 @@
 // olmalı; yoksa Supabase sessizce Site URL'e (`kelimeki.com`) düşer.
 
 const SITE_ORIGIN = 'https://kelimeki.com';
-const PASSWORD_ORIGIN = 'https://sifre.kelimeki.com';
+// Sondaki `/` ŞART: Supabase izinli adresle BİREBİR karşılaştırır ve paneli
+// adresi `/` ekleyerek kaydeder; `/` olmadan eşleşmez, Site URL'e düşer.
+const PASSWORD_URL = 'https://sifre.kelimeki.com/';
 
 /** Sayfa şifre adresinde mi açıldı? (`sifre.localhost` yerel deneme için.)
  *  ⚠ Aynı önek `scripts/landing-plugin.js` kapı script'inde ELLE yazılı. */
@@ -22,7 +24,7 @@ export function isPasswordHost(hostname: string): boolean {
 
 /** Sıfırlama linkinin döneceği adres. Önizleme/yerel kendi kökünde kalır. */
 export function passwordResetRedirect(origin: string): string {
-  return origin === SITE_ORIGIN ? PASSWORD_ORIGIN : origin;
+  return origin === SITE_ORIGIN ? PASSWORD_URL : origin;
 }
 
 /** İş bitince dönülecek yer: ana site, giriş penceresi açık. */
