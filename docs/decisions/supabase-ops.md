@@ -197,7 +197,7 @@ Supabase Dashboard → Authentication → Sign In / Providers → **Email**
 | **Minimum password length** | **8** |
 | Password requirements | seçilmemiş (harf/rakam/sembol şartı YOK) |
 | Prevent use of leaked passwords | kapalı (Pro plan özelliği) |
-| Email OTP expiration | 86400 sn (24 saat) |
+| Email OTP expiration | 3600 sn (1 saat; 17 Ara 2026'da 86400'den indirildi) |
 | Email OTP length | 8 hane |
 | **Passkeys (BETA)** — Authentication → Passkeys | **AÇIK** (2 Eki 2026) |
 | Relying Party Display Name | `Kelimeki` |
@@ -215,6 +215,22 @@ port 1.1.3 treni). **Ayar BAŞTAN BERİ 8** (kullanıcı teyidi) → 8'den kısa
 iki istemcide de var ("Şifre en az 8 karakter olmalı."). **Bu tabloyu değiştiren her
 Dashboard işleminden sonra buraya ve istemcilere yansıt** — ajan bu ekranı
 okuyamaz.
+
+### Güvenlik turu — 1 Ocak 2027 (Supabase'in genel uyarı maili üzerine)
+
+Mail genel bir duyuruydu; loglarda (son 24 saat) başarısız giriş yoktu.
+
+| Kalem | Durum |
+|---|---|
+| Supabase hesabında MFA | ✅ kullanıcı açtı (Team ekranında görüldü) |
+| Access token'lar | ✅ süresi dolmuş beşi silindi, liste boş. Yeni token gerekmiyor |
+| Organizasyon → OAuth Apps | ✅ yalnızca Claude (ajanın MCP erişimi BURADAN gelir, kaldırma) |
+| Organizasyon üyeleri | ✅ tek üye |
+| Auth hız sınırları | ✅ gözden geçirildi; IP başına giriş sınırı düşürüldü, ötekiler aynı. ⚠ Saatlik e-posta sınırı proje geneli: büyük kampanyadan önce yükselt |
+| RLS | ✅ `public`teki 48 tablonun hepsinde açık (SQL ile sayıldı) |
+| "Şifre / e-posta değişti" bildirimleri | ⬜ şablonlar repoda (`password-changed.html`, `email-changed.html`), Dashboard'a yapıştırılıp AÇILMADI |
+| CAPTCHA | Açılmadı, bilerek: istemciler `captchaToken` göndermiyor (ROADMAP "CAPTCHA") |
+| Sızmış parola koruması | Free planda yok |
 
 ## Vercel'in atladığı commit (4 Eylül 2026, ölçüldü)
 

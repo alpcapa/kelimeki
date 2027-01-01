@@ -27,7 +27,8 @@
 | #43 | Passkey: web Android Chrome + masaüstü turu; PORT yarısı | KISMEN | ajan / kullanıcı | Web tur `TESTING.md`; port sonraya (ayrı tren) | acik-ayrintilar #43 |
 | #51 | k-lig mini oyun sekmeleri (Hamle Avı · Kelime Avı · Harf Ağı) + yatay kaydırılır şerit | KOŞULA BAĞLI | ajan | Tetik: rekorlu üye 40-50. **18 Ara: 9** (27 Kas: 8; en yüksek seri 12). Sayaç sunucusu canlı; istemci durumu doğrulanmadı. **30 Ara: Kelime Avı ve Harf Ağı eklendi** (rekorlu üye 2 · 2; Hamle Avı 9) | acik-ayrintilar #51 |
 | #18 | `submit_move` puan hakemliği | İZLEME | ajan | Gölge fazı; `move_shadow_diffs` payda ile oku. **Bu turda ölçülmedi** | acik-ayrintilar #18 |
-| #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | Auth ayarları Dashboard'da elle | ROADMAP §21 |
+| #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | **1 Oca 2027:** panel güvenlik turu yapıldı (`supabase-ops.md` → "Güvenlik turu"). Kalan: "şifre/e-posta değişti" bildirim şablonlarını Dashboard'a yapıştırıp açmak | ROADMAP §21 |
+| CAPTCHA | Kayıt/giriş/şifre sıfırlamada CAPTCHA | FİKİR | kullanıcı | ⚠ Dashboard'dan TEK BAŞINA AÇMA: web ve mağazadaki uygulamalar `captchaToken` göndermiyor, e-postayla giriş kırılır. Sıra: web + port kodu → kullanıcıların çoğu yeni sürümde → anahtar. 1.2.2'ye girmesi önerilmedi | `supabase-ops.md` → "Güvenlik turu" |
 | #22 | `feedback` hız sınırı XFF ile atlanabilir | KARAR BEKLİYOR | ajan | Ölçülmedi; canlıda çalışan kontrol | ROADMAP §22 |
 | #14 | Uzun modal listeleri tembel inşa | İZLEME | ajan | Eşiğe bağlı | acik-ayrintilar #14 |
 | #32 | E-posta onayı kullanıcı kaybı kapısı | ERTELENDİ | kullanıcı | "Daha sonra bakalım" (20 Eyl) | acik-ayrintilar #32 |
@@ -452,8 +453,8 @@ bozulmayacağı ise ölçüldü: aynı işlem `feedback_rate_limit_check` için
 
 **⬜ Kalan iki kalem — ikisi de Dashboard, kod işi değil:**
 
-- **Authentication → OTP süresi uzun** ve **sızmış-parola koruması kapalı**
-  (advisor WARN). İkisi de tek tık.
+- **Sızmış-parola koruması kapalı** (advisor WARN): Pro plan istiyor, proje
+  Free planda → yapılamıyor. OTP süresi 17 Ara 2026'da 3600 sn'ye indi.
 - **`pg_net` public şemada** (advisor WARN). ⚠ **YAPILMASI ÖNERİLMİYOR:**
   şema taşımak çalışan cron zincirine (`net.http_post` çağıran üç iş)
   dokunur ve kazancı bir uyarı satırını silmekten ibaret. Advisor'ın

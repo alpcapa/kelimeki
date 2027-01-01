@@ -12,6 +12,10 @@ kopyanın da güncellendiğini doğrula.
 
 - [ ] Kayıt onayı, şifre sıfırlama, e-posta değişikliği — üçü de marka kartıyla
       gelmeli, gönderen "Kelimeki &lt;noreply@kelimeki.com&gt;" olmalı.
+- [ ] **Güvenlik bildirimleri** (1 Ocak 2027; Dashboard'da açıldıktan sonra):
+      "Şifremi unuttum" ile şifreyi değiştir → *"Şifren değiştirildi"* maili
+      Türkçe ve marka kartıyla gelmeli. E-posta değiştir → *"E-posta adresin
+      değiştirildi"* maili eski ve yeni adresi doğru yazmalı.
 - [ ] **Kayıt sonrası kırmızı uyarı** (16 Eylül 2026): "Kayıt Ol"a basınca
       pencere giriş moduna döner ve kırmızı satır çıkar — tamamı
       **BÜYÜK HARF ve KALIN**: *"**LÜTFEN E-POSTANIZI KONTROL EDİP DOĞRULAMA
