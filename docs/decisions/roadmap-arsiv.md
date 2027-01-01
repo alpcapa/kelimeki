@@ -556,3 +556,37 @@ Satırlar değiştirilmeden taşındı; içlerindeki "taslak PR / sıradaki" ifa
 | | #56 | **Kelime Avı sonuç ölçümü + admin kartı (Hamle Avı kalıbı) — KALICI ÜRÜN** | **KARAR VERİLDİ: YAPILACAK — SUNUCU CANLIDA (15 Ara 2026: `20261215085634_kelime_avi_events.sql` — tablo `kelime_avi_events` [result found/missed/left/pass, guesses, seconds, streak_before; user_id ve cevap kelimesi YOK] + `admin_kelime_avi_stats`; grant/proacl doğrulandı, kısıtlar rollback'li testle sınandı; pas ölçülür, bulma oranına GİRMEZ). SIRADAKİ: web istemcisi + gizlilik §6 (12) → port ikizi → admin kartı → TESTING/testing-olcum. Tetik gerçekleşti: iOS 1.1.9 yayında (14 Ara 2026, kullanıcı: *"Kelime Avı artık kalıcı bir ürün olarak girdi. Herhalükarda rakamları takip etmek zorundayız. Yapılmayacak diye bir durum yok, sadece App Store yayına çıkmasını bekliyoruz. Sonra kesin yapacağız."*).** (Önceki "ölçüm sonrası karar" çerçevesi KALDIRILDI: yapılıp yapılmayacağı artık açık değil, yalnızca ne zaman.) **Bugün:** Kelime Avı için admin'de yalnızca Huni v2'nin `kelime_avi` sütunu var (cihaz başına İLK başlatma; `20261212104835_funnel_kelime_avi.sql`); oyun SONUÇLARI (çözülen kelime, tahmin sayısı, seri, süre) hiçbir yere kaydedilmiyor, rekor yalnızca cihazda (#54 kararı: *"sunucu kaydı/sıralama YOK → ilk ölçümden sonra karar"*). Hamle Avı'nın ise ayrı kartı var (`HamleAviCard` ↔ `admin_hamle_avi_stats`, `hamle_avi_events`; bkz. `docs/decisions/admin-panel.md` → "Hamle Avı kartı"). **Tetik:** iOS 1.1.9 App Store'da YAYINA çıkınca (Play 14 Ara 11:15'te yayında; iOS onayı bekleniyor) → etki analizi → uygulama. `kelime_avi` sütunu bu arada ilk talebi gösterir ama başlama kararını ETKİLEMEZ. **Kapsam (hepsi ayrı etki analizi ister):** sunucu (olay tablosu + RPC + admin RPC, `grant`/`revoke` disiplini) → web istemcisi → port ikizi (`mobile/app/lib/src/`) → admin kartı → gizlilik metni (yeni kullanıcı verisi: `TermsModal`/`PrivacyModal` + `legal_text_test`) → `TESTING.md`/`testing-olcum.md`. ⚠ Sunucu önce, istemci sonra; port ikizi AYNI PR kuralı. **Bağ:** #54 (Kelime Avı, arşivde), #48 Hamle Avı kartı. Madde kapanınca `docs/decisions/roadmap-arsiv.md`'ye taşınır. |
 | | #57 | **Harf tahtasında kelime bulma (Boggle tarzı) — **Harf Ağı**, üçüncü mini oyun + Hamle Avı "Kelimeki oyna" bölümüne** | **WEB YAYINDA (15 Ara 2026, #1056 + #1057); PORT `main`'DE (16 Ara 2026, #1058, Parça 271 — 1.2.0 kesimi, erkene alındı).** SONUÇ ÖLÇÜMÜ (15 Ara, kullanıcı: *"Kelime Avı kalıbıyla yap"*): sunucu CANLIDA (`harf_agi_events` + `admin_harf_agi_stats`), admin kart görünümü preview'da teyit edildi (15 Ara 2026), web istemcisi + admin kartı + Gizlilik §6 (13) taslak PR'da, port ikizi ayrı taslak PR — bkz. `docs/decisions/admin-panel.md` → "Harf Ağı kartı".** 4×4 (en az 3 harf) / 5×5 (en az 4 harf), 5 dk, boy başına rekor, sonuçta bulunan + kaçırılan kelimeler linkli. Önce web, port sonra. Ad **Harf Ağı** 🔠, tahta aralığı 4×4 40–80 / 5×5 50–100. Hamle Avı taşıma: web PR #1056, port ikizi trene. Kelimenin yanında puan parantezde. **Port KARARI (15 Ara 2026, kullanıcı):** web sahada sorunsuz çıkarsa Harf Ağı port ikizi (+ Yardım bölümü, web+port aynı PR) ve Hamle Avı'nın ana sayfa taşınmasının port ikizi (`setup_screen.dart`) **1.2.0'a** biner — kesim tarihi **açık** (1.2.0 erkene alındı; sonraki kesim için bkz. 1.2.1 satırı). Ölçüm #56 kalıbıyla sonra. Ayrıntı: `docs/decisions/product-backlog.md` → "Harf tahtasında kelime bulma". |
 | | #58 | **Harf Ağı + Kelime Avı rekoru hesaba bağlansın — web ve uygulamada AYNI rekor** | **KOD PR'DA — taslak PR #1120 (19 Ara 2026, kullanıcı: "ikisini de yap"; Kelime Avı DA aynı turda). Migration `20261219135917_harf_agi_kelime_avi_rekor.sql` geçici Postgres'te sınandı ve 19 Ara 2026'da CANLIYA UYGULANDI (kullanıcı onayı; Supabase MCP, `list_migrations` ile eşlendi, canlıda geri alınan işlemle sınandı — tablolar boş).** Aşağıdaki "Taslak plan" uygulandı; tek fark: web+port+Gizlilik TEK PR (Gizlilik metni web↔port `legal_text_test`le kilitli). **Tetik:** kullanıcı Harf Ağı rekorunun web ve uygulamada farklı çıktığını bildirdi ("her yerde aynı olması gerekmiyor mu?"); "1.2.1 trenine al" dedi. **Bugün:** rekor yalnızca cihazda (`harfAgiStore.ts` `localStorage` `kelimeki:harf-agi:v1` ↔ `harf_agi_store.dart` `SharedPreferences` `harf_agi_v1`, aynı JSON); Kelime Avı aynı (`kelimeAviStore.ts`). Sunucuya yalnız anonim olay gidiyor (`harf_agi_events`, `user_id` YOK). Hamle Avı ise hesaba bağlı (`hamle_avi_stats`) — kalıp o. **Taslak plan (onaylanmadı):** (1) sunucu önce: kullanıcı başına rekor tablosu (boy 4/5 × skor/kelime/en uzun; Kelime Avı için seri/ort. tahmin/süre) + RLS + `grant` + RPC (rekor = en iyisinin BİRLEŞİMİ, idempotent); (2) web: cihaz deposuna SAHİP ALANI (`claimHamleAviFor` deseni, HA2-W7) + girişte sunucuyla birleştirme; (3) port aynı kalıp, AYNI PR çifti, `[Sonraki sürüm]` taslağı. ⚠ **Sahip alanı olmadan birleştirme YAZILMAZ:** aynı cihazda A çıkıp B girerse A'nın rekoru B'nin satırına geri alınamaz biçimde yazılır. ⚠ Gizlilik §6 / `TermsModal`-`PrivacyModal` (yeni kullanıcı verisi: hesaba bağlı rekor) + hesap silme (FK cascade; `HA-sil` testi gibi) + `TESTING.md`/`docs/testing-mini-oyunlar.md` aynı PR'da. Misafir rekoru cihazda kalır, girişte birleşir. **Karar bekleyen:** Kelime Avı da aynı turda mı, yalnız Harf Ağı mı; tren kesimine yetişme (sunucu→web→port sırası 1.2.1 kesiminden önce tamamlanmalı). |
+
+## §21 Advisor + Auth ayarları — KAPANDI (1 Ocak 2027)
+
+`ROADMAP.md`'den taşındı. Panel turu tamamlandı (`supabase-ops.md` → "Güvenlik turu"). Sızmış-parola koruması Pro plan istiyor; `pg_net` şeması bilerek taşınmıyor.
+
+| #21 | Advisor gürültüsü + Auth ayarları | KISMEN | kullanıcı | **1 Oca 2027:** panel güvenlik turu yapıldı (`supabase-ops.md` → "Güvenlik turu"). Kalan: "e-posta değişti" bildirim şablonunu Dashboard'a yapıştırıp açmak ("şifre değişti" açık ve denendi) | ROADMAP §21 |
+
+### 21. Advisor gürültüsü + Auth ayarları — **KISMEN YAPILDI**
+
+**✅ Trigger fonksiyonlarının REST erişimi KAPATILDI** (5 Eylül 2026,
+migration `20260905055111_revoke_trigger_function_execute`, canlıya
+uygulandı). Dört fonksiyon (`trg_award_league_rewards`,
+`handle_friend_request_insert`, `keep_signup_utm_source`,
+`_game_finishes_strip_anon_id`) `anon`+`authenticated`e açıktı; ötekiler
+zaten yalnızca `service_role`'du, yani sekizin dördü kuruluştaki örtük
+grant'i temizlemeyi atlamıştı. Sonra sondalandı: sekiz trigger
+fonksiyonunun sekizinde de `anon`/`authenticated` kapalı, `service_role`
+açık, her biri bir trigger'a bağlı. Advisor'ın dört uyarısı kapandı.
+
+⚠ Sömürülebilir oldukları GÖSTERİLMEDİ (Postgres trigger fonksiyonunun
+doğrudan çağrılmasını reddeder); bu derinlemesine savunmaydı. Trigger'ların
+bozulmayacağı ise ölçüldü: aynı işlem `feedback_rate_limit_check` için
+22 Temmuz 2026'da yapılmış ve o tarihten sonra `feedback`e 18 satır girmiş
+— her biri o BEFORE INSERT trigger'ından geçerek. **EXECUTE izni
+`create trigger` anında kontrol edilir, trigger ateşlenirken değil.**
+
+**⬜ Kalan iki kalem — ikisi de Dashboard, kod işi değil:**
+
+- **Sızmış-parola koruması kapalı** (advisor WARN): Pro plan istiyor, proje
+  Free planda → yapılamıyor. OTP süresi 17 Ara 2026'da 3600 sn'ye indi.
+- **`pg_net` public şemada** (advisor WARN). ⚠ **YAPILMASI ÖNERİLMİYOR:**
+  şema taşımak çalışan cron zincirine (`net.http_post` çağıran üç iş)
+  dokunur ve kazancı bir uyarı satırını silmekten ibaret. Advisor'ın
+  kırmızısını temizlemek için çalışan bir zinciri riske atma.
