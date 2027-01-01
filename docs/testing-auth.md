@@ -70,7 +70,9 @@ uydurma bir Türkçe cümleyle gizlemek hata ayıklamayı imkânsız kılardı.
       OS penceresi AÇILMAZ, "Passkey'i giriş yaptıktan sonra Hesap
       Ayarları'ndan ekleyebilirsin." + "Bu cihazda passkey'im var, devam et"
       (o bağlantı töreni açar). Üç ortam: iPhone Safari (iCloud Keychain), masaüstü
-      Chrome, Android Chrome. WebAuthn'suz tarayıcıda iki yüzey de HİÇ
+      Chrome, Android Chrome (**Android Chrome ✓ 1 Ocak 2027**: giriş çalıştı,
+      ikinci ekleme "Bu cihazda bu hesap için zaten bir passkey var." dedi;
+      silme ve iptal denenmedi). WebAuthn'suz tarayıcıda iki yüzey de HİÇ
       çizilmez.
 - [ ] **Çıkış yalnızca O cihazı kapatır (web, 2 Ekim 2026).** İki cihazda
       (ör. iPad + Android Chrome) aynı hesapla girişli ol. Android'de Çıkış
