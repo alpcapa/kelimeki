@@ -228,7 +228,8 @@ Mail genel bir duyuruydu; loglarda (son 24 saat) başarısız giriş yoktu.
 | Organizasyon üyeleri | ✅ tek üye |
 | Auth hız sınırları | ✅ gözden geçirildi; IP başına giriş sınırı düşürüldü, ötekiler aynı. ⚠ Saatlik e-posta sınırı proje geneli: büyük kampanyadan önce yükselt |
 | RLS | ✅ `public`teki 48 tablonun hepsinde açık (SQL ile sayıldı) |
-| "Şifre / e-posta değişti" bildirimleri | ⬜ şablonlar repoda (`password-changed.html`, `email-changed.html`), Dashboard'a yapıştırılıp AÇILMADI |
+| "Şifre değişti" bildirimi (`password-changed.html`) | ✅ Dashboard'da açık; iPhone'da mail Türkçe geldi (kullanıcı, 1 Oca) |
+| "E-posta değişti" bildirimi (`email-changed.html`) | ⬜ şablon repoda, Dashboard'a yapıştırılıp AÇILMADI |
 | CAPTCHA | Açılmadı, bilerek: istemciler `captchaToken` göndermiyor (ROADMAP "CAPTCHA") |
 | Sızmış parola koruması | Free planda yok |
 
