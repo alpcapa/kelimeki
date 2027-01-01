@@ -574,7 +574,7 @@ saving new user"* görür. Yapılacaklar:
 - Web client ID + secret → Supabase → Authentication → Providers → Google.
 - Supabase → URL Configuration → Redirect URLs (`kelimeki.com`, preview
   adresleri, `harfik.vercel.app` durduğu sürece o da — bkz. backlog'daki
-  Vercel rename planı, ikisi çakışıyor).
+  `harfik.vercel.app` planı, ikisi çakışıyor).
 - Android: **upload anahtarının VE Play App Signing anahtarının SHA-1'i**
   Firebase'e girilecek (Firebase Android OAuth istemcisini kendisi üretir).
   SHA-256 zaten `assetlinks.json` için çıkarılmıştı — `console-formlari.md` §6.6,

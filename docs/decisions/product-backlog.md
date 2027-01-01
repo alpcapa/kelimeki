@@ -297,26 +297,24 @@ bölümün kendi tarihli notuna taşınır.
       kuyruğu kurtaran `migrateLegacyQueue`. **Bilerek kalmalı**: adı eski
       OLDUĞU İÇİN işe yarıyor.
     - **`harfik.vercel.app` HÂLÂ YAYINDA ve canlı uygulamayı sunuyor** —
-      `curl` ile ölçüldü: `kelimeki.com` ile **aynı derleme sha'sını**
-      (`62610f7`) döndürüyor, yani Vercel projesinin adı hâlâ `harfik` ve
-      bu onun otomatik `<proje>.vercel.app` alan adı. `kelimeki.vercel.app`
-      ise **boşta** (`404 DEPLOYMENT_NOT_FOUND`), yani ad alınabilir.
-      SEO tarafı zaten korunuyor: sayfa `canonical`/`og:url` olarak
-      `https://kelimeki.com/` veriyor.
-    - ⚠ **Bu oturumun erişemediği yer:** Vercel MCP'siyle görünen hesapta
-      (`alpcapa's projects`, hobby) TEK proje var ve adı **`sharedxp`**
-      (repo `alpcapa/SharedXP`) — Kelimeki'yi yayınlayan proje bu hesapta
-      görünmüyor. Yani yeniden adlandırma **panelden elle** yapılacak;
-      ajanla yapılamaz.
-  - **Vercel projesini yeniden adlandırma planı** (yapılmadı, kullanıcı
-    kararı bekliyor): Settings → General → Project Name `harfik` →
-    `kelimeki`. Sonrası ölçülmeli, varsayılmamalı: (1) `kelimeki.com` özel
-    alan adı olduğundan üretim adresi DEĞİŞMEZ; (2) `harfik.vercel.app`
-    yayından kalkar — kırılacak bir yer var mı diye **Supabase Auth →
-    URL Configuration**'daki Site URL / Redirect URLs listesi ve varsa
-    kayıtlı Google/Firebase OAuth redirect'leri ÖNCE okunmalı; (3)
-    `main`'e bir sonraki merge'den sonra `curl -s https://kelimeki.com/ |
-    grep kelimeki-build` ile deploy zincirinin sağlam kaldığı doğrulanmalı.
+      1 Ocak 2027'de yeniden ölçüldü: `kelimeki.com` ile aynı sha
+      (`63d53f4`), yönlendirme yok. SEO tarafı korunuyor: sayfa
+      `canonical`/`og:url` olarak `https://kelimeki.com/` veriyor.
+    - ⚠ **DÜZELTME (1 Ocak 2027, Vercel'den okundu):** Vercel projesinin adı
+      `harfik` DEĞİL, **zaten `kelimeki`** (`prj_TXKBTIeQeeBD4otrumhsmKqj0JaR`).
+      2 Eylül'de ad, alan adına bakılarak yanlış çıkarılmıştı. Yeniden
+      adlandırma planı bu yüzden DÜŞTÜ; kalan tek iz bu alan adı.
+      Projedeki alan adları: `kelimeki.com` · `www.kelimeki.com` (308) ·
+      `sifre.kelimeki.com` · `harfik.vercel.app`.
+  - **`harfik.vercel.app` planı** (14 Ocak 2027 mağaza gönderimlerinden
+    SONRA, her adım kullanıcı onayıyla): (1) Vercel'de alan adını SİLME,
+    `kelimeki.com`'a yönlendir (önce 307); (2) `curl` ile üç adresi ve
+    derleme sha'sını ölç; (3) EN SON kullanıcı Supabase → URL
+    Configuration → Redirect URLs'ten `https://harfik.vercel.app/**`
+    satırını siler — alan adı elden çıkarsa o satır, adresi alan birine
+    giriş bağlantısı yönlendirme yolu açar. Bilinen bedel: eski adresi
+    kullanan biri yeniden giriş yapar, o tarayıcıdaki misafir oyunları
+    taşınmaz (kullanan var mı ÖLÇÜLMEDİ).
 
 ### Bu listeden çıkanlar (yeniden açılmasın)
 

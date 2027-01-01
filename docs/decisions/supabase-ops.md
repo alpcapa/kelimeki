@@ -272,6 +272,12 @@ zaten kesin olan kanıt.
 ⚠ **DÜZELTME (2 Ekim 2026, ölçüldü):** Vercel MCP artık `kelimeki` projesini
 görüyor — `list_deployments` (sha ile süzme dahil) çalışıyor; `create_deployment`
 (redeploy) çağrılabiliyor ama kota doluyken 402 alır.
+⚠ **1 Ocak 2027: erişim yine yalnız `sharedxp`ye daralmıştı, AÇILDI.** İki
+proje AYNI hesapta (`alpcapas-projects`); bağlantının izni proje bazlı
+veriliyor. **Belirti:** `list_projects` yalnız `sharedxp` döndürür, `kelimeki`
+404 verir. **Çözüm (kullanıcı):** claude.ai → Connectors → Vercel →
+Disconnect → yeniden bağla, izin ekranında `kelimeki`yi de seç. Aynı oturumda
+hemen çalıştı. Neden daraldığı bilinmiyor. "Başka hesapta" deme.
 
 
 
