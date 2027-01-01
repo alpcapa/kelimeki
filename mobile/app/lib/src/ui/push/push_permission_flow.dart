@@ -205,6 +205,70 @@ Future<bool> yarimOyunIzniAkisi(
   }
 }
 
+/// İLK biten oyunun sonunda sorulan izin kartı (ROADMAP #46).
+///
+/// Yalnızca bu cihazda HİÇ izin kartı gösterilmemişse çıkar: yarım oyun
+/// kartı logoyla çıkışı bekliyor, uygulamayı doğrudan kapatan onu hiç
+/// görmüyor. Sayaç öteki kartlarla ORTAK.
+///
+/// Sistem diyaloğunun açılamayacağı durumda (Android kalıcı ret, iOS ret)
+/// kart çıkmaz. Android 13+ hiç sorulmamışken de `denied` döner.
+/// Dönüş: kart gösterildiyse `true`. Fırlatmaz.
+Future<bool> oyunSonuIzniAkisi(
+  BuildContext context, {
+  required PushMessaging messaging,
+  required FlagsStore flags,
+  DateTime? simdi,
+  bool? ios,
+  ReminderEventLogger? olay,
+}) async {
+  final kaydet = olay ?? reminderEvents.log;
+  var gosterildi = false;
+  try {
+    if (flags.pushSorulmaSayisi > 0) return false;
+    final izin = await messaging.permission();
+    final apple = ios ?? defaultTargetPlatform == TargetPlatform.iOS;
+    if (izin == PushPermission.granted ||
+        izin == PushPermission.permanentlyDenied ||
+        (apple && izin == PushPermission.denied) ||
+        !context.mounted) {
+      return false;
+    }
+
+    // Sayaç kartı GÖSTERMEDEN önce artıyor — `pushIzniAkisi`ndeki gerekçe.
+    await flags.pushSorulduIsaretle(simdi ?? DateTime.now());
+    if (!context.mounted) return false;
+    gosterildi = true;
+    kaydet(kReminderCardShown, card: kReminderCardSon);
+
+    final kabul = await showKConfirm(
+      context,
+      title: kOyunSonuKartBaslik,
+      message: kOyunSonuKartMetni,
+      confirmLabel: 'BİLDİRİMLERİ AÇ',
+      cancelLabel: 'ŞİMDİ DEĞİL',
+    );
+    kaydet(kabul ? kReminderCardAccept : kReminderCardDecline,
+        card: kReminderCardSon);
+    if (kabul) {
+      final sonuc = await messaging.requestPermission();
+      kaydet(
+          sonuc == PushPermission.granted
+              ? kReminderOsGranted
+              : kReminderOsDenied,
+          card: kReminderCardSon);
+    }
+  } catch (e) {
+    debugPrint('[Kelimeki] oyun sonu izin akışı hatası: $e');
+  }
+  return gosterildi;
+}
+
+const String kOyunSonuKartBaslik = 'Bildirimleri açalım mı?';
+const String kOyunSonuKartMetni =
+    'Bir oyunun yarım kalırsa hatırlatalım. Canlı oyunda sıra sana '
+    'geldiğinde de haber verelim.';
+
 /// "Bildirimler kapalı" kartının metni (2 Ekim 2026).
 const String kYarimOyunAyarBaslik = 'Bildirimler kapalı';
 const String kYarimOyunAyarMetni =

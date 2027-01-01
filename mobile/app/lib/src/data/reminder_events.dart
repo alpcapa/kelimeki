@@ -52,12 +52,17 @@ const List<String> kReminderEvents = [
   kReminderSkipNoPermission,
 ];
 
-/// Hangi kart: "Hatırlatalım mı?" ya da "Bildirimler kapalı".
+/// Hangi kart: "Hatırlatalım mı?", "Bildirimler kapalı" ya da oyun sonu.
 const kReminderCardIzin = 'izin';
 const kReminderCardAyar = 'ayar';
+const kReminderCardSon = 'son';
 
 /// `reminder_events.card` check'iyle ELLE senkron.
-const List<String> kReminderCards = [kReminderCardIzin, kReminderCardAyar];
+const List<String> kReminderCards = [
+  kReminderCardIzin,
+  kReminderCardAyar,
+  kReminderCardSon,
+];
 
 abstract class ReminderEventsSink {
   Future<void> insert(Map<String, Object?> row);

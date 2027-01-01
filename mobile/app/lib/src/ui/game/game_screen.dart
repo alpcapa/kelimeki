@@ -28,6 +28,7 @@ import '../../game/game_controller.dart';
 import '../../game/move_status.dart';
 import 'board_fit.dart';
 import 'board_widget.dart';
+import '../push/push_permission_flow.dart' show oyunSonuIzniAkisi;
 import 'board_zoom.dart';
 import 'hint_bubble.dart';
 import 'onboarding_hints.dart';
@@ -50,6 +51,7 @@ import '../loading_note.dart';
 import '../tokens.dart';
 import 'invasion_confirm.dart';
 import '../../util/online_status.dart';
+import '../../data/push_repo.dart';
 import '../../data/store_review.dart';
 
 class GameScreen extends StatefulWidget {
@@ -93,6 +95,9 @@ class GameScreen extends StatefulWidget {
   /// (web'de `Board.tsx` bunu `useOnlineStatus()` ile kendi içinde okuyor).
   final OnlineStatus? onlineStatus;
 
+  /// İlk biten oyunun sonundaki bildirim izni kartı; verilmezse çıkmaz.
+  final PushMessaging? pushMessaging;
+
   const GameScreen({
     super.key,
     required this.controller,
@@ -107,6 +112,7 @@ class GameScreen extends StatefulWidget {
     this.chat,
     this.leagueRewards,
     this.onlineStatus,
+    this.pushMessaging,
   });
 
   @override
@@ -715,6 +721,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     ));
     if (karar != null) await flags.markGuestFirstPointsCelebrated();
     return karar;
+  }
+
+  /// İlk biten oyunun sonunda bildirim izni (ROADMAP #46). Teslim olana ve
+  /// modal açıkken TEKRAR OYNA ile yeni oyuna geçene sorulmaz.
+  Future<bool> _izinKarti(GameState ended) async {
+    final messaging = widget.pushMessaging;
+    final storageFuture = widget.storage;
+    if (messaging == null || storageFuture == null) return false;
+    if (ended.players.isEmpty || ended.players[0].surrendered) return false;
+    final storage = await storageFuture;
+    if (!mounted || !state.isGameOver) return false;
+    return oyunSonuIzniAkisi(context,
+        messaging: messaging, flags: storage.flags);
   }
 
   /// Oyun sonu puan isteği (ROADMAP #42) — girdileri toplar, karar saf
@@ -1337,9 +1356,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 // bu parametreyi hiç geçirmez.
                 aiLevel: aiLevelForBadge(ended.aiLevel, isAiGame: true),
                 celebration: kutlama);
+            // İzin kartı ve puan isteği aynı oyun sonunda ÜST ÜSTE binmez:
+            // kart çıktıysa puan bu sefer istenmez.
+            final izinKarti = await _izinKarti(ended);
             // Uygulama içi puan isteği (ROADMAP #42): modal kapandıktan SONRA,
             // kazanç anında; karar `shouldRequestReview`da.
-            unawaited(_puanIstegi(ended, kutlama != null));
+            unawaited(_puanIstegi(ended, kutlama != null || izinKarti));
           });
         } else if (!state.isGameOver && _gameOverShown) {
           _gameOverShown = false;
@@ -1636,71 +1658,74 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                     yon: HintBubbleYon.ust,
                                                     hiza: HintBubbleHiza.orta,
                                                     child: KeyedSubtree(
-                                                    key:
-                                                        _rackKey, // rafa-bırak alanı
-                                                    child: RackWidget(
-                                                      tiles: state
-                                                          .players[_rackIndex]
-                                                          .rack,
-                                                      selectedTile:
-                                                          state.selectedTile,
-                                                      onSelect: (i) {
-                                                        if (!_canAct) return;
-                                                        controller.dispatch(state
-                                                                .swapMode
-                                                            ? ToggleSwapTileAction(
-                                                                i)
-                                                            : SelectTileAction(
-                                                                i));
-                                                      },
-                                                      title: state
-                                                          .players[_rackIndex]
-                                                          .name,
-                                                      color:
-                                                          _colorOf(_rackIndex),
-                                                      swapMode: state.swapMode,
-                                                      swapSelection:
-                                                          state.swapSelection,
-                                                      // `_hiddenSource` (dragHiddenKey
-                                                      // ile aynı kaynak/gerekçe).
-                                                      dragHiddenIndex: _hiddenSource
-                                                              is _RackSource
-                                                          ? (_hiddenSource
-                                                                  as _RackSource)
-                                                              .index
-                                                          : null,
-                                                      onTilePointerDown:
-                                                          (i, e) {
-                                                        // ⚠ SINIR KONTROLÜ — YARIŞ, süs
-                                                        // DEĞİL. 26 Ağustos 2026'da sahada
-                                                        // çöktü: `RangeError (length):
-                                                        // Not in inclusive range 0..5: 6`
-                                                        // (`client_errors`, route=game).
-                                                        // `RackWidget` dokunma kutularını
-                                                        // ÇİZİLDİĞİ ANDAKİ raf uzunluğuna
-                                                        // göre kuruyor; parmak indiğinde raf
-                                                        // kısalmışsa (taş tahtaya geçmiş)
-                                                        // `rack[i]` sınır dışına düşüyor.
-                                                        final rack = state
+                                                      key:
+                                                          _rackKey, // rafa-bırak alanı
+                                                      child: RackWidget(
+                                                        tiles: state
                                                             .players[_rackIndex]
-                                                            .rack;
-                                                        if (i < 0 ||
-                                                            i >= rack.length) {
-                                                          return;
-                                                        }
-                                                        _beginTileDrag(
-                                                            _RackSource(
-                                                                i, rack[i]),
-                                                            e);
-                                                      },
-                                                      onTilePointerMove:
-                                                          _moveTileDrag,
-                                                      onTilePointerUp:
-                                                          _endTileDrag,
-                                                      onTilePointerCancel:
-                                                          _cancelTileDrag,
+                                                            .rack,
+                                                        selectedTile:
+                                                            state.selectedTile,
+                                                        onSelect: (i) {
+                                                          if (!_canAct) return;
+                                                          controller.dispatch(state
+                                                                  .swapMode
+                                                              ? ToggleSwapTileAction(
+                                                                  i)
+                                                              : SelectTileAction(
+                                                                  i));
+                                                        },
+                                                        title: state
+                                                            .players[_rackIndex]
+                                                            .name,
+                                                        color: _colorOf(
+                                                            _rackIndex),
+                                                        swapMode:
+                                                            state.swapMode,
+                                                        swapSelection:
+                                                            state.swapSelection,
+                                                        // `_hiddenSource` (dragHiddenKey
+                                                        // ile aynı kaynak/gerekçe).
+                                                        dragHiddenIndex: _hiddenSource
+                                                                is _RackSource
+                                                            ? (_hiddenSource
+                                                                    as _RackSource)
+                                                                .index
+                                                            : null,
+                                                        onTilePointerDown:
+                                                            (i, e) {
+                                                          // ⚠ SINIR KONTROLÜ — YARIŞ, süs
+                                                          // DEĞİL. 26 Ağustos 2026'da sahada
+                                                          // çöktü: `RangeError (length):
+                                                          // Not in inclusive range 0..5: 6`
+                                                          // (`client_errors`, route=game).
+                                                          // `RackWidget` dokunma kutularını
+                                                          // ÇİZİLDİĞİ ANDAKİ raf uzunluğuna
+                                                          // göre kuruyor; parmak indiğinde raf
+                                                          // kısalmışsa (taş tahtaya geçmiş)
+                                                          // `rack[i]` sınır dışına düşüyor.
+                                                          final rack = state
+                                                              .players[
+                                                                  _rackIndex]
+                                                              .rack;
+                                                          if (i < 0 ||
+                                                              i >=
+                                                                  rack.length) {
+                                                            return;
+                                                          }
+                                                          _beginTileDrag(
+                                                              _RackSource(
+                                                                  i, rack[i]),
+                                                              e);
+                                                        },
+                                                        onTilePointerMove:
+                                                            _moveTileDrag,
+                                                        onTilePointerUp:
+                                                            _endTileDrag,
+                                                        onTilePointerCancel:
+                                                            _cancelTileDrag,
+                                                      ),
                                                     ),
-                                                  ),
                                                   ),
                                                 ),
                                                 if (!state.swapMode) ...[
