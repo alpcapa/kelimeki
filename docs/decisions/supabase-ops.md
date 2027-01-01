@@ -243,6 +243,9 @@ Mail genel bir duyuruydu; loglarda (son 24 saat) başarısız giriş yoktu.
 | "E-posta değişti" bildirimi (`email-changed.html`) | ✅ Dashboard'da açık (1 Oca, ekran görüntüsünden okundu); mail gerçek bir adres değişikliğiyle DENENMEDİ. Eski adrese gider |
 | CAPTCHA | Açılmadı, bilerek: istemciler `captchaToken` göndermiyor (ROADMAP "CAPTCHA") |
 | Sızmış parola koruması | Free planda yok |
+| GitHub · Vercel · GoDaddy hesapları | ✅ 2FA + passkey açık (1 Oca, kullanıcı ekranlarından) |
+| `kelimeki.com` alan adı (GoDaddy) | ✅ Domain Lock ve Domain Privacy açık; yenileme tarihi 20 Tem 2029 |
+| `sifre` DNS kaydı | ✅ CNAME, `www` ile aynı Vercel değeri (Vercel'in önerdiği; eski `cname.vercel-dns.com` değil) |
 
 ## Vercel'in atladığı commit (4 Eylül 2026, ölçüldü)
 
