@@ -216,6 +216,16 @@ iki istemcide de var ("Şifre en az 8 karakter olmalı."). **Bu tabloyu değişt
 Dashboard işleminden sonra buraya ve istemcilere yansıt** — ajan bu ekranı
 okuyamaz.
 
+### Şifre sıfırlama adresi: `sifre.kelimeki.com` (1 Ocak 2027)
+
+Web'den istenen link `kelimeki.com`a dönünce uygulaması kurulu iPhone'da
+uygulama açılıyor, yeni şifre ekranı gelmiyordu. Link artık canlıda ayrı bir
+alan adına dönüyor (`src/utils/passwordHost.ts`, `PasswordResetPage.tsx`).
+Uygulamanın içinden istenen sıfırlama (`kelimeki://reset`) değişmedi.
+Alan adı, Vercel projesine bağlı bir CNAME ve Supabase Redirect URLs satırı
+ister. Redirect satırı silinirse Supabase sessizce Site URL'e düşer, hata geri
+gelir. Uygulamanın link kapsamına `*.kelimeki.com` EKLEME.
+
 ### Güvenlik turu — 1 Ocak 2027 (Supabase'in genel uyarı maili üzerine)
 
 Mail genel bir duyuruydu; loglarda (son 24 saat) başarısız giriş yoktu.

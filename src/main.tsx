@@ -61,6 +61,7 @@ import {
 } from './utils/visitTracking';
 import { journeyScroll, journeyStart, journeyStep } from './utils/webJourney';
 import { funnelOpen } from './utils/funnelEvents';
+import { isPasswordHost } from './utils/passwordHost';
 import { whenPageVisible } from './utils/pageVisible';
 import { startVisibilityProbe } from './utils/visibilityProbe';
 
@@ -360,12 +361,18 @@ function magazaLinkleriniKur(): void {
 // yazılmadan önce — karşılama katmanı da uygulama da sayılsın, "bu cihazda
 // önceden iz var mı" (eski kullanıcı → `mevcut`) okuması da temiz kalsın.
 // `?ref=` yakalaması bu yüzden içeride, iz okunduktan SONRA yapılıyor.
-funnelOpen(captureUtmSource);
+// Şifre adresi (`sifre.kelimeki.com`) bir ziyaret değil: ölçüm yapılmaz.
+const sifreAdresi = isPasswordHost(window.location.hostname);
+if (!sifreAdresi) funnelOpen(captureUtmSource);
 
 // `<head>`'deki senkron kapı script'i (bkz. scripts/landing-plugin.js) dönen
 // ziyaretçiyi ZATEN uygulama moduna almış olabilir — o durumda bugünkü
 // davranış bit bit aynı: katman hiç render edilmez, doğrudan boot.
-if (document.documentElement.classList.contains('uygulama-modu')) {
+if (sifreAdresi) {
+  document.documentElement.classList.add('uygulama-modu');
+  document.getElementById('karsilama')?.remove();
+  void import('./bootPassword').then((m) => m.mountPassword());
+} else if (document.documentElement.classList.contains('uygulama-modu')) {
   // Katman zaten CSS ile gizli (`.uygulama-modu #karsilama`), ama DOM'da
   // BIRAKILMIYOR: Bölüm 3'te içerik büyüyecek ve dönen kullanıcının ağacında
   // ölü bir kopya taşımanın hiçbir faydası yok (metin sorguları/erişilebilirlik

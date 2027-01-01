@@ -6,9 +6,14 @@ import { friendlyErrorMessage, GENERIC_ERROR_NOTICE } from '../utils/errorMessag
 
 interface ResetPasswordModalProps {
   onDone: () => void;
+  /** Şifre kaydedilmeden kapatılırsa; verilmezse `onDone`. */
+  onDismiss?: () => void;
+  /** Başarı ekranının ek satırı ve düğmesi (`sifre.kelimeki.com`). */
+  doneNote?: string;
+  doneLabel?: string;
 }
 
-export function ResetPasswordModal({ onDone }: ResetPasswordModalProps) {
+export function ResetPasswordModal({ onDone, onDismiss, doneNote, doneLabel = 'Kapat' }: ResetPasswordModalProps) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,12 +59,13 @@ export function ResetPasswordModal({ onDone }: ResetPasswordModalProps) {
       <Modal title="Yeni Şifre Belirle" onClose={onDone}>
         <div className="flex flex-col gap-3">
           <p className="text-green text-sm font-mono">Şifren başarıyla değiştirildi.</p>
+          {doneNote && <p className="text-xs text-muted font-mono">{doneNote}</p>}
           <button
             type="button"
             onClick={onDone}
             className="btn-raised bg-accent text-white rounded-md py-2.5 text-xs font-bold uppercase tracking-[1.5px] active:scale-[0.97] transition-transform"
           >
-            Kapat
+            {doneLabel}
           </button>
         </div>
       </Modal>
@@ -67,7 +73,7 @@ export function ResetPasswordModal({ onDone }: ResetPasswordModalProps) {
   }
 
   return (
-    <Modal title="Yeni Şifre Belirle" onClose={onDone}>
+    <Modal title="Yeni Şifre Belirle" onClose={onDismiss ?? onDone}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <p className="text-xs text-muted font-mono">
           Hesabın için yeni bir şifre belirle.

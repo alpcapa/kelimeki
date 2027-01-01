@@ -2805,3 +2805,12 @@ test('Harf Ağı: sürükleyerek kelime bul, bitir, sonuç ve rekor', async ({ p
   const saved = await page.evaluate(() => localStorage.getItem('kelimeki:harf-agi:v1'));
   expect(JSON.parse(saved ?? '{}').best?.['4']?.score).toBe(1);
 });
+
+// `sifre.kelimeki.com` (bkz. src/utils/passwordHost.ts): web'den istenen şifre
+// sıfırlama linkinin sayfası. Gerçek token CI'da yok; kilitlenen şey adresin
+// karşılamayı/oyunu DEĞİL şifre sayfasını açması ve linksiz gelene yol göstermesi.
+test('Şifre adresi karşılama yerine sıfırlama sayfasını açar', async ({ page }) => {
+  await page.goto('http://sifre.localhost:5173/');
+  await expect(page.getByText('Bu bağlantı geçersiz ya da süresi dolmuş', { exact: false })).toBeVisible();
+  await expect(page.locator('#karsilama')).toHaveCount(0);
+});
