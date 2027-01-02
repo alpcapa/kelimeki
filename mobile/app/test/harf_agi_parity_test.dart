@@ -223,7 +223,7 @@ void main() {
         'Henüz kelime yok.',
         'Süre doldu!',
         'Tur bitti!',
-        'YENİ REKOR',
+        'YENİ REKOR! 🎉',
         'YENİ TUR ›',
         '🔠 HARF AĞI',
         'Kelime listesi yüklenemedi. Bağlantını kontrol edip tekrar dene.',
@@ -237,14 +237,11 @@ void main() {
         expect(tsx, contains(needle), reason: '"$needle" webde yok');
       }
       // Port büyük harfle yazdığı (web CSS `uppercase`) başlıklar.
-      // ⚠ 2 Oca 2027: web kelime kutusu harf sayısına göre gruplandı, "Kaçırdıkların
-      // · en uzunlar" ve "dokun, anlamını gör" web'de kalktı; port ikizi 1.2.2'den
-      // sonraki sürümde. O PR'da bu iki başlık portta da değişir ve web karşılığı
-      // (' · gri: kaçırdıkların') burada yeniden aranır.
-      expect(
-          trUpper('Kaçırdıkların · en uzunlar'), 'KAÇIRDIKLARIN · EN UZUNLAR');
+      expect(tsx, contains(' · gri: kaçırdıkların ('));
+      expect(trUpper(' · gri: kaçırdıkların ('), ' · GRİ: KAÇIRDIKLARIN (');
+      // Kelime kutusunun uzunluk grupları.
+      expect(tsx, contains('LENGTH_GROUPS = [8, 7, 6, 5, 4, 3]'));
       expect(tsx, contains('Bulunanlar ({found.length})'));
-      expect(trUpper('dokun, anlamını gör'), 'DOKUN, ANLAMINI GÖR');
     });
 
     test('ana sayfa düğmesi: başlık + alt yazı + simge', () {

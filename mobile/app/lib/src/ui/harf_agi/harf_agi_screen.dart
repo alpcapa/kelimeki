@@ -12,7 +12,7 @@
 // dış kaydırıcıyla jest yarışına girmesin diye. Sürükleme `Listener` ile (jest
 // arenası YOK, ilk dokunuşta yol başlar); kaydırılan tek şey kelime kutusu.
 import 'dart:async';
-import 'dart:math' show Random, sqrt;
+import 'dart:math' show Random, min, sqrt;
 
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
@@ -36,6 +36,7 @@ import '../game/meaning_modal.dart';
 import '../game/modal_shell.dart';
 import '../game/neo_button.dart';
 import '../tap_target.dart';
+import '../text_scale.dart';
 import '../tokens.dart';
 
 enum HarfAgiPhase { loading, intro, play, done }
@@ -115,6 +116,9 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
   // Ölçüm (#57): her tur için TEK sonuç olayı; bayrak her turun başında sıfırlanır.
   bool _loggedRound = false;
   final ScrollController _listScroll = ScrollController();
+
+  /// En son bulunan kelime — kutu ona kayar.
+  final GlobalKey _newestKey = GlobalKey();
 
   bool get _canPlay =>
       _phase == HarfAgiPhase.play && !_leaveOpen && !_finishOpen;
@@ -254,6 +258,10 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       _newRecord = isNew;
     });
     _setPhase(HarfAgiPhase.done);
+    // Sonuç listesi baştan (en uzunlardan) başlar.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_alive && _listScroll.hasClients) _listScroll.jumpTo(0);
+    });
   }
 
   // ── Geri sayım ─────────────────────────────────────────────────────────
@@ -330,10 +338,16 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
       case HarfAgiResultKind.ok:
         setState(() => _found = [..._found, r.word]);
         _flash('${r.word} +${r.points} puan', _Tone.ok);
-        // Yeni kelimede liste sona kayar (web `scrollTop = scrollHeight`).
+        // Yeni kelime kendi satırının başına yazılır; görünmüyorsa YALNIZCA
+        // kutu oraya kayar (web effect'inin ikizi).
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_alive && _listScroll.hasClients) {
-            _listScroll.jumpTo(_listScroll.position.maxScrollExtent);
+          final w = _newestKey.currentContext?.findRenderObject();
+          if (!_alive || w == null || !_listScroll.hasClients) return;
+          for (final policy in const [
+            ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+            ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+          ]) {
+            _listScroll.position.ensureVisible(w, alignmentPolicy: policy);
           }
         });
       case HarfAgiResultKind.repeat:
@@ -918,14 +932,18 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                   key: const ValueKey('harf-agi-rekor'),
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  // Açık sarı (web amber-100/300/800): turuncu YENİ TUR ile
+                  // karışmasın (kullanıcı, 2 Oca 2027).
                   decoration: BoxDecoration(
-                      color: kOrange, borderRadius: BorderRadius.circular(99)),
-                  child: const Text('YENİ REKOR',
+                      color: const Color(0xFFFEF3C7),
+                      border: Border.all(color: const Color(0xFFFCD34D)),
+                      borderRadius: BorderRadius.circular(99)),
+                  child: const Text('YENİ REKOR! 🎉',
                       style: TextStyle(
                           fontSize: 10,
                           fontFamily: 'SpaceGrotesk',
                           fontWeight: FontWeight.bold,
-                          color: Colors.white)),
+                          color: Color(0xFF92400E))),
                 ),
             ],
           ),
@@ -938,52 +956,98 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
     );
   }
 
-  /// Kelime + soluk küçük puan: `İNANÇ (2)` (kullanıcı kararı, 15 Ara 2026).
-  /// Sonuçta kelimeler dokunulabilir (anlam), kaçırılanlar soluk.
-  InlineSpan _wordSpan(String w, {required bool link, bool muted = false}) {
-    final pts = harfAgiWordPoints(w.runes.length, _size);
-    return WidgetSpan(
-      alignment: PlaceholderAlignment.baseline,
-      baseline: TextBaseline.alphabetic,
-      child: GestureDetector(
-        key: ValueKey('harf-agi-kelime-$w'),
-        behavior: HitTestBehavior.opaque,
-        onTap: link ? () => _openMeaning(w) : null,
-        child: Text.rich(TextSpan(children: [
-          TextSpan(
-              text: w,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontFamily: 'SpaceGrotesk',
-                  fontWeight: muted ? FontWeight.w500 : FontWeight.bold,
-                  color: muted ? kMuted : (link ? kAccent : kText))),
-          TextSpan(
-              text: '($pts)',
-              style: const TextStyle(
-                  fontSize: 10, fontFamily: 'SpaceGrotesk', color: kMuted)),
-        ])),
+  static const List<int> _lengthGroups = [8, 7, 6, 5, 4, 3];
+  static int _lengthGroup(String w) => min(8, w.runes.length);
+
+  /// Tek kelime; virgül kelimeye yapışık (satır başına düşmesin). Mavi =
+  /// bulunan, gri = kaçırılan. Anlam yalnızca sonuçta açılır (oyunda süre
+  /// akıyor).
+  Widget _word(String w,
+      {required bool done, required bool missed, required bool comma}) {
+    final text = Text.rich(
+      TextSpan(children: [
+        TextSpan(
+            text: w,
+            style: TextStyle(
+                fontWeight: missed ? FontWeight.w500 : FontWeight.bold,
+                color: missed ? kMuted : kAccent)),
+        if (comma) const TextSpan(text: ','),
+      ]),
+      key: !done && _found.isNotEmpty && w == _found.last ? _newestKey : null,
+      style: TextStyle(
+          fontSize: 13,
+          fontFamily: 'SpaceGrotesk',
+          color: kMuted,
+          height: (done ? 19 : 20) / 13),
+    );
+    return GestureDetector(
+      key: ValueKey('harf-agi-kelime-$w'),
+      behavior: HitTestBehavior.opaque,
+      onTap: done ? () => _openMeaning(w) : null,
+      child: text,
+    );
+  }
+
+  /// Bir uzunluğun satırı: `5 harf  KALEM, …`. En son bulunan başta,
+  /// kaçırılanlar (yalnız sonuçta) bulunanların ardında. Kelime yoksa null.
+  Widget? _lengthRow(int n, List<String> missed, {required bool done}) {
+    final mine = [
+      for (final w in _found.reversed)
+        if (_lengthGroup(w) == n) w
+    ];
+    final words = [
+      ...mine,
+      for (final w in missed)
+        if (_lengthGroup(w) == n) w
+    ];
+    if (words.isEmpty) return null;
+    return Padding(
+      key: ValueKey('harf-agi-uzunluk-$n'),
+      padding: EdgeInsets.symmetric(vertical: done ? 4 : 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: scaledWidth(context, 52),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text('${n == 8 ? '8+' : n} harf',
+                  softWrap: false,
+                  style: TextStyle(
+                      fontFamily: 'SpaceMono',
+                      fontSize: 11,
+                      color: kMuted,
+                      height: (done ? 19 : 20) / 11)),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Wrap(spacing: 4, children: [
+              for (var i = 0; i < words.length; i++)
+                _word(words[i],
+                    done: done,
+                    missed: i >= mine.length,
+                    comma: i < words.length - 1),
+            ]),
+          ),
+        ],
       ),
     );
   }
 
-  List<InlineSpan> _wordList(List<String> words,
-      {required bool link, bool muted = false}) {
-    return [
-      for (var i = 0; i < words.length; i++) ...[
-        if (i > 0)
-          const TextSpan(
-              text: ', ',
-              style: TextStyle(
-                  fontSize: 13, fontFamily: 'SpaceGrotesk', color: kText)),
-        _wordSpan(words[i], link: link, muted: muted),
-      ],
-    ];
-  }
-
+  /// Bulunan kelimeler, harf sayısına göre gruplu (web ikizi; kullanıcı
+  /// kararı, 2 Oca 2027). ⚠ Oyunda bir satır ancak o uzunlukta ilk kelime
+  /// BULUNUNCA çıkar ve kalan sayısı hiçbir yerde yazmaz: boş satır ya da
+  /// sayı, tahtada uzun kelime olup olmadığını ele verirdi.
   Widget _foundBox() {
     final done = _phase == HarfAgiPhase.done;
-    final missed =
-        done ? harfAgiMissedWords(_solutions, _found) : const <String>[];
+    final missed = done
+        ? harfAgiMissedWords(_solutions, _found, _solutions.length)
+        : const <String>[];
+    final rows = [
+      for (final n in _lengthGroups) _lengthRow(n, missed, done: done),
+    ].whereType<Widget>().toList();
     const label = TextStyle(
         fontFamily: 'SpaceMono', fontSize: 10, color: kMuted, height: 1.4);
     return Container(
@@ -1002,28 +1066,16 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
           children: [
             Text(
                 'BULUNANLAR (${_found.length})'
-                '${done && _found.isNotEmpty ? ' · DOKUN, ANLAMINI GÖR' : ''}',
+                '${missed.isNotEmpty ? ' · GRİ: KAÇIRDIKLARIN (${missed.length})' : ''}',
                 style: label),
             if (_found.isEmpty)
               Text(done ? 'Bu turda kelime bulamadın.' : 'Henüz kelime yok.',
                   style: const TextStyle(
-                      fontSize: 12, color: kMuted, fontFamily: 'SpaceGrotesk'))
-            else
-              Text.rich(TextSpan(children: _wordList(_found, link: done)),
-                  style: const TextStyle(height: 1.6)),
-            if (missed.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Column(
-                key: const ValueKey('harf-agi-kacirilanlar'),
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('KAÇIRDIKLARIN · EN UZUNLAR', style: label),
-                  Text.rich(
-                      TextSpan(
-                          children: _wordList(missed, link: true, muted: true)),
-                      style: const TextStyle(height: 1.6)),
-                ],
-              ),
+                      fontSize: 12, color: kMuted, fontFamily: 'SpaceGrotesk')),
+            for (var i = 0; i < rows.length; i++) ...[
+              if (done && i > 0)
+                const Divider(height: 1, thickness: 1, color: kBorder),
+              rows[i],
             ],
           ],
         ),
@@ -1106,7 +1158,14 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                                 ] else ...[
                                   const SizedBox(height: 6),
                                   _statusLine(),
-                                  SizedBox(height: 76, child: _foundBox()),
+                                  // Boş yeri doldurur, en çok 220 (web).
+                                  Expanded(
+                                    child: Align(
+                                      alignment: Alignment.topCenter,
+                                      child: SizedBox(
+                                          height: 220, child: _foundBox()),
+                                    ),
+                                  ),
                                 ],
                               ],
                             ),
