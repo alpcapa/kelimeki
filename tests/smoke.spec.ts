@@ -2790,7 +2790,12 @@ test('Harf Ağı: sürükleyerek kelime bul, bitir, sonuç ve rekor', async ({ p
   expect(p).not.toBeNull();
   await drag(p!);
   const list = page.locator('[data-harf-agi-kelimeler]');
-  await expect(list).toContainText(`${word}(1)`);
+  await expect(list).toContainText(word);
+  // Kelimeler harf sayısına göre gruplu; yalnızca BULUNAN uzunluğun satırı var (tahtada hangi uzunlukların
+  // olduğu oyun sırasında ele verilmez).
+  const satirlar = page.locator('[data-harf-agi-uzunluk]');
+  await expect(satirlar).toHaveCount(1);
+  await expect(satirlar).toHaveAttribute('data-harf-agi-uzunluk', String(Math.min(8, [...word].length)));
   await expect(page.locator('[data-harf-agi-puan]')).toContainText('1');
   // Aynı kelime ikinci kez sayılmaz.
   await drag(p!);
@@ -2800,7 +2805,7 @@ test('Harf Ağı: sürükleyerek kelime bul, bitir, sonuç ve rekor', async ({ p
   await page.locator('[data-harf-agi-bitir-onay]').click();
   await expect(page.locator('[data-harf-agi-sonuc]')).toContainText('Tur bitti!');
   await expect(page.locator('[data-harf-agi-rekor]')).toBeVisible();
-  await expect(page.locator('[data-harf-agi-kacirilanlar] button')).toHaveCount(10);
+  await expect(page.locator('[data-harf-agi-kacirilan]')).toHaveCount(words.length - 1);
   await page.locator(`[data-harf-agi-kelime="${word}"]`).first().click();
   await expect(page.getByRole('dialog')).toContainText(word);
   const saved = await page.evaluate(() => localStorage.getItem('kelimeki:harf-agi:v1'));

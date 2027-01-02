@@ -55,8 +55,10 @@ Otomatik kapsam: `npm run verify-harf-agi` (kurallar, çözücü, üretici) + `s
 - [ ] Hızlı sürüklemede harf atlanmıyor (parmak bir taşın merkez dairesine hiç girmeden geçerse o taş SAYILMAZ —
       bu bilinçli; çok sık oluyorsa isabet dairesi (`cellAt`, %72) genişletilecek).
 - [ ] 320 px genişlikte 5×5 tahta + kelime kutusu sığıyor; yatay telefonda / iPad'de tahta ekrandan taşmıyor.
-- [ ] Kelime kutusu oyunda sabit (~3 satır), dolunca içinde kayıyor ve yeni kelimede sona iniyor; sonuçta kalan
-      boşluğu dolduruyor; kelimelerin yanında soluk puan `(2)`.
+- [ ] Kelime kutusu (2 Oca 2027, web) harf sayısına göre gruplu, uzun üstte; oyunda satır ancak o uzunlukta ilk
+      kelime bulununca çıkıyor, adet yazmıyor; sığmayan kelimeler alt satıra iniyor; kutu dolunca içinde kayıyor
+      ve yeni kelime (satırının başında) görünüyor. Oyunda da sonuçta da bulunan MAVİ; sonuçta kaçırılanların
+      tamamı GRİ ve linkli; kelime yanında puan YOK.
 - [ ] Süre 4×4'te 4:00, 5×5'te 5:00 başlıyor; açılış penceresinde boy değişince "… dakikada" cümlesi de değişiyor (web'de sayaç da).
 - [ ] Süre son 30 sn'de kırmızı; 0:00'da "Süre doldu!", tahta soluk, kelimeler linkli; bir kelimeye dokun →
       anlam penceresi (çevrimdışıyken yerel sözlük).

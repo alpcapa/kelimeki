@@ -237,11 +237,13 @@ void main() {
         expect(tsx, contains(needle), reason: '"$needle" webde yok');
       }
       // Port büyük harfle yazdığı (web CSS `uppercase`) başlıklar.
-      expect(tsx, contains('Kaçırdıkların · en uzunlar'));
+      // ⚠ 2 Oca 2027: web kelime kutusu harf sayısına göre gruplandı, "Kaçırdıkların
+      // · en uzunlar" ve "dokun, anlamını gör" web'de kalktı; port ikizi 1.2.2'den
+      // sonraki sürümde. O PR'da bu iki başlık portta da değişir ve web karşılığı
+      // (' · gri: kaçırdıkların') burada yeniden aranır.
       expect(
           trUpper('Kaçırdıkların · en uzunlar'), 'KAÇIRDIKLARIN · EN UZUNLAR');
       expect(tsx, contains('Bulunanlar ({found.length})'));
-      expect(tsx, contains(' · dokun, anlamını gör'));
       expect(trUpper('dokun, anlamını gör'), 'DOKUN, ANLAMINI GÖR');
     });
 
