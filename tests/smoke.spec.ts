@@ -2806,6 +2806,7 @@ test('Harf Ağı: sürükleyerek kelime bul, bitir, sonuç ve rekor', async ({ p
   await expect(page.locator('[data-harf-agi-sonuc]')).toContainText('Tur bitti!');
   await expect(page.locator('[data-harf-agi-rekor]')).toBeVisible();
   await expect(page.locator('[data-harf-agi-kacirilan]')).toHaveCount(words.length - 1);
+  await expect(list).toContainText(`kaçırdıkların (${words.length - 1})`);
   await page.locator(`[data-harf-agi-kelime="${word}"]`).first().click();
   await expect(page.getByRole('dialog')).toContainText(word);
   const saved = await page.evaluate(() => localStorage.getItem('kelimeki:harf-agi:v1'));

@@ -578,7 +578,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
           style={{ maxWidth: boardMax }}
         >
           <span className="block text-[10px] text-muted uppercase font-mono">
-            Bulunanlar ({found.length}){missed.length > 0 ? ' · gri: kaçırdıkların' : ''}
+            Bulunanlar ({found.length}){missed.length > 0 ? ` · gri: kaçırdıkların (${missed.length})` : ''}
           </span>
           {found.length === 0 && (
             <span className="text-xs text-muted">{done ? 'Bu turda kelime bulamadın.' : 'Henüz kelime yok.'}</span>
