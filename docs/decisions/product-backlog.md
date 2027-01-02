@@ -844,7 +844,7 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
   *"kaç harfli kelimelerin olduğunu göstermenin doğru olmadığını anladım … bunu bilmeden denemeler yapması olayı
   daha heyecanlı yapar."* → Adet YOK; satır ancak o uzunlukta ilk kelime bulununca çıkar (boş satır da ele
   verirdi). Uzun üstte, satırda en yeni başta, sığmayan alt satıra iner (*"tek satır (...) olmasına gerek yok"*),
-  bulunan oyunda da MAVİ. Sonuçta aynı gruplar: mavi bulunan, gri kaçırılan; kaçırılanların TAMAMI (10 sınırı
+  bulunan oyunda da MAVİ. Sonuçta aynı gruplar: mavi bulunan, gri kaçırılan (başlıkta ikisinin de adedi); kaçırılanların TAMAMI (10 sınırı
   web'de kalktı, `HARF_AGI_MISSED_SHOWN` port için duruyor). Kelime yanındaki puan kalktı (satırda hep aynı).
   Kutu oyunda sabit 76 px yerine boşluğu doldurur (en çok 220 px); tahta boyu değişmedi. Ölçüm (600 tahta/boy):
   8+ harfli kelime 4×4 tahtaların ~%95'inde, 5×5'lerin ~%74'ünde YOK. Rekor etiketi açık sarı "YENİ REKOR! 🎉"
