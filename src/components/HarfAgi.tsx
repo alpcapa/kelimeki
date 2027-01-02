@@ -538,8 +538,8 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
             <span className="text-[13px] font-bold font-sans text-text flex items-center gap-1.5 flex-wrap" role="status">
               {endReason === 'time' ? 'Süre doldu!' : 'Tur bitti!'} {found.length} kelime · {score} puan
               {newRecord && (
-                <span className="bg-orange text-white text-[10px] px-2 py-0.5 rounded-full" data-harf-agi-rekor="">
-                  YENİ REKOR
+                <span className="bg-red text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap" data-harf-agi-rekor="">
+                  YENİ REKOR! 🎉
                 </span>
               )}
             </span>
