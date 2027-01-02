@@ -56,15 +56,15 @@ Future<bool> showInvasionConfirm(
           style: kDialogBodyStyle.copyWith(fontFamily: 'SpaceGrotesk'),
           children: spans)),
       actions: [
-        // Kabul butonu SOLDA — web'in düz flex sırası (bkz. Parça 25).
+        // Eylem SAĞDA, Vazgeç solda (Parça 284).
+        kDialogButton(
+          label: 'VAZGEÇ',
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
         kDialogButton(
           label: 'OYNA',
           variant: NeoButtonVariant.accent,
           onPressed: () => Navigator.of(context).pop(true),
-        ),
-        kDialogButton(
-          label: 'VAZGEÇ',
-          onPressed: () => Navigator.of(context).pop(false),
         ),
       ],
     ),

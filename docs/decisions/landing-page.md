@@ -1177,7 +1177,7 @@ göremiyor).
 
 Kullanıcı: *"misafir karşılama ekranındaki Hemen Oyna'yı da turuncu yapalım"*. `Oyna` bileşeni mavi → turuncu: üstteki
 ve alt şeritteki "Hemen Oyna" ile sayfa sonundaki "Oyuna Başla" (aynı eylem). Oyun başlatan düğmelerin rengiyle aynı.
-Başlıktaki GİRİŞ mavi kalır. Port ikizi (`intro_screen.dart`) mavi, karar bekliyor.
+Başlıktaki GİRİŞ mavi kalır. Port ikizi: #1166 (taslak, 1.2.2).
 
 ## Logo sol üstte, park efekti kalktı (31 Aralık 2026)
 
@@ -1188,4 +1188,4 @@ logo, orta yuva ve 18 Ağustos'un "park efekti" (`logoParkiKur`, `.logo-parkli`)
 **Yan etki ve düzeltmesi:** logo satırı kalkınca iPhone'da asıl "Hemen Oyna" ile alt şeritteki AYNI ANDA tam görünüyordu.
 Mobil aralık `gap-3.5` → `gap-2.5`; şerit artık bütün blok değil mağaza rozetleri (`#karsilama-ilk-rozetler`, %85)
 görünürken gizleniyor. 375×667 ve üstünde ilk ekranda tek düğme + iki rozet. 360×640 ve 320×568'de rozet sığmadığından
-şerit açık kalır (iki düğme görünür). Port ikizi (`intro_screen.dart`, logo ortada) karar bekliyor.
+şerit açık kalır (iki düğme görünür). Port ikizi: #1166 (taslak, 1.2.2).

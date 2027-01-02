@@ -37,7 +37,7 @@ const Map<KPillKind, String> kPillWebLabel = {
           text: kAccent
         ),
       KPillKind.gonderildi => (bg: kPanel, border: kBorder, text: kMuted),
-      KPillKind.kabul => (bg: kOrange, border: kOrange, text: Colors.white),
+      KPillKind.kabul => (bg: kAccent, border: kAccent, text: Colors.white),
       KPillKind.geriAl => (bg: kPanel, border: kBorder, text: kText),
     };
 

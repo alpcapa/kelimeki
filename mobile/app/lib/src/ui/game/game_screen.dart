@@ -26,6 +26,7 @@ import '../../data/meaning_store.dart';
 import '../feedback/feedback_modal.dart';
 import '../../game/game_controller.dart';
 import '../../game/move_status.dart';
+import 'action_icons.dart';
 import 'board_fit.dart';
 import 'board_widget.dart';
 import 'board_zoom.dart';
@@ -803,7 +804,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   /// `_saveId`'yi null'ladığından yeni oyun kendiliğinden yeni bir id alır —
   /// burada ek bir şey yapmak gerekmiyor.
   Future<void> _handleRematch() async {
-    // Kabul butonu SOLDA (Parça 25 kuralı) — showKConfirm bunu garanti eder.
+    // Eylem SAĞDA, Vazgeç solda (Parça 284) — showKConfirm bunu garanti eder.
     final ok = await showKConfirm(
       context,
       title: 'Tekrar Oyna',
@@ -1636,71 +1637,74 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                     yon: HintBubbleYon.ust,
                                                     hiza: HintBubbleHiza.orta,
                                                     child: KeyedSubtree(
-                                                    key:
-                                                        _rackKey, // rafa-bırak alanı
-                                                    child: RackWidget(
-                                                      tiles: state
-                                                          .players[_rackIndex]
-                                                          .rack,
-                                                      selectedTile:
-                                                          state.selectedTile,
-                                                      onSelect: (i) {
-                                                        if (!_canAct) return;
-                                                        controller.dispatch(state
-                                                                .swapMode
-                                                            ? ToggleSwapTileAction(
-                                                                i)
-                                                            : SelectTileAction(
-                                                                i));
-                                                      },
-                                                      title: state
-                                                          .players[_rackIndex]
-                                                          .name,
-                                                      color:
-                                                          _colorOf(_rackIndex),
-                                                      swapMode: state.swapMode,
-                                                      swapSelection:
-                                                          state.swapSelection,
-                                                      // `_hiddenSource` (dragHiddenKey
-                                                      // ile aynı kaynak/gerekçe).
-                                                      dragHiddenIndex: _hiddenSource
-                                                              is _RackSource
-                                                          ? (_hiddenSource
-                                                                  as _RackSource)
-                                                              .index
-                                                          : null,
-                                                      onTilePointerDown:
-                                                          (i, e) {
-                                                        // ⚠ SINIR KONTROLÜ — YARIŞ, süs
-                                                        // DEĞİL. 26 Ağustos 2026'da sahada
-                                                        // çöktü: `RangeError (length):
-                                                        // Not in inclusive range 0..5: 6`
-                                                        // (`client_errors`, route=game).
-                                                        // `RackWidget` dokunma kutularını
-                                                        // ÇİZİLDİĞİ ANDAKİ raf uzunluğuna
-                                                        // göre kuruyor; parmak indiğinde raf
-                                                        // kısalmışsa (taş tahtaya geçmiş)
-                                                        // `rack[i]` sınır dışına düşüyor.
-                                                        final rack = state
+                                                      key:
+                                                          _rackKey, // rafa-bırak alanı
+                                                      child: RackWidget(
+                                                        tiles: state
                                                             .players[_rackIndex]
-                                                            .rack;
-                                                        if (i < 0 ||
-                                                            i >= rack.length) {
-                                                          return;
-                                                        }
-                                                        _beginTileDrag(
-                                                            _RackSource(
-                                                                i, rack[i]),
-                                                            e);
-                                                      },
-                                                      onTilePointerMove:
-                                                          _moveTileDrag,
-                                                      onTilePointerUp:
-                                                          _endTileDrag,
-                                                      onTilePointerCancel:
-                                                          _cancelTileDrag,
+                                                            .rack,
+                                                        selectedTile:
+                                                            state.selectedTile,
+                                                        onSelect: (i) {
+                                                          if (!_canAct) return;
+                                                          controller.dispatch(state
+                                                                  .swapMode
+                                                              ? ToggleSwapTileAction(
+                                                                  i)
+                                                              : SelectTileAction(
+                                                                  i));
+                                                        },
+                                                        title: state
+                                                            .players[_rackIndex]
+                                                            .name,
+                                                        color: _colorOf(
+                                                            _rackIndex),
+                                                        swapMode:
+                                                            state.swapMode,
+                                                        swapSelection:
+                                                            state.swapSelection,
+                                                        // `_hiddenSource` (dragHiddenKey
+                                                        // ile aynı kaynak/gerekçe).
+                                                        dragHiddenIndex: _hiddenSource
+                                                                is _RackSource
+                                                            ? (_hiddenSource
+                                                                    as _RackSource)
+                                                                .index
+                                                            : null,
+                                                        onTilePointerDown:
+                                                            (i, e) {
+                                                          // ⚠ SINIR KONTROLÜ — YARIŞ, süs
+                                                          // DEĞİL. 26 Ağustos 2026'da sahada
+                                                          // çöktü: `RangeError (length):
+                                                          // Not in inclusive range 0..5: 6`
+                                                          // (`client_errors`, route=game).
+                                                          // `RackWidget` dokunma kutularını
+                                                          // ÇİZİLDİĞİ ANDAKİ raf uzunluğuna
+                                                          // göre kuruyor; parmak indiğinde raf
+                                                          // kısalmışsa (taş tahtaya geçmiş)
+                                                          // `rack[i]` sınır dışına düşüyor.
+                                                          final rack = state
+                                                              .players[
+                                                                  _rackIndex]
+                                                              .rack;
+                                                          if (i < 0 ||
+                                                              i >=
+                                                                  rack.length) {
+                                                            return;
+                                                          }
+                                                          _beginTileDrag(
+                                                              _RackSource(
+                                                                  i, rack[i]),
+                                                              e);
+                                                        },
+                                                        onTilePointerMove:
+                                                            _moveTileDrag,
+                                                        onTilePointerUp:
+                                                            _endTileDrag,
+                                                        onTilePointerCancel:
+                                                            _cancelTileDrag,
+                                                      ),
                                                     ),
-                                                  ),
                                                   ),
                                                 ),
                                                 if (!state.swapMode) ...[
@@ -1776,45 +1780,51 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                           padding: const EdgeInsets.fromLTRB(
                                               12, 6, 12, 12),
                                           child: state.swapMode
-                                              ? Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
-                                                        label: state
-                                                                .swapSelection
-                                                                .isNotEmpty
-                                                            ? 'DEĞİŞTİR (${state.swapSelection.length})'
-                                                            : 'DEĞİŞTİR',
-                                                        variant:
-                                                            NeoButtonVariant
-                                                                .gold,
-                                                        onPressed: _canAct &&
-                                                                state
-                                                                    .swapSelection
-                                                                    .isNotEmpty
-                                                            ? () => controller
-                                                                .dispatch(
-                                                                    const ConfirmSwapAction())
-                                                            : null,
+                                              ? SizedBox(
+                                                  height:
+                                                      48, // web `h-12`: kip değişince satır zıplamasın
+                                                  child: Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .stretch,
+                                                    children: [
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
+                                                          label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
+                                                          onPressed: _canAct
+                                                              ? () => controller
+                                                                  .dispatch(
+                                                                      const ToggleSwapModeAction())
+                                                              : null,
+                                                        ),
                                                       ),
-                                                    ),
-                                                    const SizedBox(width: 6),
-                                                    Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
-                                                        label: 'VAZGEÇ',
-                                                        onPressed: _canAct
-                                                            ? () => controller
-                                                                .dispatch(
-                                                                    const ToggleSwapModeAction())
-                                                            : null,
+                                                      const SizedBox(width: 6),
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
+                                                          label: state
+                                                                  .swapSelection
+                                                                  .isNotEmpty
+                                                              ? 'DEĞİŞTİR (${state.swapSelection.length})'
+                                                              : 'DEĞİŞTİR',
+                                                          variant:
+                                                              NeoButtonVariant
+                                                                  .gold,
+                                                          onPressed: _canAct &&
+                                                                  state
+                                                                      .swapSelection
+                                                                      .isNotEmpty
+                                                              ? () => controller
+                                                                  .dispatch(
+                                                                      const ConfirmSwapAction())
+                                                              : null,
+                                                        ),
                                                       ),
-                                                    ),
-                                                  ],
-                                                )
+                                                    ],
+                                                  ))
                                               // IntrinsicHeight + stretch: web'de bu satır bir flex kutusu ve
                                               // `align-items: stretch` varsayılanı butonları EN UZUNA eşitliyor —
                                               // TORBA'nın 13px'lik sayacı satır yüksekliğini 19.5px'e çektiğinden
@@ -1829,9 +1839,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                           .stretch,
                                                   children: [
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon:
+                                                            ActionIconKind.pas,
                                                         label: 'PAS GEÇ',
                                                         onPressed: _canAct
                                                             ? _handlePass
@@ -1840,9 +1850,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .degistir,
                                                         label: 'DEĞİŞTİR',
                                                         onPressed: _canAct &&
                                                                 state.bag
@@ -1855,9 +1865,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .karistir,
                                                         label: 'KARIŞTIR',
                                                         onPressed: _canAct
                                                             ? () => controller
@@ -1868,9 +1878,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .geriAl,
                                                         label: 'GERİ AL',
                                                         // web: `disabled={!canAct}`
                                                         // — boş taslakta da aktif
@@ -1896,13 +1906,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                         yon: HintBubbleYon.ust,
                                                         hiza:
                                                             HintBubbleHiza.son,
-                                                        child: NeoButton(
-                                                          letterSpacing: 1.2,
-                                                          lineHeight: 1.5,
+                                                        child: ActionBarButton(
+                                                          icon: ActionIconKind
+                                                              .torba,
                                                           label:
                                                               'TORBA ${state.bag.length}',
                                                           // Web App.tsx ~1360: <span
-                                                          // className="text-[13px]
+                                                          // className="text-[11px]
                                                           // text-accent">{count}</span>
                                                           // — yalnızca puntoyu/rengi
                                                           // ezer, geri kalanı
@@ -1916,7 +1926,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                                                                   '${state.bag.length}',
                                                               style:
                                                                   const TextStyle(
-                                                                fontSize: 13,
+                                                                fontSize: 11,
+                                                                height: 12 /
+                                                                    11, // web: satır 12px kalır
                                                                 color: kAccent,
                                                                 fontWeight:
                                                                     FontWeight

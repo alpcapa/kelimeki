@@ -393,11 +393,11 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
         ])),
         actions: [
           kDialogButton(
+              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
+          kDialogButton(
               label: 'ÇIK',
               variant: NeoButtonVariant.accent,
               onPressed: () => Navigator.of(ctx).pop(true)),
-          kDialogButton(
-              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );
@@ -431,11 +431,11 @@ class _KelimeAviScreenState extends State<KelimeAviScreen> {
         ])),
         actions: [
           kDialogButton(
+              label: 'VAZGEÇ', onPressed: () => Navigator.of(ctx).pop(false)),
+          kDialogButton(
               label: 'PAS',
               variant: NeoButtonVariant.orange,
               onPressed: () => Navigator.of(ctx).pop(true)),
-          kDialogButton(
-              label: 'VAZGEÇ', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );

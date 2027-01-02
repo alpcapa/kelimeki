@@ -103,9 +103,9 @@ karar 14 — beş slayt kalktı). **Temiz bir kurulum gerekiyor:** uygulamayı
 silip yeniden kur — bayrak (`seen_intro`) bir kez yazıldıktan sonra ekran
 bir daha ÇIKMAZ.
 
-- [ ] **İlk açılışta Setup'tan ÖNCE tek bir ekran çıkıyor:** logo ·
+- [ ] **İlk açılışta Setup'tan ÖNCE tek bir ekran çıkıyor:** logo (SOL ÜSTTE) ·
       `TÜRKÇE KELİME OYUNU` · "Kelimeyi bilmek yetmez. Nereye koyduğun
-      kazandırır." · kural cümlesi · 7×5 tahta kesiti · **HEMEN OYNA** ·
+      kazandırır." · kural cümlesi · 7×5 tahta kesiti · turuncu **HEMEN OYNA** ·
       "Ücretsiz · Reklam yok · Üyelik gerekmez" · **NASIL OYNANIR?**.
       Slayt, nokta, DEVAM YOK. kelimeki.com'un telefondaki ilk ekranıyla
       yan yana koy — metinler ve kesit aynı olmalı (mağaza rozetleri
@@ -259,12 +259,10 @@ Bu bölüm anahtarsız da koşulabilir; sunucuyla ilgisi yok.
 - [ ] **Taş değiştirme / pas.** İkisi de sırayı ilerletmeli; pas onay
       sorusu çıkmalı — başlık "Pas Geçiyorsun!", gövde "Pas geçmek
       istediğinden emin misin? Sıran diğer oyuncuya geçer." (web ile
-      birebir), kabul butonu (PAS GEÇ/OYNA) SOLDA, VAZGEÇ SAĞDA — 8 Ağustos
-      2026'da `game_screen.dart`'ta bu metin bayat, buton sırası da (bu
-      ekranla Canlı oyun ekranının İKİSİNDE) ters çıkmıştı, bkz.
-      mobile/CLAUDE.md Parça 25.
+      birebir), VAZGEÇ SOLDA, eylem (PAS GEÇ/OYNA) SAĞDA
+      (31 Aralık 2026, Parça 284; öncesi tersiydi).
 - [ ] **Bölge vergisi.** Rakip bölgesine değen bir hamlede "Sınır İhlali!"
-      onayı çıkmalı (kabul butonu solda, VAZGEÇ sağda), kabul edilince
+      onayı çıkmalı (VAZGEÇ solda, OYNA sağda), kabul edilince
       puan bölünmeli. **Metin VURGULU olmalı (Parça 55):** kazanacağın
       puan yeşil+kalın, her rakibe giden pay kırmızı+kalın, rakibin adı
       yalnızca kalın (renksiz) — düz tek renk metinse regresyon.

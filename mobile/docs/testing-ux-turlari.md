@@ -786,3 +786,9 @@ koşulmalı; ikincisi olmadan birincisi yanlış güven verir.**
       "Hatalar" sekmesinde `hata-metni:giris` / `hata-metni:mesaj` bağlamlı
       bir satır olmalı. **Yoksa ham metin gerçekten KAYBOLUYOR demektir** —
       düzeltmenin tüm gerekçesi ham metnin telemetriye yazılmasıydı.
+
+## Alt buton satırında ikon (30 Aralık 2026, 1.2.2)
+
+- [ ] Yapay Zeka, Canlı ve Hamle Avı ekranlarında beş butonda ikon üstte, yazı altta; web ile aynı görünüyor.
+- [ ] Küçük telefonda yazılar sığıyor; Torba balonu düğmenin üstünde çıkıyor.
+- [ ] Değiştir moduna girip çıkınca satır ve tahta zıplamıyor.

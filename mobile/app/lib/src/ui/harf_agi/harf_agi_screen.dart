@@ -381,11 +381,11 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
         ])),
         actions: [
           kDialogButton(
+              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
+          kDialogButton(
               label: 'ÇIK',
               variant: NeoButtonVariant.accent,
               onPressed: () => Navigator.of(ctx).pop(true)),
-          kDialogButton(
-              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );
@@ -416,6 +416,8 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
           TextSpan(text: ' puan, ${_found.length} kelime.'),
         ])),
         actions: [
+          kDialogButton(
+              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
           KeyedSubtree(
             key: const ValueKey('harf-agi-bitir-onay'),
             child: kDialogButton(
@@ -423,8 +425,6 @@ class _HarfAgiScreenState extends State<HarfAgiScreen> {
                 variant: NeoButtonVariant.orange,
                 onPressed: () => Navigator.of(ctx).pop(true)),
           ),
-          kDialogButton(
-              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );

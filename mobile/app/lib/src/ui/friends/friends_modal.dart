@@ -739,12 +739,11 @@ class _FriendsModalState extends State<FriendsModal> {
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
-              flex: 2,
               child: SizedBox(
                 height: 42,
                 child: NeoButton(
                   label: 'REDDET',
-                  variant: NeoButtonVariant.neutral,
+                  variant: NeoButtonVariant.outline,
                   fontSize: 12,
                   letterSpacing: 1,
                   onPressed: busy
@@ -755,12 +754,11 @@ class _FriendsModalState extends State<FriendsModal> {
             ),
             const SizedBox(width: 8),
             Expanded(
-              flex: 3,
               child: SizedBox(
                 height: 42,
                 child: NeoButton(
                   label: 'KABUL ET',
-                  variant: NeoButtonVariant.orange,
+                  variant: NeoButtonVariant.accent,
                   fontSize: 12,
                   letterSpacing: 1,
                   onPressed: busy

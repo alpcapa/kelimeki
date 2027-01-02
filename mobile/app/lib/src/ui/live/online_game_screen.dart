@@ -53,6 +53,7 @@ import '../auth/k_avatar.dart';
 import '../chat/chat_modal.dart';
 import '../chat/chat_settings_modal.dart';
 import '../feedback/feedback_modal.dart';
+import '../game/action_icons.dart';
 import '../game/board_fit.dart';
 import '../game/board_widget.dart';
 import '../game/board_zoom.dart';
@@ -568,9 +569,8 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     if (!mounted) return;
     // Son-raf joker balonu (25 Kasım 2026, web `OnlineGameScreen.tsx` ikizi):
     // sıra bende, torba boş, rafımda joker.
-    final ben = _mySlot >= 0 && _mySlot < s.players.length
-        ? s.players[_mySlot]
-        : null;
+    final ben =
+        _mySlot >= 0 && _mySlot < s.players.length ? s.players[_mySlot] : null;
     final jokerSonu = ben != null &&
         s.current == _mySlot &&
         hasJokerEndgame(s.bag.length, ben.rack.map((t) => t.letter));
@@ -881,13 +881,13 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
             content: Text(popup?.message ?? '', style: kDialogBodyStyle),
             actions: [
               kDialogButton(
+                label: 'KAPAT',
+                onPressed: () => Navigator.of(context).pop('close'),
+              ),
+              kDialogButton(
                 label: 'CEVAP VER',
                 variant: NeoButtonVariant.accent,
                 onPressed: () => Navigator.of(context).pop('reply'),
-              ),
-              kDialogButton(
-                label: 'KAPAT',
-                onPressed: () => Navigator.of(context).pop('close'),
               ),
             ],
           );
@@ -1215,7 +1215,7 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
     }
     if (!mounted) return;
     final plan = buildRematchPlan(widget.game.slots, widget.myUserId, friends);
-    // Kabul butonu SOLDA (Parça 25 kuralı) — showKConfirm bunu garanti eder.
+    // Eylem SAĞDA, Vazgeç solda (Parça 284) — showKConfirm bunu garanti eder.
     final ok = await showKConfirm(
       context,
       title: 'Tekrar Oyna',
@@ -2084,8 +2084,8 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                             : _draftNote != null
                                 ? MessageKind.warn
                                 : state.message.isNotEmpty
-                                ? state.messageType
-                                : last.kind;
+                                    ? state.messageType
+                                    : last.kind;
 
         return LeagueRewardsHost(
           rewards: widget.leagueRewards,
@@ -2345,61 +2345,64 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                   yon: HintBubbleYon.ust,
                                                   hiza: HintBubbleHiza.orta,
                                                   child: KeyedSubtree(
-                                                  key: _rackKey,
-                                                  child: RackWidget(
-                                                    tiles: me.rack,
-                                                    selectedTile:
-                                                        state.selectedTile,
-                                                    onSelect: (i) {
-                                                      if (state.swapMode) {
-                                                        if (!_canAct) return;
-                                                        _controller.dispatch(
-                                                            ToggleSwapTileAction(
-                                                                i));
-                                                      } else {
-                                                        if (!_canEdit) return;
-                                                        _controller.dispatch(
-                                                            SelectTileAction(
-                                                                i));
-                                                      }
-                                                    },
-                                                    title: me.name,
-                                                    color: _colorOf(_mySlot),
-                                                    swapMode: state.swapMode,
-                                                    swapSelection:
-                                                        state.swapSelection,
-                                                    dragHiddenIndex: _hiddenSource
-                                                            is _RackSource
-                                                        ? (_hiddenSource
-                                                                as _RackSource)
-                                                            .index
-                                                        : null,
-                                                    onTilePointerDown: (i, e) {
-                                                      // ⚠ game_screen.dart'takiyle AYNI
-                                                      // yarış ve aynı gerekçe (26 Ağustos
-                                                      // 2026 saha çökmesi). Burada risk
-                                                      // DAHA YÜKSEK: yerel oyunda rafı
-                                                      // yalnızca sen kısaltırsın, Canlı
-                                                      // oyunda sunucudan gelen realtime
-                                                      // güncelleme parmağın altında
-                                                      // kısaltabilir.
-                                                      if (i < 0 ||
-                                                          i >= me.rack.length) {
-                                                        return;
-                                                      }
-                                                      _beginTileDrag(
-                                                          _RackSource(
-                                                              i, me.rack[i]),
-                                                          e);
-                                                    },
-                                                    onTilePointerMove:
-                                                        _moveTileDrag,
-                                                    onTilePointerUp:
-                                                        _endTileDrag,
-                                                    onTilePointerCancel:
-                                                        _cancelTileDrag,
+                                                    key: _rackKey,
+                                                    child: RackWidget(
+                                                      tiles: me.rack,
+                                                      selectedTile:
+                                                          state.selectedTile,
+                                                      onSelect: (i) {
+                                                        if (state.swapMode) {
+                                                          if (!_canAct) return;
+                                                          _controller.dispatch(
+                                                              ToggleSwapTileAction(
+                                                                  i));
+                                                        } else {
+                                                          if (!_canEdit) return;
+                                                          _controller.dispatch(
+                                                              SelectTileAction(
+                                                                  i));
+                                                        }
+                                                      },
+                                                      title: me.name,
+                                                      color: _colorOf(_mySlot),
+                                                      swapMode: state.swapMode,
+                                                      swapSelection:
+                                                          state.swapSelection,
+                                                      dragHiddenIndex: _hiddenSource
+                                                              is _RackSource
+                                                          ? (_hiddenSource
+                                                                  as _RackSource)
+                                                              .index
+                                                          : null,
+                                                      onTilePointerDown:
+                                                          (i, e) {
+                                                        // ⚠ game_screen.dart'takiyle AYNI
+                                                        // yarış ve aynı gerekçe (26 Ağustos
+                                                        // 2026 saha çökmesi). Burada risk
+                                                        // DAHA YÜKSEK: yerel oyunda rafı
+                                                        // yalnızca sen kısaltırsın, Canlı
+                                                        // oyunda sunucudan gelen realtime
+                                                        // güncelleme parmağın altında
+                                                        // kısaltabilir.
+                                                        if (i < 0 ||
+                                                            i >=
+                                                                me.rack
+                                                                    .length) {
+                                                          return;
+                                                        }
+                                                        _beginTileDrag(
+                                                            _RackSource(
+                                                                i, me.rack[i]),
+                                                            e);
+                                                      },
+                                                      onTilePointerMove:
+                                                          _moveTileDrag,
+                                                      onTilePointerUp:
+                                                          _endTileDrag,
+                                                      onTilePointerCancel:
+                                                          _cancelTileDrag,
+                                                    ),
                                                   ),
-                                                ),
                                                 ),
                                               ),
                                               if (!state.swapMode) ...[
@@ -2462,39 +2465,49 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                         padding: const EdgeInsets.fromLTRB(
                                             12, 6, 12, 12),
                                         child: state.swapMode
-                                            ? Row(children: [
-                                                Expanded(
-                                                  child: NeoButton(
-                                                    letterSpacing: 1.2,
-                                                    lineHeight: 1.5,
-                                                    label: state.swapSelection
-                                                            .isNotEmpty
-                                                        ? 'DEĞİŞTİR (${state.swapSelection.length})'
-                                                        : 'DEĞİŞTİR',
-                                                    variant:
-                                                        NeoButtonVariant.gold,
-                                                    onPressed: _canAct &&
-                                                            !_busy &&
-                                                            state.swapSelection
-                                                                .isNotEmpty
-                                                        ? _handleConfirmSwap
-                                                        : null,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Expanded(
-                                                  child: NeoButton(
-                                                    letterSpacing: 1.2,
-                                                    lineHeight: 1.5,
-                                                    label: 'VAZGEÇ',
-                                                    onPressed: _canAct
-                                                        ? () => _controller
-                                                            .dispatch(
-                                                                const ToggleSwapModeAction())
-                                                        : null,
-                                                  ),
-                                                ),
-                                              ])
+                                            ? SizedBox(
+                                                height:
+                                                    48, // web `h-12`: kip değişince satır zıplamasın
+                                                child: Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .stretch,
+                                                    children: [
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
+                                                          label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
+                                                          onPressed: _canAct
+                                                              ? () => _controller
+                                                                  .dispatch(
+                                                                      const ToggleSwapModeAction())
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Expanded(
+                                                        child: NeoButton(
+                                                          letterSpacing: 1.2,
+                                                          lineHeight: 1.5,
+                                                          label: state
+                                                                  .swapSelection
+                                                                  .isNotEmpty
+                                                              ? 'DEĞİŞTİR (${state.swapSelection.length})'
+                                                              : 'DEĞİŞTİR',
+                                                          variant:
+                                                              NeoButtonVariant
+                                                                  .gold,
+                                                          onPressed: _canAct &&
+                                                                  !_busy &&
+                                                                  state
+                                                                      .swapSelection
+                                                                      .isNotEmpty
+                                                              ? _handleConfirmSwap
+                                                              : null,
+                                                        ),
+                                                      ),
+                                                    ]))
                                             // IntrinsicHeight + stretch: game_screen.dart ile AYNI sebep — web'in
                                             // flex satırı butonları EN UZUNA (TORBA'nın 13px sayacı) eşitliyor,
                                             // Flutter Row varsayılanı `center` bunu yapmıyor (bkz. orada).
@@ -2505,9 +2518,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                             .stretch,
                                                     children: [
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon:
+                                                            ActionIconKind.pas,
                                                         label: 'PAS GEÇ',
                                                         onPressed:
                                                             _canAct && !_busy
@@ -2517,9 +2530,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .degistir,
                                                         label: 'DEĞİŞTİR',
                                                         onPressed: _canAct &&
                                                                 state.bag
@@ -2532,9 +2545,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .karistir,
                                                         label: 'KARIŞTIR',
                                                         onPressed: _canEdit
                                                             ? () => _controller
@@ -2545,9 +2558,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                     ),
                                                     const SizedBox(width: 6),
                                                     Expanded(
-                                                      child: NeoButton(
-                                                        letterSpacing: 1.2,
-                                                        lineHeight: 1.5,
+                                                      child: ActionBarButton(
+                                                        icon: ActionIconKind
+                                                            .geriAl,
                                                         label: 'GERİ AL',
                                                         // Boş taslakta da aktif (web
                                                         // `disabled={!canAct}`).
@@ -2571,9 +2584,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                         yon: HintBubbleYon.ust,
                                                         hiza:
                                                             HintBubbleHiza.son,
-                                                        child: NeoButton(
-                                                          letterSpacing: 1.2,
-                                                          lineHeight: 1.5,
+                                                        child: ActionBarButton(
+                                                          icon: ActionIconKind
+                                                              .torba,
                                                           label:
                                                               'TORBA ${state.bag.length}',
                                                           // Web App.tsx ~1360 (bkz.
@@ -2588,7 +2601,9 @@ class _OnlineGameScreenState extends State<OnlineGameScreen>
                                                                   '${state.bag.length}',
                                                               style:
                                                                   const TextStyle(
-                                                                fontSize: 13,
+                                                                fontSize: 11,
+                                                                height: 12 /
+                                                                    11, // web: satır 12px kalır
                                                                 color: kAccent,
                                                                 fontWeight:
                                                                     FontWeight

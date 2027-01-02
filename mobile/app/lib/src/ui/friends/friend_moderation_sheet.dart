@@ -205,8 +205,16 @@ class _FriendModerationSheetState extends State<_FriendModerationSheet> {
         style: const TextStyle(fontSize: 14, color: _text, height: 1.5),
       ),
       const SizedBox(height: 12),
-      // Kabul butonu SOLDA (Parça 25 kuralı).
+      // Eylem SAĞDA, Vazgeç solda (Parça 284).
       Row(children: [
+        Expanded(
+          child: NeoButton(
+            label: 'Vazgeç',
+            variant: NeoButtonVariant.outline,
+            onPressed: _busy ? null : () => setState(() => _view = _View.menu),
+          ),
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: NeoButton(
             variant: NeoButtonVariant.accent,
@@ -218,14 +226,6 @@ class _FriendModerationSheetState extends State<_FriendModerationSheet> {
                         'Engel kaldırıldı.')
                     : _run(() => widget.chat.withdrawReports(t.userId),
                         'Şikayetiniz geri çekildi.'),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: NeoButton(
-            label: 'Vazgeç',
-            variant: NeoButtonVariant.neutral,
-            onPressed: _busy ? null : () => setState(() => _view = _View.menu),
           ),
         ),
       ]),

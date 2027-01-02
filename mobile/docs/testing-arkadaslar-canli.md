@@ -291,8 +291,8 @@
       `get_my_online_rack` çağrılır).
 - [ ] **Hamle.** Sıra sendeyken kelime kur → OYNA: hamle web tarafında
       anında görünmeli, skor/torba/raf iki tarafta da tutmalı. Bölge
-      vergisi varsa önce "Sınır İhlali!" onayı çıkmalı (kabul butonu
-      solda, VAZGEÇ sağda — bkz. mobile/CLAUDE.md Parça 25; metin bölüm
+      vergisi varsa önce "Sınır İhlali!" onayı çıkmalı (VAZGEÇ
+      solda, OYNA sağda — Parça 284; metin bölüm
       1'deki gibi renkli vurgulu) ve kabul edilen pay rakibin skoruna
       geçmeli.
 - [ ] **Bingo bonusu Canlı'da da yazıyor (17 Ağustos 2026).** 7 taşı birden
@@ -398,7 +398,7 @@
 - [ ] **Oyun bitince "TEKRAR OYNA" (Parça 59).** Bir Canlı oyunu sonuna
       kadar bitir: raf satırındaki buton "TEKRAR OYNA" olmalı ("CANLI
       LİSTESİ" DEĞİL). Dokun → onay ("… ile aynı kadroda yeni bir oyun
-      açılacak … Emin misin?", kabul butonu SOLDA). VAZGEÇ hiçbir şey
+      açılacak … Emin misin?", eylem butonu SAĞDA). VAZGEÇ hiçbir şey
       göndermemeli. Onayla → "Davetiniz gönderilmiştir." → TAMAM listeye
       dönmeli ve yeni oyun "Rakip Bekleniyor"da görünmeli; KARŞI hesapta
       yeni bir davet + `notify-game-invite` e-postası olmalı.
@@ -505,8 +505,8 @@
       sohbet tanıtımı, "Pas Geçiyorsun!", "Tekrar Oyna", "Sınır İhlali!" ve
       arkadaşlık onayları — HEPSİ web'in kartıyla aynı görünmeli: panel
       zemini, yumuşak düşen gölge, yuvarlatılmış köşe, altta MAVİ dolgulu
-      kabul + gri nötr vazgeç butonu (Material'ın beyaz kartı ve mavi METİN
-      butonları DEĞİL). Kabul butonu her zaman SOLDA. Dar bir telefonda kart
+      kabul + beyaz zeminli koyu çerçeveli vazgeç butonu (Material'ın beyaz kartı ve mavi METİN
+      butonları DEĞİL). Vazgeç her zaman SOLDA, eylem SAĞDA. Dar bir telefonda kart
       ekranın iki yanında yalnızca 16px boşluk bırakmalı (eskiden 40'tı).
       Referans görüntü: `mobile/app/build/screenshots/dialog_message_popup.png`.
 - [ ] **Popup kapanınca rozet temizlenir (HATA DEĞİL).** Popup çıktıysa
@@ -607,13 +607,17 @@
       görünür. Şerit yüksekliği ilan sayısıyla UZAMAZ; yazı ölçeği büyütülünce
       kart içeriği taşmaz/kesilmez.
 - [ ] **Benim ilanım şeritte (4 Ekim 2026, §15)**: ilan açınca şeritte BENİM
-      kartım ilk sırada (başkalarınınki sağında), soluk accent zemin; "Kabul"
-      YOK, "BEKLİYOR" etiketi ("N koltuk kaldı" yerine) + altta kırmızı altı
-      çizili "İptal" (kurucu) / "Ayrıl" (ilandan oturan). Yalnız benim ilanım
+      kartım ilk sırada (başkalarınınki sağında), soluk accent zemin; "KATIL"
+      YOK, mini tahta + "N koltuk kaldı" + altta kırmızı "İPTAL" (kurucu) /
+      "AYRIL" (ilandan oturan) butonu. Yalnız benim ilanım
       varken de şerit görünür; başlık sayısı benimkini sayar. İptal/Ayrıl:
       "İlan iptal edildi." / "Ayrıldın. Koltuk yeniden açıldı."; kart kalkar.
       "Devam Edenler"deki "Bekliyor n/N" satırı da durur (yinelenme bilinçli).
       Kart eni/yüksekliği diğerleriyle aynı; 320 px'te taşmaz.
+- [ ] **Mini tahta (30 Aralık 2026)**: 2 kişilikte çapraz iki köşe, 4 kişilikte
+      dört köşe; dolu = dolu nokta, boş = ince halka, renkler oyundaki köşe
+      renkleri (web ile yan yana bak). "KATIL"/"İPTAL"/"VAZGEÇ" 26 px, rahat
+      basılıyor mu?
 - [ ] **Kare kart + şerit stili (4 Ekim 2026, §17)**: kartlar KARE (390 px'te
       ~105×108); 3 tam kart + dördüncünün ~1/4'ü görünür (kaydırma ipucu);
       320/375/390 px'te ve en büyük yazı ölçeğinde taşma/kesilme YOK; şerit
@@ -627,8 +631,8 @@
       Arkadaş daveti oyunu ve YZ'li Setup kartı AYNI (beyaz) kalır; karma
       kadro (arkadaş + rastgele) işaretli. Eski oyunlar için `via` yoksa
       işaret çıkmaz (bilinen).
-- [ ] **Kabul**: tek dokunuş, onay YOK; satır içi ileti ("Kabul ettin. Diğer
-      oyuncular bekleniyor." / 2 kişilikte "Kabul ettin. Oyun başladı.") 5 sn
+- [ ] **Kabul**: tek dokunuş, onay YOK; satır içi ileti ("Katıldın. Diğer
+      oyuncular bekleniyor." / 2 kişilikte "Katıldın. Oyun başladı.") 5 sn
       sonra kalkar; kabul edilen kart şeritten hemen kaybolur. Çift dokunuşta
       ikinci istek atılmaz (düğme meşgulken pasif).
 - [ ] **Yoklama (Realtime YOK)**: T2 şeride bakarken T1 ilan açar → en geç ~40

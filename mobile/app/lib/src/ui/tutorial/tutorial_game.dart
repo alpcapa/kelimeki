@@ -498,13 +498,13 @@ class _TutorialGameState extends State<TutorialGame> {
         ),
         actions: [
           kDialogButton(
+            label: 'VAZGEÇ',
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          kDialogButton(
             label: 'OYNA',
             variant: NeoButtonVariant.accent,
             onPressed: () => Navigator.of(context).pop(true),
-          ),
-          kDialogButton(
-            label: 'VAZGEÇ',
-            onPressed: () => Navigator.of(context).pop(false),
           ),
         ],
       ),

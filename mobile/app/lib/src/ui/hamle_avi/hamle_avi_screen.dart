@@ -38,6 +38,7 @@ import '../../game/move_status.dart';
 import '../../storage/hamle_avi_store.dart';
 import '../../util/hamle_avi.dart';
 import '../auth/account_button.dart';
+import '../game/action_icons.dart';
 import '../game/board_fit.dart';
 import '../game/board_widget.dart';
 import '../game/board_zoom.dart';
@@ -896,11 +897,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
         ])),
         actions: [
           kDialogButton(
+              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
+          kDialogButton(
               label: 'ÇIK',
               variant: NeoButtonVariant.accent,
               onPressed: () => Navigator.of(ctx).pop(true)),
-          kDialogButton(
-              label: 'DEVAM', onPressed: () => Navigator.of(ctx).pop(false)),
         ],
       ),
     );
@@ -1090,11 +1091,6 @@ class _HamleAviScreenState extends State<HamleAviScreen>
               style: kDialogBodyStyle.copyWith(fontFamily: 'SpaceGrotesk'),
               children: body)),
           actions: [
-            if (phase != HamleAviPhase.exhausted)
-              kDialogButton(
-                  label: 'SONRAKİ',
-                  variant: NeoButtonVariant.orange,
-                  onPressed: () => Navigator.of(ctx).pop('sonraki')),
             kDialogButton(
                 label: phase == HamleAviPhase.exhausted
                     ? 'TAMAM'
@@ -1103,6 +1099,11 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                         : 'ÇIK',
                 onPressed: () => Navigator.of(ctx)
                     .pop(phase == HamleAviPhase.missed ? 'kapat' : 'cik')),
+            if (phase != HamleAviPhase.exhausted)
+              kDialogButton(
+                  label: 'SONRAKİ',
+                  variant: NeoButtonVariant.orange,
+                  onPressed: () => Navigator.of(ctx).pop('sonraki')),
           ],
         ),
       ),
@@ -1632,9 +1633,14 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                                         CrossAxisAlignment.stretch,
                                     children: [
                                       for (final (i, b) in [
-                                        ('PAS GEÇ', null),
-                                        ('DEĞİŞTİR', null),
+                                        (ActionIconKind.pas, 'PAS GEÇ', null),
                                         (
+                                          ActionIconKind.degistir,
+                                          'DEĞİŞTİR',
+                                          null
+                                        ),
+                                        (
+                                          ActionIconKind.karistir,
                                           'KARIŞTIR',
                                           _canAct
                                               ? () => _controller.dispatch(
@@ -1642,21 +1648,21 @@ class _HamleAviScreenState extends State<HamleAviScreen>
                                               : null
                                         ),
                                         (
+                                          ActionIconKind.geriAl,
                                           'GERİ AL',
                                           _canAct && state.placed.isNotEmpty
                                               ? () => _controller.dispatch(
                                                   const RecallAllAction())
                                               : null
                                         ),
-                                        ('TORBA', null),
+                                        (ActionIconKind.torba, 'TORBA', null),
                                       ].indexed) ...[
                                         if (i > 0) const SizedBox(width: 6),
                                         Expanded(
-                                          child: NeoButton(
-                                            letterSpacing: 1.2,
-                                            lineHeight: 1.5,
-                                            label: b.$1,
-                                            onPressed: b.$2,
+                                          child: ActionBarButton(
+                                            icon: b.$1,
+                                            label: b.$2,
+                                            onPressed: b.$3,
                                           ),
                                         ),
                                       ],

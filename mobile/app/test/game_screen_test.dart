@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kelimeki/src/data/auth_service.dart';
 import 'package:kelimeki/src/ui/theme.dart';
 import 'package:kelimeki/src/game/game_controller.dart';
+import 'package:kelimeki/src/ui/game/action_icons.dart';
 import 'package:kelimeki/src/ui/game/board_widget.dart'
     show BoardWidget, DashedBorderPainter, debugBoardBuildCountForTests;
 import 'package:kelimeki/src/ui/game/game_over_modal.dart';
@@ -660,7 +661,7 @@ void main() {
   });
 
   testWidgets(
-      'Pas Geç onayı: web metni birebir + kabul butonu VAZGEÇ\'in solunda',
+      'Pas Geç onayı: web metni birebir + eylem butonu VAZGEÇ\'in SAĞINDA',
       (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     final controller = await pumpGame(tester, GlobalKey());
@@ -677,7 +678,7 @@ void main() {
       findsOneWidget,
     );
 
-    // Buton sırası web'le aynı: kabul (PAS GEÇ) solda, VAZGEÇ sağda —
+    // Buton sırası web'le aynı: VAZGEÇ solda, eylem (PAS GEÇ) sağda —
     // KDialogCard actions'ı liste sırasıyla soldan sağa diziyor. Butonlar
     // artık Material değil NeoButton (web `btn-raised`/`btn-raised-neutral`,
     // 15 Ağustos 2026 diyalog kabuğu) ve kabul olanın accent varyantı
@@ -693,11 +694,11 @@ void main() {
     expect(
         tester.widget<NeoButton>(acceptBtn).variant, NeoButtonVariant.accent);
     expect(
-        tester.widget<NeoButton>(cancelBtn).variant, NeoButtonVariant.neutral);
+        tester.widget<NeoButton>(cancelBtn).variant, NeoButtonVariant.outline);
     expect(
-      tester.getTopLeft(acceptBtn).dx,
-      lessThan(tester.getTopLeft(cancelBtn).dx),
-      reason: 'PAS GEÇ (kabul) VAZGEÇ\'in solunda olmalı — web düzeni',
+      tester.getTopLeft(cancelBtn).dx,
+      lessThan(tester.getTopLeft(acceptBtn).dx),
+      reason: 'VAZGEÇ, PAS GEÇ (eylem) butonunun solunda olmalı — web düzeni',
     );
 
     await tester.tap(cancelBtn);
@@ -822,18 +823,18 @@ void main() {
   });
 
   testWidgets(
-      'rafın ALTINDAKİ aksiyon satırı web ile aynı: 11px/1.2 tracking/1.5 '
-      'satır, 6px boşluk ve EŞİT yükseklik (TORBA dahil)', (tester) async {
+      'rafın ALTINDAKİ aksiyon satırı web ile aynı: 10px/0.6 tracking/1.2 '
+      'satır, yazının üstünde ikon, 6px boşluk ve 48 yükseklik (TORBA dahil)',
+      (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     await pumpGame(tester, GlobalKey());
 
-    // Web (ölçüldü — derlenmiş CSS + Chromium): `text-[11px] font-bold
-    // tracking-[1.2px]` + gövdeden miras `line-height: 1.5` (=16.5px).
+    // Web `ACTION_BAR_BTN`: `text-[10px] leading-3 tracking-[0.6px] h-12`.
     for (final label in const ['PAS GEÇ', 'DEĞİŞTİR', 'KARIŞTIR', 'GERİ AL']) {
       final st = tester.widget<Text>(find.text(label)).style!;
-      expect(st.fontSize, 11, reason: '$label puntosu');
-      expect(st.letterSpacing, 1.2, reason: '$label tracking (web 1.2px)');
-      expect(st.height, 1.5, reason: '$label satır yüksekliği (web 1.5)');
+      expect(st.fontSize, 10, reason: '$label puntosu');
+      expect(st.letterSpacing, 0.6, reason: '$label tracking (web 0.6px)');
+      expect(st.height, 1.2, reason: '$label satır yüksekliği (web 12px)');
     }
 
     // Boşluk web `gap-1.5` = 6px.
@@ -841,15 +842,20 @@ void main() {
     final degis = tester.getRect(find.widgetWithText(NeoButton, 'DEĞİŞTİR'));
     expect(degis.left - pas.right, closeTo(6, 0.01), reason: 'web gap-1.5');
 
-    // TORBA'nın 13px'lik sayacı satırı yükseltiyor; web'de flex `stretch`
-    // hepsini EN UZUNA eşitliyor. Bu assertion olmadan tracking/satır
-    // düzeltmesi TORBA'yı 3px uzun bırakan bir regresyon üretirdi.
+    // Beşi de ikonlu ve aynı boyda.
+    expect(
+        find
+            .byType(CustomPaint)
+            .evaluate()
+            .map((e) => (e.widget as CustomPaint).painter)
+            .whereType<ActionIconPainter>()
+            .length,
+        5);
     final torba = tester.getRect(find.byWidgetPredicate(
         (w) => w is NeoButton && w.label.startsWith('TORBA')));
     expect(torba.height, pas.height,
         reason: 'web flex stretch — TORBA ötekilerle aynı boyda');
-    expect(pas.height, greaterThan(30),
-        reason: '1.5 satır + 10px dolgu; 1.2 satırda ~33px kalıyordu');
+    expect(pas.height, closeTo(48, 0.01), reason: 'web h-12');
   });
 
   testWidgets(
@@ -897,7 +903,7 @@ void main() {
   });
 
   testWidgets(
-      'TORBA sayacı ayrı stilli — web App.tsx: <span text-[13px] '
+      'TORBA sayacı ayrı stilli — web App.tsx: <span text-[11px] '
       'text-accent>{count}</span>', (tester) async {
     await setPhoneViewSize(tester, const Size(420, 900));
     await pumpGame(tester, GlobalKey());
@@ -907,7 +913,7 @@ void main() {
     final countSpan = richLabel.children!
         .whereType<TextSpan>()
         .firstWhere((s) => s.text == '6');
-    expect(countSpan.style!.fontSize, 13);
+    expect(countSpan.style!.fontSize, 11);
     expect(countSpan.style!.color, const Color(0xFF2563EB));
     // Taban span ("TORBA ") sayaçtan FARKLI — yalnızca punto/renk ezilmiş,
     // geri kalanı (bold/tracking) NeoButton'ın temel stilinden miras.

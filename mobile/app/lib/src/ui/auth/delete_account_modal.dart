@@ -244,7 +244,7 @@ class _DeleteAccountModalState extends State<DeleteAccountModal> {
           Row(children: [
             Expanded(
               child: NeoButton(
-                label: 'VAZGEÇ',
+                label: 'VAZGEÇ', variant: NeoButtonVariant.outline,
                 fontSize: 12,
                 letterSpacing: 1.5,
                 padding: const EdgeInsets.symmetric(vertical: 12),

@@ -21,6 +21,7 @@ import 'package:kelimeki/src/data/meaning_store.dart';
 import 'package:kelimeki/src/storage/app_storage.dart';
 import 'package:kelimeki/src/ui/app.dart';
 import 'package:kelimeki/src/ui/game/logo_mark.dart';
+import 'package:kelimeki/src/ui/game/neo_button.dart';
 import 'package:kelimeki/src/ui/intro/bolge_kesiti.dart';
 import 'package:kelimeki/src/ui/intro/intro_screen.dart';
 import 'package:kelimeki/src/ui/setup/setup_screen.dart';
@@ -117,6 +118,13 @@ void main() {
       ));
       await tester.pump();
       expect(find.byType(LogoMark), findsOneWidget);
+      // Logo SOL ÜSTTE, düğme turuncu — web karşılamasıyla aynı (Parça 284).
+      expect(tester.getTopLeft(find.byType(LogoMark)).dx, 16);
+      expect(
+          tester
+              .widget<NeoButton>(find.byKey(const Key('intro-hemen-oyna')))
+              .variant,
+          NeoButtonVariant.orange);
       expect(find.text('TÜRKÇE KELİME OYUNU'), findsOneWidget);
       expect(find.text(kIntroBaslik), findsOneWidget);
       expect(find.text(kIntroKural), findsOneWidget);

@@ -69,7 +69,7 @@ class KDialogCard extends StatelessWidget {
 
   /// Butonlar. TEK buton verilirse web'deki gibi tam genişlik olur; iki (ya
   /// da daha fazla) verilirse 8px boşlukla eşit bölünür. Kabul eden buton
-  /// HER ZAMAN ilk sırada = SOLDA (Parça 25 — web'in JSX sırası).
+  /// HER ZAMAN son sırada = SAĞDA (Parça 284 — web'in JSX sırası).
   final List<Widget> actions;
 
   /// Verilirse sağ üste bir ✕ konur (web: `absolute top-3 right-3`, 28×28).
@@ -208,7 +208,7 @@ class KDialogCard extends StatelessWidget {
 Widget kDialogButton({
   required String label,
   required VoidCallback? onPressed,
-  NeoButtonVariant variant = NeoButtonVariant.neutral,
+  NeoButtonVariant variant = NeoButtonVariant.outline,
 }) {
   return NeoButton(
     label: label,
@@ -221,7 +221,7 @@ Widget kDialogButton({
   );
 }
 
-/// İki butonlu onay — kabul SOLDA. `true` = kabul, `false`/`null` = vazgeç.
+/// İki butonlu onay — eylem SAĞDA. `true` = kabul, `false`/`null` = vazgeç.
 Future<bool> showKConfirm(
   BuildContext context, {
   required String title,
@@ -236,13 +236,13 @@ Future<bool> showKConfirm(
       content: Text(message, style: kDialogBodyStyle),
       actions: [
         kDialogButton(
+          label: cancelLabel,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        kDialogButton(
           label: confirmLabel,
           variant: NeoButtonVariant.accent,
           onPressed: () => Navigator.of(context).pop(true),
-        ),
-        kDialogButton(
-          label: cancelLabel,
-          onPressed: () => Navigator.of(context).pop(false),
         ),
       ],
     ),

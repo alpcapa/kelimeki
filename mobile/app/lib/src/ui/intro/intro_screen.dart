@@ -103,7 +103,14 @@ class _IntroScreenState extends State<IntroScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Center(child: LogoMark(height: 40)),
+                          // Sol üstte, ana sayfayla (`setup_screen.dart`)
+                          // aynı boyda — web karşılamasıyla da (Parça 284).
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: LogoMark(
+                                height: fluidSize(
+                                    genislik, 33.6, -6.4, 10.67, 43.2)),
+                          ),
                           const SizedBox(height: 14),
                           Text(trUpper(kIntroUstBaslik),
                               style: const TextStyle(
@@ -143,7 +150,7 @@ class _IntroScreenState extends State<IntroScreen> {
                               key: const Key('intro-hemen-oyna'),
                               label: trUpper(kIntroOyna),
                               onPressed: widget.onDone,
-                              variant: NeoButtonVariant.accent,
+                              variant: NeoButtonVariant.orange,
                               fontSize: 16,
                               letterSpacing: 1,
                             ),

@@ -25,6 +25,26 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 284 — Onay butonları: Vazgeç solda, eylem sağda (31 Aralık 2026, kullanıcı, taslak PR — 1.2.2 treni)
+
+Web #1165'in ikizi; **Parça 25'in "kabul SOLDA" kuralını TERSİNE çevirir.** Tüm onay çiftlerinde Vazgeç / Reddet / Hayır /
+"Devam" (çıkış penceresi) SOLDA ve `NeoButtonVariant.outline` (beyaz, 2 px koyu çerçeve; `kDialogButton` varsayılanı artık
+bu), eylem SAĞDA. `showKConfirm` ve `KDialogCard.actions` sırası: önce vazgeç, sonra eylem. Arkadaşlık isteğinde "Kabul et"
+turuncu → mavi, genişlikler eşit; `KPill` "Kabul et" de mavi. Mobil'e özgü bildirim izni kartları (`showKConfirm`)
+kendiliğinden aynı düzende. #1153, #1158 ve #1161'in üzerine kurulu. Cihazda bakılmadı.
+
+Aynı PR'da ilk açılış ekranı (`intro_screen.dart`), web #1167'nin ikizi: logo ortadan SOL ÜSTE, ana sayfayla aynı boyda
+(`fluidSize(w, 33.6, -6.4, 10.67, 43.2)`); "HEMEN OYNA" mavi → turuncu.
+
+## Parça 283 — Rastgele oyun kartı: mini tahta (30 Aralık 2026, kullanıcı, taslak PR — 1.2.2 treni)
+
+Web #1157'nin ikizi + adlar. "2/4 kişi" rozeti ve yeşil noktalar kalktı: `_SeatBoard` (36 px; koltuk `i` oyundaki
+köşesinde ve renginde, boş = ince halka) + ortalı "N / koltuk / kaldı". Butonlar 26 px (`_CardButton`); İptal/Ayrıl
+kırmızı `NeoButton` (yazı bağlantısı kalktı, dokunma hedefi artık 26 px, web ile aynı). "Kabul" → **"Katıl"**,
+"Ayrıl" → **"Vazgeç"** (kart + Devam Edenler satırı; web tarafı da bu PR'da). Bildirim metinleri ("Kabul ettin…",
+"Ayrıldın…") DEĞİŞMEDİ. Doğrulama: `flutter test` 1466 yeşil; **cihazda/görselde bakılmadı.**
+31 Aralık 2026 (kullanıcı): "Vazgeç" geri alındı, etiket yine **"Ayrıl"**, bildirim "Ayrıldın. Koltuk yeniden açıldı."; "Katıl" / "Katıldın." duruyor.
+
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 
 Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.

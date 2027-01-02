@@ -236,8 +236,12 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
     if (n == _playerCount) return;
     setState(() {
       _playerCount = n;
-      // 2↔4 kuralı tamamen farklı — seçimler sıfırlanır (web).
+      // 2↔4 kuralı tamamen farklı — seçimler sıfırlanır (web). "Rastgele oyun
+      // aç"tan gelindiyse sıfır hâli BOŞ değil, tüm rakip koltukları "?".
       _selected.clear();
+      if (widget.initialRandom) {
+        _selected.addAll(List.filled(n - 1, kRandomSeat));
+      }
     });
   }
 
@@ -721,6 +725,20 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
         Row(children: [
           // Web `flex-[1.5]` ↔ `flex-1` → 3:2.
           Expanded(
+            flex: 2,
+            child: SizedBox(
+              height: 52,
+              child: NeoButton(
+                label: 'VAZGEÇ',
+                variant: NeoButtonVariant.outline,
+                fontSize: 14,
+                letterSpacing: 1,
+                onPressed: _busy ? null : widget.onCancel,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
             flex: 3,
             child: SizedBox(
               height: 52,
@@ -730,20 +748,6 @@ class _LiveGameCreateFormState extends State<LiveGameCreateForm> {
                 fontSize: 16,
                 letterSpacing: 1,
                 onPressed: (!_canSubmit || _busy) ? null : _handleSubmit,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 52,
-              child: NeoButton(
-                label: 'VAZGEÇ',
-                variant: NeoButtonVariant.neutral,
-                fontSize: 14,
-                letterSpacing: 1,
-                onPressed: _busy ? null : widget.onCancel,
               ),
             ),
           ),
