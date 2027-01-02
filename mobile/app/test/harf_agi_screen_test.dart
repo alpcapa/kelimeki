@@ -17,6 +17,7 @@ import 'package:kelimeki/src/data/harf_agi_api.dart';
 import 'package:kelimeki/src/storage/harf_agi_store.dart';
 import 'package:kelimeki/src/ui/harf_agi/harf_agi_screen.dart';
 import 'package:kelimeki/src/ui/theme.dart';
+import 'package:kelimeki/src/ui/tokens.dart';
 import 'package:kelimeki/src/util/harf_agi.dart';
 import 'package:kelimeki_core/kelimeki_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,6 +84,8 @@ Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(
     {bool introHidden = false,
     String? stored,
     HarfAgiGateway? gateway,
+    List<String> sozluk = _sozluk,
+    double olcek = 1,
     Size size = const Size(390, 844)}) async {
   await setPhoneViewSize(tester, size);
   SharedPreferences.setMockInitialValues({
@@ -96,8 +99,12 @@ Future<({bool Function() exited, HarfAgiStore store})> pumpScreen(
   var exited = false;
   await tester.pumpWidget(MaterialApp(
     theme: kelimekiTheme(),
+    builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(olcek)),
+        child: child!),
     home: HarfAgiScreen(
-      words: Future.value(SetWordSource(_sozluk)),
+      words: Future.value(SetWordSource(sozluk)),
       store: store,
       rng: _ZeroRng(),
       gateway: gateway,
@@ -135,6 +142,15 @@ Future<void> surukle(WidgetTester tester, List<int> path) async {
 }
 
 Finder puan() => find.byKey(const ValueKey('harf-agi-puan'));
+
+Color? _renk(WidgetTester tester, String w) {
+  final t = tester.widget<Text>(find.descendant(
+      of: find.byKey(ValueKey('harf-agi-kelime-$w')),
+      matching: find.byType(Text)));
+  return (t.textSpan! as TextSpan).children!.first.style!.color;
+}
+
+Finder _satir(int n) => find.byKey(ValueKey('harf-agi-uzunluk-$n'));
 
 void main() {
   setUpAll(loadAppFonts);
@@ -286,9 +302,12 @@ void main() {
     expect(find.byKey(const ValueKey('harf-agi-rekor')), findsOneWidget);
     expect(h.store.load().best[4],
         const HarfAgiRecord(score: 1, words: 1, longest: 3));
-    expect(find.byKey(const ValueKey('harf-agi-kacirilanlar')), findsOneWidget);
     expect(find.byKey(const ValueKey('harf-agi-kelime-ABACA')), findsOneWidget);
-    expect(find.text('BULUNANLAR (1) · DOKUN, ANLAMINI GÖR'), findsOneWidget);
+    expect(find.text('YENİ REKOR! 🎉'), findsOneWidget);
+    expect(
+        find.text('BULUNANLAR (1) · GRİ: KAÇIRDIKLARIN (1)'), findsOneWidget);
+    expect(_renk(tester, 'ABA'), kAccent, reason: 'bulunan mavi');
+    expect(_renk(tester, 'ABACA'), kMuted, reason: 'kaçırılan gri');
     // Sonuçta tahta pasif.
     await surukle(tester, _abaca);
     expect(find.text('Tur bitti! 1 kelime · 1 puan'), findsOneWidget);
@@ -299,6 +318,80 @@ void main() {
     expect(find.text('Henüz kelime yok.'), findsOneWidget);
     expect(find.text('Rekor 1'), findsOneWidget);
   });
+
+  testWidgets(
+      'kelime kutusu: satır ancak ilk kelimeyle çıkar, kalan sayısı yazmaz, '
+      'yeni kelime satır başında', (tester) async {
+    await pumpScreen(tester,
+        introHidden: true, sozluk: ['aba', 'aca', 'abaca', 'aaaaaaaa']);
+    await basla(tester);
+    for (var n = 3; n <= 8; n++) {
+      expect(_satir(n), findsNothing);
+    }
+    await surukle(tester, _aba);
+    expect(_satir(3), findsOneWidget);
+    expect(_satir(5), findsNothing, reason: 'bulunmamış uzunluk ele verilmez');
+    expect(_satir(8), findsNothing);
+    expect(find.text('BULUNANLAR (1)'), findsOneWidget);
+    expect(_renk(tester, 'ABA'), kAccent, reason: 'oyunda da mavi');
+    await surukle(tester, const [9, 14, 10]); // A C A
+    expect(
+        tester.getTopLeft(find.byKey(const ValueKey('harf-agi-kelime-ACA'))).dx,
+        lessThan(tester
+            .getTopLeft(find.byKey(const ValueKey('harf-agi-kelime-ABA')))
+            .dx));
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('8+ harf'), findsOneWidget);
+    expect(tester.getTopLeft(_satir(8)).dy,
+        lessThan(tester.getTopLeft(_satir(5)).dy));
+    expect(tester.getTopLeft(_satir(5)).dy,
+        lessThan(tester.getTopLeft(_satir(3)).dy));
+  });
+
+  for (final olcek in const [1.0, 1.3]) {
+    testWidgets(
+        'kısa ekranda yeni kelime kutuda görünür, sonuç baştan başlar '
+        '(yazı ×$olcek)', (tester) async {
+      await pumpScreen(tester,
+          introHidden: true,
+          olcek: olcek,
+          size: const Size(320, 568),
+          sozluk: ['aba', 'aca', 'abac', 'abaca', 'aabaca', 'aaabaca']);
+      await basla(tester);
+      const yollar = [
+        ('AAABACA', [0, 4, 8, 12, 9, 14, 10]),
+        ('AABACA', [4, 8, 12, 9, 14, 10]),
+        ('ABACA', _abaca),
+        ('ABAC', [8, 12, 9, 14]),
+        ('ABA', _aba),
+        ('ACA', [9, 14, 10]),
+      ];
+      final kutu = find.byKey(const ValueKey('harf-agi-kelimeler'));
+      // Aşağı doğru dolar, sonra en uzundan yeniden: iki yönde de kaymalı.
+      for (final (kelime, yol) in yollar) {
+        await surukle(tester, yol);
+        await tester.pump();
+        final k = tester.getRect(kutu);
+        final w =
+            tester.getRect(find.byKey(ValueKey('harf-agi-kelime-$kelime')));
+        expect(w.top, greaterThanOrEqualTo(k.top - 0.5), reason: kelime);
+        expect(w.bottom, lessThanOrEqualTo(k.bottom + 0.5), reason: kelime);
+      }
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('harf-agi-bitir-onay')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(tester.takeException(), isNull);
+      expect(tester.getTopLeft(_satir(7)).dy,
+          greaterThan(tester.getTopLeft(kutu).dy));
+    });
+  }
 
   testWidgets('rekordan kötü tur rekoru EZMEZ', (tester) async {
     final h = await pumpScreen(tester,

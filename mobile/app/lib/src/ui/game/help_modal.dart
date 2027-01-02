@@ -702,7 +702,7 @@ class _DetailedRules extends StatelessWidget {
           _P('**Puan:** 3 ve 4 harf 1, 5 harf 2, 6 harf 3, 7 harf 5, 8 ve '
               'üstü **10** puan. **BİTİR** ile turu erken bitirebilirsin, '
               'puanın sayılır. Her tahta boyunun en iyi turu rekor olarak '
-              'saklanır. Sonuçta bulduğun ve kaçırdığın en uzun kelimelere '
+              'saklanır. Sonuçta bulduğun ve kaçırdığın kelimelere '
               'dokunarak anlamlarına bakabilirsin. Harf Ağı k-lig puanını '
               'etkilemez.'),
         ],
