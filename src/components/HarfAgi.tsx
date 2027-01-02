@@ -11,7 +11,7 @@
 // işlem yapmaması için — bkz. docs/decisions/touch-ux-bugs.md). Tahtada `touch-action: none`:
 // sürüklerken sayfa kaymaz, çift dokunuş yakınlaşmaz.
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { isWordSetReady, getWordSet, preloadWordSet } from '../data/wordSetLoader';
 import { setActivelyPlaying } from '../lib/pwa';
 import { fetchMeaning } from '../lib/api';
@@ -602,23 +602,27 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
                     const isMissed = i >= mine.length;
                     const tone = isMissed ? 'text-muted font-medium' : 'text-accent font-bold';
                     return (
-                      <span key={w}>
-                        {i > 0 && ', '}
-                        {done ? (
-                          <button
-                            onClick={() => openMeaning(w)}
-                            data-harf-agi-kelime={w}
-                            data-harf-agi-kacirilan={isMissed ? '' : undefined}
-                            className={`bg-transparent border-0 p-0 font-sans text-[13px] active:opacity-70 ${tone}`}
-                          >
-                            {w}
-                          </button>
-                        ) : (
-                          <span data-harf-agi-kelime={w} className={tone}>
-                            {w}
-                          </span>
-                        )}
-                      </span>
+                      // Virgül kelimeye yapışık (`nowrap`): yoksa düğmeden sonra kırılıp satır başına düşüyordu.
+                      <Fragment key={w}>
+                        {i > 0 && ' '}
+                        <span className="whitespace-nowrap">
+                          {done ? (
+                            <button
+                              onClick={() => openMeaning(w)}
+                              data-harf-agi-kelime={w}
+                              data-harf-agi-kacirilan={isMissed ? '' : undefined}
+                              className={`bg-transparent border-0 p-0 font-sans text-[13px] active:opacity-70 ${tone}`}
+                            >
+                              {w}
+                            </button>
+                          ) : (
+                            <span data-harf-agi-kelime={w} className={tone}>
+                              {w}
+                            </span>
+                          )}
+                          {i < words.length - 1 && ','}
+                        </span>
+                      </Fragment>
                     );
                   })}
                 </span>
