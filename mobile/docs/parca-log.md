@@ -25,6 +25,14 @@
 > `npm run check-doc-size` (bkz. kök `CLAUDE.md` → "Doküman Boyutu
 > Bütçesi") — bu cilt de sınıra gelince yenisi açılır.
 
+## Parça 285 — Harf Ağı kelime kutusu: harf sayısına göre gruplu (2 Ocak 2027, kullanıcı, taslak PR #1179 — 1.2.2 treni)
+
+Web #1177 + #1178'in ikizi (`harf_agi_screen.dart`). Satır ancak o uzunlukta ilk kelime bulununca çıkar, kalan sayısı
+yazmaz; bulunan oyunda da mavi, sonuçta kaçırılanların TAMAMI gri, başlıkta iki adet. Kelime yanındaki puan kalktı. Kutu
+oyunda 76 px yerine boşluğu doldurur (en çok 220). Rekor etiketi açık sarı "YENİ REKOR! 🎉". Yardım cümlesi iki tarafta.
+Port farkı: kelimeler `Wrap` içinde ayrı kutular (virgül kelimeye yapışık); yeni kelimeye `ScrollPosition.ensureVisible`
+ile yalnız kutu kayar. Cihazda denenmedi.
+
 ## Parça 280 — Canlı oyun formu: arkadaş şeridi (25 Aralık 2026, taslak PR — 1.2.1 treni)
 
 Web `FriendStrip.tsx` ikizi: `ui/live/friend_strip.dart`. Dikey arkadaş listesi ve 5'lik "Hızlı seç" şeridi kalktı; "?" + "+" kolonu sabit, tüm arkadaşlar iki satırda yana kayar. "Tüm oyuncular" aynı. Cihazda denenmedi.

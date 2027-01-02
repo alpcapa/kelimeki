@@ -58,3 +58,10 @@ Adımların TAMAMI (iki oturum, web ↔ uygulama, iki hesap tek cihaz, çevrimd�
 ## Harf Ağı süresi boya göre (24 Aralık 2026, Parça 279 — `[Sonraki sürüm]`)
 
 - [ ] 4×4 turu 4:00, 5×5 turu 5:00 başlıyor; açılış penceresinde boy değişince "… dakikada" cümlesi de değişiyor. Ana ekran düğmesi "4-5 dakikada …", sığıyor. Yardım → Harf Ağı: 8+ harf **10** puan.
+
+## Harf Ağı kelime kutusu gruplu (2 Ocak 2027, Parça 285 — `[Sonraki sürüm]` #1179)
+
+- [ ] Oyunda kelimeler mavi, harf sayısına göre gruplu (uzun üstte); satır ancak o uzunlukta ilk kelime bulununca çıkıyor, kalan sayısı hiçbir yerde yok, sığmayan alt satıra iniyor.
+- [ ] Kutu dolunca yeni kelimeye kayıyor; tahtada sürükleme eskisi gibi, kutu parmakla kaydırılabiliyor.
+- [ ] Sonuçta "BULUNANLAR (n) · GRİ: KAÇIRDIKLARIN (m)"; liste baştan başlıyor, mavi ve gri kelimeye dokununca anlam açılıyor.
+- [ ] Rekorda açık sarı "YENİ REKOR! 🎉". Sistem yazı boyutu büyükken satır başlıkları ("8+ harf") bölünmüyor.

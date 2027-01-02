@@ -848,8 +848,9 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
   web'de kalktı, `HARF_AGI_MISSED_SHOWN` port için duruyor). Kelime yanındaki puan kalktı (satırda hep aynı).
   Kutu oyunda sabit 76 px yerine boşluğu doldurur (en çok 220 px); tahta boyu değişmedi. Ölçüm (600 tahta/boy):
   8+ harfli kelime 4×4 tahtaların ~%95'inde, 5×5'lerin ~%74'ünde YOK. Rekor etiketi açık sarı "YENİ REKOR! 🎉"
-  (turuncu YENİ TUR düğmesiyle aynı renkteydi; kırmızıda 🎉 kayboluyordu, altı renkten kullanıcı seçti). **Port ikizi BEKLİYOR:** 1.2.2'ye değil,
-  sonraki sürüme (Yardım'daki "kaçırdığın en uzun kelimelere" cümlesi de o PR'da, iki tarafta birden).
+  (turuncu YENİ TUR düğmesiyle aynı renkteydi; kırmızıda 🎉 kayboluyordu, altı renkten kullanıcı seçti). **Port ikizi YAZILDI:** kullanıcı aynı gün
+  1.2.2'ye aldı (*"taslak PR ile 1.2.2'ye koyalım"*): #1179, Parça 285 (Yardım'daki "kaçırdığın en uzun kelimelere" →
+  "kaçırdığın kelimelere", iki tarafta birden).
 - **Port YAZILDI (15 Ara 2026, taslak PR, Parça 271):** ekran/util/depo + Setup yerleşimi + Yardım bölümü (web+port).
   Port farkı: sayfa kaymaz, sürükleme `Listener`la (jest arenası yok). Ayrıntı: `mobile/docs/parca-log.md` → Parça 271.
 
