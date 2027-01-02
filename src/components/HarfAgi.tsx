@@ -11,7 +11,7 @@
 // işlem yapmaması için — bkz. docs/decisions/touch-ux-bugs.md). Tahtada `touch-action: none`:
 // sürüklerken sayfa kaymaz, çift dokunuş yakınlaşmaz.
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { isWordSetReady, getWordSet, preloadWordSet } from '../data/wordSetLoader';
 import { setActivelyPlaying } from '../lib/pwa';
 import { fetchMeaning } from '../lib/api';
@@ -75,6 +75,10 @@ function PointTable({ size }: { size: BoardSize }) {
   );
 }
 
+/** Kelime kutusunun satırları: uzun üstte, 8 = "8+" (puan tablosuyla aynı gruplar). */
+const LENGTH_GROUPS = [8, 7, 6, 5, 4, 3];
+const lengthGroup = (w: string) => Math.min(8, [...w].length);
+
 const fmt = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -86,29 +90,6 @@ const BTN_OR =
   'btn-raised btn-raised-orange flex-1 py-2.5 rounded-md bg-orange text-white text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform';
 const BTN_CANCEL =
   'btn-cancel flex-1 py-2.5 rounded-md text-xs font-bold uppercase tracking-[1px] active:scale-[0.97] transition-transform';
-
-/** Kelime + soluk küçük puan: `İNANÇ (2)` (kullanıcı kararı, 15 Ara 2026). */
-function WordItem({ word, size, onOpen, muted }: { word: string; size: BoardSize; onOpen?: () => void; muted?: boolean }) {
-  const pts = <span className="text-[10px] font-normal text-muted ml-0.5">({wordPoints([...word].length, size)})</span>;
-  if (!onOpen) {
-    return (
-      <span className="font-bold text-text">
-        {word}
-        {pts}
-      </span>
-    );
-  }
-  return (
-    <button
-      onClick={onOpen}
-      data-harf-agi-kelime={word}
-      className={`bg-transparent border-0 p-0 font-sans text-[13px] active:opacity-70 ${muted ? 'text-muted font-medium' : 'text-accent font-bold'}`}
-    >
-      {word}
-      {pts}
-    </button>
-  );
-}
 
 export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: string | null }) {
   // Cihaz rekoru bu oturuma bağlanır — aşağıdaki ilk okumalardan (`best`) ÖNCE (ROADMAP #58). Tembel başlatıcı
@@ -295,9 +276,20 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
 
-  // Yeni kelimede liste sona kayar (kutu sabit yükseklikte, içinde kaydırılır).
+  // Yeni kelime kendi satırının başına yazılır; görünmüyorsa YALNIZCA kutu oraya kayar (`scrollIntoView` değil:
+  // o üst kapları da kaydırabilir). Tur bitince liste baştan (en uzunlardan) başlar.
   useEffect(() => {
-    if (phase === 'play' && listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    const el = listRef.current;
+    if (!el) return;
+    if (phase === 'done') el.scrollTop = 0;
+    const last = found[found.length - 1];
+    if (phase !== 'play' || !last) return;
+    const w = el.querySelector(`[data-harf-agi-uzunluk="${lengthGroup(last)}"] [data-harf-agi-kelime]`);
+    if (!w) return;
+    const box = el.getBoundingClientRect();
+    const r = w.getBoundingClientRect();
+    if (r.top < box.top + 8) el.scrollTop -= box.top + 8 - r.top;
+    else if (r.bottom > box.bottom - 8) el.scrollTop += r.bottom - box.bottom + 8;
   }, [found.length, phase]);
 
   // ── Sürükleme ─────────────────────────────────────────────────────────────
@@ -394,7 +386,7 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
   const score = recordOf(found, size).score;
   const warn = remaining <= HARF_AGI_WARN_SECONDS * 1000;
   const done = phase === 'done';
-  const missed = done ? missedWords(solutions, found) : [];
+  const missed = done ? missedWords(solutions, found, Infinity) : [];
   const curWord = path.map((i) => letters[i]).join('');
   const cells = letters.length === size * size ? letters : Array<string>(size * size).fill('');
   const boardMax = size === 4 ? 300 : 330;
@@ -546,8 +538,8 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
             <span className="text-[13px] font-bold font-sans text-text flex items-center gap-1.5 flex-wrap" role="status">
               {endReason === 'time' ? 'Süre doldu!' : 'Tur bitti!'} {found.length} kelime · {score} puan
               {newRecord && (
-                <span className="bg-orange text-white text-[10px] px-2 py-0.5 rounded-full" data-harf-agi-rekor="">
-                  YENİ REKOR
+                <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap" data-harf-agi-rekor="">
+                  YENİ REKOR! 🎉
                 </span>
               )}
             </span>
@@ -574,40 +566,69 @@ export function HarfAgi({ onExit, userId }: { onExit: () => void; userId?: strin
           </div>
         )}
 
-        {/* Bulunan kelimeler kutusu (kullanıcı kararı, 15 Ara 2026): oyunda SABİT yükseklik (~3 satır), içinde
-            kaydırılır, yeni kelimede sona kayar; sonuçta kalan boşluğu doldurur, kelimeler linkli (anlam). */}
+        {/* Bulunan kelimeler kutusu, harf sayısına göre gruplu (kullanıcı kararı, 2 Oca 2027). ⚠ Oyunda bir satır
+            ancak o uzunlukta ilk kelime BULUNUNCA çıkar ve hiçbir yerde adet yazmaz: boş satır ya da sayı, tahtada
+            uzun kelime olup olmadığını ele verirdi. Sonuçta mavi = bulunan, gri = kaçırılan (tamamı), linkli. */}
         <div
           ref={listRef}
           data-harf-agi-kelimeler=""
-          className={`w-full bg-panel border border-border rounded-lg px-3 py-2 overflow-y-auto text-[13px] font-sans leading-[1.6] ${
-            done ? 'flex-1 min-h-[96px] mt-2.5' : 'h-[76px] shrink-0'
+          className={`w-full flex-1 bg-panel border border-border rounded-lg px-3 py-2 overflow-y-auto text-[13px] font-sans leading-[1.6] ${
+            done ? 'min-h-[96px] mt-2.5' : 'min-h-[76px] max-h-[220px]'
           }`}
           style={{ maxWidth: boardMax }}
         >
           <span className="block text-[10px] text-muted uppercase font-mono">
-            Bulunanlar ({found.length}){done && found.length > 0 ? ' · dokun, anlamını gör' : ''}
+            Bulunanlar ({found.length}){missed.length > 0 ? ' · gri: kaçırdıkların' : ''}
           </span>
-          {found.length === 0 ? (
+          {found.length === 0 && (
             <span className="text-xs text-muted">{done ? 'Bu turda kelime bulamadın.' : 'Henüz kelime yok.'}</span>
-          ) : (
-            found.map((w, i) => (
-              <span key={w}>
-                {i > 0 && ', '}
-                <WordItem word={w} size={size} onOpen={done ? () => openMeaning(w) : undefined} />
-              </span>
-            ))
           )}
-          {done && missed.length > 0 && (
-            <div className="mt-2" data-harf-agi-kacirilanlar="">
-              <span className="block text-[10px] text-muted uppercase font-mono">Kaçırdıkların · en uzunlar</span>
-              {missed.map((w, i) => (
-                <span key={w}>
-                  {i > 0 && ', '}
-                  <WordItem word={w} size={size} onOpen={() => openMeaning(w)} muted />
+          {LENGTH_GROUPS.map((n) => {
+            // En son bulunan satırın başında; kaçırılanlar (yalnız sonuçta) bulunanların ardında.
+            const mine = found.filter((w) => lengthGroup(w) === n).reverse();
+            const words = [...mine, ...missed.filter((w) => lengthGroup(w) === n)];
+            if (words.length === 0) return null;
+            return (
+              <div
+                key={n}
+                data-harf-agi-uzunluk={n}
+                className={`flex gap-2 ${done ? 'py-1 border-b border-border last:border-b-0 leading-[19px]' : 'leading-[20px]'}`}
+              >
+                <span className="w-[52px] whitespace-nowrap shrink-0 font-mono text-[11px] text-muted">
+                  {n === 8 ? '8+' : n} harf
                 </span>
-              ))}
-            </div>
-          )}
+                <span className="min-w-0 text-muted">
+                  {words.map((w, i) => {
+                    const isMissed = i >= mine.length;
+                    const tone = isMissed ? 'text-muted font-medium' : 'text-accent font-bold';
+                    return (
+                      // Virgül kelimeye yapışık (`nowrap`): yoksa düğmeden sonra kırılıp satır başına düşüyordu.
+                      <Fragment key={w}>
+                        {i > 0 && ' '}
+                        <span className="whitespace-nowrap">
+                          {done ? (
+                            <button
+                              onClick={() => openMeaning(w)}
+                              data-harf-agi-kelime={w}
+                              data-harf-agi-kacirilan={isMissed ? '' : undefined}
+                              className={`bg-transparent border-0 p-0 font-sans text-[13px] active:opacity-70 ${tone}`}
+                            >
+                              {w}
+                            </button>
+                          ) : (
+                            <span data-harf-agi-kelime={w} className={tone}>
+                              {w}
+                            </span>
+                          )}
+                          {i < words.length - 1 && ','}
+                        </span>
+                      </Fragment>
+                    );
+                  })}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </main>
 

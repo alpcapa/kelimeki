@@ -839,6 +839,17 @@ dokunmatik etkileşim (`touch-ux-bugs.md`; çapraz için dar isabet dairesi, tah
   muhtemelen."* → Harf Ağı port ikizi + Yardım bölümü (web `<Section>` ile AYNI PR) + Hamle Avı ana sayfa
   taşınmasının port ikizi, `[Sonraki sürüm]` taslak PR olarak 1.2.0 trenine. Koşul: web cihaz testleri (TESTING.md
   → "Harf Ağı") sorunsuz.
+- **Kelime kutusu harf sayısına göre gruplu (2 Oca 2027, kullanıcı; WEB) — karar 3, 9 ve 10'un yerine geçer.**
+  Önce tahtadaki kelimelerin uzunluk başına KALAN adedini gösteren tablo istendi (üç maket), sonra vazgeçildi:
+  *"kaç harfli kelimelerin olduğunu göstermenin doğru olmadığını anladım … bunu bilmeden denemeler yapması olayı
+  daha heyecanlı yapar."* → Adet YOK; satır ancak o uzunlukta ilk kelime bulununca çıkar (boş satır da ele
+  verirdi). Uzun üstte, satırda en yeni başta, sığmayan alt satıra iner (*"tek satır (...) olmasına gerek yok"*),
+  bulunan oyunda da MAVİ. Sonuçta aynı gruplar: mavi bulunan, gri kaçırılan; kaçırılanların TAMAMI (10 sınırı
+  web'de kalktı, `HARF_AGI_MISSED_SHOWN` port için duruyor). Kelime yanındaki puan kalktı (satırda hep aynı).
+  Kutu oyunda sabit 76 px yerine boşluğu doldurur (en çok 220 px); tahta boyu değişmedi. Ölçüm (600 tahta/boy):
+  8+ harfli kelime 4×4 tahtaların ~%95'inde, 5×5'lerin ~%74'ünde YOK. Rekor etiketi açık sarı "YENİ REKOR! 🎉"
+  (turuncu YENİ TUR düğmesiyle aynı renkteydi; kırmızıda 🎉 kayboluyordu, altı renkten kullanıcı seçti). **Port ikizi BEKLİYOR:** 1.2.2'ye değil,
+  sonraki sürüme (Yardım'daki "kaçırdığın en uzun kelimelere" cümlesi de o PR'da, iki tarafta birden).
 - **Port YAZILDI (15 Ara 2026, taslak PR, Parça 271):** ekran/util/depo + Setup yerleşimi + Yardım bölümü (web+port).
   Port farkı: sayfa kaymaz, sürükleme `Listener`la (jest arenası yok). Ayrıntı: `mobile/docs/parca-log.md` → Parça 271.
 
